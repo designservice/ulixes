@@ -5,6 +5,10 @@ import { enhanceOdysseyMedia } from '../src/media-enhancer';
 type Listener = () => void;
 
 class FakeDocument {
+  importNode(node: FakeElement): FakeElement {
+    return this.createElement(node.tagName);
+  }
+
   createElement(tagName: string): FakeElement {
     return new FakeElement(tagName, this);
   }

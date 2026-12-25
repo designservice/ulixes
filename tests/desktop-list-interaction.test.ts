@@ -75,7 +75,7 @@ it('restores the inner list scroll only for the same query and same owner', () =
   const view = new WriterSheetListView(new WorkspaceLeaf(), {} as never) as any;
   const root = view.contentEl;
   Object.assign(root, {
-    ownerDocument: { activeElement: null, createElement: () => new MockElement() },
+    ownerDocument: { activeElement: null, importNode: () => new MockElement() },
     replaceChildren: (host: MockElement) => { root.children = [host]; },
   });
   view.promoteHeadingActionsToToolbar = vi.fn();
@@ -290,7 +290,7 @@ it.each(['Canvas', 'Base'])('keeps %s accessible without adding a type word to t
 it.each([true, false])('expands the library just once with an active owner %s', active => {
   const view = new WriterSheetListView(new WorkspaceLeaf(), {t: (_:string,en:string)=>en} as never) as any;
   const button = Object.assign(new MockElement(),{setAttrs:vi.fn()});
-  const host = {ownerDocument: {createElement: () => button},querySelector: () => null, insertBefore: vi.fn()};
+  const host = {ownerDocument: {importNode: () => button},querySelector: () => null, insertBefore: vi.fn()};
   const split = {collapsed:true,expand:vi.fn(()=>{split.collapsed=false;})};
   Object.defineProperty(view, 'app', {value:{workspace:{leftSplit:split}}});
   view.navigationCollapsed=true;

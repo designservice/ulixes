@@ -12,7 +12,7 @@ describe('desktop quick search launcher', () => {
     };
     const history = { nextElementSibling: null as typeof button | null,
       after: vi.fn(() => { history.nextElementSibling = button; }) };
-    const header = { ownerDocument: { createElement: vi.fn(() => button) },
+    const header = { ownerDocument: { importNode: vi.fn(() => button) },
       querySelector: (selector: string) => selector === '.view-header-nav-buttons'
         ? history : selector === '.ms-quick-search-button' ? history.nextElementSibling : null };
     const container = { querySelector: (selector: string) => selector === '.view-header'
@@ -20,7 +20,7 @@ describe('desktop quick search launcher', () => {
     syncQuickSearchButton(container, true, 'Quick Search', open);
     syncQuickSearchButton(container, true, '快速搜索', open);
     expect(history.after).toHaveBeenCalledTimes(1);
-    expect(header.ownerDocument.createElement).toHaveBeenCalledTimes(1);
+    expect(header.ownerDocument.importNode).toHaveBeenCalledTimes(1);
     expect(attributes.get('aria-label')).toBe('快速搜索');
     expect(attributes.get('aria-haspopup')).toBe('dialog');
     expect(attributes.has('aria-pressed')).toBe(false);

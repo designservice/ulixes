@@ -13,10 +13,26 @@ describe('detached elements', () => {
   });
 
   it('never returns a node owned by another window', () => {
-    const node = {};
-    const owner = { createElement: vi.fn(() => node) } as unknown as Document;
-    Object.assign(owner, { defaultView: { document: owner, createEl: () => ({ ownerDocument: {} }) } });
+    const foreign = { ownerDocument: {} };
+    const owner = { importNode: vi.fn(() => node) } as unknown as Document;
+    const node = { ownerDocument: owner };
+    Object.assign(owner, { defaultView: { document: owner, createEl: () => foreign } });
     expect(createDetachedEl(owner, 'div')).toBe(node);
-    expect(owner.createElement).toHaveBeenCalledWith('div');
+    expect(owner.importNode).toHaveBeenCalledWith(foreign, false);
+  });
+
+  it('imports an empty element when the owning document has no window', () => {
+    const empty = { ownerDocument: {} };
+    const create = vi.fn(() => empty);
+    const owner = { defaultView: null, importNode: vi.fn(() => local) } as unknown as Document;
+    const local = { ownerDocument: owner };
+    vi.stubGlobal('createEl', create);
+    try {
+      expect(createDetachedEl(owner, 'button')).toBe(local);
+      expect(create).toHaveBeenCalledWith('button');
+      expect(owner.importNode).toHaveBeenCalledWith(empty, false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

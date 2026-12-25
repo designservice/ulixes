@@ -6694,7 +6694,9 @@ export default class ManuscriptStudioPlugin extends Plugin {
   }
 
   private offerLibraryEntry(firstLibrary:boolean): void {
-    const fragment = this.mainDocument.createDocumentFragment();
+    const owner = this.mainDocument;
+    const empty = createFragment();
+    const fragment = empty.ownerDocument === owner ? empty : owner.importNode(empty, false);
     fragment.createDiv({text:this.t('Ulixes 已启用。', 'Ulixes is enabled.')});
     const button = fragment.createEl('button',{text:this.t('打开 Ulixes','Open Ulixes'),attr:{type:'button'}});
     const notice = new Notice(fragment,0);

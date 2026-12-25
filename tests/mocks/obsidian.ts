@@ -348,3 +348,13 @@ export function parseLinktext(linktext: string): { path: string; subpath: string
 export function getIconIds(): string[] { return []; }
 export function removeIcon(_id:string):void {}
 export function addIcon(_id: string, _svg: string): void {}
+
+// The browser host exposes this factory in every Obsidian window.
+Object.defineProperty(globalThis, 'createEl', {
+  configurable: true,
+  value(tag: string) {
+    const doc = globalThis.document;
+    const node = doc?.createElement?.(tag) ?? new MockElement(tag);
+    return 'ownerDocument' in node ? node : Object.assign(node, { ownerDocument: doc });
+  },
+});

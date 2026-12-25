@@ -28,7 +28,7 @@ function fixture() {
     remove() {this.isConnected = false;}
     click() {this.events.click!();}
   }
-  const actions = {ownerDocument:{createElement:()=>new Node()},bars:[] as Node[],
+  const actions = {ownerDocument:{importNode:()=>new Node()},bars:[] as Node[],
     prepend(bar:Node){this.bars.push(bar);}, querySelector(){return this.bars.find(b=>b.isConnected);}};
   const sync = () => syncFormatBar(actions as unknown as HTMLElement, view as unknown as MarkdownView,
     (_,en)=>en,()=>writable);

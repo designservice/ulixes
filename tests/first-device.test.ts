@@ -212,7 +212,7 @@ function restoredPhone() {
   Object.assign(doc.body,{classList:{add:(c:string)=>classes.add(c),remove:(c:string)=>classes.delete(c)}});
   const guard={textContent:'',remove:vi.fn()};
   const head={append:vi.fn()};
-  Object.assign(doc,{head,createElement:()=>guard,querySelector:()=>drawer,elementFromPoint:()=>({}),defaultView:{
+  Object.assign(doc,{head,importNode:()=>guard,querySelector:()=>drawer,elementFromPoint:()=>({}),defaultView:{
     innerWidth:393, innerHeight:852, setTimeout, clearTimeout,
     requestAnimationFrame:(fn:()=>void)=>{next=fn;return 1;},cancelAnimationFrame:vi.fn(),
   }});

@@ -12,7 +12,7 @@ function fixture() {
   const frame = { style: { setProperty: vi.fn() }, append: vi.fn() };
   const contentEl = {
     querySelector: () => list, parentElement: {}, after: vi.fn(),
-    ownerDocument: { createElement: () => ({
+    ownerDocument: { importNode: () => ({
       createDiv: () => frame, animate, setAttribute: vi.fn(), remove: vi.fn(),
     }) },
   };
