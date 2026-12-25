@@ -2,6 +2,7 @@
 // Supplement the desktop snapshot with a comparison for every selector,
 // including phone, hover, pseudo-elements and conditional rules. This checks
 // the source cascade, not DOM membership, shorthands or browser support.
+import { expandWorkspaceSelectors } from './workspace-selectors.mjs';
 import { readFileSync } from 'node:fs';
 import { analyse, parseStylesheet, specificityList } from './css-cascade.mjs';
 
@@ -42,11 +43,11 @@ const [previous, candidate = 'styles.css'] = args.filter(arg => arg !== '--stric
 if (!previous) throw new Error('Provide the previous styles.css path.');
 // Row metadata is now set by the renderer. The DOM tests cover populated,
 // hidden and re-used rows. Match the four former selectors for this comparison.
-const before = readFileSync(previous, 'utf8')
+const before = expandWorkspaceSelectors(readFileSync(previous, 'utf8'))
   .replaceAll('.ms-sheet-row:has(.ms-sheet-created-stamp)', '.ms-sheet-row[data-ms-dated]')
   .replaceAll('.ms-sheet-row:has(.ms-sheet-keywords)', '.ms-sheet-row[data-ms-keywords]')
   .replaceAll('.ms-sheet-main:has(.ms-sheet-keywords)', '[data-ms-keywords] > .ms-sheet-main');
-const after = readFileSync(candidate, 'utf8');
+const after = expandWorkspaceSelectors(readFileSync(candidate, 'utf8'));
 compare('Selector declarations', declarations(before), declarations(after));
 compare('Cascade groups', winners(before), winners(after));
 

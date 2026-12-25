@@ -15,6 +15,7 @@
  *   node scripts/desktop-cascade.mjs --snapshot   # write the baseline
  *   node scripts/desktop-cascade.mjs              # report differences
  */
+import { expandWorkspaceSelectors } from './workspace-selectors.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { analyse } from './css-cascade.mjs';
@@ -55,7 +56,7 @@ export function reachesDesktop(entry) {
 /** `key {property}` → the value a desktop browser resolves, as written. */
 export function desktopWinners(css) {
   const winners = new Map();
-  for (const bucket of analyse(css).groups.values()) {
+  for (const bucket of analyse(expandWorkspaceSelectors(css)).groups.values()) {
     const reachable = bucket.entries.filter(reachesDesktop);
     if (reachable.length === 0) continue;
     const winner = reachable[reachable.length - 1];
