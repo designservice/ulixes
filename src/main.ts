@@ -177,7 +177,7 @@ import {
   type UlyssesThemePreset,
 } from './themes/ulysses-theme';
 import { ODYSSEY_F7_ICONS } from './icons';
-import { projectIcon } from './appearance-icons';
+import { extrasTint, projectIcon } from './appearance-icons';
 import { WRITER_GLYPHS } from './writer-glyphs';
 import { guideNativeInterface } from './views/native-interface-guide';
 import { MATERIAL_ICON } from './material-icon';
@@ -2705,14 +2705,17 @@ export default class ManuscriptStudioPlugin extends Plugin {
       return;
     }
     const current = this.getFolderAppearance(target);
-    new FolderAppearanceModal(this.app, target.name, current, async (_name, appearance) => {
+    const Editor = Platform.isPhone ? PhoneAppearanceModal : FolderAppearanceModal;
+    new Editor(this.app, target.name, { ...current, icon: current.icon ?? 'trash-2' }, async (_name, appearance) => {
       this.settings.folderAppearances[target.path] = appearance;
       await this.saveSettings();
       // Notebook Navigator remains an optional compatibility surface. Mirror
       // the appearance when available, but Ulixes owns the saved value.
       void this.notebookNavigator.setFolderAppearance(target, appearance).catch(() => undefined);
       await this.refreshLibraryViews(this.repository.findProjectRoot(target) ?? undefined);
-    }, (chinese, english) => this.t(chinese, english)).open();
+    }, (chinese, english) => this.t(chinese, english), false, {
+      title: ['编辑废纸篓外观', 'Edit Trash Appearance'], name: ['废纸篓', 'Trash'], automaticColor: extrasTint,
+    }).open();
   }
 
   getVirtualFolderAppearance(
@@ -2735,12 +2738,17 @@ export default class ManuscriptStudioPlugin extends Plugin {
     defaults: FolderAppearance,
     projectRoot?: string,
   ): void {
-    const current = this.getVirtualFolderAppearance(path, defaults);
-    new FolderAppearanceModal(this.app, label, current, async (_name, appearance) => {
+    // Keep Automatic distinct from an explicit colour. The preview uses
+    // exactly the same default tint as the row, without persisting that tint.
+    const current = this.getVirtualFolderAppearance(path, { ...defaults, color: null });
+    const Editor = Platform.isPhone ? PhoneAppearanceModal : FolderAppearanceModal;
+    new Editor(this.app, label, current, async (_name, appearance) => {
       this.settings.folderAppearances[path] = appearance;
       await this.saveSettings();
       await this.refreshLibraryViews(projectRoot);
-    }, (chinese, english) => this.t(chinese, english)).open();
+    }, (chinese, english) => this.t(chinese, english), false, {
+      title: ['编辑最爱外观', 'Edit Favorites Appearance'], name: ['最爱', 'Favorites'], automaticColor: defaults.color,
+    }).open();
   }
 
   openGroupEditor(

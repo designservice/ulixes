@@ -40,7 +40,7 @@ import { rememberListTop, restoreDesktopListTop, updateReviewDot, watchReviewDot
 import { PROJECT_FILE, VIEW_TYPE_WRITER_LIBRARY } from '../constants';
 import type ManuscriptStudioPlugin from '../main';
 import { odysseyIcon } from '../icons';
-import { odysseyIcon as appearanceIcon, projectIcon } from '../appearance-icons';
+import { odysseyIcon as appearanceIcon, projectIcon, extrasTint } from '../appearance-icons';
 import { promptForConfirmation, promptForName } from '../modals/prompts';
 import type {
   GroupRecord,
@@ -4567,10 +4567,8 @@ export class WriterLibraryView extends ItemView {
       favoritesRow.createSpan({ cls: 'ms-group-disclosure-spacer' });
       const favoritesButton = favoritesRow.createEl('button', { cls: 'ms-group-main' });
       const favoritesAppearancePath = joinPath(project.rootPath, 'Extras', '.odyssey-favorites');
-      const favoritesAppearance = this.plugin.getVirtualFolderAppearance(
-        favoritesAppearancePath,
-        { icon: 'star', color: '#6f5bd4' },
-      );
+      const defaults = { icon: 'star', color: '#6f5bd4' };
+      const favoritesAppearance = this.plugin.getVirtualFolderAppearance(favoritesAppearancePath, defaults);
       const favoritesIcon = favoritesButton.createSpan({ cls: 'ms-group-icon' });
       setIcon(favoritesIcon, appearanceIcon(favoritesAppearance.icon ?? 'star'));
       // Route the saved accent through the row. The final stylesheet applies
@@ -4578,6 +4576,8 @@ export class WriterLibraryView extends ItemView {
       // blue selected state and host themes cannot replace the user colour.
       if (favoritesAppearance.color) {
         favoritesRow.style.setProperty('--ms-group-accent', favoritesAppearance.color);
+        // Back leaves the row active on the phone, without the desktop blue fill.
+        if (this.isPhoneLayout()) favoritesIcon.style.setProperty('color', favoritesAppearance.color, 'important');
       }
       favoritesButton.createSpan({ text: this.plugin.t('最爱', 'Favorites') });
       favoritesButton.addEventListener('click', () => {
@@ -4593,7 +4593,7 @@ export class WriterLibraryView extends ItemView {
         this.plugin.openVirtualFolderAppearance(
           favoritesAppearancePath,
           this.plugin.t('最爱', 'Favorites'),
-          { icon: 'star', color: '#c23184' },
+          defaults,
           project.rootPath,
         );
       };
@@ -4712,6 +4712,9 @@ export class WriterLibraryView extends ItemView {
     // Trash is fixed by location, but its appearance is user owned. Do not
     // overwrite the colour saved by Edit Appearance with the Project colour.
     const iconColor = appearance.color;
+    if (this.isPhoneLayout() && isProjectTrash) {
+      icon.style.setProperty('color', iconColor ?? extrasTint, 'important');
+    }
     if (iconColor && group.path !== project.rootPath) {
       row.style.setProperty('--ms-group-accent', iconColor);
     }
@@ -5331,11 +5334,7 @@ export class WriterLibraryView extends ItemView {
         .setTitle(this.plugin.t('编辑废纸篓外观…', 'Edit Trash Appearance…'))
         .setIcon('f7-pencil')
         .onClick(() => this.plugin.openFolderAppearance(group.path)));
-      menu.addSeparator();
-      menu.addItem((item) => item
-        .setTitle(this.plugin.t('清倒废纸篓…', 'Empty Trash…'))
-        .setIcon('f7-trash-2')
-        .onClick(() => void this.emptyTrash(project)));
+      // Empty Trash remains in the Trash sheet list, away from appearance edits.
       this.showMenu(menu, target);
       return;
     }

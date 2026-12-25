@@ -42,6 +42,7 @@ export class AppearanceBand {
   constructor(
     private readonly t: Translator,
     initial: FolderAppearance = { icon: null, color: null },
+    private readonly automaticColor?: string | null,
   ) {
     this.selection = { ...initial };
   }
@@ -66,7 +67,8 @@ export class AppearanceBand {
     for (const color of APPEARANCE_COLORS) {
       const swatch = palette.createEl('button', {
         cls: `ms-color-swatch${this.selection.color === color.value ? ' is-selected' : ''}`,
-        attr: { type: 'button', 'aria-label': this.t(color.label, color.englishLabel) },
+        attr: { type: 'button', 'aria-label': this.t(color.label, color.englishLabel),
+          'aria-pressed': String(this.selection.color === color.value) },
       });
       swatch.style.setProperty('--ms-swatch', color.value ?? 'transparent');
       if (color.value === null) setIcon(swatch, 'f7-circle-off');
@@ -85,6 +87,7 @@ export class AppearanceBand {
     const usable = availableIcons(available);
     const usableIn = (icons: string[]): string[] => icons.filter(usable);
 
+    const tint = this.selection.color ?? this.automaticColor ?? 'var(--text-normal)';
     const addTile = (grid: HTMLElement, icon: string): void => {
       const choice = grid.createEl('button', {
         cls: `ms-icon-choice${this.selection.icon === icon ? ' is-selected' : ''}`,
@@ -99,7 +102,6 @@ export class AppearanceBand {
          makes the two halves of the card read as one decision. Cupertino
          restyles generic buttons, so the foreground is set here rather than
          left to a stylesheet a theme can outrank. */
-      const tint = this.selection.color ?? 'var(--text-normal)';
       choice.style.setProperty('color', tint, 'important');
       choice.addEventListener('click', () => {
         /* Tapping the chosen icon again clears it: "automatic" has to be
@@ -133,7 +135,7 @@ export class AppearanceBand {
     const chevron = more.createSpan({ cls: 'ms-appearance-band-more-chevron' });
     setIcon(chevron, 'f7-chevron-right');
     more.addEventListener('click', () => {
-      FolderAppearanceModal.browse(this.app, this.t, this.value, icon => {
+      FolderAppearanceModal.browse(this.app, this.t, { ...this.value, color: this.selection.color ?? this.automaticColor ?? null }, icon => {
         this.selection = { ...this.selection, icon };
         this.render();
       });

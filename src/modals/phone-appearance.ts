@@ -11,24 +11,26 @@ export class PhoneAppearanceModal extends FolderAppearanceModal {
     this.modalEl.addClass('ms-has-phone-commit');
     this.titleEl.setText(this.t(...this.labels.title));
     this.contentEl.addClass('manuscript-studio-modal','ms-create-with-appearance');
-    const name = this.contentEl.createEl('input', { type:'text', cls:'ms-phone-edit-name',
-      attr:{'aria-label':this.t(...this.labels.name)} });
-    name.value = this.editedName;
-    const band = new AppearanceBand(this.t, {icon:this.selectedIcon, color:this.selectedColor});
+    const name = this.editableName ? this.contentEl.createEl('input', { type:'text', cls:'ms-phone-edit-name',
+      attr:{'aria-label':this.t(...this.labels.name)} }) : null;
+    if (name) name.value = this.editedName;
+    const band = new AppearanceBand(this.t, {icon:this.selectedIcon, color:this.selectedColor}, this.labels.automaticColor);
     band.mount(this.contentEl, this.app);
     const done = this.modalEl.createEl('button', {cls:'ms-modal-commit clickable-icon',
       attr:{type:'button','aria-label':this.t('完成','Done')}});
     setIcon(done,'f7-check');
     const commit = () => {
-      if (!name.value.trim() || this.saving) return;
-      this.editedName = name.value;
+      if (this.saving || (name && !name.value.trim())) return;
+      if (name) this.editedName = name.value;
       const selection = band.value;
       this.selectedIcon = selection.icon;
       this.selectedColor = selection.color;
       void this.save(done);
     };
-    name.addEventListener('input', () => { done.disabled = !name.value.trim(); });
-    onPromptEnter(name,commit);
+    if (name) {
+      name.addEventListener('input', () => { done.disabled = !name.value.trim(); });
+      onPromptEnter(name,commit);
+    }
     done.addEventListener('click',commit);
     startPhoneSheet(this.modalEl,this.contentEl);
   }

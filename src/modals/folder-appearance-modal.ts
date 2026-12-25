@@ -47,6 +47,7 @@ export class FolderAppearanceModal extends Modal {
   static browse(app: App, t: Translator, current: FolderAppearance, choose: (icon: string) => void): void {
     const picker = new FolderAppearanceModal(app, '', current, async () => {}, t);
     picker.chooseOnly = choose;
+    picker.mode = 'catalogue';
     picker.open();
   }
   private editedGoal: number | null = 0;
@@ -64,7 +65,7 @@ export class FolderAppearanceModal extends Modal {
       goalWords: number,
     ) => Promise<void>,
     protected readonly t: Translator = chineseOnly,
-    private readonly editableName = false,
+    protected readonly editableName = false,
     /* Edit Project used to open a dialog titled "Edit Group": the dialog is
        shared, and it was naming itself after the commoner of the two callers. What it edits is
        the caller's to say. */
@@ -73,6 +74,7 @@ export class FolderAppearanceModal extends Modal {
       name: [string, string];
       confirm?: [string, string];
       filter?: boolean;
+      automaticColor?: string | null;
     } = { title: ['编辑组', 'Edit Group'], name: ['组名称', 'Group name'] },
     /* New Project asks for one thing a group never does. It is the only
        difference between the two dialogs, so it arrives as an option rather
@@ -87,7 +89,7 @@ export class FolderAppearanceModal extends Modal {
     this.selectedIcon = original && (APPEARANCE_ICON_GROUPS.flatMap(group => group.icons)
       .find(id => odysseyIcon(id) === odysseyIcon(original)) ?? original);
     this.selectedColor = current.color;
-    this.mode = editableName ? 'main' : 'catalogue';
+    this.mode = 'main';
   }
 
   protected get labels() { return this.wording; }
@@ -115,18 +117,21 @@ export class FolderAppearanceModal extends Modal {
    *  three icon wells separated by a hairline. */
   protected renderMain(): void {
     this.titleEl.setText(this.t(this.wording.title[0], this.wording.title[1]));
-    const nameRow = this.contentEl.createDiv({ cls: 'ms-group-name-editor' });
-    nameRow.createEl('label', {
-      text: this.t('名称', 'Name'),
-      cls: 'ms-picker-label',
-    });
-    const name = nameRow.createEl('input', {
-      type: 'text',
-      cls: 'ms-group-name-input',
-      attr: { 'aria-label': this.t(this.wording.name[0], this.wording.name[1]) },
-    });
-    name.value = this.editedName;
-    name.addEventListener('input', () => { this.editedName = name.value; });
+    if (this.editableName) {
+      const nameRow = this.contentEl.createDiv({ cls: 'ms-group-name-editor' });
+      nameRow.createEl('label', {
+        text: this.t('名称', 'Name'),
+        cls: 'ms-picker-label',
+      });
+      const name = nameRow.createEl('input', {
+        type: 'text',
+        cls: 'ms-group-name-input',
+        attr: { 'aria-label': this.t(this.wording.name[0], this.wording.name[1]) },
+      });
+      name.value = this.editedName;
+      name.addEventListener('input', () => { this.editedName = name.value; });
+      window.setTimeout(() => { name.focus(); name.select(); }, 0);
+    }
 
     if (this.goalField) {
       const goalRow = this.contentEl.createDiv({ cls: 'ms-group-name-editor is-goal' });
@@ -152,7 +157,7 @@ export class FolderAppearanceModal extends Modal {
     const icons = band.createDiv({ cls: 'ms-eg-icons' });
     icons.createDiv({ text: this.t('图标', 'Icon'), cls: 'ms-picker-label' });
     this.renderIconWells(icons.createDiv({ cls: 'ms-eg-icon-wells' }));
-    window.setTimeout(() => { name.focus(); name.select(); }, 0);
+    this.tintFixedIcons();
   }
 
   /** The three wells: document, folder and the
@@ -213,7 +218,7 @@ export class FolderAppearanceModal extends Modal {
       back.onclick = () => this.close();
     }
     const searchWrap = this.contentEl.createDiv({ cls: 'ms-icon-search' });
-    if (this.editableName) {
+    if (!this.chooseOnly) {
       const back = searchWrap.createEl('button', {
         cls: 'clickable-icon ms-eg-back',
         attr: { 'aria-label': this.t('返回', 'Back'), type: 'button' },
@@ -254,6 +259,14 @@ export class FolderAppearanceModal extends Modal {
     this.contentEl.empty();
   }
 
+  private tintFixedIcons(): void {
+    if (this.editableName) return;
+    const tint = this.selectedColor ?? this.wording.automaticColor ?? 'var(--text-normal)';
+    for (const well of Array.from(this.contentEl.querySelectorAll<HTMLElement>('.ms-eg-icon-well'))) {
+      well.style.setProperty('color', tint, 'important');
+    }
+  }
+
   private renderColors(section: HTMLElement): void {
     const palette = section.createDiv({ cls: 'ms-color-palette' });
     for (const color of APPEARANCE_COLORS) {
@@ -267,6 +280,7 @@ export class FolderAppearanceModal extends Modal {
       }
       button.addEventListener('click', () => {
         this.selectedColor = color.value;
+        this.tintFixedIcons();
         for (const sibling of Array.from(palette.children)) sibling.removeClass('is-selected');
         button.addClass('is-selected');
       });
@@ -312,22 +326,10 @@ export class FolderAppearanceModal extends Modal {
             return;
           }
           this.selectedIcon = icon;
-          if (this.editableName) {
-            // Choosing from the catalogue returns to the compact dialog, as
-            // Ulysses' "…" popover does on selection.
-            if (!this.query) this.catalogueScroll = this.iconGrid?.scrollTop ?? 0;
-            this.mode = 'main';
-            this.query = '';
-            this.render();
-            return;
-          }
-          const previous = this.iconGrid?.querySelector<HTMLButtonElement>('button.is-selected');
-          previous?.classList.remove('is-selected');
-          previous?.setAttribute('aria-pressed', 'false');
-          previous?.style.setProperty('color', this.selectedColor ?? 'var(--text-normal)', 'important');
-          button.classList.add('is-selected');
-          button.setAttribute('aria-pressed', 'true');
-          this.stabilizeChoiceIcon(button, true);
+          if (!this.query) this.catalogueScroll = this.iconGrid?.scrollTop ?? 0;
+          this.mode = 'main';
+          this.query = '';
+          this.render();
         });
       }
     }
@@ -344,7 +346,7 @@ export class FolderAppearanceModal extends Modal {
   private stabilizeChoiceIcon(button: HTMLButtonElement, selected: boolean): void {
     button.style.setProperty(
       'color',
-      selected && !Platform.isPhone ? 'var(--text-on-accent, #fff)' : this.selectedColor ?? 'var(--text-normal)',
+      selected && !Platform.isPhone ? 'var(--text-on-accent, #fff)' : this.selectedColor ?? this.wording.automaticColor ?? 'var(--text-normal)',
       'important',
     );
     const svg = button.querySelector<SVGElement>('svg');

@@ -1,6 +1,10 @@
 import { odysseyIcon as bundledIcon } from './icons';
 import { WRITER_GLYPHS } from './writer-glyphs';
 
+// The automatic Trash tint follows the current Extras theme, even inside
+// a modal. This CSS value is for display only, never stored as a user colour.
+export const extrasTint = 'var(--ms-extras-accent, var(--ms-project-accent, #6f5bd4))';
+
 // Folder metadata keeps its portable names. Resolve only at paint time so that
 // the picker, saved filters, navigator and move destinations share one drawing.
 const drawings = new Map(Object.entries({
