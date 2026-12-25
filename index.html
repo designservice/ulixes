@@ -1,0 +1,355 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>Ulixes · Focused writing in Obsidian</title>
+<style>
+*{box-sizing:border-box}body,h1,h2,p,figure{margin:0}
+:root{--ink:#25251f;--paper:#faf8f2;--sand:#f3f0e7;--faint:#d8d4c9;--sub:#56564f;--serif:Georgia,'Songti SC',STSong,serif;--blue:#007aff}
+body{background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue','PingFang SC',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{overflow:clip}section,footer{position:relative}
+.wrap{max-width:1140px;margin:auto;container-type:inline-size}
+button,a{color:inherit;font:inherit;touch-action:manipulation;cursor:pointer}a{text-decoration:none}button{padding:0;border:none;background:none}
+button:focus-visible,a:focus-visible{outline:2px solid #007aff;outline-offset:3px}button:hover,a:hover{color:#0066bf}
+img{display:block;width:100%;user-select:none}svg{display:block}
+.brand,.top,.switch,.controls,footer .row,footer .links{display:flex;align-items:center}
+.brand{gap:.8cqw}.brand svg{width:2.45cqw;height:2.45cqw;min-width:20px;min-height:20px}
+h2{font:normal 3.62cqw/1.3 var(--serif);letter-spacing:-.03em;text-wrap:balance}
+:lang(zh-CN) h2{font-weight:600;letter-spacing:.012em}
+p{font-size:max(15px,1.8cqw);line-height:1.6;color:var(--sub);margin-top:.82cqw;text-wrap:pretty}
+.phone{width:24.2%;padding:.58cqw;background:#161719;box-shadow:1.4cqw 2.4cqw 4cqw -.4cqw #42392942,0 0 0 .15cqw #868788,inset 0 0 0 .1cqw #45464a;border-radius:3.16cqw;position:relative}
+.phone .stack{aspect-ratio:393/852;border-radius:2.64cqw;background:#f6f6f6}
+.phone:before,.phone:after{content:'';position:absolute;left:50%;transform:translateX(-50%);background:#151517;width:25%;height:3.1%;top:2.2%;border-radius:4cqw;z-index:4}
+.phone:after{bottom:2%;top:auto;width:31%;height:.55%}
+.stack,.window{position:relative;overflow:hidden;isolation:isolate}
+.stack img{position:absolute;inset:0;opacity:0;transition:opacity .45s ease-out}
+.stack img.on{opacity:1;z-index:1}
+.stack img.was{opacity:1;z-index:0}
+.window{border-radius:1.25cqw;box-shadow:0 1.4cqw 3.6cqw #3e34211c,0 0 0 1px #35281820;background:#f6f6f6}
+.mac .stack{aspect-ratio:1320/850}
+.mac:before,.crop:before{content:'';position:absolute;left:1.9%;top:3.5%;width:0.75%;aspect-ratio:1;background:#ff6058;box-shadow:1.55em 0 #ffbc33,3.1em 0 #2ac841;border-radius:50%;font-size:.65cqw;z-index:3}
+.block{padding:6.4cqw 7.3cqw 7cqw}
+#search,#versions,#bring{background:var(--sand)}
+.top{justify-content:space-between;gap:2cqw;margin-bottom:3.2cqw}
+.top p{font-size:max(14px,1.58cqw)}.controls{gap:1cqw;flex-shrink:0}
+.switch{gap:2px;border:1px solid #38322438;border-radius:30px;padding:3px;width:fit-content}
+.switch button{font-size:max(13px,1.36cqw);line-height:1.3;font-weight:500;white-space:nowrap;padding:8px 1.2cqw;border-radius:30px;color:#585950}
+.switch button[aria-pressed=true]{background:#363830;color:white}.switch button:hover:not([aria-pressed=true]){background:#38322412}
+.replay{height:36px;width:32px;display:grid;place-items:center;color:#656459}
+.replay svg{width:19px;transition:transform .35s}.replay:hover svg{transform:rotate(-45deg)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:4cqw}
+.text .controls{margin-top:2.6cqw}.text p{max-width:28ch}
+#search .block{padding-left:12cqw;padding-right:9cqw}
+#search .phone{width:25cqw;flex-shrink:0}
+#search .text{width:42cqw}
+#search .stack img{transition:opacity .26s,transform .46s cubic-bezier(.17,.76,.24,1);transform:translateY(3%)}
+#search .stack img.on,#search .stack img.was{transform:none}
+#focus{background:linear-gradient(135deg,#efede3,#e8e5db)}
+#focus .mac:before{transition:opacity .4s}
+#focus[data-step="1"] .mac:before{opacity:0}
+#focus .stack img{transition:opacity .48s ease-in-out}
+#focus .stack img.on{z-index:1;opacity:1}
+#focus .stack img.was{z-index:2;opacity:0}
+#draft .stack img{clip-path:inset(0 0 100%);transition:clip-path .72s ease-out}
+#draft .stack img.on,#draft .stack img.was{clip-path:inset(0)}
+.history{width:54cqw;flex-shrink:0;border-radius:1.65cqw}
+.history .stack{aspect-ratio:1610/1195}
+.history img{width:111.8%;inset:auto;top:50%;left:50%;transform:translate(-50%,-50%)}
+#versions .text{width:30cqw}
+#projects .block{padding-inline:10cqw}
+.crop{width:40cqw;flex-shrink:0}
+.crop .stack{aspect-ratio:500/540}
+.crop img{width:264%}
+.crop:before{left:4.95%;width:1.96%;font-size:.8cqw;top:3.6%}
+#projects .text{width:34cqw}
+#projects .stack img:last-child{transform:translateY(-1.5%);transition:transform .4s,opacity .4s}
+#projects .stack img.on:last-child{transform:none}
+#bring .block{padding:6.4cqw 13cqw}
+#bring .top{margin-bottom:4cqw}
+.importer{margin:auto;width:67cqw;border-radius:1.9cqw;background:white;transition:height .45s ease}
+.importer .stack{height:100%}
+.importer img{inset:auto;left:50%;top:50%;width:125.7%;transform:translate(-50%,-50%)}
+footer .row{padding:3.7cqw 5cqw;gap:2cqw;font-size:max(13px,1.45cqw)}
+footer .links{gap:2cqw;flex-wrap:wrap}footer .brand{font-size:1.35em;font-weight:600;letter-spacing:-.025em}footer small{font-size:.67em;font-weight:400;letter-spacing:0;color:var(--sub)}
+footer a{text-decoration:underline;text-underline-offset:5px;text-decoration-color:#c1bdaf}
+@media(prefers-reduced-motion:no-preference){
+html{scroll-behavior:smooth}
+body:not(.stopped) .enter{animation:arrive .7s both}
+body:not(.stopped) .lead h1 span:after{animation:blink 1.2s steps(1)}
+@keyframes blink{70%{opacity:.2}}
+@keyframes arrive{from{opacity:0;transform:translateY(1.4cqw)}to{opacity:1;transform:none}}
+}
+body.stopped *{transition:none!important;animation:none!important}
+@media(max-width:800px){
+.row{gap:3cqw}.switch button{padding:7px 9px}.controls{gap:.4cqw}.text p{font-size:14px}#versions .block{padding-inline:4.8cqw}#projects .block{padding-inline:7cqw}#projects .text{width:39cqw}
+}
+@media(max-width:680px){
+.brand{gap:6px}
+#search .phone{position:relative;top:auto;right:auto;margin:7cqw auto 0;width:min(49cqw,250px);padding:1.1cqw;border-radius:6.2cqw}
+.phone .stack{border-radius:5.3cqw}
+h2{font-size:clamp(23px,6cqw,32px)}.top p,.text p{font-size:15px;margin:2.4cqw auto 0;max-width:31ch;text-wrap:balance}
+.block,#versions .block,#projects .block,#search .block,#bring .block{padding:11cqw 5cqw}
+.top,.row{flex-direction:column;text-align:center;gap:4cqw}.text,.row .text,#versions .text,#projects .text,#search .text{width:100%;order:-1}
+#search .phone{margin:1cqw auto 0;width:min(60cqw,300px)}
+.controls,.text .controls{margin:0 auto;justify-content:center}.text .controls{margin-top:4cqw}.switch button{padding:9px 13px;font-size:14px}
+.top{margin-bottom:5cqw}.window{border-radius:2.5cqw}
+#draft .mac .stack{aspect-ratio:554/545}
+#draft .stack img{width:238.27%;left:-90.8%}#draft .mac:before{display:none}
+.history{width:90cqw;border-radius:3cqw}.crop{width:min(83cqw,440px)}.crop:before{font-size:1.65cqw}
+.importer{width:90cqw;border-radius:2.6cqw}
+footer .row{padding:9cqw 5cqw;gap:6cqw;font-size:14px}footer .links{gap:5cqw;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+#format .block{border-top:1px solid var(--faint);margin:0 7.3cqw;padding-inline:0}
+.editor{width:46cqw;flex-shrink:0}
+.editor .stack{aspect-ratio:558/450}.editor .stack img{width:236.56%;left:-89.78%}
+#format .text{width:32cqw}
+#search .text p{max-width:26ch}
+:lang(zh-CN) .text p{max-width:15em;text-wrap:balance}
+.stack img{pointer-events:none}
+figure{cursor:zoom-in}
+figure:focus-visible{outline:2px solid var(--blue);outline-offset:6px}
+#zoom{margin:auto;padding:0;background:none;border:none;overflow:visible;max-height:none;max-width:none;outline:none}
+#zoom::backdrop{background:rgba(23,24,20,.85);backdrop-filter:blur(8px)}
+#zoom .viewer{max-width:96vw;max-height:83dvh;overflow:auto;overscroll-behavior:contain;border-radius:12px;cursor:zoom-out;scrollbar-width:thin}
+#zoom figure{box-shadow:none;cursor:zoom-out;border-radius:0;max-width:none;margin:0}
+#zoom button{position:absolute;right:0;bottom:calc(100% + 7px);font-size:25px;width:36px;height:36px;color:white}
+#zoom .mac{width:min(1350px,140vh);min-width:1000px}
+#zoom .history{width:min(1120px,110vh);min-width:750px}
+#zoom .editor{width:min(900px,99vh);min-width:550px}
+#zoom .importer{width:min(1100px,135vh);min-width:660px}
+#zoom .crop{width:min(740px,76vh);min-width:500px}
+#zoom .phone{width:min(390px,38vh);background:none;min-width:320px;padding:0}
+#zoom figure:after,#zoom figure:before{display:none}
+#zoom .phone .stack{border-radius:0}
+body:has(dialog[open]){overflow:hidden}
+@media(max-width:900px){
+ #format .text{width:39cqw}#format .block{margin-inline:5cqw}
+}
+@media(max-width:680px){
+ #format .text{width:100%}.editor{width:90cqw}#format .block{gap:5cqw}
+ .top p,.text p{line-height:1.55}#search .text p{max-width:26ch}
+
+}
+h2 span,p span{display:inline-block}
+#zoom .viewer .was{display:none}
+#zoom figure{cursor:zoom-out}
+@media(max-width:680px){
+ #draft h2 span{display:block}
+ #draft h2 span:first-child{padding-left:1em}
+ #draft p{max-width:none}
+ .top p{max-width:23em}
+}
+nav{display:flex;position:relative;top:0;z-index:99;justify-content:center;gap:10px;align-items:center;background:#18212a;color:#fff;padding:12px;flex-wrap:wrap}
+nav button{font:500 14px -apple-system,BlinkMacSystemFont,sans-serif;background:transparent;border:0;color:inherit;border-radius:7px;padding:8px 13px;cursor:pointer}nav button[aria-pressed=true]{background:white;color:#151b21}nav button:hover{box-shadow:0 0 0 1px #7490a9}nav i{height:20px;border-right:1px solid #ffffff50}
+main{width:min(100%,1080px);container-type:inline-size;margin:auto;overflow:hidden;position:relative}article{background:white;position:relative;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;position:absolute;top:3.4cqw;left:5cqw;right:5cqw;z-index:2;font-size:1.48cqw;letter-spacing:.016em;color:#585e65;font-weight:500}header div{display:flex;align-items:center;gap:.85cqw}header svg{width:2.5cqw;height:2.5cqw;color:#161c25}header b{font-weight:500;font-variant-numeric:tabular-nums}
+h1,h2,p,figure{margin:0}h1{font-weight:600;letter-spacing:-.014em;font-size:9.4cqw;line-height:1.12;display:inline-grid;position:relative}
+h1:before{content:'Ulixes';visibility:hidden;grid-area:1/1}h1 span{grid-area:1/1;justify-self:start;position:relative}
+h1 span:after{content:'';position:absolute;left:calc(100% + .035em);height:.85em;width:.038em;bottom:.11em;background:#007aff;border-radius:2px}
+.C .phone img{border-radius:2.64cqw}
+.C{background:#f8f6ef;color:#25251f}
+.C header{border-bottom:1px solid #25251f44;padding-bottom:1.65cqw;top:3.2cqw;color:#454640}
+.C .lead{height:68.5cqw;position:relative;background:linear-gradient(98deg,#faf8f2 20%,#f3f0e6 100%);padding:15.8cqw 0 0 7.3cqw}
+.C h1{font-size:9.2cqw}
+.C h2{margin:3cqw 0 1.95cqw;font:500 4.5cqw/1.28 Georgia,'Songti SC','STSong',serif;letter-spacing:-.032em}
+.C:lang(zh-CN) h2{letter-spacing:.02em;font-weight:600}
+.C .intro{width:46cqw}
+.C p{max-width:40cqw;font-size:1.93cqw;color:#56564f}
+.C .phone{width:24.2%;right:12.6%;top:12.3cqw;box-shadow:1.4cqw 2.4cqw 4cqw -.4cqw #42392942,0 0 0 .15cqw #868788,inset 0 0 0 .1cqw #45464a}
+.C .phone img{background:#f6f6f6}
+
+body{background:#e7e9eb}main{background:var(--paper)}
+#home{-webkit-font-smoothing:auto}
+.C .intro{width:51cqw}
+.C .phone{position:absolute;cursor:auto}
+.C p{margin:0;line-height:1.65;text-wrap:wrap}
+.C h2{text-wrap:wrap}
+.C .link:hover{color:inherit;text-decoration:underline;text-underline-offset:.17em}
+.reserve{height:31cqw;display:grid;place-items:center}
+#bring .stack img.was{opacity:0;transition:none}
+@media(max-width:680px){.reserve{height:41cqw}}
+
+@media(max-width:640px){
+nav{gap:5px;padding:7px}nav button{font-size:13px;padding:7px 11px}
+header{font-size:clamp(10px,2.7cqw,14px)}header svg{width:4cqw;height:4cqw}header div{gap:1.5cqw}
+.C header{padding-bottom:3cqw;top:4.5cqw}
+.C .lead{height:auto;padding:20cqw 0 9cqw;text-align:center}
+.C h1{font-size:14.8cqw}.C .intro{width:auto}.C h2{font-size:7.8cqw;margin:4cqw 0 3cqw}
+.C p{font-size:3.9cqw;max-width:none;margin-bottom:8cqw}
+.C .phone{position:relative;top:auto;right:auto;margin:auto;width:50%;padding:1.15cqw;border-radius:6.5cqw}.C .phone img{border-radius:5.6cqw}
+}
+</style>
+<nav id="top"><button data-lang="zh" lang="zh-CN">中文</button><button data-lang="en" lang="en">EN</button><i></i><button id="motion"></button></nav><main></main><dialog id="zoom"><button autofocus>×</button><div class="viewer"></div></dialog>
+<script>
+const images={"zh": {"full": "frames/zh-full.png", "write": "frames/zh-write.png", "project": "frames/zh-project.png", "choose": "frames/zh-choose.png", "plain": "frames/zh-plain.png", "search": "frames/zh-search.png", "stats": "frames/zh-stats.png", "backup": "frames/zh-backup.png", "docs": "frames/zh-docs.png", "arrange": "frames/zh-arrange.png", "change": "frames/zh-change.png", "list": "frames/zh-list.png", "original": "frames/zh-original.png", "filter": "frames/zh-filter.png", "older": "frames/zh-older.png", "partial": "frames/zh-partial.png", "bold": "frames/zh-bold.png", "zen": "frames/zh-zen.png", "library": "frames/zh-library.png"}, "en": {"arrange": "frames/en-arrange.png", "full": "frames/en-full.png", "older": "frames/en-older.png", "filter": "frames/en-filter.png", "docs": "frames/en-docs.png", "zen": "frames/en-zen.png", "project": "frames/en-project.png", "write": "frames/en-write.png", "list": "frames/en-list.png", "search": "frames/en-search.png", "backup": "frames/en-backup.png", "partial": "frames/en-partial.png", "library": "frames/en-library.png", "change": "frames/en-change.png", "plain": "frames/en-plain.png", "stats": "frames/en-stats.png", "original": "frames/en-original.png", "bold": "frames/en-bold.png", "choose": "frames/en-choose.png"}}
+let zh=location.hash==='#zh',cleanup,timers=[],paused=matchMedia('(prefers-reduced-motion:reduce)').matches
+const main=document.querySelector('main'),tr=(cn,en)=>zh?cn:en
+const book='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7C12 4.8 10.1 4 8 4H2V19H8C10 19 11.6 19.6 12 21C12.4 19.6 14 19 16 19H22V4H16C13.9 4 12 4.8 12 7ZM12 7V21"/></svg>'
+const again='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3.5 10a8.6 8.6 0 1 1 .6 6.1"/></svg>'
+const stack=(keys,alt)=>'<div class="stack" role="img" aria-label="'+alt+'">'+keys.map((k,i)=>'<img class="'+(i?'':'on')+'" draggable="false" alt="" src="'+images[zh?'zh':'en'][k]+'">').join('')+'</div>'
+function controls(labels,steps){
+ return '<div class="controls"><div class="switch">'+labels.map((v,i)=>'<button data-frame="'+steps[i]+'" aria-pressed="'+(!i)+'">'+v+'</button>').join('')+'</div><button class="replay" title="'+tr('重播演示','Replay demo')+'" aria-label="'+tr('重播演示','Replay demo')+'">'+again+'</button></div>'
+}
+function section(id,layout,type,h,p,labels,keys,steps,alt){
+ const s=stack(keys,alt)
+ const shot='<figure class="'+(type==='phone'?'':'window ')+type+'">'+s+'</figure>'
+ const frame=id==='bring'?'<div class="reserve">'+shot+'</div>':shot
+ const text='<div><h2>'+h+'</h2><p>'+p+'</p></div>'+controls(labels,steps)
+ const copy='<div class="'+(layout==='wide'?'top':'text')+'">'+text+'</div>'
+ return '<section id="'+id+'" data-demo="'+keys.length+'"><div class="wrap"><div class="block '+(layout==='wide'?'':'row')+'">'+(layout==='left'?frame+copy:copy+frame)+'</div></div></section>'
+}
+function render(){
+ timers.forEach(clearTimeout);timers=[]
+ cleanup?.()
+ document.documentElement.lang=tr('zh-CN','en')
+ document.title='Ulixes · '+tr('在 Obsidian 里专注写作','Focused writing in Obsidian')
+ const repo='https://github.com/designservice/ulixes'
+ const header='<header><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7C12 4.8 10.1 4 8 4H2V19H8C10 19 11.6 19.6 12 21C12.4 19.6 14 19 16 19H22V4H16C13.9 4 12 4.8 12 7ZM12 7V21"/></svg>'+tr('在 Obsidian 里专注写作','Focused writing in Obsidian')+'</div><b>1.6.2　Public Beta</b></header>'
+ const logo='<h1 aria-label="Ulixes"><span>Ulixes</span></h1>'
+
+ const copy=tr('导入 Ulysses 文库备份，<br>用 Markdown 继续写作。','Import a Ulysses library backup<br>and keep writing in Markdown.')
+ const title=tr('在 Obsidian 里<br>接着写你的故事。','Pick up the story<br>in Obsidian.')
+ main.innerHTML='<article class="C" id="home">'+header+'<section class="lead">'+logo+'<div class="intro enter"><h2>'+title+'</h2><p><a class="link" href="#bring">'+copy+'</a></p></div><figure class="phone enter"><img alt="Ulixes · iPhone" src="'+images[zh?'zh':'en'].write+'"></figure></section></article>'+
+ section('bring','wide','importer',tr('从 Ulysses 导入','Import from Ulysses'),tr('选择 Ulysses 文库备份，或单独导入文稿。','Choose a Ulysses library backup or import individual files.'),tr(['文库备份','单篇文稿'],['Library backup','Individual files']),['choose','backup','docs'],[1,2],tr('导入备份或文稿时可选的文件格式','Available backup and document formats'))+
+ section('draft','wide','mac',tr('<span>在 iPhone 上写，</span><span>换到 Mac 接着写</span>','Start on iPhone. Continue on Mac.'),tr('在两台设备上同步同一个 Obsidian 库。','Sync the same Obsidian vault on both devices.'),tr(['续写前','续写后'],['Before','After']),['original','partial','full'],[0,2],tr('同一篇文稿在 Mac 上续写前后的变化','The same draft before and after continuing on Mac'))+
+ section('search','left','phone',tr('整理和查找文稿','Organize and find drafts'),tr('按文件夹浏览，或搜索标题和正文。','Browse by folder or search titles and text.'),tr(['文件夹','搜索'],['Folders','Search']),['library','search','filter'],[0,1],tr('iPhone 上的文件夹和全文搜索结果','Folders and full-text search on iPhone'))+
+ section('format','right','editor',tr('设置文字格式','Formatting'),tr('用工具栏加粗文字、插入链接或创建列表。','Use the toolbar for bold text, links and lists.'),tr(['原文','加粗','列表'],['Plain','Bold','List']),['plain','bold','list'],[0,1,2],tr('一篇笔记中加粗的小标题和项目符号列表','A note with a bold heading and a bulleted list'))+
+ section('focus','wide','mac',tr('专注模式','Focus mode'),tr('隐藏侧栏，按 Esc 键重新显示。','Hide the sidebars. Press Esc to bring them back.'),tr(['普通模式','专注模式'],['Standard','Focus']),['full','zen'],[0,1],tr('隐藏侧栏后，编辑区居中显示','The editor moves to the center when the sidebars close'))+
+ section('versions','right','history',tr('历史版本','Version history'),tr('对比修改内容，恢复之前的版本。','Compare drafts and restore an earlier version.'),tr(['旧版本','对比版本'],['Earlier draft','Compare']),['older','change'],[0,1],tr('对比同一篇文稿的两个版本','Two revisions of the same draft'))+
+ section('projects','left','crop',tr('项目','Projects'),tr('把相关文稿放在一起，拖动排序，查看总字数。','Group related drafts, drag to reorder them and check the total word count.'),tr(['文稿列表','调整顺序','统计'],['Drafts','Reorder','Stats']),['project','arrange','stats'],[0,1,2],tr('项目里的文稿顺序和字数统计','Sheet order and project statistics'))+
+ '<footer><div class="wrap"><div class="row"><div class="brand">'+book+'Ulixes <small>1.6.2 Public Beta</small></div><div class="links"><a href="'+repo+'/releases/tag/1.6.2">'+tr('下载插件','Download plugin')+' ↗</a><a href="'+repo+'/blob/main/docs/guide'+tr('.zh-CN','')+'.md">'+tr('使用指南','Guide')+' ↗</a><a href="'+repo+'/releases/download/1.6.0/Ulixes-Touch-ID-1.3.0.zip">'+tr('Mac 版 Touch ID 扩展','Touch ID for Mac')+' ↗</a><a href="#top">'+tr('回到顶部','Top')+' ↑</a></div></div></div></footer>'
+ main.querySelector('.link').onclick=e=>{e.preventDefault();document.getElementById('bring').scrollIntoView({block:'center'})}
+ const name=main.querySelector('h1 span')
+ function type(){
+ if(paused)return
+ name.textContent='U'
+ for(let i=2;i<=6;i++)timers.push(setTimeout(()=>name.textContent='Ulixes'.slice(0,i),(i-1)*165))
+ }
+ type()
+ const zoom=document.querySelector('#zoom'), viewer=zoom.querySelector('.viewer')
+ zoom.querySelector('button').setAttribute('aria-label',tr('关闭','Close'))
+ zoom.onclick=e=>{if(e.target===zoom||e.target.closest('button')||e.target.closest('figure'))zoom.close()}
+ zoom.onclose=()=>{if(!zoom.open)viewer.replaceChildren()}
+ for(const f of main.querySelectorAll('[data-demo] figure')){
+    const desc=f.querySelector('.stack').getAttribute('aria-label')
+    f.tabIndex=0;f.setAttribute('role','button');f.setAttribute('aria-label',tr('放大查看','Enlarge image • ')+desc)
+    f.onclick=()=>{
+      const demo=f.closest('[data-demo]');if(demo)stop(demo)
+      const c=f.cloneNode(true)
+      c.removeAttribute('tabindex');c.removeAttribute('role');c.removeAttribute('aria-label')
+      c.querySelectorAll('.stack>div,img:not(.on)').forEach(i=>i.remove())
+      viewer.replaceChildren(c)
+      zoom.setAttribute('aria-label',desc)
+      zoom.showModal()
+      viewer.scrollLeft=(viewer.scrollWidth-viewer.clientWidth)*(c.classList.contains('mac')?.65:.5)
+      viewer.scrollTop=0
+    }
+    f.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();f.click()}}
+ }
+ const demos=[...document.querySelectorAll('[data-demo]')]
+ const show=(section,frame)=>{
+  const current=Number(section.dataset.step??0)
+  if(section.id==='projects'&&current===0&&frame===1&&!paused&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    const stage=section.querySelector('.stack'),source=stage.querySelector('img')
+    for(const [y,dy] of [[96,208],[304,-208]]){
+      const part=document.createElement('div')
+      Object.assign(part.style,{position:'absolute',top:(100*y/540)+'%',left:'52%',width:'48%',height:(100*104/540)+'%',overflow:'hidden',zIndex:dy>0?'5':'6',background:'white'})
+      const panel=source.cloneNode(false)
+      panel.className='';Object.assign(panel.style,{width:'550%',top:(-100*y/104)+'%',left:'-108.333%',opacity:1})
+      part.append(panel);stage.append(part)
+      const animation=part.animate([{transform:'translateY(0)'},{transform:'translate('+ (dy>0?0:-6)+'%, '+100*dy/208+'%)',boxShadow:'0 4px 20px #3332'},{transform:'translateY('+100*dy/104+'%)'}],{duration:780,easing:'cubic-bezier(.4,0,.25,1)'})
+      animation.onfinish=()=>part.remove()
+    }
+  }else if(section.id==='projects')section.querySelectorAll('.stack>div').forEach(e=>e.remove())
+  section.dataset.step=frame
+  const imgs=section.querySelectorAll('.stack>img')
+  imgs.forEach((el,i)=>{el.classList.toggle('was',i===current&&current!==frame);el.classList.toggle('on',i===frame)})
+  const btns=section.querySelectorAll('[data-frame]')
+  btns.forEach(el=>el.setAttribute('aria-pressed',String((section.id==='bring'&&frame===0&&el===btns[0])||frame===+el.dataset.frame||(section.id==='search'&&frame===2&&el===btns[1])||(section.id==='draft'&&frame===1&&el===btns[1]))))
+  if(section.id==='bring')section.querySelector('figure').style.aspectRatio='1430/'+[427,584,647][frame]
+ }
+ // Measure the actual image, not its section. Ignore short passes while scrolling.
+ let active=null,settle=0
+ const stop=s=>{clearTimeout(s.clock);s.clock=null}
+ const finalFrame=s=>s.id==='bring'?1:Number(s.dataset.demo)-1
+ const play=s=>{
+   stop(s)
+   if(paused||document.hidden||zoom.open||s.manual||s!==active)return
+   const step=Number(s.dataset.step),last=finalFrame(s)
+   const delay=step===last?4700:step===0?1750:2250
+   s.clock=setTimeout(()=>{
+     s.clock=null
+     if(paused||document.hidden||zoom.open||s.manual||s!==active)return
+     show(s,step===last?0:step+1)
+     play(s)
+   },delay)
+ }
+ function scan(){
+   if(paused||document.hidden||zoom.open)return
+   let choice=null,best=Infinity
+   const height=innerHeight
+   for(const s of demos){
+     const r=s.querySelector('figure').getBoundingClientRect()
+     const fraction=(Math.min(height,r.bottom)-Math.max(0,r.top))/Math.min(height,r.height)
+     const d=Math.abs((r.top+r.bottom-height)/2)
+     if(fraction>=.75&&d<best){choice=s;best=d}
+     if(fraction<.25&&!s.manual&&+s.dataset.step!==0)show(s,0)
+   }
+   active=choice
+   if(active)play(active)
+ }
+ function settleView(){
+   clearTimeout(settle)
+   if(active){
+     stop(active)
+     const r=active.querySelector('figure').getBoundingClientRect()
+     if(!active.manual&&(r.bottom<=0||r.top>=innerHeight)){
+       show(active,0)
+       active=null
+     }
+   }
+   settle=setTimeout(scan,350)
+ }
+ const movement=()=>{
+   document.body.classList.toggle('stopped',paused)
+   main.querySelectorAll('.replay').forEach(el=>el.style.visibility=paused?'hidden':'visible')
+   if(paused)main.querySelectorAll('.stack>div').forEach(e=>e.remove())
+   document.querySelector('#motion').textContent=paused?tr('播放动画','Play animations'):tr('暂停动画','Pause animations')
+ }
+ movement()
+ demos.forEach(s=>{
+   show(s,paused?({draft:2,focus:1,versions:1,bring:1,projects:2,format:2}[s.id]??0):0)
+   s.querySelectorAll('[data-frame]').forEach(b=>b.onclick=()=>{stop(s);s.manual=true;show(s,+b.dataset.frame)})
+   s.querySelector('.replay').onclick=()=>{
+     if(active)stop(active)
+     clearTimeout(settle);active=s;s.manual=false;show(s,0);play(s)
+   }
+ })
+ const events=new AbortController()
+ const watch=(target,name,cb)=>target.addEventListener(name,cb,{passive:true,signal:events.signal})
+ watch(window,'scroll',settleView)
+ watch(window,'resize',settleView)
+ watch(document,'visibilitychange',settleView)
+ watch(zoom,'close',settleView)
+ cleanup=()=>{events.abort();clearTimeout(settle);demos.forEach(stop)}
+ settleView()
+ const changeLanguage=cn=>{
+    if(zh===cn)return
+    zh=cn;render()
+    window.scrollTo({top:0,behavior:'instant'})
+    history.replaceState(null,'',zh?'#zh':'#en')
+ }
+ for(const el of document.querySelectorAll('[data-lang]')){
+   el.setAttribute('aria-pressed',String((el.dataset.lang==='zh')===zh))
+   el.onclick=()=>changeLanguage(el.dataset.lang==='zh')
+ }
+ document.querySelector('#motion').onclick=()=>{
+   paused=!paused;movement()
+   timers.forEach(clearTimeout);name.textContent='Ulixes'
+   if(!paused)type()
+   demos.forEach(s=>{stop(s);if(!paused){s.manual=false;show(s,0)}})
+   settleView()
+ }
+}
+render()
+</script></html>
