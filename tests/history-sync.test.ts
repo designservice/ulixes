@@ -232,3 +232,106 @@ it('replays a request received while the previous file listing is in flight',asy
     a.sync.dispose();b.sync.dispose();vi.useRealTimers();
   }
 });
+
+// Freeze a pass after its outgoing batch and directory snapshot are fixed.
+// An overlapping caller must wait for a fresh pass, even with timers stopped.
+async function holdListing(d:ReturnType<typeof device>){
+  let started!:()=>void,release!:()=>void;
+  const ready=new Promise<void>(resolve=>{started=resolve;});
+  const gate=new Promise<void>(resolve=>{release=resolve;});
+  const list=vi.spyOn(d.adapter,'list').mockImplementationOnce(async()=>{
+    const files=[...d.files.keys()];
+    started();
+    await gate;
+    return {files};
+  });
+  const first=d.sync.sync();
+  await ready;
+  return {first,release,list};
+}
+
+it('publishes a late edit before overlapping sync calls finish, with one follow-up',async()=>{
+  const mac=device(),phone=device(mac.files);
+  mac.sync.enable();phone.sync.enable();
+  await mac.sync.sync();await phone.sync.sync();
+  const pass=await holdListing(mac);
+  mac.versions.set(key,[await version('late-edit')]);
+  mac.sync.request(key);
+  const waiting=Array.from({length:8},()=>mac.sync.sync());
+  expect(pass.list).toHaveBeenCalledOnce();
+  pass.release();
+  await Promise.all([pass.first,...waiting]);
+  await phone.sync.sync();
+  expect(phone.rows().map(v=>v.id)).toEqual(['late-edit']);
+  expect(pass.list).toHaveBeenCalledTimes(2);
+  expect(mac.paths()).toHaveLength(1);
+});
+
+it('includes records arriving after a phone scan started before the next sync resolves',async()=>{
+  const mac=device(),phone=device(mac.files);
+  mac.sync.enable();phone.sync.enable();
+  await mac.sync.sync();await phone.sync.sync();
+  const pass=await holdListing(phone);
+  mac.versions.set(key,[await version('arrived')]);
+  mac.sync.request(key);
+  await mac.sync.sync();
+  const next=phone.sync.sync();
+  pass.release();
+  await next;
+  expect(phone.rows().map(v=>v.id)).toEqual(['arrived']);
+  expect(phone.notify).toHaveBeenCalledOnce();
+  expect(pass.list).toHaveBeenCalledTimes(2);
+});
+
+it.each(['lock','disable','dispose'] as const)('cancels queued passes on %s',async action=>{
+  const mac=device();
+  mac.sync.enable();
+  await mac.sync.sync();
+  const pass=await holdListing(mac);
+  mac.versions.set(key,[await version('local-only')]);
+  mac.sync.request(key);
+  const next=mac.sync.sync();
+  mac.sync[action]();
+  pass.release();
+  await Promise.all([pass.first,next]);
+  expect(pass.list).toHaveBeenCalledOnce();
+  expect(mac.paths()).toHaveLength(0);
+});
+
+it('does not debounce twice when a notification matures during a slow scan',async()=>{
+  vi.useFakeTimers();
+  vi.stubGlobal('window',{setTimeout,clearTimeout});
+  const phone=device();
+  try {
+    phone.sync.enable();
+    await phone.sync.sync();
+    const pass=await holdListing(phone);
+    phone.sync.request();
+    await vi.advanceTimersByTimeAsync(350);
+    expect(pass.list).toHaveBeenCalledOnce();
+    pass.release();
+    await pass.first;
+    await vi.advanceTimersByTimeAsync(0);
+    expect(pass.list).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(pass.list).toHaveBeenCalledTimes(2);
+  } finally {
+    phone.sync.dispose();vi.useRealTimers();
+  }
+});
+
+it('does not lose a new request when sharing is restarted during a queued scan',async()=>{
+  const mac=device();
+  mac.sync.enable();
+  await mac.sync.sync();
+  const pass=await holdListing(mac);
+  const old=mac.sync.sync();
+  mac.sync.disable();
+  mac.versions.set(key,[await version('on-restart')]);
+  mac.sync.enable();
+  const fresh=mac.sync.sync();
+  pass.release();
+  await Promise.all([pass.first,old,fresh]);
+  expect(mac.paths()).toHaveLength(1);
+  expect(pass.list).toHaveBeenCalledTimes(2);
+});

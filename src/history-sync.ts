@@ -52,7 +52,7 @@ export class HistorySync {
   private stopped = false;
   private timer?:number;
   private running?:Promise<void>;
-  private requestedWhileBusy=false;
+  private followUp?:Promise<void>;
   private readonly pending = new Set<string>();
   // Receipts survive local history clearing. Store opaque IDs and verified
   // checks only. Never store draft text, file names or paths in this index.
@@ -94,8 +94,7 @@ export class HistorySync {
     this.device = sheetId(this.app.loadLocalStorage(deviceKey())) ?? '';
     if (!this.device) throw Error('Device unavailable');
     this.commit({device:this.device});
-    this.epoch++;
-    this.scan = true;
+    this.resetPasses();
     this.changed();
     this.request();
   }
@@ -108,13 +107,14 @@ export class HistorySync {
     this.changed();
   }
 
-  lock() {
+  private resetPasses() {
     this.epoch++;
-    this.requestedWhileBusy=false;
+    this.followUp=undefined;
     this.scan = true;
     if (this.timer !== undefined) window.clearTimeout(this.timer);
     this.timer = undefined;
   }
+  lock() { this.resetPasses(); }
   dispose() { this.stopped=true; this.lock(); }
 
   mark(key:string,row:Version):Version {
@@ -127,10 +127,7 @@ export class HistorySync {
     if (this.stopped || this.paused() || !this.policy || this.timer !== undefined) return;
     this.timer = window.setTimeout(()=>{
       this.timer=undefined;
-      // A version can be published after outgoing() or list() in a slow pass.
-      // Coalesce notifications without losing the last request.
-      if (this.running) this.requestedWhileBusy=true;
-      else void this.sync();
+      void this.sync();
     },350);
   }
 
@@ -318,17 +315,27 @@ export class HistorySync {
 
   async sync():Promise<void> {
     if (this.stopped || this.paused()) return;
-    if (this.running) return this.running;
+    // A pass already in progress may have taken both its outbox and folder
+    // snapshots. Join one fresh pass, not the stale one. A lock invalidates
+    // queued work even if we unlock before the current pass finishes.
+    if (this.followUp) return this.followUp;
     const epoch=this.epoch;
+    if (this.running) {
+      this.followUp=this.running.then(async()=>{
+        if (epoch!==this.epoch) return;
+        this.followUp=undefined;
+        await this.sync();
+      });
+      return this.followUp;
+    }
+    // This pass also covers requests still waiting for the debounce timer.
+    if (this.timer!==undefined) window.clearTimeout(this.timer);
+    this.timer=undefined;
     this.issue=false;
     this.running=this.run(epoch).catch(()=>{if(epoch===this.epoch)this.issue=true;})
       .finally(()=>{
         try {this.persistInventory();} catch {this.issue=true;}
         this.running=undefined;
-        if (this.requestedWhileBusy) {
-          this.requestedWhileBusy=false;
-          this.request();
-        }
         if(!this.stopped)this.changed();
       });
     return this.running;
