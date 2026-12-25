@@ -204,7 +204,7 @@ function render(){
  document.documentElement.lang=tr('zh-CN','en')
  document.title='Ulixes · '+tr('在 Obsidian 里专注写作','Focused writing in Obsidian')
  const repo='https://github.com/designservice/ulixes'
- const header='<header><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7C12 4.8 10.1 4 8 4H2V19H8C10 19 11.6 19.6 12 21C12.4 19.6 14 19 16 19H22V4H16C13.9 4 12 4.8 12 7ZM12 7V21"/></svg>'+tr('在 Obsidian 里专注写作','Focused writing in Obsidian')+'</div><b>1.6.3　Public Beta</b></header>'
+ const header='<header><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7C12 4.8 10.1 4 8 4H2V19H8C10 19 11.6 19.6 12 21C12.4 19.6 14 19 16 19H22V4H16C13.9 4 12 4.8 12 7ZM12 7V21"/></svg>'+tr('在 Obsidian 里专注写作','Focused writing in Obsidian')+'</div><b>1.6.4　Public Beta</b></header>'
  const logo='<h1 aria-label="Ulixes"><span>Ulixes</span></h1>'
 
  const copy=tr('导入 Ulysses 文库备份，<br>用 Markdown 继续写作。','Import a Ulysses library backup<br>and keep writing in Markdown.')
@@ -217,7 +217,7 @@ function render(){
  section('focus','wide','mac',tr('专注模式','Focus mode'),tr('隐藏侧栏，按 Esc 键重新显示。','Hide the sidebars. Press Esc to bring them back.'),tr(['普通模式','专注模式'],['Standard','Focus']),['full','zen'],[0,1],tr('隐藏侧栏后，编辑区居中显示','The editor moves to the center when the sidebars close'))+
  section('versions','right','history',tr('历史版本','Version history'),tr('对比修改内容，恢复之前的版本。','Compare drafts and restore an earlier version.'),tr(['旧版本','对比版本'],['Earlier draft','Compare']),['older','change'],[0,1],tr('对比同一篇文稿的两个版本','Two revisions of the same draft'))+
  section('projects','left','crop',tr('项目','Projects'),tr('把相关文稿放在一起，拖动排序，查看总字数。','Group related drafts, drag to reorder them and check the total word count.'),tr(['文稿列表','调整顺序','统计'],['Drafts','Reorder','Stats']),['project','arrange','stats'],[0,1,2],tr('项目里的文稿顺序和字数统计','Sheet order and project statistics'))+
- '<footer><div class="wrap"><div class="row"><div class="brand">'+book+'Ulixes <small>1.6.3 Public Beta</small></div><div class="links"><a href="'+repo+'/releases/tag/1.6.3">'+tr('下载插件','Download plugin')+' ↗</a><a href="'+repo+'/blob/main/docs/guide'+tr('.zh-CN','')+'.md">'+tr('使用指南','Guide')+' ↗</a><a href="https://community.obsidian.md/plugins/ulixes-touch-id">'+tr('Mac 版 Touch ID 扩展','Touch ID for Mac')+' ↗</a><a href="#top">'+tr('回到顶部','Top')+' ↑</a></div></div></div></footer>'
+ '<footer><div class="wrap"><div class="row"><div class="brand">'+book+'Ulixes <small>1.6.4 Public Beta</small></div><div class="links"><a href="'+repo+'/releases/tag/1.6.4">'+tr('下载插件','Download plugin')+' ↗</a><a href="'+repo+'/blob/main/docs/guide'+tr('.zh-CN','')+'.md">'+tr('使用指南','Guide')+' ↗</a><a href="https://community.obsidian.md/plugins/ulixes-touch-id">'+tr('Mac 版 Touch ID 扩展','Touch ID for Mac')+' ↗</a><a href="#top">'+tr('回到顶部','Top')+' ↑</a></div></div></div></footer>'
  main.querySelector('.link').onclick=e=>{e.preventDefault();document.getElementById('bring').scrollIntoView({block:'center'})}
  const name=main.querySelector('h1 span')
  function type(){
