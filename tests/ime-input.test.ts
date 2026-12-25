@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { MockElement, TFile, WorkspaceLeaf } from 'obsidian';
+import { isComposingInput } from '../src/ime';
 import Plugin from '../src/main';
 import { onPromptEnter } from '../src/modals/prompts';
 import { WriterLibraryView } from '../src/views/library-view';
@@ -102,4 +103,10 @@ it('does not name or recount a half-composed heading or apply it to another file
   events.get('focusout')!({ target });
   events.get('compositionend')!({ target });
   expect(plugin.history.edited.mock.calls.map(([source]: [TFile]) => [source])).toEqual([[file],[file],[file]]);
+});
+
+it('distinguishes composing input from ordinary input events', () => {
+  expect(isComposingInput(new Event('input'))).toBe(false);
+  expect(isComposingInput(Object.assign(new Event('input'), {isComposing:true}))).toBe(true);
+  expect(isComposingInput(Object.assign(new Event('input'), {isComposing:false}))).toBe(false);
 });

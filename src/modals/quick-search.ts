@@ -1,5 +1,5 @@
 import { PrivateModal as Modal } from '../private-modal';
-import { isCompositionKey } from '../ime';
+import { isCompositionKey, isComposingInput } from '../ime';
 import { App } from 'obsidian';
 import { searchWhileCurrent, searchOrder, sheetResultCopy, type QuickHit, type RecentHit, type QuickSource } from '../quick-search';
 import { appendHighlightedText, parseSearch } from '../sheet-search';
@@ -44,7 +44,7 @@ export class QuickSearchModal extends Modal {
     let composing = false;
     this.input.addEventListener('compositionstart', () => { composing = true; });
     this.input.oninput = event => {
-      if (!composing && !(event as InputEvent).isComposing) void this.search();
+      if (!composing && !isComposingInput(event)) void this.search();
     };
     this.input.addEventListener('compositionend', () => {
       composing = false;

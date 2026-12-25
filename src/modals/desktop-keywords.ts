@@ -1,5 +1,5 @@
 import { PrivateModal as Modal } from '../private-modal';
-import { isCompositionKey } from '../ime';
+import { isCompositionKey, isComposingInput } from '../ime';
 import { App, Menu, Notice } from 'obsidian';
 import { appendKeywords } from '../desktop-keywords';
 
@@ -89,7 +89,7 @@ export class KeywordPopover extends Modal {
       else suggest();
     };
     input.addEventListener('compositionend',changed);
-    input.oninput = e => { if (!(e as InputEvent).isComposing) changed(); };
+    input.oninput = e => { if (!isComposingInput(e)) changed(); };
     input.onpaste = e => {
       const text = e.clipboardData?.getData('text/plain');
       if (!text || !text.includes('\n')) return;

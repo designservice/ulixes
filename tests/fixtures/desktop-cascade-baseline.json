@@ -2742,6 +2742,8 @@
  ".ms-file-title {color}": "var(--text-normal)",
  ".ms-file-title {font-size}": "var(--font-ui-medium)",
  ".ms-file-title {font-weight}": "var(--font-semibold)",
+ ".ms-file-title {letter-spacing}": "-0.011em",
+ ".ms-file-title {line-height}": "var(--h2-line-height, 1.2)",
  ".ms-file-title {margin}": "0",
  ".ms-file-title {min-width}": "0",
  ".ms-file-title {overflow-wrap}": "anywhere",

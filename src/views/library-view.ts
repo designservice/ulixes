@@ -1,4 +1,4 @@
-import { isCompositionKey } from '../ime';
+import { isCompositionKey, isComposingInput } from '../ime';
 import { domType, workspaceDocument } from '../windows';
 import { privacyLockLabel } from '../password-copy';
 import { localKey } from '../storage-profile';
@@ -6730,7 +6730,7 @@ export class WriterLibraryView extends ItemView {
       update();
     });
     input.addEventListener('input', (event) => {
-      if (!(event as InputEvent).isComposing) update();
+      if (!isComposingInput(event)) update();
     });
     input.addEventListener('keydown', (event) => {
       if (isCompositionKey(event) || composing) return;

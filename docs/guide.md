@@ -2,13 +2,13 @@
 
 [Home](../README.md) · [简体中文](./guide.zh-CN.md)
 
-## 1.6.3 Public Beta
+## 1.6.4 Public Beta
 
 Back up your vault and try the beta on a copy first. Requires Obsidian 1.15.1 or later.
 
 - In **Settings → Community plugins → Browse**, find Ulixes and select **Install**, then **Enable**.
-- In BRAT, add https://github.com/designservice/ulixes and select 1.6.3.
-- To install manually, download `main.js`, `manifest.json` and `styles.css` from the [release](https://github.com/designservice/ulixes/releases/tag/1.6.3). Place them in `.obsidian/plugins/ulixes/` inside the vault and enable Ulixes in Community plugins.
+- In BRAT, add https://github.com/designservice/ulixes and select 1.6.4.
+- To install manually, download `main.js`, `manifest.json` and `styles.css` from the [release](https://github.com/designservice/ulixes/releases/tag/1.6.4). Place them in `.obsidian/plugins/ulixes/` inside the vault and enable Ulixes in Community plugins.
 - Use the same version on each device. Cross-device history is optional. Sync timing depends on your provider. [Report issues](https://github.com/designservice/ulixes/issues) with synthetic examples only. Reports are public.
 
 ### Touch ID for Mac
