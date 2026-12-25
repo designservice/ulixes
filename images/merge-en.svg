@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="356" viewBox="0 0 1200 356">
+ <rect width="1200" height="356" fill="#f5f4ef"/>
+ <g stroke="#caccc2" fill="none" stroke-width="2">
+  <path d="M438 97 C575 97 561 178 699 178 M438 259 C575 259 561 178 699 178"/>
+ </g>
+ <g fill="#ffffff" stroke="#deded5">
+  <rect x="46" y="25" width="394" height="142" rx="14"/><rect x="46" y="189" width="394" height="142" rx="14"/>
+ </g>
+ <rect x="697" y="66" width="457" height="224" rx="16" fill="#123941"/>
+ <g font-family="Georgia, Songti SC, serif" font-size="30" fill="#687479">
+  <text x="79" y="103" fill="#056c72">The fog lifted.</text><text x="79" y="140">Lights lit the pier.</text>
+  <text x="79" y="267">The bell rang.</text><text x="79" y="304" fill="#a14c27">A boat came home.</text>
+  <text x="739" y="184" fill="#a0e3d7" font-size="35">The fog lifted.<animate attributeName="opacity" values="1;1;.35;1;1" keyTimes="0;.18;.37;.49;1" dur="6s" repeatCount="indefinite"/></text>
+  <text x="739" y="237" fill="#ffd4aa" font-size="35">A boat came home.<animate attributeName="opacity" values="1;1;.35;.35;1;1" keyTimes="0;.18;.37;.61;.73;1" dur="6s" repeatCount="indefinite"/></text>
+ </g>
+ <g font-family="Arial, PingFang SC, sans-serif" font-weight="600" font-size="23">
+  <text x="79" y="61" fill="#075e63">Mac</text><text x="79" y="225" fill="#9e4824">iPhone</text>
+  <text x="739" y="125" fill="#fefffc">Merged</text>
+ </g>
+ <path d="M1077 111l10 10 21 -24" fill="none" stroke="#a0e3d7" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+ <circle r="6" cx="0" cy="0" fill="#177f7e"><animateMotion path="M440 97 C575 97 561 178 697 178" keyTimes="0;0.10;0.47;1" keyPoints="0;0;1;1" calcMode="linear" dur="6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.10;0.15;0.42;0.47;1" dur="6s" repeatCount="indefinite"/></circle>
+ <circle r="6" cx="0" cy="0" fill="#c8784d"><animateMotion path="M440 259 C575 259 561 178 697 178" keyTimes="0;0.34;0.71;1" keyPoints="0;0;1;1" calcMode="linear" dur="6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.34;0.39;0.66;0.71;1" dur="6s" repeatCount="indefinite"/></circle>
+</svg>
