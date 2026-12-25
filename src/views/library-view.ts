@@ -2554,26 +2554,31 @@ export class WriterLibraryView extends ItemView {
     this.pinnedGroups.clear();
     const store = this.plugin.shortcuts;
     if (!store || this.notesRecentOnly === 'opened') return rows;
-    const pinned = new Set<TFile>();
-    for (const row of rows) {
+    // Partition each displayed section in its existing order. Don't copy
+    // the list until we encounter a pin, or change the saved manual order.
+    let result: LibraryDocumentRecord[] | undefined;
+    const pins: number[] = [];
+    let start = 0;
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i]!;
       if (row.documentType === 'markdown' && store.isPinned(row.file)) {
         this.pinnedGroups.add(row.groupPath);
-        pinned.add(row.file);
+        pins.push(i);
       }
+      if (i + 1 < rows.length && (!grouped || rows[i + 1]!.groupPath === row.groupPath)) continue;
+      if (pins.length) {
+        result ??= rows.slice(0, start);
+        for (const index of pins) result.push(rows[index]!);
+        for (const index of pins) {
+          while (start < index) result.push(rows[start++]!);
+          start = index + 1;
+        }
+        pins.length = 0;
+      }
+      if (result) while (start <= i) result.push(rows[start++]!);
+      start = i + 1;
     }
-    if (!pinned.size) return rows;
-    // Stable partition per displayed group. Stored manual order never changes.
-    const priority = (a: LibraryDocumentRecord, b: LibraryDocumentRecord) =>
-      Number(pinned.has(b.file)) - Number(pinned.has(a.file));
-    if (!grouped) return rows.sort(priority);
-    const result: LibraryDocumentRecord[] = [];
-    for (let i = 0; i < rows.length;) {
-      let end = i + 1;
-      while (end < rows.length && rows[end]!.groupPath === rows[i]!.groupPath) end++;
-      result.push(...rows.slice(i, end).sort(priority));
-      i = end;
-    }
-    return result;
+    return result ?? rows;
   }
 
   // A body-led preview is itself a clamped block. Put status glyphs in its
@@ -3325,10 +3330,8 @@ export class WriterLibraryView extends ItemView {
     const visible = prepared ?? (this.phoneSearching ? this.phoneSearchOrder(filtered)
       : this.prioritizePins(this.sortNotesDocuments(filtered),
         !this.notesRecentOnly && this.selectedGroupPath !== this.plugin.settings.notesFolder));
-    const activeIndex = this.activeSheetPath
-      ? visible.findIndex((document) => document.file.path === this.activeSheetPath)
-      : -1;
-    const shouldRevealActive = activeIndex >= 0 && this.revealActiveSheet;
+    const shouldRevealActive = this.revealActiveSheet && !!this.activeSheetPath
+      && visible.some(document => document.file.path === this.activeSheetPath);
     this.revealActiveSheet = false;
     section.dataset.msListKey = this.notesListKey();
     const keepRows = this.updateVisibleDocuments(visible, local);
@@ -3358,11 +3361,7 @@ export class WriterLibraryView extends ItemView {
       this.renderSearchAndFilters(section, () => this.rerenderCurrentSheets(), candidates);
     }
     const heading = section.createDiv({ cls: 'ms-section-heading' });
-    heading.toggleClass(
-      'has-subgroup-headings',
-      showsSubgroupHeadings
-        && visible.some((document) => document.groupPath !== primaryGroupPath),
-    );
+    heading.toggleClass('has-subgroup-headings', showsSubgroupHeadings);
     const headingTitle = heading.createDiv({ cls: 'ms-sheet-heading-title' });
     const structureBack = this.iconButton('f7-chevron-left', this.plugin.t('返回组', 'Back to Groups'), () => {
       this.setStructureCollapsed(false, 'groups');
@@ -3421,8 +3420,12 @@ export class WriterLibraryView extends ItemView {
     }
     const fixedRows = this.usesFixedDesktopRows(list);
     let previousGroupPath: string | null = null;
-    const groupSizes = new Map<string, number>();
-    for (const doc of visible) groupSizes.set(doc.groupPath, (groupSizes.get(doc.groupPath) ?? 0) + 1);
+    // Only desktop drag handles need sibling counts. Phone actions have
+    // their own menu and never bind a drag handle.
+    const groupSizes = this.isPhoneLayout() || isAllScope ? null : new Map<string, number>();
+    if (groupSizes) {
+      for (const doc of visible) groupSizes.set(doc.groupPath, (groupSizes.get(doc.groupPath) ?? 0) + 1);
+    }
     const phoneList = this.isPhoneLayout() && !this.phoneSearching && results === list;
     this.paintDocumentRows(list, visible, (fixedRows || phoneList) && !showsSubgroupHeadings, document => {
       if (showsSubgroupHeadings && document.groupPath !== previousGroupPath) {
@@ -3447,11 +3450,12 @@ export class WriterLibraryView extends ItemView {
           'aria-selected': String(document.file.path === this.activeSheetPath),
         },
       });
-      const canReorder = this.canReorderNoteDocument(document, visible, groupSizes);
       if (document.file.path === this.activeSheetPath) row.setAttribute('aria-current', 'page');
       this.indexSheetRow(list, document.file.path, row, fixedRows);
       const open = row.createEl('button', { cls: 'ms-sheet-main' });
-      if (canReorder && !this.isPhoneLayout()) this.bindNoteDocumentDrag(row, open, document);
+      if (groupSizes && this.canReorderNoteDocument(document, visible, groupSizes)) {
+        this.bindNoteDocumentDrag(row, open, document);
+      }
       const paint = (document: LibraryDocumentRecord, complete: boolean) => {
         this.renderSheetStamp(open, document.file, isAllScope);
         this.renderSheetLead(open, document);
@@ -3459,15 +3463,12 @@ export class WriterLibraryView extends ItemView {
         this.renderSheetKeywords(open, document);
         if (complete && !fixedRows && document.documentType === 'markdown') {
           const meta = open.createDiv({ cls: 'ms-sheet-meta' });
-          meta.createSpan({ text: this.plugin.t(`${formatCount(document.words)} 字`, `${formatCount(document.words)} words`) });
+          const words = formatCount(document.words);
+          meta.createSpan({ text: this.plugin.t(`${words} 字`, `${words} words`) });
           if (document.sheet.goalWords > 0) {
             const percent = Math.min(100, Math.round((document.words / document.sheet.goalWords) * 100));
-            meta.createSpan({
-              text: this.plugin.t(
-                `目标 ${formatCount(document.sheet.goalWords)} · ${percent}%`,
-                `Goal ${formatCount(document.sheet.goalWords)} · ${percent}%`,
-              ),
-            });
+            const goal = formatCount(document.sheet.goalWords);
+            meta.createSpan({ text: this.plugin.t(`目标 ${goal} · ${percent}%`, `Goal ${goal} · ${percent}%`) });
           }
         }
       };
@@ -4762,19 +4763,12 @@ export class WriterLibraryView extends ItemView {
     const rank = this.manualRanks(this.selectedGroupPath ?? project.rootPath, sortPreference);
     const candidates: LibraryDocumentRecord[] = [];
     const filtered = this.filteredDocuments(sourceDocuments, candidates);
+    const collator = this.sheetCollator;
     const visible = this.phoneSearching ? this.phoneSearchOrder(filtered)
-      : this.prioritizePins(filtered.sort(
-      (left, right) => this.compareNotesDocuments(
-        left,
-        right,
-        sortPreference,
-        rank,
-      ),
-    ), false);
-    const activeIndex = this.activeSheetPath
-      ? visible.findIndex((document) => document.file.path === this.activeSheetPath)
-      : -1;
-    const shouldRevealActive = activeIndex >= 0 && this.revealActiveSheet;
+      : this.prioritizePins(filtered.sort((left, right) =>
+        this.compareNotesDocuments(left, right, sortPreference, collator, rank)), false);
+    const shouldRevealActive = this.revealActiveSheet && !!this.activeSheetPath
+      && visible.some(document => document.file.path === this.activeSheetPath);
     this.revealActiveSheet = false;
     const selectedFolder = this.selectedGroupPath
       ? this.plugin.app.vault.getAbstractFileByPath(this.selectedGroupPath)
@@ -4862,9 +4856,13 @@ export class WriterLibraryView extends ItemView {
       return;
     }
 
-    const visibleSheets = visible
-      .filter((document) => document.documentType === 'markdown')
-      .map((document) => document.sheet);
+    const visibleSheets: SheetRecord[] = [];
+    const sheetIndices = new Map<string, number>();
+    for (const document of visible) {
+      if (document.documentType !== 'markdown') continue;
+      sheetIndices.set(document.sheet.file.path, visibleSheets.length);
+      visibleSheets.push(document.sheet);
+    }
     /* A drag writes `writer-order`, which only the manual mode reads back. Under
        a date or title sort the row would spring straight back to where the
        sort puts it, so the handle goes away instead of lying. */
@@ -4876,7 +4874,6 @@ export class WriterLibraryView extends ItemView {
       && sortPreference.mode === 'manual'
       && visible.length === sourceDocuments.length;
     const fixedRows = this.usesFixedDesktopRows(list);
-    const sheetIndices = new Map(visibleSheets.map((sheet, index) => [sheet.file.path, index]));
     const phoneList = this.isPhoneLayout() && !this.phoneSearching && results === list;
     this.paintDocumentRows(list, visible, fixedRows || phoneList, document => {
       const sheet = document.documentType === 'markdown' ? document.sheet : null;
@@ -4898,7 +4895,8 @@ export class WriterLibraryView extends ItemView {
       this.renderSheetKeywords(open, document);
       if (sheet && !fixedRows) {
         const meta = open.createDiv({ cls: 'ms-sheet-meta' });
-        meta.createSpan({ text: this.plugin.t(`${formatCount(sheet.words)} 字`, `${formatCount(sheet.words)} words`) });
+        const words = formatCount(sheet.words);
+        meta.createSpan({ text: this.plugin.t(`${words} 字`, `${words} words`) });
         if (sheet.goalWords > 0) {
           const percent = Math.min(100, Math.round((sheet.words / sheet.goalWords) * 100));
           meta.createSpan({ text: String(percent) + '%' });
@@ -5879,10 +5877,13 @@ export class WriterLibraryView extends ItemView {
 
   private sortNotesDocuments(documents: LibraryDocumentRecord[]): LibraryDocumentRecord[] {
     if (this.notesRecentOnly === 'opened') return documents;
+    // Resolve the current language once for this synchronous sort. A later
+    // refresh still picks up a language change, including in automatic mode.
+    const collator = this.sheetCollator;
     if (this.notesRecentOnly) {
       return [...documents].sort((left, right) => (
         (this.weekOldestFirst ? -1 : 1) * (right.file.stat.mtime - left.file.stat.mtime)
-        || this.sheetCollator.compare(left.title,right.title)
+        || collator.compare(left.title,right.title)
       ));
     }
     const selectedPath = this.selectedGroupPath ?? this.plugin.settings.notesFolder;
@@ -5904,7 +5905,7 @@ export class WriterLibraryView extends ItemView {
          both: All sorts by what the sort menu names. */
       const preference = this.listSortPreference(selectedPath);
       return [...documents].sort(
-        (left, right) => this.compareNotesDocuments(left, right, preference),
+        (left, right) => this.compareNotesDocuments(left, right, preference, collator),
       );
     }
     const chosen = this.isPhoneLayout() || this.smart || selectedPath === this.plugin.notesRepository.trashPath
@@ -5920,14 +5921,14 @@ export class WriterLibraryView extends ItemView {
       else sections.set(row.groupPath, [row]);
     }
     const saved = new Map<string, Map<string, number>>();
-    const paths = [...sections.keys()].sort((a, b) => this.compareNoteGroupPaths(a, b, selectedPath, saved));
+    const paths = [...sections.keys()].sort((a, b) => this.compareNoteGroupPaths(a, b, selectedPath, saved, collator));
     const ordered: LibraryDocumentRecord[] = [];
     for (const path of paths) {
       const rows = sections.get(path)!;
       if (rows.length > 1) {
         const preference = sectionOrder ?? this.notesSortPreference(path);
         const rank = this.manualRanks(path, preference);
-        rows.sort((a, b) => this.compareNotesDocuments(a, b, preference, rank));
+        rows.sort((a, b) => this.compareNotesDocuments(a, b, preference, collator, rank));
       }
       for (const row of rows) ordered.push(row);
     }
@@ -5944,11 +5945,12 @@ export class WriterLibraryView extends ItemView {
     left: LibraryDocumentRecord,
     right: LibraryDocumentRecord,
     preference: NotesSortPreference,
+    collator: Intl.Collator,
     rank?: ReadonlyMap<string, number>,
   ): number {
     let comparison = 0;
     if (preference.mode === 'title') {
-      comparison = this.sheetCollator.compare(left.title, right.title);
+      comparison = collator.compare(left.title, right.title);
     } else if (preference.mode === 'modified') {
       comparison = right.file.stat.mtime - left.file.stat.mtime;
     } else if (preference.mode === 'created') {
@@ -5969,7 +5971,7 @@ export class WriterLibraryView extends ItemView {
       }
     }
     comparison ||= right.file.stat.mtime - left.file.stat.mtime;
-    comparison ||= this.sheetCollator.compare(left.title, right.title);
+    if (!comparison && preference.mode !== 'title') comparison = collator.compare(left.title, right.title);
     return preference.mode !== 'manual' && preference.reverse ? -comparison : comparison;
   }
 
@@ -5979,13 +5981,13 @@ export class WriterLibraryView extends ItemView {
    * order wins at every level, with a stable localized name fallback.
    */
   private compareNoteGroupPaths(left: string, right: string, root: string,
-    ranks: Map<string, Map<string, number>>): number {
+    ranks: Map<string, Map<string, number>>, collator: Intl.Collator): number {
     if (left === right) return 0;
     if (left === root) return -1;
     if (right === root) return 1;
     const orders = this.plugin.settings.navigationOrders;
     if (!left.startsWith(root + '/') || !right.startsWith(root + '/')) {
-      return this.sheetCollator.compare(left, right);
+      return collator.compare(left, right);
     }
     let start = root.length + 1;
     for (;;) {
@@ -6005,7 +6007,7 @@ export class WriterLibraryView extends ItemView {
           const diff = (rank.get(leftPath) ?? saved.length) - (rank.get(rightPath) ?? saved.length);
           if (diff) return diff;
         }
-        return this.sheetCollator.compare(leftPath.slice(start), rightPath.slice(start))
+        return collator.compare(leftPath.slice(start), rightPath.slice(start))
           || (leftPath < rightPath ? -1 : 1);
       }
       if (a < 0 || b < 0) return left.length - right.length;

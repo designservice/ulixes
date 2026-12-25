@@ -98,15 +98,17 @@ export function mountSheetWindow(
     return pitch;
   }
   function sync(): void {
-    if (!list.isConnected || !list.clientHeight) return;
+    if (!list.isConnected) return;
+    const height = list.clientHeight;
+    if (!height) return;
     const step = measure();
     if (step <= 0) return;
     if (mobile && pendingReveal !== undefined) {
-      list.scrollTop = Math.max(0, mobile.top(pendingReveal) + step / 2 - list.clientHeight / 2);
+      list.scrollTop = Math.max(0, mobile.top(pendingReveal) + step / 2 - height / 2);
       pendingReveal = undefined;
     }
     const top = mobile ? mobile.indexAt(list.scrollTop) * step : list.scrollTop;
-    const [lo, hi] = sheetRange(count, top, list.clientHeight, step);
+    const [lo, hi] = sheetRange(count, top, height, step);
     draw(lo, hi, step);
   }
   function reveal(i: number): void {

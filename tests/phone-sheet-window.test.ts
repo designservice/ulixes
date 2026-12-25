@@ -50,3 +50,24 @@ it('restores an offscreen phone selection on drawer expansion, with no trailing 
   revealWindowRow(list, 0);
   expect(host.children[1]?.dataset.index).toBe('0');
 });
+
+it('reuses the current phone interval until a resize affects its boundaries', () => {
+  const sizes = new PhoneSheetMetrics(1024);
+  const top = vi.spyOn(sizes, 'top');
+  const y = 500 * 108;
+  expect(sizes.indexAt(y)).toBe(500);
+  top.mockClear();
+  expect(sizes.indexAt(y + 107.75)).toBe(500);
+  expect(top).not.toHaveBeenCalled();
+  sizes.record(900, 120);
+  top.mockClear();
+  expect(sizes.indexAt(y)).toBe(500);
+  expect(top).not.toHaveBeenCalled();
+  sizes.record(500, 66.5);
+  expect(sizes.indexAt(y + 66.5)).toBe(501);
+  sizes.record(2, 180);
+  expect(sizes.indexAt(y + 66.5)).toBe(499);
+  expect(sizes.indexAt(y + 72)).toBe(500);
+  expect(sizes.indexAt(-10)).toBe(0);
+  expect(sizes.indexAt(1e7)).toBe(1023);
+});

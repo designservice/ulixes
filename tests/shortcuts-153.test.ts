@@ -342,3 +342,16 @@ it('orders each phone section by the parent list choice without writing into chi
   view.isPhoneLayout = () => false;
   expect(view.sortNotesDocuments([b,a])).toEqual([a,b]);
 });
+
+it('keeps pin order across unpinned, mixed and fully pinned sections', () => {
+  const { togglePin, view, add } = session();
+  const rows = Array.from({length:16}, (_,i) => ({
+    file:add('Notes/'+i+'.md'), groupPath:'G'+Math.floor(i/4), documentType:'markdown',
+  }));
+  expect(view.prioritizePins(rows,true)).toBe(rows);
+  for (const i of [5,7,12,13,14,15]) togglePin(rows[i]!.file);
+  const order = (grouped:boolean) => view.prioritizePins([...rows],grouped).map((r:typeof rows[number])=>rows.indexOf(r));
+  expect(order(true)).toEqual([0,1,2,3,5,7,4,6,8,9,10,11,12,13,14,15]);
+  expect(order(false)).toEqual([5,7,12,13,14,15,0,1,2,3,4,6,8,9,10,11]);
+  expect([...view.pinnedGroups]).toEqual(['G1','G3']);
+});
