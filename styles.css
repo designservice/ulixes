@@ -14535,70 +14535,116 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-title-line {
   font-weight: 600 !important;
 }
 
-/* ── Phone: the bottom bar ─────────────────────────────────────────────── */
-/* One disc, a Search pill, one disc — the bar under every Ulysses phone
-   screen. It floats over the list (the list pays for it with the bottom
-   padding above) rather than banding it off, which is how the reference's own
-   rows scroll under it. */
-body.is-phone .manuscript-studio-library .ms-phone-bottom-bar {
-  position: fixed !important;
+/* Phone dock | Library and editor
+   The floating shell lets touches pass through between its controls.
+   The native iOS drawer adapts the same shell below the vault switcher. */
+body.is-phone {
+  --ms-dock-target: 48px;
+  --ms-dock-input: 44px;
+  --ms-phone-dock-inset: max(clamp(12px, 3.3dvh, 28px), calc(var(--safe-area-inset-bottom, 0px) - 6px));
+}
+body.is-phone.ms-phone-keyboard-open { --ms-phone-dock-inset: 12px; }
+
+body.is-phone .manuscript-studio-library .ms-phone-bottom-bar,
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar {
+  position: fixed;
   bottom: 0 !important;
-  z-index: 8 !important;
+  left: 0;
+  z-index: 8;
   display: flex !important;
-  align-items: center !important;
-  gap: 12px !important;
-  padding: 8px 16px calc(var(--safe-area-inset-bottom, 0px) + 8px) !important;
+  align-items: center;
+  padding: 8px 16px var(--ms-phone-dock-inset) !important;
   pointer-events: none !important;
 }
-body.is-phone .manuscript-studio-library .ms-phone-bottom-bar > * {
+body.is-phone .manuscript-studio-library .ms-phone-bottom-bar > *,
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar > * {
   pointer-events: auto !important;
 }
+body.is-phone .manuscript-studio-library .ms-phone-bottom-bar {
+  /* A blurred ancestor can be a fraction narrower than the viewport. */
+  width: 100vw;
+  right: auto;
+  gap: 12px;
+}
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar {
+  right: 0;
+  justify-content: flex-end;
+}
+body.is-phone .manuscript-studio-library .ms-phone-bottom-bar.is-searching {
+  bottom: var(--ms-search-lift, 0px) !important;
+}
+
+/* Shared surface. The library can hide an unused trailing slot. */
 body.is-phone .manuscript-studio-library .ms-phone-bar-slot,
-body.is-phone .manuscript-studio-library .ms-phone-bar-search {
+body.is-phone .manuscript-studio-library .ms-phone-bar-search,
+body.is-phone .manuscript-studio-library .ms-phone-bar-search.is-field {
   display: flex !important;
   background: var(--raised-background) !important;
 }
-body.is-phone .manuscript-studio-library .ms-phone-bar-slot {
+body.is-phone .manuscript-studio-library .ms-phone-bar-slot,
+body.is-phone .ms-writing-leaf .ms-phone-bar-slot {
   align-items: center !important;
   justify-content: center !important;
-  flex: 0 0 44px !important;
-  width: 44px !important;
-  height: 44px !important;
+  flex: 0 0 var(--ms-dock-target) !important;
   border-radius: 50% !important;
   -webkit-backdrop-filter: var(--raised-blur) !important;
   backdrop-filter: var(--raised-blur) !important;
 }
-/* An empty slot is a hole in the bar, not a disc. */
+body.is-phone .manuscript-studio-library .ms-phone-bottom-bar :is(.ms-phone-bar-slot,.ms-phone-bar-slot > button),
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar :is(.ms-phone-bar-slot,.ms-phone-bar-slot > .clickable-icon) {
+  flex-basis: var(--ms-dock-target) !important;
+  width: var(--ms-dock-target) !important;
+  height: var(--ms-dock-target) !important;
+}
 body.is-phone .manuscript-studio-library .ms-phone-bar-slot:empty {
   background: transparent !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
 body.is-phone .manuscript-studio-library .ms-phone-bar-slot > button {
-  width: 44px !important;
-  height: 44px !important;
   margin: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
   color: var(--ms-phone-ink, var(--text-normal)) !important;
 }
-body.is-phone .manuscript-studio-library .ms-phone-bar-search {
-  flex: 1 1 auto !important;
+
+/* Search keeps the same height when activated. The shorter input avoids
+   scrolling the sheet on focus. */
+body.is-phone .manuscript-studio-library .ms-phone-bar-search,
+body.is-phone .manuscript-studio-library .ms-phone-bar-search.is-field {
   align-items: center !important;
+  justify-content: flex-start !important;
   gap: 8px !important;
-  height: 44px !important;
-  appearance: none !important;
-  -webkit-appearance: none !important;
-  min-width: 0 !important;
-  border: 0 !important;
-  border-radius: 22px !important;
   -webkit-backdrop-filter: var(--raised-blur) !important;
   backdrop-filter: var(--raised-blur) !important;
-  box-shadow: none !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-bottom-bar .ms-phone-bar-search {
+  height: var(--ms-dock-target) !important;
+  border-radius: calc(var(--ms-dock-target) / 2) !important;
+  corner-shape: round !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-bar-search {
+  padding: 4px 16px !important;
   cursor: pointer !important;
+  transition: background-color 120ms ease !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-bar-search.is-field {
+  padding: 0 16px !important;
+  box-sizing: border-box !important;
+  overflow: clip !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-bar-search,
+body.is-phone .manuscript-studio-library .ms-phone-bar-search.is-field,
+body.is-phone .manuscript-studio-library .ms-phone-bar-search-input {
+  flex: 1 1 auto !important;
+  border: 0 !important;
+  box-shadow: none !important;
 }
 body.is-phone .manuscript-studio-library .ms-phone-bar-search,
 body.is-phone .manuscript-studio-library .ms-phone-bar-search-input {
+  min-width: 0 !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
   font-family: inherit !important;
   font-size: 16px !important;
   font-weight: 400 !important;
@@ -14615,7 +14661,88 @@ body.is-phone .manuscript-studio-library .ms-phone-bar-search-icon {
   flex: 0 0 20px !important;
   height: 20px !important;
   line-height: 0 !important;
+  color: var(--ms-phone-ink, #fff) !important;
 }
+body.is-phone .manuscript-studio-library .ms-phone-bar-search-input {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  height: var(--ms-dock-input) !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--ms-phone-ink, var(--text-normal)) !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-bar-search-input::placeholder {
+  opacity: 1 !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-bar-search-input:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-bar-search-input::-webkit-search-cancel-button {
+  display: none;
+}
+body.is-phone .manuscript-studio-library .ms-phone-bar-search button.ms-search-clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 40px;
+  margin-right: -10px;
+  padding: 0;
+  flex: none;
+  box-shadow: none;
+  background: transparent;
+  color: var(--ms-phone-ink);
+}
+
+body.is-phone .manuscript-studio-library .ms-phone-bar-search button.ms-search-clear[hidden] {
+  display: none !important;
+}
+
+/* Glyphs keep their size on both sides, independent of the tap target. */
+body.is-phone .manuscript-studio-library .ms-phone-bar-slot > button svg,
+body.is-phone .manuscript-studio-library .ms-phone-bar-search-icon svg,
+body.is-phone .manuscript-studio-library .ms-phone-bar-slot.is-lead > button svg,
+body.is-phone .manuscript-studio-library .ms-phone-bar-slot.is-trail > button svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+/* Editor actions share the dock sizing and the host's press feedback. */
+body.is-phone .ms-writing-leaf .ms-phone-bar-capsule {
+  align-items: center !important;
+  border-radius: 22px !important;
+}
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon {
+  width: 38px !important;
+  height: 38px !important;
+  margin: 0 !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  transition: background-color 120ms ease, color 120ms ease, transform 80ms ease !important;
+}
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon svg {
+  width: 21px !important;
+  height: 21px !important;
+}
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon:active {
+  background: color-mix(in srgb, var(--text-normal) 22%, transparent) !important;
+  transform: scale(0.94) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon {
+    transition: none !important;
+  }
+  body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon:active {
+    transform: none !important;
+  }
+}
+/* End phone dock */
+
 /* One level in, the sheets screen's nav bar keeps only the filter: sort and
    create moved to the bar, which is where the reference has them. */
 body.is-phone .manuscript-studio-library .ms-phone-screen
@@ -15112,58 +15239,6 @@ body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon {
   background: transparent !important;
 }
 
-/* ── Phone editor: the controls move to the bottom ─────────────────────── */
-/* The phone editor — a back disc top-left, a "…"
-   top-right, and at the BOTTOM one disc on the left with a capsule opposite
-   it. Ours had Find and the Inspector in the header and Obsidian's own
-   six-button navbar along the bottom, which is the least Ulysses-looking thing
-   on any of our phone screens. */
-body.is-phone .ms-writing-leaf .ms-phone-editor-bar {
-  position: fixed !important;
-  left: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  z-index: 8 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: flex-end !important;
-  padding: 8px 16px calc(var(--safe-area-inset-bottom, 0px) + 8px) !important;
-  pointer-events: none !important;
-}
-body.is-phone .ms-writing-leaf .ms-phone-editor-bar > * {
-  pointer-events: auto !important;
-}
-body.is-phone .ms-writing-leaf .ms-phone-bar-slot {
-  align-items: center !important;
-  justify-content: center !important;
-  flex: 0 0 44px !important;
-  width: 44px !important;
-  height: 44px !important;
-  border-radius: 50% !important;
-  -webkit-backdrop-filter: var(--raised-blur) !important;
-  backdrop-filter: var(--raised-blur) !important;
-}
-body.is-phone .ms-writing-leaf .ms-phone-bar-capsule {
-  align-items: center !important;
-  gap: 2px !important;
-  height: 44px !important;
-  padding: 0 1px !important;
-  border-radius: 22px !important;
-  -webkit-backdrop-filter: var(--raised-blur) !important;
-  backdrop-filter: var(--raised-blur) !important;
-}
-body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon {
-  width: 38px !important;
-  height: 38px !important;
-  margin: 0 !important;
-}
-body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon svg {
-  width: 21px !important;
-  height: 21px !important;
-}
-body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon:active {
-  background: color-mix(in srgb, var(--text-normal) 22%, transparent) !important;
-}
 /* The header keeps Back and nothing else — the capsule it used to carry is now
    the bar, and an empty pill floating in the corner is worse than no pill. */
 /* Obsidian's own navbar is the last piece of host chrome on a phone screen:
@@ -15179,18 +15254,6 @@ body.is-phone .ms-writing-leaf .markdown-source-view.mod-cm6 .cm-sizer,
 body.is-phone .ms-writing-leaf .markdown-preview-view .markdown-preview-sizer {
   padding-bottom: calc(var(--safe-area-inset-bottom, 0px) + 76px) !important;
 }
-/* The Inspector button arrives in the bar carrying its desktop control skin —
-   a 44px min-width, a 1px ring and a 14px radius — which drew a second box
-   inside the capsule. Measured, not guessed: width resolved to 38px while the
-   BOX stayed 44, because `min-width: 44px` outranks a used width the same way
-   the right drawer's did. */
-body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon {
-  min-width: 0 !important;
-  min-height: 0 !important;
-  border: 0 !important;
-  border-radius: 50% !important;
-}
-
 /* ── Phone: one entry per action, not two ──────────────────────────────── */
 /* Entering some screens let previously hidden buttons leak back. Swept every phone state
    with a script that lists the VISIBLE controls rather than trusting a
@@ -15412,48 +15475,6 @@ body.is-phone .manuscript-studio-library
   outline: none !important;
 }
 
-/* The bar is `position: fixed`, but a `backdrop-filter` on the pane above it
-   makes THAT pane its containing block, and the pane resolves a pixel narrower
-   than the viewport — so the whole bar sat 1px left of true centre. Pin it to
-   the viewport's width instead of inheriting the pane's rounding. */
-body.is-phone .manuscript-studio-library .ms-phone-bottom-bar {
-  width: 100vw !important;
-  left: 0 !important;
-  right: auto !important;
-}
-/* 22px of glyph in a 44px disc is tight — iOS sits nearer 20 — and the two
-   glyphs here (a folder whose tab and "+" both sit high, a pen whose nib
-   leaves the top-right corner) read bottom-heavy at the larger size. Their
-   BOXES measure centred to a third of a pixel; what reads as "low and left" is
-   the drawing, and giving it room is the honest lever. */
-body.is-phone .manuscript-studio-library .ms-phone-bar-slot > button svg,
-body.is-phone .manuscript-studio-library .ms-phone-bar-search-icon svg {
-  width: 20px !important;
-  height: 20px !important;
-}
-/* Optical, not geometric. The two discs' glyph BOXES are centred to a third of
-   a pixel, but their INK is not the same size: measured in viewBox units the
-   folder fills 0–100 across and 17.9–86.6 down, while the pen fills 8.4–91.3
-   and 7.9–92.3. The folder therefore reads bigger, wider and bottom-heavy —
-   its body sits in the lower half with only a thin tab above — which is the
-   the glyph reading low and left. Match the INK, not the box: 20 × 82.9/100 ≈ 17px, and
-   lift it by the half-unit its mass sits low. */
-/* Clearly too small. Matching the INK made the folder 17px against the pen's 20,
-   and the eye compares the GLYPHS, not their ink boxes — a 3px difference in
-   drawn size is the louder signal by far. Both back to 20; if the folder still
-   reads heavy, the answer is a different folder glyph, not a smaller one. */
-body.is-phone .manuscript-studio-library .ms-phone-bar-slot.is-lead > button svg {
-  width: 20px !important;
-  height: 20px !important;
-}
-/* The pill's icon and label are centred as a BOX, and a light magnifier beside
-   a solid word puts the visual mass right of that box's middle. Two points of
-   optical correction, which is what centring a mixed glyph-and-text group
-   always costs. */
-body.is-phone .manuscript-studio-library .ms-phone-bar-search {
-  padding-right: 16px !important;
-}
-
 /* ── Phone: no control keeps a mark after the finger leaves ────────────── */
 /* The question was whether the chevron's stuck plate had siblings. The runtime probe
    could not answer it — `.focus()` under emulateMobile never reaches
@@ -15549,25 +15570,6 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   font-weight: 600 !important;
 }
 
-/* ── Phone: the search pill reads from the left ────────────────────────── */
-/* The reference's search bar is left-aligned with a white icon, and the icon
-   inside the disc on its right is slightly smaller. Centring the pair was my
-   own idea, and it
-   cost two points of optical correction to look right — the reference simply
-   sets them against the pill's leading edge, where a placeholder belongs. The
-   magnifier is the pill's one bright mark; the word behind it stays quiet. */
-body.is-phone .manuscript-studio-library .ms-phone-bar-search {
-  justify-content: flex-start !important;
-  padding: 4px 16px 4px 16px !important;
-}
-body.is-phone .manuscript-studio-library .ms-phone-bar-search-icon {
-  color: var(--ms-phone-ink, #fff) !important;
-}
-body.is-phone .manuscript-studio-library .ms-phone-bar-slot.is-trail > button svg {
-  width: 20px !important;
-  height: 20px !important;
-}
-
 /* ── Phone: the grey plate on the section heading, found ───────────────── */
 /* Reported four times, on the section heading row, and it survived each
    attempt because every one forced the state on the wrong element.
@@ -15654,34 +15656,6 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
    that reaches an inline style. */
 body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) {
   transform: none !important;
-}
-
-/* ── Phone: the two controls that press hard ───────────────────────────── */
-/* The search pill's flanking discs are `clickable-icon` and inherit a
-   120ms background fade; the pill is a plain <button>, and Obsidian's base
-   button declares no transition, so the same tap looked different depending on
-   which of the three you hit. */
-body.is-phone .manuscript-studio-library .ms-phone-bar-search {
-  transition: background-color 120ms ease !important;
-}
-/* The editor bar's two discs lost theirs to a REPARENT, not to an oversight:
-   moving Find and the Inspector out of `.view-actions` moved them out of the
-   rule that gave every action there its press. */
-body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon {
-  transition: background-color 120ms ease, color 120ms ease, transform 80ms ease !important;
-}
-body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon:active {
-  transform: scale(0.94) !important;
-}
-/* The global reduced-motion block names four selectors and these are not among
-   them, so each stands itself down. */
-@media (prefers-reduced-motion: reduce) {
-    body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon {
-    transition: none !important;
-  }
-  body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon:active {
-    transform: none !important;
-  }
 }
 
 /* ── Phone: the All list, measured against the reference ────────────── */
@@ -15804,50 +15778,6 @@ body.is-phone .manuscript-studio-library .ms-phone-search-caption {
   font-size: 17px !important;
   font-weight: 400 !important;
 }
-/* The field wears the pill's own face: same glass, same height, same radius —
-   it IS the pill, with a caret in it. */
-body.is-phone .manuscript-studio-library .ms-phone-bar-search.is-field {
-  display: flex !important;
-  flex: 1 1 auto !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 8px !important;
-  height: 44px !important;
-  /* A full-height input plus vertical padding left 4px of focus scroll. */
-  padding: 0 16px !important;
-  box-sizing: border-box !important;
-  overflow: clip !important;
-  border: 0 !important;
-  border-radius: 22px !important;
-  background: var(--raised-background) !important;
-  -webkit-backdrop-filter: var(--raised-blur) !important;
-  backdrop-filter: var(--raised-blur) !important;
-  box-shadow: none !important;
-}
-body.is-phone .manuscript-studio-library .ms-phone-bar-search-input {
-  flex: 1 1 auto !important;
-  width: 100% !important;
-  box-sizing: border-box !important;
-  margin: 0 !important;
-  min-width: 0 !important;
-  height: 44px !important;
-  appearance: none !important;
-  -webkit-appearance: none !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  color: var(--ms-phone-ink, var(--text-normal)) !important;
-}
-body.is-phone .manuscript-studio-library .ms-phone-bar-search-input::placeholder {
-  opacity: 1 !important;
-}
-body.is-phone .manuscript-studio-library .ms-phone-bar-search-input:focus {
-  outline: none !important;
-  box-shadow: none !important;
-}
-
 /* ── Phone: an empty list says so in the middle ─────────────────── */
 /* Last 7 Days and an empty group. The reference centres two
    words in the space the sheets would have filled. Ours was a 12px sentence
@@ -18368,41 +18298,17 @@ body.is-phone .ms-writing-leaf .ms-phone-editor-bar .ms-phone-bar-capsule {
   backdrop-filter: none !important;
   gap: 12px !important;
   padding: 0 !important;
-  height: 48px !important;
+  height: var(--ms-dock-target) !important;
 }
 body.is-phone .ms-writing-leaf .ms-phone-editor-bar .ms-phone-bar-capsule > button:is(.ms-phone-outline-toggle,.ms-dashboard-toggle) {
-  flex: 0 0 48px !important;
+  flex: 0 0 var(--ms-dock-target) !important;
   border-radius: 50% !important;
   corner-shape: round !important;
-  width: 48px !important;
-  height: 48px !important;
+  width: var(--ms-dock-target) !important;
+  height: var(--ms-dock-target) !important;
   color: var(--text-normal) !important;
 }
 
-/* Floating controls sit above the home indicator, then tuck close to the
-   keyboard. Reserve the same clearance for the final scrollable row. */
-body.is-phone {
-  --ms-phone-dock-inset: max(clamp(12px, 3.3dvh, 28px), calc(var(--safe-area-inset-bottom, 0px) - 6px));
-}
-body.is-phone.ms-phone-keyboard-open { --ms-phone-dock-inset: 12px; }
-body.is-phone .manuscript-studio-library .ms-phone-bottom-bar.is-searching {
-  bottom: var(--ms-search-lift, 0px) !important;
-}
-body.is-phone .manuscript-studio-library .ms-phone-bottom-bar,
-body.is-phone .ms-writing-leaf .ms-phone-editor-bar {
-  padding-bottom: var(--ms-phone-dock-inset) !important;
-}
-body.is-phone .manuscript-studio-library .ms-phone-bottom-bar :is(.ms-phone-bar-slot,.ms-phone-bar-slot > button),
-body.is-phone .ms-writing-leaf .ms-phone-editor-bar :is(.ms-phone-bar-slot,.ms-phone-bar-slot > .clickable-icon) {
-  flex-basis: 48px !important;
-  width: 48px !important;
-  height: 48px !important;
-}
-body.is-phone .manuscript-studio-library .ms-phone-bottom-bar .ms-phone-bar-search {
-  height: 48px !important;
-  border-radius: 24px !important;
-  corner-shape: round !important;
-}
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list,
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list) .ms-groups.ms-notes-groups {
   padding-bottom: calc(var(--ms-phone-dock-inset) + 64px + var(--ms-search-lift, 0px)) !important;
@@ -19448,28 +19354,6 @@ body.is-phone .ms-phone-inspector :is(.ms-media-row,.ms-media-tile):active { opa
 
 @media (prefers-reduced-transparency: reduce) {
   body.is-phone .modal-container .modal:is(.ms-confirm-dialog,.ms-phone-inspector.ms-quick-outline) { background: var(--ms-panel) !important; }
-}
-
-
-body.is-phone .manuscript-studio-library .ms-phone-bar-search-input::-webkit-search-cancel-button {
-  display: none;
-}
-body.is-phone .manuscript-studio-library .ms-phone-bar-search button.ms-search-clear {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 40px;
-  margin-right: -10px;
-  padding: 0;
-  flex: none;
-  box-shadow: none;
-  background: transparent;
-  color: var(--ms-phone-ink);
-}
-
-body.is-phone .manuscript-studio-library .ms-phone-bar-search button.ms-search-clear[hidden] {
-  display: none !important;
 }
 
 /* Results scroll together. Typing replaces only the cards, keeping the field mounted. */
