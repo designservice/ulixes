@@ -13813,19 +13813,16 @@ body .modal.ms-icon-picker-modal .ms-eg-well-badge {
 /* Everything below is scoped to .is-phone. tests/desktop-untouched.test.ts
    holds the desktop cascade still while this section grows. */
 
-/* Ulysses shows no per-row menu on a phone: there is no hover to reveal it, so
-   ours sat on every row at once, eating the width the title needs. One "…"
-   lives in the screen's own header instead. */
+/* Phone sheet rows | shared library defaults */
 body.is-phone .manuscript-studio-library .ms-sheet-row :is(.ms-more-button, .ms-sheet-row-menu) {
   display: none !important;
 }
-
-/* A sheet row is three stacked lines, not one clipped line: title, then a
-   couple of lines of the body. */
 body.is-phone .manuscript-studio-library .ms-sheet-title-line {
   display: block !important;
   white-space: normal !important;
   overflow: visible !important;
+  font-size: 17px !important;
+  line-height: 1.35 !important;
 }
 body.is-phone .manuscript-studio-library .ms-sheet-body-preview {
   display: -webkit-box !important;
@@ -13833,6 +13830,14 @@ body.is-phone .manuscript-studio-library .ms-sheet-body-preview {
   -webkit-box-orient: vertical !important;
   overflow: hidden !important;
   white-space: normal !important;
+  font-size: 15px !important;
+  line-height: 1.4 !important;
+}
+body.is-phone .manuscript-studio-library .ms-sheet-created-stamp {
+  font-size: 11.5px !important;
+  line-height: 1.3 !important;
+  color: var(--text-faint) !important;
+  margin-bottom: 4px !important;
 }
 body.is-phone .manuscript-studio-library .ms-sheet-row,
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list {
@@ -13842,6 +13847,20 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list {
 body.is-phone .manuscript-studio-library .ms-sheet-row {
   height: auto !important;
   padding: 12px 4px !important;
+  width: 100% !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  touch-action: pan-y !important;
+}
+body.is-phone .manuscript-studio-library .ms-sheet-row.is-active,
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row.is-active {
+  border-radius: 10px !important;
+}
+body.is-phone .manuscript-studio-library .ms-sheet-row.is-active {
+  background: color-mix(in srgb, var(--ms-ulysses-blue-selection, #007aff) 18%, transparent) !important;
+}
+body.is-phone .manuscript-studio-library .ms-sheet-row + .ms-sheet-row {
+  border-top: 1px solid color-mix(in srgb, var(--text-normal) 9%, transparent) !important;
 }
 
 /* The screen's header: back chevron, title, nothing else competing for room. */
@@ -13956,10 +13975,6 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list {
   -webkit-overflow-scrolling: touch !important;
   overscroll-behavior: contain !important;
 }
-/* A finger that is scrolling must not be treated as a press on a row. */
-body.is-phone .manuscript-studio-library .ms-sheet-row {
-  touch-action: pan-y !important;
-}
 
 /* Each library row points into something, so it carries the chevron iOS uses. */
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
@@ -13984,14 +13999,6 @@ body.is-phone .manuscript-studio-library .ms-utility-card > .ms-group-row {
 body.is-phone .manuscript-studio-library .ms-utility-card > .ms-group-row:last-child {
   border-bottom: 0 !important;
 }
-/* The creation stamp sits above the title, small and quiet. */
-body.is-phone .manuscript-studio-library .ms-sheet-created-stamp {
-  font-size: 11.5px !important;
-  line-height: 1.3 !important;
-  color: var(--text-faint) !important;
-  margin-bottom: 4px !important;
-}
-
 /* iOS type, not desktop type. Ulysses' phone library reads at the system's body
    size — 17px rows in 48px cells with 22px glyphs — where ours had inherited
    the desktop's 13px in a 33px row. A phone is held at arm's length by a thumb,
@@ -14012,17 +14019,6 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   font-size: 15px !important;
   font-weight: 600 !important;
 }
-/* The sheet list gets the same treatment: title at body size, preview one step
-   down, so a row is readable without leaning in. */
-body.is-phone .manuscript-studio-library .ms-sheet-title-line {
-  font-size: 17px !important;
-  line-height: 1.35 !important;
-}
-body.is-phone .manuscript-studio-library .ms-sheet-body-preview {
-  font-size: 15px !important;
-  line-height: 1.4 !important;
-}
-
 /* ── Phone editor ──────────────────────────────────────────────────────── */
 
 /* Not every desktop control belongs on a phone. Ulysses' phone editor carries a
@@ -14055,20 +14051,6 @@ body.is-phone.manuscript-light:not(.is-floating-nav,.has-native-chrome,.is-andro
    desktop contracts read a phone rule as their winner. */
 /* Obsidian floats its own toolbar over the bottom of the page; the manuscript
    needs room to end above it instead of disappearing behind it. */
-
-/* One row treatment on a phone: the selected sheet is tinted, not turned into a
-   floating card among flat siblings. */
-body.is-phone .manuscript-studio-library .ms-sheet-row {
-  border-radius: 0 !important;
-  margin: 0 !important;
-}
-body.is-phone .manuscript-studio-library .ms-sheet-row.is-active {
-  border-radius: 10px !important;
-  background: color-mix(in srgb, var(--ms-ulysses-blue-selection, #007aff) 18%, transparent) !important;
-}
-body.is-phone .manuscript-studio-library .ms-sheet-row + .ms-sheet-row {
-  border-top: 1px solid color-mix(in srgb, var(--text-normal) 9%, transparent) !important;
-}
 
 /* The phone library names itself, iOS large-title style. */
 body.is-phone .manuscript-studio-library .ms-phone-screen-title {
@@ -14499,40 +14481,6 @@ body.is-phone .workspace:has(.workspace-drawer.mod-left
   .ms-phone-screen)
   .workspace-drawer.mod-left .workspace-drawer-header {
   display: none !important;
-}
-
-/* iOS row rhythm: text inset from the page's own margin, separator aligned
-   to the inset text column. */
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row {
-  padding: 11px 0 13px 16px !important;
-  position: relative !important;
-}
-body.is-phone .manuscript-studio-library .ms-phone-screen
-  .ms-sheet-row + .ms-sheet-row {
-  border-top: 0 !important;
-}
-body.is-phone .manuscript-studio-library .ms-phone-screen
-  .ms-sheet-row:not(:last-child)::after {
-  position: absolute !important;
-  bottom: 0 !important;
-  height: 1px !important;
-  background: var(--ms-phone-separator, rgba(255, 255, 255, 0.12)) !important;
-}
-/* A row that is selected reads as a tinted card, so it needs to sit inside the
-   page margin rather than bleed to the edge the separators stop at. */
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row.is-active {
-  border-radius: 10px !important;
-}
-body.is-phone .manuscript-studio-library .ms-phone-screen
-  .ms-sheet-row.is-active::after {
-  display: none !important;
-}
-/* The date is a bare stamp above the title, one step down in size and colour. */
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-created-stamp {
-  margin-bottom: 3px !important;
-}
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-title-line {
-  font-weight: 600 !important;
 }
 
 /* Phone dock | Library and editor
@@ -15658,109 +15606,6 @@ body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-conta
   transform: none !important;
 }
 
-/* ── Phone: the All list, measured against the reference ────────────── */
-/* Measured on the reference at 393pt: the row's text column
-   starts 32pt in and the separator starts THERE and stops 32pt from the other
-   edge — the whole list is inset, rather than iOS's text-inset-left,
-   flush-right rule. Ours ran the separator from 16 to the screen's edge, so it
-   cut under the date on one side and ran past the text on the other. */
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row {
-  padding-left: 16px !important;
-  padding-right: 16px !important;
-}
-body.is-phone .manuscript-studio-library .ms-phone-screen
-  .ms-sheet-row:not(:last-child)::after {
-  left: 16px !important;
-  right: 16px !important;
-}
-body.is-phone .manuscript-studio-library .ms-phone-screen
-  .ms-sheet-row :is(.ms-sheet-main, .ms-sheet-body) {
-  padding-left: 0 !important;
-  padding-right: 0 !important;
-}
-/* Four lines, not two: the reference runs a preview to four before it clips,
-   and a two-line clamp turned every entry into a stub. */
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-body-preview {
-  -webkit-line-clamp: 4 !important;
-}
-/* Keywords stay — the reference shows them — but as CHIPS. They were running on as one
-   unbroken "#a#b#c#d" line under the preview, which reads as corrupted text;
-   the reference gives each one a rounded grey plate of its own. */
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-keywords {
-  /* Short tags keep their intrinsic width before a long neighbour takes
-     the remaining space. Proportional flex shrinking left only “#…”. */
-  display: grid !important;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, max-content);
-  padding: 0 !important;
-}
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-keyword {
-  align-items: center !important;
-  margin: 0 !important;
-  border: 0 !important;
-  color: var(--ms-phone-ink, var(--text-normal)) !important;
-  font-weight: 400 !important;
-  white-space: nowrap !important;
-}
-
-/* ── Phone: a sheet's body is body text, not a headline ─────────────── */
-/* A sheet's body text was rendering large and bold in the list. Measured: `.ms-sheet-body-preview`
-   computed to 15px/600 in near-white — the face a TITLE gets. A sheet with no
-   heading is body-led, and the reference draws exactly that case as quiet grey
-   body: the only rows it sets in white semibold are the ones with a real
-   heading. So the two cases stop looking alike.
-
-   Both previews are covered — the body-led one that stands in for a title, and
-   the excerpt that sits under a real title — because they are the same thing to
-   a reader and were drawn differently only by accident. */
-body.is-phone .manuscript-studio-library .ms-phone-screen
-  :is(.ms-sheet-body-preview, .ms-sheet-preview) {
-  font-size: 16px !important;
-  font-weight: 400 !important;
-  line-height: 1.42 !important;
-  color: var(--ms-phone-secondary, rgba(235, 235, 245, 0.6)) !important;
-  -webkit-line-clamp: 4 !important;
-}
-/* The reference rows do not vary in height.
-   Measured off the light-mode All list: the separators fall 240, 240,
-   245, 255, 275px apart at 2.349x, i.e. every row is ~102-117pt whatever it
-   holds. A one-line row there carries a visible gap under its text before the
-   rule — Ulysses pads short rows OUT to a floor rather than letting them
-   collapse, and clamps long ones so they cannot run past it.
-
-   So the row gets a floor, and the two previews get the clamps that keep the
-   ceiling near it: four lines when the body IS the row (no title), three when
-   a title already takes the first line. */
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row {
-  min-height: 106px !important;
-  box-sizing: border-box !important;
-}
-/* Four text lines is the reference's budget: a title plus three of preview, or
-   four of preview when the body IS the row. A chip row spends one of them. */
-body.is-phone .manuscript-studio-library .ms-phone-screen
-  :is(.ms-sheet-preview, .ms-sheet-body-preview) {
-  -webkit-line-clamp: 3 !important;
-  line-height: 1.36 !important;
-}
-body.is-phone .manuscript-studio-library .ms-phone-screen
-  .ms-sheet-row[data-ms-keywords] :is(.ms-sheet-preview, .ms-sheet-body-preview) {
-  -webkit-line-clamp: 2 !important;
-}
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-title {
-  line-height: 1.3 !important;
-}
-/* The title keeps the weight and the white; it is the one line that should. */
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-title {
-  font-size: 16px !important;
-  font-weight: 600 !important;
-  color: var(--ms-phone-ink, var(--text-normal)) !important;
-}
-/* The stamp is a caption over the row, a step below the text rather than two. */
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-created-stamp,
-body.is-phone .manuscript-studio-library .ms-phone-search-caption {
-  color: var(--ms-phone-secondary, rgba(235, 235, 245, 0.6)) !important;
-}
-
 /* ── Phone: searching is a mode, not a row ──────────────────────────── */
 /* The reference drops the nav bar, drops both discs, turns the
    pill into the field and puts an ✕ beside it. What replaces the group's name
@@ -15985,48 +15830,6 @@ body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-conta
   z-index: 9 !important;
 }
 
-/* ── Phone: the sheet-list pass ───────────────────────────────────────── */
-/* 1. Two separators, one thin and one thick — measured: every row carried BOTH a 1px
-   `border-bottom` from the desktop rule AND the inset `::after` hairline this
-   phone pass added. Two lines, one of them full-bleed. The pseudo-element is
-   the one that matches the reference's inset, so the border goes. */
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row {
-  border-bottom: 0 !important;
-  border-top: 0 !important;
-}
-/* Reserve just one line for the keyword strip. */
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-keywords {
-  overflow: hidden !important;
-  gap: 2px !important;
-  max-width: 100% !important;
-  margin: auto 0 0 !important;
-  padding-top: 2px !important;
-}
-/* 5. The reference's sheet list type is much smaller, the library's too —
-      measured off the
-   reference by CJK glyph width, which is reliably one em: the row title runs
-   ~12pt and the stamp ~11pt against our 16 and 14. Obsidian's face sets wider
-   than SF, so matching the number exactly would undershoot the reference's
-   line length; this is the step toward it. */
-body.is-phone .manuscript-studio-library .ms-phone-screen
-  :is(.ms-sheet-title, .ms-sheet-body-preview, .ms-sheet-preview) {
-  font-size: 14px !important;
-}
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-created-stamp {
-  font-size: 12px !important;
-}
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-keyword {
-  height: 16px !important;
-  line-height: 16px !important;
-  padding: 0 5px !important;
-  border-radius: 8px !important;
-  background: color-mix(in srgb, var(--ms-phone-ink) 10%, transparent) !important;
-  font-size: 11px !important;
-  display: block !important;
-  min-width: 0 !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-}
 /* The Library's rows come down with them — the reference's are ~13.5pt. */
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   :is(.ms-group-row, .ms-notes-project-row) > .ms-group-main,
@@ -16035,31 +15838,6 @@ body.is-phone .manuscript-studio-library .ms-library-shell.is-project
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   .ms-group-count {
   font-size: 14px !important;
-}
-
-/* The two shapes that still overran the row's budget, measured: a title that
-   wrapped to two lines (41px where one line is 18), and ~32px of stacked
-   margins between the stamp, the title and the preview. The reference keeps a
-   title to one line with an ellipsis and sets the three parts tight. */
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-title-line,
-body.is-phone .manuscript-studio-library .ms-phone-screen
-  :is(.ms-sheet-preview, .ms-sheet-body-preview) {
-  margin: 2px 0 0 !important;
-}
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-title-line {
-  display: flex !important;
-  align-items: center !important;
-  gap: 4px !important;
-  min-width: 0 !important;
-}
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-title {
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
-  min-width: 0 !important;
-}
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-created-stamp {
-  margin: 0 0 2px !important;
 }
 
 /* ── Phone: the floating controls wear the host's material ─────────────── */
@@ -16162,17 +15940,6 @@ body.is-phone .ms-writing-leaf .view-header .view-actions
   > .ms-sheet-more-toggle svg {
   width: 21px !important;
   height: 21px !important;
-}
-
-/* ── Phone: the row you just read keeps its rule ───────────────────────── */
-/* Opening a sheet and returning to the list left that row without its rule.
-   The row you opened is `is-active`, and a rule from when the selected row was
-   a tinted CARD hid its separator so the fill could meet the next row cleanly.
-   The selected state came off the phone; the rule that served it stayed
-   behind and now just eats one hairline out of the middle of the list. */
-body.is-phone .manuscript-studio-library .ms-phone-screen
-  .ms-sheet-row.is-active:not(:last-child)::after {
-  display: block !important;
 }
 
 /* Pad only our own dialogs. Native sheets and Settings position themselves. */
@@ -16536,41 +16303,6 @@ body.is-phone .modal .ms-create-with-appearance .ms-icon-choice-symbol svg {
 }
 /* End AppearanceBand */
 
-/* ── Phone: the Inspector's counts read as sentences ──────────────── */
-/* The reference writes them "494 characters / 192 words / 48 sec average
-   reading time" — the NUMBER in the sheet's ink, the LABEL grey behind it,
-   left-aligned, three lines that read as one thought. Ours split each into a
-   label pinned left and a value pinned right, which is a settings table, not
-   a count.
-   Order rather than markup: the desktop's row is the one
-   tests/desktop-untouched.test.ts holds still, and there is nothing wrong
-   with it there. */
-/* The row is a GRID whose first track eats the leftover width — asked the
-   browser rather than guessing (`grid-template-columns: 304.09px 59.91px`),
-   which is why reordering alone left the two halves at opposite edges with the
-   sentence torn in half.
-   A phone row is a flex line instead, NOT a re-tracked grid: three committed
-   contracts assert that one `grid-template-columns` wins for this box so that
-   Created and Modified split identically, and writing another one here would
-   have taken that declaration away from the desktop that needs it. */
-body.is-phone .ms-dashboard-panel .ms-dashboard-metric {
-  display: flex !important;
-  justify-content: flex-start !important;
-  align-items: baseline !important;
-  gap: 6px !important;
-}
-body.is-phone .ms-dashboard-panel .ms-dashboard-metric > strong,
-body.is-phone .ms-dashboard-panel .ms-dashboard-metric
-  > .ms-dashboard-metric-value-action {
-  order: -1 !important;
-  margin: 0 !important;
-  text-align: left !important;
-}
-body.is-phone .ms-dashboard-panel .ms-dashboard-metric > span {
-  color: var(--text-muted) !important;
-  font-weight: 400 !important;
-}
-
 /* ── Phone: the find bar lives at the foot, above the keyboard ──── */
 /* The reference floats three pieces over the manuscript at the bottom of the
    screen: a filled accent ✓ at the left, the field, and a capsule holding
@@ -16641,23 +16373,27 @@ body.is-phone .ms-writing-leaf .document-replace {
   display: none !important;
 }
 
-/* ── Phone: the Inspector's lists are grouped cards ─────────────── */
-/* The reference stacks OUTLINE, LINKS and MEDIA as an iOS grouped table: a
-   small grey caption, then a rounded card whose rows are divided by an inset
-   hairline. Ours ran them flat down the sheet, so the three sections read as
-   one undivided column.
-   The fill and the hairline are the host's own — the same pair its menu cards
-   are built from — so there is one card recipe in the app, not two.
+/* Phone Inspector | counts and grouped lists also used in the drawer.
+   A flex row keeps the number next to its caption without changing desktop tracks. */
+body.is-phone .ms-dashboard-panel .ms-dashboard-metric {
+  display: flex !important;
+  justify-content: flex-start;
+  align-items: baseline !important;
+  gap: 6px !important;
+}
+body.is-phone .ms-dashboard-panel .ms-dashboard-metric > strong,
+body.is-phone .ms-dashboard-panel .ms-dashboard-metric
+  > .ms-dashboard-metric-value-action {
+  order: -1;
+  margin: 0 !important;
+  text-align: left !important;
+}
+body.is-phone .ms-dashboard-panel .ms-dashboard-metric > span {
+  color: var(--text-muted) !important;
+  font-weight: 400 !important;
+}
 
-   Media is deliberately NOT in this list: ours is a horizontal strip of
-   thumbnails where the reference is a vertical list of "Image" rows. Carding a
-   sideways strip would only put a rounded box round it, and turning it into
-   the reference's text list would throw the previews away — a product call,
-   not a styling one, so it is recorded here rather than fixed in the sheet. */
-/* The left alignment here read as odd — and it was this rule. The panel already insets
-   its whole contents by 16px, so a caption with another 16px of padding landed
-   at x=32 while every row and card under it started at x=16. The caption sits
-   on the card's own left edge. */
+/* The panel supplies the outer gutter. Reset both desktop row height limits. */
 body.is-phone .ms-dashboard-panel .ms-dashboard-section > h3,
 body.is-phone .ms-dashboard-panel .ms-dashboard-section-heading {
   padding-left: 0 !important;
@@ -16670,43 +16406,31 @@ body.is-phone .ms-dashboard-panel .ms-dashboard-section-heading {
 body.is-phone .ms-dashboard-panel .ms-dashboard-outline,
 body.is-phone .ms-dashboard-panel .ms-dashboard-links,
 body.is-phone .ms-dashboard-panel .ms-dashboard-incoming-links {
-  overflow: hidden !important;
+  overflow: hidden;
   margin: 6px 0 0 !important;
   padding: 0 !important;
   border-radius: var(--touch-radius-xxs, 16px) !important;
   background: var(--interactive-normal) !important;
 }
-/* The card needs its own gutter: the shallowest row carries no depth indent,
-   so with the list flush the top bullet was half outside the rounded corner.
-   And a 20px row inside a 24px-radius card is not a row the reference would
-   recognise — its list rows breathe. */
 body.is-phone .ms-dashboard-panel .ms-dashboard-outline > li,
 body.is-phone .ms-dashboard-panel .ms-dashboard-links > li,
 body.is-phone .ms-dashboard-panel .ms-dashboard-incoming-links > li {
-  position: relative !important;
-  /* A desktop rule pins these rows at `height: 20px !important`, and under
-     border-box that swallowed the padding whole — asked the browser rather
-     than guessing why 11px of it produced a 2px row. A `max-height: 20px`
-     was holding it down behind that — the first override moved `height` and
-     changed nothing, which is what forced a second pass through the browser.
-     Same specificity, later in the file, so the phone gets both. */
+  position: relative;
   height: auto !important;
   max-height: none !important;
   margin: 0 !important;
   padding: 11px 14px !important;
 }
-/* The divider stops short of the left edge, the way the host draws it between
-   menu items — it separates the labels, not the card. */
 body.is-phone .ms-dashboard-panel .ms-dashboard-outline > li:not(:last-child)::after,
 body.is-phone .ms-dashboard-panel .ms-dashboard-links > li:not(:last-child)::after,
 body.is-phone .ms-dashboard-panel .ms-dashboard-incoming-links > li:not(:last-child)::after {
-  content: '' !important;
-  position: absolute !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  left: 14px !important;
-  height: var(--menu-divider-width, 0.5px) !important;
-  background: var(--menu-divider-color, var(--background-modifier-border)) !important;
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 14px;
+  height: var(--menu-divider-width, 0.5px);
+  background: var(--menu-divider-color, var(--background-modifier-border));
 }
 
 /* One baseline on a sheet that commits from its nav row: a 28px field beside a
@@ -16854,18 +16578,6 @@ body.is-phone .ms-find-open .ms-phone-editor-bar {
 body .modal.ms-icon-picker-modal.has-goal .ms-group-name-editor > .ms-picker-label {
   flex: 0 0 108px !important;
   text-align: right !important;
-}
-
-/* ── Phone: a row's two gutters are the same gutter ────────────────────── */
-/* The left and right gaps should be the same size, as they used to be.
-   They were. `.ms-sheet-row` is `width: calc(100% - 8px); margin: 0 4px` — the
-   8px it gives up is the 4px it takes back on each side, and the pair is
-   symmetric. The phone zeroed the margin and left the width alone, so the row
-   sat flush left and lost 8px off its right edge only. Measured at 393pt:
-   heading 16/17, row 16/25, text 32/41 — and 32/41 is exactly the pair
-   photographed. Restoring the width makes the row the heading's width again. */
-body.is-phone .manuscript-studio-library .ms-sheet-row {
-  width: 100% !important;
 }
 
 /* ulixes:early-start */
@@ -17232,53 +16944,10 @@ body:not(.is-mobile) .manuscript-studio-library .ms-groups .ms-group-row {
   transition: none !important;
 }
 
-/* The phone inspector is an Obsidian modal, independent of sidebar width. */
 body.is-phone .ms-writing-leaf .ms-phone-editor-bar .ms-phone-bar-capsule > button {
   pointer-events: auto !important;
   touch-action: manipulation;
 }
-body.is-phone .modal.ms-phone-inspector,
-body.is-phone .modal.ms-move-dialog {
-  position: absolute !important;
-  inset: auto 0 0 !important;
-  width: 100% !important;
-  max-width: none !important;
-  max-height: 100% !important;
-  padding: 0 0 env(safe-area-inset-bottom, 0px) !important;
-  margin: 0 !important;
-}
-body.is-phone .modal.ms-phone-inspector .ms-phone-sheet-handle {
-  margin-inline: 52px;
-}
-body.is-phone .modal.ms-phone-inspector.ms-quick-outline .ms-phone-sheet-handle::before {
-  content: "";
-  display: block;
-  width: 56px;
-  height: 4px;
-  margin: 6px auto;
-  border-radius: 2px;
-  background-color: var(--text-faint);
-}
-body.is-phone .ms-phone-inspector .modal-content.ms-dashboard-view,
-body.is-phone .ms-phone-inspector .ms-dashboard-shell {
-  width: 100% !important;
-  min-height: 0 !important;
-  display: flex !important;
-}
-body.is-phone .ms-phone-inspector .modal-content.ms-dashboard-view {
-  flex: 1 1 auto !important;
-  padding: 0 !important;
-  overflow: hidden !important;
-}
-body.is-phone .ms-phone-inspector .ms-dashboard-shell {
-  flex-direction: column !important;
-}
-body.is-phone .ms-phone-inspector .ms-dashboard-panel {
-  flex: 1 1 auto !important;
-  min-height: 0 !important;
-  overflow-y: auto !important;
-}
-
 /* The native settings control floats above Ulixes's phone library. Keep its
    header transparent and paint just one circle, even with iOS raised masks. */
 body.is-phone .workspace-drawer.mod-left:has(.workspace-drawer-active-tab-container .manuscript-studio-library)
@@ -17388,11 +17057,9 @@ body.is-phone .modal-container .modal.ms-phone-inspector :is(.modal-close-button
 body.is-phone .modal-container .modal.ms-phone-inspector :is(.modal-close-button, .modal-header-button) {
   display: grid !important;
   place-items: center !important;
-  box-sizing: border-box !important;
+  box-sizing: border-box;
   border-radius: 50% !important;
   corner-shape: round !important;
-}
-body.is-phone .modal-container .modal.ms-phone-inspector :is(.modal-close-button, .modal-header-button) {
   top: 16px !important;
   inset-inline-start: auto !important;
   inset-inline-end: max(12px, var(--safe-area-inset-right, 0px)) !important;
@@ -17611,18 +17278,6 @@ body.is-phone .manuscript-studio-library .ms-search-location span { display: fle
 body.is-phone .manuscript-studio-library .ms-search-location svg { width: 13px; height: 13px; }
 
 
-/* 1.5.5 — keep the phone pin in the text line. Titled rows use a
-   single gap, while body-led previews keep their inline spacing. */
-body.is-phone .manuscript-studio-library .ms-phone-screen
-  .ms-sheet-title-line:has(> .ms-sheet-state-icon.is-pinned) {
-  align-items: center !important;
-  gap: 3px !important;
-}
-body.is-phone .manuscript-studio-library .ms-phone-screen
-  .ms-sheet-title-line > .ms-sheet-state-icon {
-  margin-inline-end: 0 !important;
-}
-
 /* The phone button already applies the 22px nesting step. Do not
    add a second desktop gutter to either subgroups or their filters. */
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
@@ -17729,6 +17384,9 @@ body.is-phone .manuscript-studio-library .ms-groups .ms-touch-row.is-sliding::be
   background: color-mix(in srgb, var(--ms-phone-card) 93%, var(--ms-phone-ink)) !important;
   pointer-events: none;
 }
+body.is-phone .manuscript-studio-library .ms-groups .ms-touch-row.is-sliding > .ms-group-disclosure {
+  visibility: hidden;
+}
 body.is-phone .manuscript-studio-library .ms-groups .ms-touch-row.is-sliding::after {
   display: none !important;
 }
@@ -17738,9 +17396,13 @@ body.is-phone .manuscript-studio-library :is(.ms-groups,.ms-sheet-list) .ms-touc
   transform: translate3d(var(--ms-swipe-offset),0,0) !important;
   transition: none !important;
 }
+body.is-phone .manuscript-studio-library .ms-sheet-list .ms-sheet-row.is-sliding > .ms-sheet-main,
 body.is-phone .manuscript-studio-library :is(.ms-groups,.ms-sheet-list) .ms-touch-row.is-sliding
   > .ms-group-main {
   flex: 0 0 100% !important;
+}
+body.is-phone .manuscript-studio-library :is(.ms-groups,.ms-sheet-list) .ms-touch-row.is-sliding
+  > .ms-group-main {
   max-width: 100% !important;
   margin-inline: 0 !important;
 }
@@ -17767,34 +17429,43 @@ body.is-phone .manuscript-studio-library .ms-sheet-list .ms-swipe-tray > button.
   padding: 0 !important;
   margin: 0 !important;
 }
+
+/* The swipe action widths and tray gaps match phone-library-actions.ts.
+   Folders use horizontal pills. Sheets put the label below the symbol. */
+body.is-phone .manuscript-studio-library .ms-groups .ms-swipe-tray > button.ms-swipe-action,
+body.is-phone .manuscript-studio-library .ms-sheet-list .ms-swipe-tray > button.ms-swipe-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
 body.is-phone .manuscript-studio-library .ms-groups .ms-swipe-tray > button.ms-swipe-action {
   --ms-action-fill: #707075;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
   appearance: none !important;
   -webkit-appearance: none !important;
-  position: relative !important;
-  box-sizing: border-box !important;
+  position: relative;
+  box-sizing: border-box;
   flex: 0 0 78px !important;
   width: 78px !important;
   min-width: 0 !important;
   height: 44px !important;
-  gap: 5px !important;
+  gap: 5px;
   border: 0 !important;
   border-radius: 999px !important;
   overflow: hidden !important;
-  box-shadow: none !important;
-  background: transparent !important;
   color: #fff !important;
   font-family: var(--font-interface, system-ui) !important;
-  font-size: 12px !important;
   line-height: 1.15 !important;
   font-weight: 500 !important;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
 }
 body.is-phone.theme-dark .manuscript-studio-library .ms-groups .ms-swipe-tray > button.ms-swipe-action { --ms-action-fill: #48484a; }
+body.is-phone .manuscript-studio-library .ms-groups .ms-swipe-tray > button.ms-swipe-action + button.ms-swipe-action {
+  --ms-action-fill: #007aff;
+}
 body.is-phone .manuscript-studio-library .ms-groups .ms-swipe-tray > button.ms-swipe-action::before {
   inset: 4px 0 !important;
   border-radius: inherit !important;
@@ -17813,6 +17484,35 @@ body.is-phone .manuscript-studio-library .ms-swipe-symbol svg {
   width: 15px !important;
   height: 15px !important;
   color: currentColor !important;
+}
+body.is-phone .manuscript-studio-library .ms-sheet-list .ms-swipe-tray > button.ms-swipe-action {
+  flex-direction: column;
+  width: 50px !important;
+  min-width: 50px !important;
+  height: 70px !important;
+  gap: 4px;
+  border: none !important;
+  color: var(--text-muted) !important;
+  line-height: 16px !important;
+}
+body.is-phone .manuscript-studio-library .ms-sheet-list .ms-swipe-symbol {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  color: white;
+  background: #626267;
+}
+body.is-phone .manuscript-studio-library .ms-sheet-list .ms-swipe-action + button .ms-swipe-symbol {
+  background: #c52cd8;
+}
+body.is-phone .manuscript-studio-library .ms-sheet-list .ms-swipe-action + button.ms-reveal-folder .ms-swipe-symbol {
+  background: #008aff;
+}
+body.is-phone .manuscript-studio-library .ms-sheet-list .ms-swipe-symbol svg {
+  width: 20px !important;
+  height: 20px !important;
 }
 
 /* Keep the material on the floating controls, with no second host gear. */
@@ -18041,8 +17741,7 @@ body.is-phone .ms-pm-separator { height: 1px; margin: 6px 14px; background: var(
 
 /* A leading icon sits inside the raised slot. */
 body.is-phone.is-mobile .ms-writing-leaf .ms-phone-editor-bar .ms-phone-bar-slot > .clickable-icon,
-body.is-phone .manuscript-studio-library .ms-phone-library-tools > button.ms-icon-button,
-body.is-phone .manuscript-studio-library .ms-sheet-list .ms-swipe-tray > button.ms-swipe-action {
+body.is-phone .manuscript-studio-library .ms-phone-library-tools > button.ms-icon-button {
   background: transparent !important;
   box-shadow: none !important;
 }
@@ -18062,45 +17761,6 @@ body.is-phone .manuscript-studio-settings .ms-settings-arrival .setting-item-nam
   font-weight: 650;
 }
 
-body.is-phone .manuscript-studio-library .ms-groups .ms-swipe-tray > button.ms-swipe-action + button.ms-swipe-action {
-  --ms-action-fill: #007aff;
-}
-body.is-phone .manuscript-studio-library .ms-sheet-list .ms-sheet-row.is-sliding > .ms-sheet-main {
-  flex: 0 0 100% !important;
-}
-body.is-phone .manuscript-studio-library .ms-sheet-list .ms-swipe-tray > button.ms-swipe-action {
-  display: flex !important;
-  flex-direction: column;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 50px !important;
-  min-width: 50px !important;
-  height: 70px !important;
-  gap: 4px !important;
-  border: none !important;
-  color: var(--text-muted) !important;
-  font-size: 12px !important;
-  line-height: 16px !important;
-}
-body.is-phone .manuscript-studio-library .ms-sheet-list .ms-swipe-symbol {
-  display: grid;
-  place-items: center;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  color: white;
-  background: #626267;
-}
-body.is-phone .manuscript-studio-library .ms-sheet-list .ms-swipe-action + button .ms-swipe-symbol {
-  background: #c52cd8;
-}
-body.is-phone .manuscript-studio-library .ms-sheet-list .ms-swipe-action + button.ms-reveal-folder .ms-swipe-symbol {
-  background: #008aff;
-}
-body.is-phone .manuscript-studio-library .ms-sheet-list .ms-swipe-symbol svg {
-  width: 20px !important;
-  height: 20px !important;
-}
 body.is-phone .ms-phone-menu-layer .ms-pm-preview {
   position: absolute;
   pointer-events: none;
@@ -18140,9 +17800,6 @@ body.is-phone .ms-writing-leaf .view-header .mod-left-split-toggle {
   border: 0 !important;
   border-radius: 50% !important;
 }
-body.is-phone .manuscript-studio-library .ms-groups .ms-touch-row.is-sliding > .ms-group-disclosure {
-  visibility: hidden;
-}
 @media (max-width: 350px) {
   body.is-phone .manuscript-studio-library .ms-phone-library-tools {
     gap: 4px;
@@ -18154,6 +17811,43 @@ body.is-phone .manuscript-studio-library .ms-groups .ms-touch-row.is-sliding > .
    retains the same inset when the navigation row disappears. */
 body.is-phone.manuscript-studio-library-mounted .manuscript-studio-library:has(.ms-phone-screen):not(:has(.ms-phone-bottom-bar.is-searching)) {
   padding-top: max(4px, var(--safe-area-inset-top, 0px)) !important;
+}
+/* Phone sheet list | layout and separators
+   The main button owns the vertical padding, including during a swipe.
+   Search cards and ordinary lists set their horizontal insets separately. */
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row {
+  min-height: 106px !important;
+  box-sizing: border-box;
+  position: relative !important;
+  border-bottom: 0 !important;
+  border-top: 0 !important;
+  padding: 11px 16px 13px !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen
+  .ms-sheet-row + .ms-sheet-row {
+  border-top: 0 !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen
+  .ms-sheet-row:not(:last-child)::after {
+  position: absolute !important;
+  bottom: 0 !important;
+  height: 1px !important;
+  background: var(--ms-phone-separator, rgba(255, 255, 255, 0.12)) !important;
+  left: 16px !important;
+  right: 16px !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen
+  .ms-sheet-row.is-active::after {
+  display: none !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen
+  .ms-sheet-row.is-active:not(:last-child)::after {
+  display: block !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen
+  .ms-sheet-row :is(.ms-sheet-main, .ms-sheet-body) {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list:not(.ms-search-results) {
   /* Extend the touch surface to the edges without moving the text column. */
@@ -18173,6 +17867,146 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list:where(:
   left: 32px !important;
   right: 32px !important;
 }
+body.is-phone .manuscript-studio-library .ms-sheet-list
+  .ms-sheet-row:has(+ .ms-sheet-group-heading)::after {
+  display: none !important;
+}
+
+/* Phone list. One date and four lines of content fit the same 106pt grid. */
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list .ms-sheet-row {
+  padding-block: 0 !important;
+  align-items: stretch !important;
+}
+/* The action rail is absolute. Keep the same row height throughout a swipe. */
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row .ms-sheet-main {
+  gap: 0 !important;
+  padding-block: 13px !important;
+  justify-content: flex-start !important;
+  align-self: stretch !important;
+  min-height: inherit !important;
+}
+
+/* Date, title and preview share a 16px line. A title or keyword strip
+   uses one of the four lines available for the preview. */
+/* The start-aligned column otherwise sizes each line to its contents.
+   Keep labels, badges, dates and matches inside the same padded box. */
+body.is-phone .ms-sheet-row .ms-sheet-main > .ms-sheet-title-line,
+body.is-phone .ms-sheet-row .ms-sheet-main > .ms-sheet-preview,
+body.is-phone .ms-sheet-row .ms-sheet-main > .ms-sheet-created-stamp {
+  max-width: 100%;
+}
+body.is-phone .ms-sheet-row .ms-sheet-main :is(.ms-sheet-preview, .ms-sheet-body-preview) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-created-stamp,
+body.is-phone .manuscript-studio-library .ms-phone-search-caption {
+  color: var(--ms-phone-secondary, rgba(235, 235, 245, 0.6)) !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row .ms-sheet-created-stamp {
+  font-size: 11px !important;
+  line-height: 16px !important;
+  margin: 0 !important;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row .ms-sheet-title-line,
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row .ms-sheet-title,
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row .ms-sheet-preview,
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row .ms-sheet-body-preview {
+  margin: 0 !important;
+  font-size: 12px !important;
+  line-height: 16px !important;
+  min-height: 0 !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-title-line {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  min-width: 0;
+  font-weight: 600 !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-title {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  min-width: 0;
+  font-weight: 600 !important;
+  color: var(--ms-phone-ink, var(--text-normal)) !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-title-line > .ms-sheet-title {
+  display: block !important;
+  flex-shrink: 1;
+}
+/* 1.5.5 — keep the phone pin in the text line. Titled rows use a
+   single gap, while body-led previews keep their inline spacing. */
+body.is-phone .manuscript-studio-library .ms-phone-screen
+  .ms-sheet-title-line:has(> .ms-sheet-state-icon.is-pinned) {
+  gap: 3px !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen
+  .ms-sheet-title-line > .ms-sheet-state-icon {
+  margin-inline-end: 0 !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row .ms-sheet-state-icon svg {
+  width: 13px !important;
+  height: 13px !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen
+  :is(.ms-sheet-preview, .ms-sheet-body-preview) {
+  font-weight: 400 !important;
+  color: var(--ms-phone-secondary, rgba(235, 235, 245, 0.6)) !important;
+  -webkit-line-clamp: 3 !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen
+  .ms-sheet-row[data-ms-keywords] :is(.ms-sheet-preview, .ms-sheet-body-preview) {
+  -webkit-line-clamp: 2 !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row .ms-sheet-body-preview {
+  -webkit-line-clamp: 4 !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row[data-ms-keywords] .ms-sheet-body-preview {
+  -webkit-line-clamp: 3 !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-preview:has(strong) {
+  white-space: pre-line !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-preview strong {
+  font-weight: 600;
+  color: var(--ms-phone-ink);
+}
+
+/* Keep short keywords intact when a long neighbour needs truncation. */
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-keywords {
+  display: grid !important;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, max-content);
+  padding: 2px 0 0 !important;
+  overflow: hidden !important;
+  gap: 2px !important;
+  max-width: 100% !important;
+  margin: auto 0 0 !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-keyword {
+  align-items: center !important;
+  margin: 0 !important;
+  border: 0 !important;
+  color: var(--ms-phone-ink, var(--text-normal)) !important;
+  font-weight: 400 !important;
+  white-space: nowrap !important;
+  height: 16px !important;
+  line-height: 16px !important;
+  padding: 0 5px !important;
+  border-radius: 8px !important;
+  background: color-mix(in srgb, var(--ms-phone-ink) 10%, transparent) !important;
+  font-size: 11px !important;
+  display: block !important;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 
 /* Sheet presses are lighter than folder selections and never persist as
    an active editor selection. The gesture owner handles scroll and hold. */
@@ -18209,70 +18043,6 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row > button
     0%, 40% { opacity: 1; }
     100% { opacity: 0; }
   }
-}
-body.is-phone .manuscript-studio-library .ms-sheet-list
-  .ms-sheet-row:has(+ .ms-sheet-group-heading)::after {
-  display: none !important;
-}
-
-/* Phone list. One date and four lines of content fit the same 106pt grid. */
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list .ms-sheet-row {
-  padding-block: 0 !important;
-  align-items: stretch !important;
-}
-/* The action rail is absolute. Keep the same row height throughout a swipe. */
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row .ms-sheet-main {
-  gap: 0 !important;
-  padding-block: 13px !important;
-  justify-content: flex-start !important;
-  align-self: stretch !important;
-  min-height: inherit !important;
-}
-/* The start-aligned column otherwise sizes each line to its contents.
-   Keep labels, badges, dates and matches inside the same padded box. */
-body.is-phone .ms-sheet-row .ms-sheet-main > .ms-sheet-title-line,
-body.is-phone .ms-sheet-row .ms-sheet-main > .ms-sheet-preview,
-body.is-phone .ms-sheet-row .ms-sheet-main > .ms-sheet-created-stamp {
-  max-width: 100%;
-}
-body.is-phone .ms-sheet-row .ms-sheet-main :is(.ms-sheet-preview, .ms-sheet-body-preview) {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-title-line > .ms-sheet-title {
-  display: block !important;
-  flex-shrink: 1;
-}
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-preview:has(strong) {
-  white-space: pre-line !important;
-}
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-preview strong {
-  font-weight: 600;
-  color: var(--ms-phone-ink);
-}
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row .ms-sheet-created-stamp {
-  font-size: 11px !important;
-  line-height: 16px !important;
-  margin: 0 !important;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row :is(.ms-sheet-title-line,.ms-sheet-title,.ms-sheet-preview,.ms-sheet-body-preview) {
-  margin: 0 !important;
-  font-size: 12px !important;
-  line-height: 16px !important;
-  min-height: 0 !important;
-}
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row .ms-sheet-body-preview {
-  -webkit-line-clamp: 4 !important;
-}
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row[data-ms-keywords] .ms-sheet-body-preview {
-  -webkit-line-clamp: 3 !important;
-}
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row .ms-sheet-state-icon svg {
-  width: 13px !important;
-  height: 13px !important;
 }
 body.is-phone.manuscript-light .ms-writing-leaf .document-search-container .document-search .document-search-input {
   border: none !important;
@@ -19087,7 +18857,18 @@ body.is-phone .modal.ms-history-dialog .ms-version-help {
 }
 body.is-phone .modal.ms-history-dialog .ms-version-panel .ms-version-help { padding-inline: 8px; }
 
-/* Phone Inspector and the quick index have separate heights and navigation. */
+/* Phone Inspector | the full panel and Move share a bottom sheet.
+   The quick outline floats above the home indicator. */
+body.is-phone .modal.ms-phone-inspector,
+body.is-phone .modal.ms-move-dialog {
+  position: absolute !important;
+  inset: auto 0 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  max-height: 100% !important;
+  padding: 0 0 env(safe-area-inset-bottom, 0px) !important;
+  margin: 0 !important;
+}
 body.is-phone .modal-container .modal.ms-phone-inspector,
 body.is-phone .modal-container .modal.ms-move-dialog {
   display: flex !important;
@@ -19118,6 +18899,43 @@ body.is-phone .modal-container .modal.ms-phone-inspector.ms-quick-outline > :is(
   opacity: 0;
   pointer-events: none;
 }
+body.is-phone .modal.ms-phone-inspector .ms-phone-sheet-handle {
+  margin-inline: 52px;
+}
+body.is-phone .modal.ms-phone-inspector.ms-quick-outline .ms-phone-sheet-handle::before {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 4px;
+  margin: 6px auto;
+  border-radius: 2px;
+  background-color: var(--text-faint);
+}
+
+body.is-phone .modal.ms-phone-inspector button.ms-inspector-nav { position: absolute; left: 16px; top: 16px; z-index: 4; }
+
+/* Only the panel scrolls. The shell and content can both shrink to fit. */
+body.is-phone .ms-phone-inspector .modal-content.ms-dashboard-view,
+body.is-phone .ms-phone-inspector .ms-dashboard-shell,
+body.is-phone .ms-phone-inspector .ms-dashboard-panel {
+  min-height: 0 !important;
+}
+body.is-phone .ms-phone-inspector .modal-content.ms-dashboard-view,
+body.is-phone .ms-phone-inspector .ms-dashboard-shell {
+  width: 100% !important;
+  display: flex !important;
+}
+body.is-phone .ms-phone-inspector .modal-content.ms-dashboard-view,
+body.is-phone .ms-phone-inspector .ms-dashboard-panel {
+  flex: 1 1 auto !important;
+}
+body.is-phone .ms-phone-inspector .modal-content.ms-dashboard-view {
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+body.is-phone .ms-phone-inspector .ms-dashboard-shell {
+  flex-direction: column !important;
+}
 body.is-phone .modal-container .modal.ms-phone-inspector :is(.ms-dashboard-view,.ms-dashboard-shell,.ms-dashboard-panel,.ms-dashboard-section) {
   background: transparent !important;
   min-width: 0 !important;
@@ -19127,7 +18945,30 @@ body.is-phone .modal-container .modal.ms-phone-inspector .ms-dashboard-panel {
   overflow: hidden auto !important;
   display: block !important;
 }
-body.is-phone .modal.ms-phone-inspector button.ms-inspector-nav { position: absolute; left: 16px; top: 16px; z-index: 4; }
+
+/* Outline and links */
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-section :is(.ms-dashboard-outline,.ms-dashboard-links,.ms-dashboard-incoming-links) {
+  background: var(--ms-block) !important;
+  border-radius: 22px !important;
+}
+/* Align the outline, links and media on one label column. Indent both
+   the bullet and the rule by one step for each nested heading. */
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel :is(.ms-dashboard-outline,.ms-dashboard-links) > li {
+  --ms-indent: calc(var(--ms-outline-depth, 0) * 20px);
+  padding-inline: 0 !important;
+}
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel :is(.ms-dashboard-outline,.ms-dashboard-links) > li > button {
+  box-sizing: border-box !important;
+  height: 44px !important;
+  grid-template-columns: 9px minmax(0, 1fr) !important;
+  padding: 0 18px 0 calc(18px + var(--ms-indent)) !important;
+  gap: 11px !important;
+}
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel :is(.ms-dashboard-outline,.ms-dashboard-links) > li:not(:last-child)::after {
+  left: calc(38px + var(--ms-indent)) !important;
+  background: var(--ms-fill) !important;
+  pointer-events: none;
+}
 body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel.is-outline .ms-dashboard-section {
   border: none !important;
   padding-block: 0 !important;
@@ -19153,19 +18994,26 @@ body.is-phone .modal.ms-phone-inspector .is-outline .ms-dashboard-section .ms-da
   background: #62bbec !important;
 }
 body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel.is-overview > * { margin: 0 0 18px !important; }
-body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel .ms-inspector-card {
-  width: 100% !important;
-  height: auto !important;
-  display: block !important;
-  overflow: hidden;
-  border-radius: 26px !important;
-  padding: 0 !important;
-  background: var(--ms-block) !important;
-  color: var(--text-normal);
-  box-shadow: none !important;
-  text-align: left;
+/* Overview cards, rows and flags use the same text and surface. */
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel .ms-inspector-card,
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel :is(.ms-inspector-row,.ms-inspector-flags button,.ms-inspector-dates button) {
   font-size: 14px !important;
   font-weight: 400 !important;
+  box-shadow: none !important;
+  color: var(--text-normal);
+}
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel .ms-inspector-card,
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel .ms-inspector-flags > button {
+  border-radius: 26px !important;
+  background: var(--ms-block) !important;
+}
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel .ms-inspector-card {
+  width: 100%;
+  height: auto !important;
+  display: block;
+  overflow: hidden;
+  padding: 0 !important;
+  text-align: left;
   white-space: normal;
 }
 body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel button.ms-inspector-card {
@@ -19190,15 +19038,13 @@ body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel :is(.ms-inspector-ro
   align-items: center;
   justify-content: flex-start;
   gap: 10px;
-  background: transparent !important;
-  box-shadow: none !important;
   height: auto;
   min-height: 48px;
   width: 100%;
   padding: 0 20px;
-  font-size: 14px !important;
-  font-weight: 400 !important;
-  color: var(--text-normal);
+}
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel :is(.ms-inspector-row,.ms-inspector-dates button) {
+  background: transparent !important;
 }
 body.is-phone .ms-phone-inspector .ms-inspector-row + .ms-inspector-row {
   position: relative;
@@ -19222,8 +19068,6 @@ body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel .ms-inspector-flags 
   white-space: normal;
   overflow-wrap: anywhere;
   gap: 5px;
-  background: var(--ms-block) !important;
-  border-radius: 26px !important;
 }
 body.is-phone .ms-phone-inspector .ms-inspector-flags button span:first-child {
   display: grid;
@@ -19239,11 +19083,13 @@ body.is-phone .ms-phone-inspector .ms-inspector-flags button[aria-pressed=true] 
 body.is-phone .ms-phone-inspector [aria-pressed=true].ms-flag-pin svg { color: #ff7900 !important; }
 body.is-phone .ms-phone-inspector [aria-pressed=true].ms-flag-favorite svg { color: #ffbe00 !important; }
 body.is-phone .ms-phone-inspector [aria-pressed=true].ms-flag-material svg { color: #ff4058 !important; }
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel .ms-inspector-dates {
+  padding: 0 16px;
+}
 body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel .ms-inspector-dates,
 body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel .ms-inspector-dates > button {
   color: var(--ms-secondary);
   font-size: 12px !important;
-  padding: 0 16px;
 }
 body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel .ms-inspector-dates > button {
   padding: 0;
@@ -19251,28 +19097,6 @@ body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel .ms-inspector-dates 
   gap: 4px;
 }
 body.is-phone .ms-phone-inspector .ms-inspector-dates svg { width: 12px; height: 12px; }
-body.is-phone .modal.ms-phone-inspector .ms-dashboard-section :is(.ms-dashboard-outline,.ms-dashboard-links,.ms-dashboard-incoming-links) {
-  background: var(--ms-block) !important;
-  border-radius: 22px !important;
-}
-/* Align the outline, links and media on one label column. Indent both
-   the bullet and the rule by one step for each nested heading. */
-body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel :is(.ms-dashboard-outline,.ms-dashboard-links) > li {
-  --ms-indent: calc(var(--ms-outline-depth, 0) * 20px);
-  padding-inline: 0 !important;
-}
-body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel :is(.ms-dashboard-outline,.ms-dashboard-links) > li > button {
-  box-sizing: border-box !important;
-  height: 44px !important;
-  grid-template-columns: 9px minmax(0, 1fr) !important;
-  padding: 0 18px 0 calc(18px + var(--ms-indent)) !important;
-  gap: 11px !important;
-}
-body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel :is(.ms-dashboard-outline,.ms-dashboard-links) > li:not(:last-child)::after {
-  left: calc(38px + var(--ms-indent)) !important;
-  background: var(--ms-fill) !important;
-  pointer-events: none;
-}
 body.is-phone .modal.ms-phone-inspector :is(.ms-media-index,.ms-media-gallery) {
   overflow: hidden;
   border-radius: 22px;
