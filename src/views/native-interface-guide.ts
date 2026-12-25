@@ -1,3 +1,4 @@
+import { createDetachedEl } from '../windows';
 import { Notice, type App } from 'obsidian';
 
 // The settings window can have a different owner document from the library.
@@ -40,7 +41,7 @@ export function nativeToggleOn(toggle: HTMLElement): boolean {
 }
 
 function highlight(row: HTMLElement, toggle: HTMLElement, t: Translate): () => void {
-  const tip = row.ownerDocument.createElement('div');
+  const tip = createDetachedEl(row.ownerDocument, 'div');
   tip.className = 'ms-native-tip';
   tip.setAttribute('role', 'status');
   tip.createDiv({text: t('为使 Ulixes 正常显示，', 'For Ulixes to display correctly,')});

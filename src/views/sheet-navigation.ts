@@ -1,3 +1,4 @@
+import { createDetachedEl } from '../windows';
 import { setIcon } from 'obsidian';
 import type { VisitDirection } from '../sheet-visits';
 
@@ -9,7 +10,7 @@ export function syncSheetNavigation(container: HTMLElement, enabled: boolean, ca
   const native = enabled && container.querySelector<HTMLElement>('.view-header .view-header-nav-buttons:not(.ms-visit-nav)');
   if (!native) { nav?.remove(); return; }
   if (!nav) {
-    nav = native.ownerDocument.createElement('div');
+    nav = createDetachedEl(native.ownerDocument, 'div');
     nav.className = 'view-header-nav-buttons ms-visit-nav';
     for (const direction of [-1, 1] as const) {
       const button = nav.createEl('button', {cls:'clickable-icon view-header-nav-button',type:'button'});

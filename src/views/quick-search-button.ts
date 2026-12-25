@@ -1,3 +1,4 @@
+import { createDetachedEl } from '../windows';
 import { setIcon } from 'obsidian';
 
 /** A dialog launcher, independent of the editor's document-search state. */
@@ -16,7 +17,7 @@ export function syncQuickSearchButton(
   }
 
   if (!button) {
-    button = header.ownerDocument.createElement('button');
+    button = createDetachedEl(header.ownerDocument, 'button');
     button.type = 'button';
     button.className = 'clickable-icon ms-quick-search-button';
     button.setAttribute('aria-haspopup', 'dialog');

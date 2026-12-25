@@ -54,3 +54,18 @@ export function watchPopouts(plugin: Plugin, attach: (doc: Document, scope: Comp
   plugin.registerEvent(workspace.on('window-close', (_, win) => safe(() => remove(win.document))));
   plugin.register?.(() => { for (const doc of attached.keys()) safe(() => remove(doc)); });
 }
+
+// Staging containers and file pickers must stay detached until their caller
+// inserts them. Use the originating window's helper so popouts keep their own
+// node prototypes. A detached document may have no window or Obsidian helpers.
+export function createDetachedEl<K extends keyof HTMLElementTagNameMap>(
+  owner: Document,
+  tag: K,
+): HTMLElementTagNameMap[K] {
+  const view = owner.defaultView;
+  if (view && view.document === owner && typeof view.createEl === 'function') {
+    const node = view.createEl(tag);
+    if (node.ownerDocument === owner) return node;
+  }
+  return owner.createElement(tag);
+}

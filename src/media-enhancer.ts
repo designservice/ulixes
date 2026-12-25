@@ -1,3 +1,4 @@
+import { createDetachedEl } from './windows';
 import { type App, parseLinktext, TFile } from 'obsidian';
 
 export type OdysseyMarkdownPredicate = (file: TFile) => boolean;
@@ -76,7 +77,7 @@ function wrapNativePdf(target: HTMLElement, file: TFile): void {
 function replacePdfLink(app: App, anchor: HTMLAnchorElement, file: TFile): void {
   const document = anchor.ownerDocument;
   const shell = attachmentShell(document, file, 'ms-pdf-shell ms-pdf-link-shell');
-  const preview = document.createElement('div');
+  const preview = createDetachedEl(document, 'div');
   preview.className = 'ms-attachment-preview';
   const retainedLink = anchor.cloneNode(true) as HTMLAnchorElement;
   retainedLink.setAttribute(ENHANCED_ATTRIBUTE, 'true');
@@ -87,7 +88,7 @@ function replacePdfLink(app: App, anchor: HTMLAnchorElement, file: TFile): void 
   let frame: HTMLIFrameElement | null = null;
   shell.addEventListener('toggle', () => {
     if (!shell.open || frame) return;
-    frame = document.createElement('iframe');
+    frame = createDetachedEl(document, 'iframe');
     frame.className = 'ms-pdf-frame';
     frame.src = app.vault.getResourcePath(file);
     frame.loading = 'lazy';
@@ -100,10 +101,10 @@ function replacePdfLink(app: App, anchor: HTMLAnchorElement, file: TFile): void 
 }
 
 function attachmentShell(document: Document, file: TFile, classes: string): HTMLDetailsElement {
-  const shell = document.createElement('details');
+  const shell = createDetachedEl(document, 'details');
   shell.className = `ms-attachment-shell ${classes}`;
   shell.dataset.attachmentPath = file.path;
-  const summary = document.createElement('summary');
+  const summary = createDetachedEl(document, 'summary');
   summary.textContent = file.name;
   shell.append(summary);
   // Do not set `open`: PDF attachments start folded and remain user-controlled.

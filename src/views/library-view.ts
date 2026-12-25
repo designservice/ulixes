@@ -1,5 +1,5 @@
 import { isCompositionKey, isComposingInput } from '../ime';
-import { domType, workspaceDocument } from '../windows';
+import { createDetachedEl, domType, workspaceDocument } from '../windows';
 import { privacyLockLabel } from '../password-copy';
 import { localKey } from '../storage-profile';
 import { isObjectRecord } from '../record';
@@ -900,7 +900,7 @@ export class WriterLibraryView extends ItemView {
     else this.owner.body.removeClass('manuscript-studio-structure-collapsed');
     // Build the next navigator off-screen. The current library remains usable
     // while repositories scan large Ulysses imports, then swaps in one frame.
-    const staging = this.owner.createElement('div');
+    const staging = createDetachedEl(this.owner, 'div');
     const shell = staging.createDiv({ cls: 'ms-library-shell' });
     this.trackScrolledState(shell);
     if (this.isPhoneLayout()) this.dismissKeyboardOnScroll(shell);
@@ -1227,7 +1227,7 @@ export class WriterLibraryView extends ItemView {
       easing: 'cubic-bezier(.22,.82,.22,1)' };
     if (departing && this.contentEl.parentElement) {
       const { page, shell, scroller, top, inset, left, width, height } = departing;
-      const layer = this.contentEl.ownerDocument.createElement('div');
+      const layer = createDetachedEl(this.contentEl.ownerDocument, 'div');
       layer.className = 'manuscript-studio-library ms-phone-departure';
       layer.inert = true;
       layer.setAttribute('aria-hidden', 'true');
@@ -1756,12 +1756,16 @@ export class WriterLibraryView extends ItemView {
   }
 
   private renderSheetKeywords(open: HTMLElement, document: LibraryDocumentRecord): void {
+    // Preview hydration can repaint the same row with different metadata.
+    const row = open.parentElement;
+    if (row) delete row.dataset.msKeywords;
     if (document.documentType !== 'markdown') return;
     // The search filter strip and the chips on a browsing row are independent.
     if (this.isPhoneLayout() && (this.searchVisible ? !this.keywordStripVisible : !this.phoneListDisplay.keywords)) return;
     const keywords = document.sheet.keywords ?? [];
     if (keywords.length === 0) return;
     const list = open.createDiv({ cls: 'ms-sheet-keywords' });
+    if (row) row.dataset.msKeywords = '';
     const limit = this.isPhoneLayout() ? 4 : keywords.length;
     for (const keyword of keywords.length > limit ? keywords.slice(0, limit) : keywords) {
       list.createSpan({ cls: 'ms-sheet-keyword', text: `#${keyword.replace(/^#+/u, '')}` });
@@ -1801,6 +1805,8 @@ export class WriterLibraryView extends ItemView {
   // The desktop default preserves the compact folder layout. An explicit date
   // is a display preference across lists, independent of each folder's sort.
   private renderSheetStamp(host: HTMLElement, file: TFile, allScope = false): void {
+    const row = host.parentElement;
+    if (row) delete row.dataset.msDated;
     const phone = this.isPhoneLayout();
     const mode = this.sheetDateDisplay;
     if (mode === 'hidden' || (phone ? this.searchVisible : Platform.isMobile)) return;
@@ -1824,6 +1830,7 @@ export class WriterLibraryView extends ItemView {
       cls: 'ms-sheet-created-stamp',
       text: owner ? `${dated} · ${owner.name}` : dated,
     });
+    if (row) row.dataset.msDated = '';
   }
 
   private isNotesFavoritesView(root = this.plugin.settings.notesFolder): boolean {
@@ -3584,7 +3591,7 @@ export class WriterLibraryView extends ItemView {
       void this.run(() => this.refresh());
       return;
     }
-    const staging = (container.ownerDocument ?? this.owner).createElement('div');
+    const staging = createDetachedEl(container.ownerDocument ?? this.owner, 'div');
     this.renderNoteSheets(staging, documents, Boolean(container.querySelector('.ms-sheet-list')));
     this.commitLocalSheetRender(container, staging);
     this.currentSheetRerender = () => this.rerenderNoteSheets(container, documents);
@@ -4914,7 +4921,7 @@ export class WriterLibraryView extends ItemView {
     documents: LibraryDocumentRecord[],
     project: ProjectRecord,
   ): void {
-    const staging = (container.ownerDocument ?? this.owner).createElement('div');
+    const staging = createDetachedEl(container.ownerDocument ?? this.owner, 'div');
     this.renderSheets(staging, documents, project, Boolean(container.querySelector('.ms-sheet-list')));
     this.commitLocalSheetRender(container, staging);
     this.currentSheetRerender = () => this.rerenderProjectSheets(container, documents, project);
@@ -6541,7 +6548,7 @@ export class WriterLibraryView extends ItemView {
     // buttons. Project Mode mirrors Ulysses with Close Project at the leading
     // edge and Toggle Sidebar at the trailing edge. Notes keeps its uncommon
     // Add Group action beside the trailing visibility control.
-    const toolbar = this.owner.createElement('div');
+    const toolbar = createDetachedEl(this.owner, 'div');
     toolbar.className = 'ms-library-toolbar';
     toolbar.setAttribute('role', 'toolbar');
     toolbar.setAttribute('aria-label', this.plugin.t('文库工具栏', 'Library toolbar'));
@@ -6556,7 +6563,7 @@ export class WriterLibraryView extends ItemView {
        the scroller (see renderNotesGroups) and scrolls away; this is the bar it
        hands off to. Same words, two elements — one cannot be in two places. */
     if (this.isPhoneLayout() && !this.plugin.projectMode.isActive()) {
-      const navTitle = this.owner.createElement('div');
+      const navTitle = createDetachedEl(this.owner, 'div');
       navTitle.className = 'ms-phone-nav-title';
       navTitle.textContent = this.plugin.t('文库', 'Library');
       navTitle.setAttribute('aria-hidden', 'true');
@@ -6884,7 +6891,7 @@ export class WriterLibraryView extends ItemView {
   }
 
   private iconButton(icon: string, label: string, onClick: (event: MouseEvent) => void): HTMLButtonElement {
-    const button = this.owner.createElement('button');
+    const button = createDetachedEl(this.owner, 'button');
     button.className = 'clickable-icon ms-icon-button';
     button.setAttribute('aria-label', label);
     button.setAttribute('data-tooltip-position', 'top');

@@ -1,4 +1,4 @@
-import { focusedLeaf } from '../windows';
+import { createDetachedEl, focusedLeaf } from '../windows';
 import { Menu, setIcon } from 'obsidian';
 import type { MarkdownView } from 'obsidian';
 
@@ -45,7 +45,7 @@ export function syncFormatBar(actions: HTMLElement, view: MarkdownView | null, t
   if (current?.getAttribute('aria-label') === label) return;
   current?.remove();
 
-  const group = actions.ownerDocument.createElement('div');
+  const group = createDetachedEl(actions.ownerDocument, 'div');
   group.className = 'ms-format-bar';
   group.setAttribute('role', 'group');
   group.setAttribute('aria-label', label);

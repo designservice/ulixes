@@ -73,7 +73,7 @@ describe('0.7.3 library rendering regressions', () => {
       '  private renderNoteTree',
     );
 
-    expect(render).toContain("const staging = this.owner.createElement('div')");
+    expect(render).toContain("const staging = createDetachedEl(this.owner, 'div')");
     expect(render).toContain('this.commitStagedRender(staging, token');
     /* The body classes that decide this pane's geometry ride along with the
        swap; flipping them before the await restyled the navigator that was

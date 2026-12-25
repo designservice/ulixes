@@ -1,4 +1,4 @@
-import { domType, workspaceDocument } from '../windows';
+import { createDetachedEl, domType, workspaceDocument } from '../windows';
 import { syncSheetWindow } from './desktop-sheet-window';
 import { ItemView, setIcon, WorkspaceLeaf } from 'obsidian';
 import { VIEW_TYPE_WRITER_SHEET_LIST } from '../constants';
@@ -223,7 +223,7 @@ export class WriterSheetListView extends ItemView {
     const controls = previous?.querySelector<HTMLElement>('.ms-library-controls');
     const focused = controls?.querySelector('input') === this.contentEl.ownerDocument.activeElement;
     const retained = sameScope && focused ? previous?.parentElement : null;
-    const staging = retained ?? this.contentEl.ownerDocument.createElement('div');
+    const staging = retained ?? createDetachedEl(this.contentEl.ownerDocument, 'div');
     staging.addClass('ms-sheet-list-host');
     render(staging);
     if (retained && previous && controls) {
@@ -284,7 +284,7 @@ export class WriterSheetListView extends ItemView {
     // toolbar rather than absolutely positioning it at x=10, where the macOS
     // traffic-light hit region can paint the button but intercept its click.
     const toolbar = host.querySelector<HTMLElement>('.ms-sheet-list-toolbar') ?? host;
-    const button = (host.ownerDocument ?? workspaceDocument(this.app?.workspace)).createElement('button');
+    const button = createDetachedEl(host.ownerDocument ?? workspaceDocument(this.app?.workspace), 'button');
     button.className = 'clickable-icon ms-sheet-list-navigation-reveal';
     button.setAttrs({
       'aria-label': this.plugin.t('展开文库栏', 'Show Library sidebar'),
@@ -335,7 +335,7 @@ export class WriterSheetListView extends ItemView {
     const heading = column.querySelector<HTMLElement>('.ms-sheets .ms-section-heading');
     const actions = heading?.querySelector<HTMLElement>('.ms-sheet-heading-actions');
 
-    const toolbar = (column.ownerDocument ?? workspaceDocument(this.app?.workspace)).createElement('div');
+    const toolbar = createDetachedEl(column.ownerDocument ?? workspaceDocument(this.app?.workspace), 'div');
     toolbar.className = 'ms-sheet-list-toolbar';
     toolbar.setAttribute('role', 'toolbar');
     toolbar.setAttribute('aria-label', this.plugin.t('文稿工具栏', 'Sheet toolbar'));

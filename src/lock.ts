@@ -712,13 +712,11 @@ export class OdysseyLock {
       attr:{type:'submit'}});
     if (unlocking) {
       submit.setAttribute('aria-label', t('解锁', 'Unlock'));
-      const arrow = owner.createElementNS('http://www.w3.org/2000/svg','svg');
+      const arrow = submit.createSvg('svg');
       arrow.setAttribute('viewBox','0 0 20 20');
       arrow.setAttribute('aria-hidden','true');
-      const path = owner.createElementNS(arrow.namespaceURI,'path');
+      const path = arrow.createSvg('path');
       path.setAttribute('d','M4 10h12m-5-5 5 5-5 5');
-      arrow.appendChild(path);
-      submit.appendChild(arrow);
     } else {
       submit.setText(mode === 'enroll' ? t('继续', 'Continue') :
         mode === 'revoke' ? t('关闭触控 ID','Turn Off Touch ID') :

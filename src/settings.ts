@@ -9,7 +9,7 @@ import { setIcon, App, Notice, Platform, PluginSettingTab, Setting, TFolder, typ
 import type ManuscriptStudioPlugin from './main';
 import { numberedName, themeNameKey, themeNameLimit } from './themes/ulysses-theme';
 import { renderThemeSamples, themeDraft } from './modals/theme-import';
-import { workspaceDocument } from './windows';
+import { createDetachedEl, workspaceDocument } from './windows';
 import { promptForConfirmation } from './modals/prompts';
 import { createWriterId, parseGoalInput } from './utils';
 import type { ManuscriptStudioSettings } from './types';
@@ -100,7 +100,7 @@ function numericMenu(dropdown: DropdownComponent, t: (zh: string, en: string) =>
       if (n === config.current) return;
       if (!choices.has(n)) {
         choices.add(n);
-        const option = select.ownerDocument.createElement('option');
+        const option = createDetachedEl(select.ownerDocument, 'option');
         option.value = String(n);
         option.text = format(n);
         const index = Array.from(select.options).findIndex(o => o.value === 'custom' || Number(o.value) > n);
@@ -115,7 +115,7 @@ function numericMenu(dropdown: DropdownComponent, t: (zh: string, en: string) =>
 // Commit only a complete number. Empty input must never turn off locking.
 function editNumber(select: HTMLSelectElement, current: number, min: number, max: number,
   unit: string, t: (zh: string, en: string) => string, save: (value: number) => void): void {
-  const input = select.ownerDocument.createElement('input');
+  const input = createDetachedEl(select.ownerDocument, 'input');
   const goal = max === Number.MAX_SAFE_INTEGER;
   input.type = goal ? 'text' : 'number';
   input.inputMode = 'numeric';
@@ -123,7 +123,7 @@ function editNumber(select: HTMLSelectElement, current: number, min: number, max
   input.max = String(max);
   input.value = String(current);
   input.setAttribute('aria-label', max === Number.MAX_SAFE_INTEGER ? unit : `${unit} (${min}–${max})`);
-  const label = select.ownerDocument.createElement('label');
+  const label = createDetachedEl(select.ownerDocument, 'label');
   label.className = 'ms-setting-number';
   label.append(input, unit);
   select.replaceWith(label);
@@ -377,7 +377,7 @@ export class ManuscriptStudioSettingTab extends PluginSettingTab {
     row(t('编辑器主题', 'Editor theme'), setting => {
       const selectedTheme = () => this.plugin.settings.importedThemes
         .find(theme => theme.id === this.plugin.settings.editorTheme);
-      const themeInput = containerEl.ownerDocument.createElement('input');
+      const themeInput = createDetachedEl(containerEl.ownerDocument, 'input');
       themeInput.type = 'file';
       // iOS can identify an unregistered .ultheme as generic binary data.
       themeInput.accept = Platform.isIosApp

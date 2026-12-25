@@ -3,7 +3,7 @@ import { hostTimers } from './yield';
 import { isObjectRecord } from './record';
 import { isOtherFolderPath, pathKey, validRoot, safeRoots, reservedChoice, libraryTrash } from './library-paths';
 import { isCompositionKey } from './ime';
-import { workspaceDocument, domType, focusedLeaf, elementTarget, watchPopouts } from './windows';
+import { createDetachedEl, workspaceDocument, domType, focusedLeaf, elementTarget, watchPopouts } from './windows';
 import { clearImportValue } from './import-properties';
 import { DEFAULT_NOTES_FOLDER, DEFAULT_PROJECTS_FOLDER } from './constants';
 import { WritingSync, preferenceFolder } from './writing-sync';
@@ -1162,7 +1162,7 @@ export default class ManuscriptStudioPlugin extends Plugin {
     this.phoneDrawerCheckUntil = Date.now() + 3000;
     // The host can mount Markdown before loading the plugin stylesheet.
     // Scope the early rule to this window and remove it even on load failure.
-    const early = doc.createElement('style');
+    const early = createDetachedEl(doc, 'style');
     early.textContent = 'body.ms-restoring-phone-library :is(.workspace-split.mod-root,.mobile-navbar) { opacity:0!important;transition:none!important }';
     doc.head.append(early);
     doc.body.classList.add('ms-restoring-phone-library');
@@ -4173,7 +4173,7 @@ export default class ManuscriptStudioPlugin extends Plugin {
   async addWritingFileAttachments(file: TFile): Promise<void> {
     const selection = new RemovalPlan([file]);
     const owner = typeof activeDocument === 'undefined' ? this.mainDocument : activeDocument;
-    const picker = owner.createElement('input');
+    const picker = createDetachedEl(owner, 'input');
     picker.type = 'file';
     picker.multiple = true;
     picker.accept = 'image/*,application/pdf,.pdf';
@@ -4608,7 +4608,7 @@ export default class ManuscriptStudioPlugin extends Plugin {
   private async importProjectCopy(): Promise<void> {
     if (this.importingCopy || this.unloading || this.lock.isLocked()) return;
     const owner = typeof activeDocument === 'undefined' ? this.mainDocument : activeDocument;
-    const picker = owner.createElement('input');
+    const picker = createDetachedEl(owner, 'input');
     picker.type = 'file';
     picker.accept = '.zip,application/zip';
     picker.hidden = true;
