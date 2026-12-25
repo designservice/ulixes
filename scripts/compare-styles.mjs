@@ -1,7 +1,7 @@
 // Usage: node scripts/compare-styles.mjs path/to/previous/styles.css [styles.css] [--strict-order]
 // Supplement the desktop snapshot with a comparison for every selector,
 // including phone, hover, pseudo-elements and conditional rules. This checks
-// the source cascade, not DOM membership, shorthands or browser support.
+// the source cascade, not DOM membership or browser support.
 import { expandWorkspaceSelectors } from './workspace-selectors.mjs';
 import { readFileSync } from 'node:fs';
 import { analyse, parseStylesheet, specificityList } from './css-cascade.mjs';
@@ -54,17 +54,37 @@ compare('Cascade groups', winners(before), winners(after));
 // Use after grouping declarations, with a baseline that already includes
 // any deletions. Detect a value crossing a competing selector anywhere in
 // the sheet, even when the selector groups have different final classes.
-function order(source) {
+// Moving a padding declaration past padding-inline can change a button's
+// hit area even if the two properties separately keep their original order.
+// Conservatively group related properties for the controls and layout rules
+// we consolidate. This is not a full expansion of every CSS shorthand.
+function propertyFamily(property) {
+  if (property.startsWith('--')) return property;
+  const name = property.replace(/^-(webkit|moz)-/, '');
+  if (/^(?:top|bottom|left|right|inset(?:-|$))/.test(name)) return 'inset';
+  if (/^(?:min-|max-)?(?:width|height|inline-size|block-size)$/.test(name)) {
+    return name.replace(/(?:width|height|inline-size|block-size)$/, 'size');
+  }
+  if (/^border-.*radius$/.test(name)) return 'border-radius';
+  if (/^(?:align|justify|place)-/.test(name)) return 'alignment';
+  if (/^(?:gap|column-gap|row-gap|grid)(?:-|$)/.test(name)) return 'grid';
+  if (/^(?:font|line-height)(?:-|$)/.test(name)) return 'font';
+  return /^(?:padding|margin|background|border|flex|overflow|mask|transition|animation|scroll-padding|scroll-margin|outline)(?=-|$)/.exec(name)?.[0] ?? name;
+}
+
+function order(source, family = property => property) {
   const runs = new Map();
   for (const rule of parseStylesheet(source).rules) {
     const selectors = specificityList(rule.selector);
     for (const { property, important, value } of rule.declarations) {
       for (const { selector, specificity } of selectors) {
-        const key = JSON.stringify([property, important, specificity]);
+        const key = JSON.stringify([family(property), important, specificity]);
         if (!runs.has(key)) runs.set(key, []);
         const list = runs.get(key);
         // Only adjacent identical values commute at a given priority.
-        if (list.at(-1)?.value !== value) list.push({ value, matches: [] });
+        if (list.at(-1)?.property !== property || list.at(-1)?.value !== value) {
+          list.push({ property, value, matches: [] });
+        }
         list.at(-1).matches.push(JSON.stringify([rule.context, selector]));
       }
     }
@@ -78,4 +98,5 @@ function order(source) {
 }
 if (args.includes('--strict-order')) {
   compare('Equal-priority source order', order(before), order(after));
+  compare('Related property order', order(before, propertyFamily), order(after, propertyFamily));
 }
