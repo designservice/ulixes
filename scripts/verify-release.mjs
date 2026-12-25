@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, lstatSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { Script } from 'node:vm';
+import { createRequire } from 'node:module';
 import ts from 'typescript';
 
 const read = path => readFileSync(path,'utf8');
@@ -39,7 +40,7 @@ for (const selector of ['body.ms-private-preview[inert]', 'dialog.ms-lock-overla
 }
 assert.doesNotMatch(code, /sourceMappingURL|@electron\/remote|\(\?<([!=])/);
 assert.doesNotMatch(read('styles.css'), /@import\s|url\(\s*['"]?(?:https?:)?\/\//i);
-new Script(code); // Check syntax only. Do not execute the plugin.
+const bundle = new Script(code, {filename: "main.js"});
 const dependencies = new Set();
 const tree = ts.createSourceFile('main.js',code,ts.ScriptTarget.Latest,true,ts.ScriptKind.JS);
 function check(node) {
@@ -60,6 +61,27 @@ function check(node) {
 }
 check(tree);
 assert.ok(dependencies.has('obsidian'));
+
+// Exercise module initialization without Node globals, as on iOS. The host
+// supplies these base classes. Do not instantiate the plugin or open a vault.
+const host = {
+  Plugin: class {}, ItemView: class {}, Modal: class {}, PluginSettingTab: class {},
+  SuggestModal: class {}, FuzzySuggestModal: class {}, Setting: class {}, MarkdownRenderChild: class {},
+};
+const requireModule = createRequire(import.meta.url);
+const entry = { exports: {} };
+bundle.runInNewContext({
+  module: entry, exports: entry.exports,
+  require(id) {
+    assert.ok(dependencies.has(id));
+    return id === 'obsidian' ? host : requireModule(id);
+  },
+  TextEncoder, TextDecoder, Blob, URL, URLSearchParams, ReadableStream, WritableStream,
+  TransformStream, Response, Request, Headers, CompressionStream, DecompressionStream,
+  AbortController, AbortSignal, atob, btoa, crypto,
+}, { timeout: 5000 });
+assert.ok(entry.exports.default.prototype instanceof host.Plugin);
+console.log('Mobile bundle initialization passed without Node globals');
 for (const f of ['main.js','styles.css','manifest.json']) {
   const stat=lstatSync(f);
   assert.ok(stat.isFile() && stat.size>0);

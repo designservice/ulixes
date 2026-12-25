@@ -9,6 +9,16 @@ const context = await esbuild.context({
   // Obsidian may paint the first dialog before loading styles.css.
   // Bundle only the lock rules, using the same source as normal rendering.
   plugins: [{
+    // Only SyntaxValidator is used. The package's barrel also starts the
+    // business rules engine, which reads Node's Buffer at module load on iOS.
+    name: 'theme-xml-syntax-only',
+    setup(build) {
+      build.onLoad({ filter: /[/\\]fast-xml-validator[/\\]src[/\\]fxv\.js$/ }, () => ({
+        contents: "export { default as SyntaxValidator } from './SyntaxValidator.js'",
+        loader: 'js',
+      }));
+    },
+  }, {
     name: 'startup-styles',
     setup(build) {
       build.onLoad({ filter: /[/\\]startup\.css$/ }, ({path}) => {
