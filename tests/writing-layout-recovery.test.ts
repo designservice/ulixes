@@ -1,3 +1,4 @@
+import { getActiveViewOfType } from './mocks/obsidian';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MarkdownView, Platform, TFile } from 'obsidian';
 import Plugin from '../src/main';
@@ -24,6 +25,7 @@ function setup() {
     return leaf;
   }
   const workspace = {
+    getActiveViewOfType,
     activeLeaf: null as any, getActiveFile: () => workspace.activeLeaf.view.file,
     getLeavesOfType: (type: string) => leaves.filter(l => (l.view.getViewType?.() ?? 'markdown') === type),
     iterateAllLeaves: (fn: Function) => leaves.forEach(l => fn(l)),

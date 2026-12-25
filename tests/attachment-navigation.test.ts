@@ -1,3 +1,4 @@
+import { getActiveViewOfType } from './mocks/obsidian';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FileView, MockElement, Platform, TFile, WorkspaceLeaf } from 'obsidian';
 import Plugin from '../src/main';
@@ -21,7 +22,7 @@ function setup(project = true) {
     [VIEW_TYPE_WRITER_LIBRARY]: [library], [VIEW_TYPE_WRITER_SHEET_LIST]: [list],
   };
   const workspace = {
-    on: register, activeLeaf: leaf, getActiveFile: () => leaf.view.file,
+    on: register, getActiveViewOfType, activeLeaf: leaf, getActiveFile: () => leaf.view.file,
     rightSplit: { collapsed: true }, getLeavesOfType: (type: string) => leaves[type] ?? [],
     iterateAllLeaves: (fn: any) => fn(leaf), revealLeaf: vi.fn(),
   };

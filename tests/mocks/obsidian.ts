@@ -1,3 +1,14 @@
+// Match Obsidian's focused-window globals in tests that supply a single document.
+Object.defineProperty(globalThis, 'activeDocument', {
+  configurable: true,
+  get: () => globalThis.document,
+});
+
+// Test workspaces keep a mutable selection while panes are being moved.
+export function getActiveViewOfType(this: { activeLeaf: unknown }) {
+  return this.activeLeaf ? { leaf: this.activeLeaf } : null;
+}
+
 export interface MockEvent {
   type: string;
   target: MockElement;

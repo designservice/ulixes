@@ -1658,11 +1658,10 @@ export class WriterLibraryView extends ItemView {
 
   private activateVisibleDocument(path: string, reveal = true): boolean {
     const sheetContent = this.sheetContentRoot();
-    if (typeof sheetContent.querySelectorAll !== 'function') return false;
     const list = sheetContent.querySelector?.<HTMLElement>('.ms-sheet-list');
     const index = list && this.rowIndexes.get(list);
     if (list && index) this.ensureSheetRow(list, path);
-    const rows = index ? [] : Array.from((list ?? sheetContent).querySelectorAll<HTMLElement>('.ms-document-row'));
+    const rows = index ? [] : Array.from((list ?? sheetContent).querySelectorAll?.<HTMLElement>('.ms-document-row') ?? []);
     const activeRow = index ? index.rows.get(path) : rows.find(row => row.dataset.sheetPath === path);
     if (!activeRow || (list && !list.contains(activeRow))) return false;
     const unchanged = index?.selected === activeRow && this.activeSheetPath === path && !this.revealActiveSheet;
@@ -4991,17 +4990,12 @@ export class WriterLibraryView extends ItemView {
     // If both controls exist, retain only the mounted input and its IME/focus
     // state. Scope and keyword controls come from the fresh render so their
     // visible state cannot lag behind the actual filter state.
-    if (
-      currentControls
-      && nextControls
-      && typeof currentControls.querySelector === 'function'
-      && typeof nextControls.querySelector === 'function'
-    ) {
-      const currentScope = currentControls.querySelector<HTMLElement>('.ms-library-search-scope');
-      const nextScope = nextControls.querySelector<HTMLElement>('.ms-library-search-scope');
+    if (currentControls && nextControls) {
+      const currentScope = currentControls.querySelector?.<HTMLElement>('.ms-library-search-scope');
+      const nextScope = nextControls.querySelector?.<HTMLElement>('.ms-library-search-scope');
       if (currentScope && nextScope) currentScope.replaceWith(nextScope);
-      const currentFilter = currentControls.querySelector<HTMLElement>('.ms-library-filter-button');
-      const nextFilter = nextControls.querySelector<HTMLElement>('.ms-library-filter-button');
+      const currentFilter = currentControls.querySelector?.<HTMLElement>('.ms-library-filter-button');
+      const nextFilter = nextControls.querySelector?.<HTMLElement>('.ms-library-filter-button');
       if (currentFilter && nextFilter) currentFilter.replaceWith(nextFilter);
     }
 
@@ -5790,10 +5784,10 @@ export class WriterLibraryView extends ItemView {
   }
 
   private clearNavigationDropTargets(): void {
-    if (typeof this.contentEl.querySelectorAll !== 'function') return;
-    for (const target of Array.from(this.contentEl.querySelectorAll<HTMLElement>(
+    const targets = this.contentEl.querySelectorAll?.<HTMLElement>(
       '.ms-reorderable-row.is-drop-before, .ms-reorderable-row.is-drop-after',
-    ))) {
+    );
+    for (const target of Array.from(targets ?? [])) {
       target.removeClass('is-drop-before');
       target.removeClass('is-drop-after');
     }
@@ -6636,9 +6630,9 @@ export class WriterLibraryView extends ItemView {
       else leftSplit.expand();
     }
     this.plugin.getSheetListView()?.setNavigationCollapsed(collapsed);
-    const toggleButtons = typeof this.contentEl.querySelectorAll === 'function'
-      ? Array.from(this.contentEl.querySelectorAll<HTMLButtonElement>('.ms-structure-toggle-button'))
-      : [];
+    const toggleButtons = Array.from(
+      this.contentEl.querySelectorAll?.<HTMLButtonElement>('.ms-structure-toggle-button') ?? [],
+    );
     for (const button of toggleButtons) {
       this.updateStructureToggleButton(button);
     }

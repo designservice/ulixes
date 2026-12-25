@@ -1,3 +1,4 @@
+import { getActiveViewOfType } from './mocks/obsidian';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MarkdownView, Platform, TFile, WorkspaceLeaf } from 'obsidian';
 import Plugin from '../src/main';
@@ -14,7 +15,7 @@ function session() {
   const view = new MarkdownView();
   const leaf = { view, openFile: vi.fn(async (file: TFile) => { view.file = file; }) };
   const app = {
-    workspace: { revealLeaf: vi.fn(), getLeavesOfType: () => [], activeLeaf: leaf, getActiveFile: () => view.file },
+    workspace: { revealLeaf: vi.fn(), getLeavesOfType: () => [], getActiveViewOfType, activeLeaf: leaf, getActiveFile: () => view.file },
     vault: { getAbstractFileByPath: (path: string) => files.get(path) },
     metadataCache: { getFileCache: () => ({}) },
     loadLocalStorage: () => null, saveLocalStorage: vi.fn(),

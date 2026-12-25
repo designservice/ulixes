@@ -1,3 +1,4 @@
+import { getActiveViewOfType } from './mocks/obsidian';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MockElement, Platform, WorkspaceLeaf } from 'obsidian';
 import Plugin from '../src/main';
@@ -16,7 +17,7 @@ function workspaceHarness() {
   const editor = {};
   const leaf = { setViewState: vi.fn(async () => {}) };
   const workspace = {
-    activeLeaf: editor,
+    getActiveViewOfType, activeLeaf: editor,
     rightSplit: { expand: vi.fn(), collapse: vi.fn(), collapsed: true },
     getLeavesOfType: vi.fn(() => [] as unknown[]),
     getRightLeaf: vi.fn(() => leaf),

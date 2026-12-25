@@ -3354,8 +3354,7 @@ export default class ManuscriptStudioPlugin extends Plugin {
   private dressPhoneBackControl(leaf: WorkspaceLeaf): void {
     if (!Platform.isPhone) return;
     const host = leaf.view.containerEl;
-    if (typeof host.querySelector !== 'function') return;
-    const back = host.querySelector<HTMLElement>('.view-header .mod-left-split-toggle');
+    const back = host.querySelector?.<HTMLElement>('.view-header .mod-left-split-toggle');
     if (!back) return;
     if (!this.phoneBackControls.has(back)) {
       this.phoneBackControls.set(back, {label: back.getAttribute('aria-label'), children: Array.from(back.childNodes)});
@@ -3391,7 +3390,7 @@ export default class ManuscriptStudioPlugin extends Plugin {
 
   private adoptPhoneMoreButton(leaf: WorkspaceLeaf): void {
     const actions = leaf.view.containerEl.querySelector<HTMLElement>('.view-actions');
-    if (!actions || typeof actions.querySelectorAll !== 'function') return;
+    if (!actions?.children) return;
     const existing = actions.querySelector('.ms-sheet-more-toggle');
     if (existing) {
       this.syncControlLabel(existing, this.t('更多操作', 'More actions'));

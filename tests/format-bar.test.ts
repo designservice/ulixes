@@ -1,3 +1,4 @@
+import { getActiveViewOfType } from './mocks/obsidian';
 import { describe, it, expect, vi } from 'vitest';
 import type { MarkdownView } from 'obsidian';
 import { Menu } from './mocks/obsidian';
@@ -5,7 +6,7 @@ import { syncFormatBar } from '../src/views/format-bar';
 
 function fixture() {
   const commands = { executeCommandById: vi.fn() };
-  const workspace = { activeLeaf: null as unknown, setActiveLeaf(leaf: unknown) { this.activeLeaf = leaf; } };
+  const workspace = { getActiveViewOfType, activeLeaf: null as unknown, setActiveLeaf(leaf: unknown) { this.activeLeaf = leaf; } };
   const view = {
     app: { commands, workspace }, editor: {focus: vi.fn()}, leaf: {view: null as unknown},
     file: {}, getMode: () => 'source',

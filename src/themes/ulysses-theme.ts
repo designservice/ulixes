@@ -1,5 +1,6 @@
 import { BlobReader, TextWriter, ZipReader } from '@zip.js/zip.js';
-import { XMLParser, XMLValidator } from 'fast-xml-parser';
+import { XMLParser } from 'fast-xml-parser';
+import { SyntaxValidator } from 'fast-xml-validator';
 
 export type UlyssesThemeModeName = 'light' | 'dark';
 
@@ -307,8 +308,9 @@ function sourceBaseName(file: Blob & { name?: string }): string {
 
 function parseThemeXml(xml: string, file: Blob & { name?: string }): UlyssesThemePreset {
 	if (/<!DOCTYPE/i.test(xml)) throw new Error('Unsupported Theme.xml declaration.');
-	const validation = XMLValidator.validate(xml);
-	if (validation !== true) {
+	try {
+		SyntaxValidator.validate(xml);
+	} catch {
 		throw new Error('The theme contains invalid Theme.xml markup.');
 	}
 

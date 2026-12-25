@@ -1,3 +1,4 @@
+import { getActiveViewOfType } from './mocks/obsidian';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MarkdownView, TFile } from 'obsidian';
 import ManuscriptStudioPlugin from '../src/main';
@@ -210,7 +211,7 @@ it('recovers only a visible and unambiguous desktop sheet during startup', () =>
   const leaves = [leaf];
   plugin.settings = {...DEFAULT_SETTINGS,notesFolder:'Notes'};
   plugin.repository = {rootPath:'Projects'};
-  plugin.app = {workspace:{rootSplit,activeLeaf,getActiveFile:()=>null,
+  plugin.app = {workspace:{rootSplit,activeLeaf,getActiveViewOfType,getActiveFile:()=>null,
     iterateAllLeaves:(visit:()=>void)=>leaves.forEach(visit)},
     vault:{getAbstractFileByPath:()=>file},metadataCache:{getFileCache:()=>null}};
   plugin.syncWritingLeafClasses();

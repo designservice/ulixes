@@ -13,6 +13,7 @@ it('uses the actual active view, even if a stale editor is still available', () 
   const workspace = {getActiveViewOfType:query,activeLeaf:{stale:true}};
   expect(focusedLeaf(workspace as never)).toBe(view.leaf);
   expect(query).toHaveBeenCalledWith(View);
+  expect(focusedLeaf({activeLeaf: {stale:true}} as never)).toBeNull();
   query.mockReturnValue(null);
   expect(focusedLeaf(workspace as never)).toBeNull();
   expect(domType({instanceOf:()=>true},class {} as never)).toBe(true);

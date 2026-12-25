@@ -1,3 +1,4 @@
+import { getActiveViewOfType } from './mocks/obsidian';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Platform, TFile, TFolder, WorkspaceLeaf } from 'obsidian';
 
@@ -263,7 +264,7 @@ it('recognizes a deferred phone editor without opening the native file again', a
   try {
     Object.assign(Platform, { isPhone: true });
     Object.assign(plugin, { phoneLaunchPending: true, activateProjectNavigator: vi.fn(async () => home) });
-    Object.assign(plugin.app.workspace, { activeLeaf: {
+    Object.assign(plugin.app.workspace, { getActiveViewOfType, activeLeaf: {
       view: { getViewType: () => 'canvas' }, getViewState: () => ({ state: { file: file.path } }),
     } });
     Object.assign(plugin.app.vault, { getAbstractFileByPath: () => file });

@@ -3,16 +3,12 @@ import { Component, View, type Plugin, type Workspace, type WorkspaceLeaf } from
 // Layout, lifecycle and the primary privacy shield belong to the workspace
 // root even while the user works in a popout. Embedded previews may omit it.
 export function workspaceDocument(workspace?: Workspace): Document {
-  return workspace?.rootSplit?.doc ?? document;
+  return workspace?.rootSplit?.doc ?? activeDocument;
 }
 
 // The most recent editor can be a different tab when the library has focus.
 export function focusedLeaf(workspace: Workspace): WorkspaceLeaf | null {
-  if (typeof workspace.getActiveViewOfType === 'function') {
-    return workspace.getActiveViewOfType(View)?.leaf ?? null;
-  }
-  // Older embedders may not expose the view query.
-  return workspace.activeLeaf;
+  return workspace.getActiveViewOfType?.(View)?.leaf ?? null;
 }
 
 // Obsidian patches nodes in each realm. Standalone previews can lack that extension.
