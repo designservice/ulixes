@@ -13824,7 +13824,7 @@ body.is-phone .manuscript-studio-library .ms-sheet-row :is(.ms-more-button, .ms-
    couple of lines of the body. */
 body.is-phone .manuscript-studio-library .ms-sheet-title-line {
   display: block !important;
-  white-space: normal !important;
+  white-space: normal;
   overflow: visible !important;
 }
 body.is-phone .manuscript-studio-library .ms-sheet-body-preview {
@@ -13847,9 +13847,9 @@ body.is-phone .manuscript-studio-library .ms-sheet-row {
 /* The screen's header: back chevron, title, nothing else competing for room. */
 body.is-phone .manuscript-studio-library .ms-sheet-heading-title {
   display: flex !important;
-  align-items: center !important;
+  align-items: center;
   gap: 8px !important;
-  min-height: 44px !important;
+  min-height: 44px;
 }
 body.is-phone .manuscript-studio-library .ms-mobile-structure-button {
   display: inline-flex !important;
@@ -13976,7 +13976,7 @@ body.is-phone .manuscript-studio-library .ms-utility-card {
   background: color-mix(in srgb, var(--text-normal) 7%, transparent) !important;
   border-radius: 12px !important;
   overflow: hidden !important;
-  margin: 2px 0 18px !important;
+  margin: 2px 0 18px;
 }
 body.is-phone .manuscript-studio-library .ms-utility-card > .ms-group-row {
   border-bottom: 1px solid color-mix(in srgb, var(--text-normal) 9%, transparent) !important;
@@ -14020,7 +14020,7 @@ body.is-phone .manuscript-studio-library .ms-sheet-title-line {
 }
 body.is-phone .manuscript-studio-library .ms-sheet-body-preview {
   font-size: 15px !important;
-  line-height: 1.4 !important;
+  line-height: 1.4;
 }
 
 /* ── Phone editor ──────────────────────────────────────────────────────── */
@@ -14448,15 +14448,15 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-heading-titl
 
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-section-heading {
   align-items: center !important;
-  justify-content: center !important;
+  justify-content: center;
   position: relative !important;
   padding: 0 !important;
   margin-bottom: 4px !important;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-heading-title {
-  align-items: center !important;
-  justify-content: center !important;
-  width: 100% !important;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
   gap: 0 !important;
 }
 /* Back and the actions ride the edges; the title owns the middle and stays
@@ -14559,9 +14559,9 @@ body.is-phone .manuscript-studio-library .ms-phone-bar-search {
   background: var(--raised-background) !important;
 }
 body.is-phone .manuscript-studio-library .ms-phone-bar-slot {
-  align-items: center !important;
-  justify-content: center !important;
-  flex: 0 0 44px !important;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
   width: 44px !important;
   height: 44px !important;
   border-radius: 50% !important;
@@ -14611,10 +14611,10 @@ body.is-phone .manuscript-studio-library .ms-phone-bar-search-input::placeholder
 }
 body.is-phone .manuscript-studio-library .ms-phone-bar-search-icon {
   display: inline-flex !important;
-  align-items: center !important;
-  flex: 0 0 20px !important;
-  height: 20px !important;
-  line-height: 0 !important;
+  align-items: center;
+  flex: 0 0 20px;
+  height: 20px;
+  line-height: 0;
 }
 /* One level in, the sheets screen's nav bar keeps only the filter: sort and
    create moved to the bar, which is where the reference has them. */
@@ -14746,15 +14746,15 @@ body.is-phone .manuscript-studio-library .ms-phone-nav-title {
   right: 0 !important;
   z-index: 7 !important;
   display: flex !important;
-  align-items: flex-end !important;
-  justify-content: center !important;
-  height: calc(var(--safe-area-inset-top, 0px) + 58px) !important;
-  padding-bottom: 10px !important;
-  line-height: 44px !important;
-  box-sizing: border-box !important;
+  align-items: flex-end;
+  justify-content: center;
+  height: calc(var(--safe-area-inset-top, 0px) + 58px);
+  padding-bottom: 10px;
+  line-height: 44px;
+  box-sizing: border-box;
   font-size: 17px !important;
   font-weight: 600 !important;
-  letter-spacing: -0.2px !important;
+  letter-spacing: -0.2px;
   color: var(--ms-phone-ink, var(--text-normal)) !important;
   background: color-mix(in srgb, var(--ms-phone-surface, #000) 72%, transparent) !important;
   -webkit-backdrop-filter: var(--raised-blur) !important;
@@ -15134,9 +15134,9 @@ body.is-phone .ms-writing-leaf .ms-phone-editor-bar > * {
   pointer-events: auto !important;
 }
 body.is-phone .ms-writing-leaf .ms-phone-bar-slot {
-  align-items: center !important;
-  justify-content: center !important;
-  flex: 0 0 44px !important;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
   width: 44px !important;
   height: 44px !important;
   border-radius: 50% !important;
@@ -15144,7 +15144,7 @@ body.is-phone .ms-writing-leaf .ms-phone-bar-slot {
   backdrop-filter: var(--raised-blur) !important;
 }
 body.is-phone .ms-writing-leaf .ms-phone-bar-capsule {
-  align-items: center !important;
+  align-items: center;
   gap: 2px !important;
   height: 44px !important;
   padding: 0 1px !important;
@@ -15271,7 +15271,7 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   .ms-group-count {
   margin-left: auto !important;
   color: var(--text-muted) !important;
-  flex: 0 0 auto !important;
+  flex: 0 0 auto;
 }
 /* …which means the chevron stops being the thing that claims the free space. */
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
@@ -15312,7 +15312,7 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   right: 0 !important;
   top: 50% !important;
   display: flex !important;
-  align-items: center !important;
+  align-items: center;
   opacity: 1 !important;
 }
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
@@ -15628,7 +15628,7 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
    between the number and its chevron was 34pt against Ulysses' 25. */
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   .ms-group-count {
-  padding-right: 0 !important;
+  padding-right: 0;
   margin-right: 4px !important;
 }
 /* The desktop shows that count too — the reference badges its Inbox in the
@@ -15815,7 +15815,7 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-keywords {
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-keyword {
   align-items: center !important;
-  margin: 0 !important;
+  margin: 0;
   border: 0 !important;
   color: var(--ms-phone-ink, var(--text-normal)) !important;
   font-weight: 400 !important;
@@ -15866,7 +15866,7 @@ body.is-phone .manuscript-studio-library .ms-phone-screen
   -webkit-line-clamp: 2 !important;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-title {
-  line-height: 1.3 !important;
+  line-height: 1.3;
 }
 /* The title keeps the weight and the white; it is the one line that should. */
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-title {
@@ -15891,9 +15891,9 @@ body.is-phone .manuscript-studio-library:has(.ms-phone-bottom-bar.is-searching)
   display: none !important;
 }
 body.is-phone .manuscript-studio-library .ms-phone-search-caption {
-  order: 1 !important;
-  margin: 0 0 8px !important;
-  padding: 0 16px !important;
+  order: 1;
+  margin: 0 0 8px;
+  padding: 0 16px;
   font-size: 17px !important;
   font-weight: 400 !important;
 }
@@ -15948,16 +15948,16 @@ body.is-phone .manuscript-studio-library .ms-phone-bar-search-input:focus {
    rather than as the answer to "what is in here". */
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-list-empty {
   display: flex !important;
-  flex: 1 1 auto !important;
-  align-items: center !important;
-  justify-content: center !important;
-  min-height: 50vh !important;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
   margin: 0 !important;
   padding: 0 16px !important;
   color: var(--ms-phone-secondary, rgba(235, 235, 245, 0.6)) !important;
   font-size: 28px !important;
   font-weight: 400 !important;
-  text-align: center !important;
+  text-align: center;
 }
 
 /* ── Phone: the Trash keeps its one destructive control ────────────── */
@@ -15991,7 +15991,7 @@ body.is-phone .manuscript-studio-library .ms-phone-screen
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-group-heading {
   position: static !important;
   z-index: auto !important;
-  flex: none !important;
+  flex: none;
   margin: 20px 16px 0 !important;
   padding: 10px 8px 11px !important;
   border-bottom: 1px solid var(--ms-phone-separator) !important;
@@ -15999,8 +15999,8 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-group-headin
   font-size: 13px !important;
   line-height: 18px !important;
   font-weight: 600 !important;
-  text-transform: none !important;
-  letter-spacing: normal !important;
+  text-transform: none;
+  letter-spacing: normal;
   overflow-wrap: anywhere;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-group-heading > span {
@@ -16021,7 +16021,7 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   .ms-structure-heading.is-extras {
   position: relative !important;
   display: flex !important;
-  align-items: center !important;
+  align-items: center;
   justify-content: space-between !important;
   min-height: 28px !important;
 }
@@ -16108,10 +16108,10 @@ body.is-phone .ms-writing-leaf .view-header .view-actions
 body.is-phone .manuscript-studio-library .ms-library-shell.is-project
   .ms-project-archive-status {
   display: flex !important;
-  flex-direction: column !important;
-  gap: 4px !important;
+  flex-direction: column;
+  gap: 4px;
   margin: 10px 0 0 !important;
-  padding: 0 !important;
+  padding: 0;
 }
 body.is-phone .manuscript-studio-library .ms-library-shell.is-project
   .ms-project-archive-line {
@@ -16120,10 +16120,10 @@ body.is-phone .manuscript-studio-library .ms-library-shell.is-project
   gap: 10px !important;
   color: var(--ms-phone-ink, var(--text-normal)) !important;
   font-size: 14px !important;
-  line-height: 25px !important;
+  line-height: 25px;
   font-weight: 400 !important;
-  text-transform: none !important;
-  letter-spacing: normal !important;
+  text-transform: none;
+  letter-spacing: normal;
 }
 body.is-phone .manuscript-studio-library .ms-library-shell.is-project
   .ms-project-archive-line svg {
@@ -16160,9 +16160,9 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row {
 /* Reserve just one line for the keyword strip. */
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-keywords {
   overflow: hidden !important;
-  gap: 2px !important;
-  max-width: 100% !important;
-  margin: auto 0 0 !important;
+  gap: 2px;
+  max-width: 100%;
+  margin: auto 0 0;
   padding-top: 2px !important;
 }
 /* 5. The reference's sheet list type is much smaller, the library's too —
@@ -16181,14 +16181,14 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-created-stam
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-keyword {
   height: 16px !important;
   line-height: 16px !important;
-  padding: 0 5px !important;
+  padding: 0 5px;
   border-radius: 8px !important;
   background: color-mix(in srgb, var(--ms-phone-ink) 10%, transparent) !important;
   font-size: 11px !important;
   display: block !important;
-  min-width: 0 !important;
+  min-width: 0;
   overflow: hidden !important;
-  text-overflow: ellipsis !important;
+  text-overflow: ellipsis;
 }
 /* The Library's rows come down with them — the reference's are ~13.5pt. */
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
@@ -16213,13 +16213,13 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-title-line {
   display: flex !important;
   align-items: center !important;
   gap: 4px !important;
-  min-width: 0 !important;
+  min-width: 0;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-title {
   overflow: hidden !important;
-  text-overflow: ellipsis !important;
+  text-overflow: ellipsis;
   white-space: nowrap !important;
-  min-width: 0 !important;
+  min-width: 0;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-created-stamp {
   margin: 0 0 2px !important;
@@ -16564,7 +16564,7 @@ body.is-phone .modal-container .modal.ms-has-phone-commit .ms-icon-choice {
    have taken that declaration away from the desktop that needs it. */
 body.is-phone .ms-dashboard-panel .ms-dashboard-metric {
   display: flex !important;
-  justify-content: flex-start !important;
+  justify-content: flex-start;
   align-items: baseline !important;
   gap: 6px !important;
 }
