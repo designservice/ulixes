@@ -1,0 +1,233 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { groupKey, winningDeclaration, winningValue } from '../scripts/css-cascade.mjs';
+import { desktopWinners } from '../scripts/desktop-cascade.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const styles = readFileSync(path.join(root, 'styles.css'), 'utf8');
+const sheetListView = readFileSync(path.join(root, 'src/views/sheet-list-view.ts'), 'utf8');
+const libraryView = readFileSync(path.join(root, 'src/views/library-view.ts'), 'utf8');
+const main = readFileSync(path.join(root, 'src/main.ts'), 'utf8');
+const acceptance = styles.slice(styles.lastIndexOf('0.7.23 — live Ulysses four-pane acceptance'));
+
+/* These are cascade assertions, not text assertions. "The file mentions 52px
+   somewhere after this comment" stays true when the rule is dead and goes false
+   when a duplicate is deleted — exactly backwards. winningValue() answers what
+   the browser actually resolves for (element, property), so removing a shadowed
+   declaration cannot move it. */
+const importantWin = (key: string, property: string): boolean =>
+  Boolean(winningDeclaration(styles, key, property)?.important);
+
+describe('live Ulysses four-pane acceptance', () => {
+  it('always mounts the independent middle toolbar before the group title', () => {
+    expect(sheetListView).toContain("host.matches('.ms-project-sheets-column')");
+    expect(sheetListView).toContain("column.querySelector(':scope > .ms-sheet-list-toolbar')?.remove()");
+    expect(sheetListView).toContain("column.querySelector<HTMLElement>('.ms-sheets .ms-section-heading')");
+    expect(sheetListView).toContain("toolbar.dataset.actionCount = String(toolbarActions.length)");
+    expect(sheetListView).toContain('column.insertBefore(toolbar, column.firstChild)');
+
+    // The mounted toolbar is an independent band, not a stretchy header: it
+    // neither grows nor shrinks, and its height is the one toolbar datum.
+    // The 0.7.23 block still spells 52px; a later pass with the same reach
+    // replaced it with the token, so the token is what the browser uses.
+    expect(winningValue(styles, '.ms-sheet-list-toolbar', 'flex')).toBe('0 0 var(--ms-ulysses-toolbar-height)');
+    expect(winningValue(styles, '.ms-sheet-list-toolbar', 'height')).toBe('var(--ms-ulysses-toolbar-height)');
+    expect(winningValue(styles, '.ms-sheet-list-toolbar', 'min-height')).toBe('var(--ms-ulysses-toolbar-height)');
+    expect(importantWin('.ms-sheet-list-toolbar', 'flex')).toBe(true);
+    expect(importantWin('.ms-sheet-list-toolbar', 'height')).toBe(true);
+    // …and the token resolves to one number for the whole chrome.
+    expect(winningValue(styles, '.manuscript-light', '--ms-ulysses-toolbar-height')).toBe('42px');
+  });
+
+  it('reserves a real macOS toolbar safety row above All in every desktop mode', () => {
+    // The safety row above All is a real element now — .ms-library-toolbar —
+    // aligned with the other panes, with a left inset that clears the
+    // macOS traffic lights. The 0.7.23 spelling (52px of shell padding plus a
+    // painted ::before band) is still in the file and loses on every property.
+    expect(winningValue(styles, '.ms-library-toolbar', 'height')).toBe('var(--ms-ulysses-toolbar-height)');
+    expect(winningValue(styles, '.ms-library-toolbar', 'min-height')).toBe('var(--ms-ulysses-toolbar-height)');
+    expect(winningValue(styles, '.ms-library-toolbar', 'padding')).toBe('0 7px 0 70px');
+    expect(winningValue(styles, '.ms-library-toolbar', 'border-bottom')).toBe('0');
+    expect(importantWin('.ms-library-toolbar', 'height')).toBe(true);
+    // The shell no longer reserves the row itself: its winning padding is the
+    // shorthand, so the top edge is 0 and the earlier padding-top: 46px is dead.
+    expect(winningValue(styles, '.ms-library-shell', 'padding')).toBe('0');
+    // The ::before band keeps its geometry in the cascade but is switched off,
+    // so the row can never be painted twice.
+    expect(winningValue(styles, '.ms-library-shell::before', 'height')).toBe('48px');
+    expect(winningValue(styles, '.ms-library-shell::before', 'border-bottom')).toBe('1px solid var(--ms-ulysses-hairline)');
+    expect(winningValue(styles, '.ms-library-shell::before', 'display')).toBe('none');
+    expect(winningValue(styles, '.ms-library-shell::before', 'content')).toBe('none');
+
+    // "in every desktop mode" — nothing that decides the row's geometry is
+    // gated on macOS-not-fullscreen, or on any @media/@supports condition.
+    for (const [key, property] of [
+      ['.ms-library-toolbar', 'height'],
+      ['.ms-library-toolbar', 'padding'],
+      ['.ms-library-shell', 'padding'],
+    ] as const) {
+      const decl = winningDeclaration(styles, key, property);
+      expect(decl?.selector).not.toContain('mod-macos');
+      expect(decl?.selector).not.toContain('is-fullscreen');
+      expect(decl?.context).toEqual([]);
+    }
+
+    // The corner toggle stays pinned inside that row's right end. `inset` and
+    // the later `inset-inline` are one box to the browser: the block edge comes
+    // from the shorthand (12px), the inline edge from the logical longhand
+    // (9px), which is written later at the same specificity and importance.
+    expect(winningValue(styles, '.ms-structure-corner-toggle', 'inset')).toBe('12px 13px auto auto');
+    expect(winningValue(styles, '.ms-structure-corner-toggle', 'inset-inline')).toBe('auto 9px');
+    expect(winningValue(styles, '.ms-structure-corner-toggle', 'opacity')).toBe('1');
+    expect(importantWin('.ms-structure-corner-toggle', 'inset')).toBe(true);
+    expect(importantWin('.ms-structure-corner-toggle', 'opacity')).toBe(true);
+  });
+
+  it('keeps library selection inset and Inspector dates on one shared grid', () => {
+    // The selection pill fills its scroller exactly (overflowing it clipped the
+    // rounded corners); the inset that keeps it clear of the pane edge is the
+    // scroller's own 10px padding.
+    expect(winningValue(styles, '.ms-group-row', 'width')).toBe('100%');
+    expect(winningValue(styles, '.ms-group-row', 'margin-inline')).toBe('0');
+    /* Desktop contract: a phone Project draws its rows as one card and squares
+       the corners of every row but the run's ends, so a flat cascade query
+       reads the phone's 0 as the winner. */
+    expect(desktopWinners(styles).get('.ms-group-row {border-radius}')).toBe('7px !important');
+    expect(winningValue(styles, '.ms-library-shell', 'padding')).toBe('0');
+
+    // The Inspector's tab strip sits on the same toolbar datum as the panes.
+    expect(winningValue(styles, '.ms-dashboard-tabs', 'height')).toBe('var(--ms-ulysses-toolbar-height)');
+    expect(winningValue(styles, '.ms-dashboard-tabs', 'min-height')).toBe('var(--ms-ulysses-toolbar-height)');
+    expect(importantWin('.ms-dashboard-tabs', 'height')).toBe(true);
+
+    // One metric grid: a single grid-template-columns wins for every
+    // .ms-dashboard-metric, so Created and Modified split identically.
+    expect(winningValue(styles, '.ms-dashboard-metric', 'grid-template-columns')).toBe('minmax(0, 1fr) auto');
+    expect(importantWin('.ms-dashboard-metric', 'grid-template-columns')).toBe(true);
+  });
+
+  it('keeps the collapsed library recoverable from the visible sheet toolbar', () => {
+    expect(sheetListView).toContain('event.preventDefault()');
+    expect(sheetListView).toContain('event.stopPropagation()');
+    expect(sheetListView).toContain("if (leftSplit.collapsed !== false && 'expand' in leftSplit) leftSplit.expand()");
+    expect(sheetListView).toContain('this.setNavigationCollapsed(false)');
+    expect(sheetListView).toContain("host.querySelector<HTMLElement>('.ms-sheet-list-toolbar') ?? host");
+    expect(sheetListView).toContain('toolbar.insertBefore(button, toolbar.firstChild)');
+    expect(styles).toMatch(
+      /\.ms-sheet-list-toolbar[\s\S]*?> \.ms-sheet-list-navigation-reveal\s*\{[^}]*position:\s*static\s*!important;[^}]*margin:\s*0 1px 0 auto\s*!important;[^}]*pointer-events:\s*auto\s*!important;/s,
+    );
+    expect(libraryView).toContain("':scope > .ms-sheet-list-navigation-reveal'");
+    expect(libraryView).toContain('...(navigationReveal ? [navigationReveal] : [])');
+    expect(libraryView).toContain('toolbar.dataset.actionCount = String(toolbarActions.length)');
+  });
+
+  it('marks both native tabs and leaves their two resize seams draggable', () => {
+    expect(libraryView).toContain("?.addClass('ms-library-tabs')");
+    expect(libraryView).toContain("?.removeClass('ms-library-tabs')");
+    expect(sheetListView).toContain("?.addClass('ms-sheet-list-tabs')");
+
+    // Both marked tab containers may be dragged narrow and have no upper bound.
+    // The winning min-width is 176px !important, written over the 180px the
+    // 0.7.23 block asked for; the rule that wins covers both marked containers.
+    expect(winningValue(styles, '.workspace-tabs', 'min-width')).toBe('176px');
+    expect(winningValue(styles, '.workspace-tabs', 'max-width')).toBe('none');
+    expect(importantWin('.workspace-tabs', 'max-width')).toBe(true);
+    const width = winningDeclaration(styles, '.workspace-tabs', 'min-width');
+    expect(width?.selector).toContain('.ms-library-tabs');
+    expect(width?.selector).toContain('.ms-sheet-list-tabs');
+
+    // …and the seam beside either of them stays a live col-resize target.
+    expect(winningValue(styles, '.workspace-leaf-resize-handle', 'display')).toBe('block');
+    expect(winningValue(styles, '.workspace-leaf-resize-handle', 'pointer-events')).toBe('auto');
+    expect(winningValue(styles, '.workspace-leaf-resize-handle', 'cursor')).toBe('col-resize');
+    expect(importantWin('.workspace-leaf-resize-handle', 'pointer-events')).toBe(true);
+    expect(importantWin('.workspace-leaf-resize-handle', 'cursor')).toBe(true);
+    const seam = winningDeclaration(styles, '.workspace-leaf-resize-handle', 'pointer-events');
+    expect(seam?.selector).toContain('.ms-library-tabs');
+    expect(seam?.selector).toContain('.ms-sheet-list-tabs');
+  });
+
+  it('keeps hidden-markup headings restrained while tables follow body scale', () => {
+    // Reading view and Live Preview are two keys for one contract, so assert
+    // both: hiding the Markdown hashes must not change the heading scale.
+    expect(winningValue(styles, '.markdown-preview-view h1', 'font-size')).toBe('18px');
+    expect(winningValue(styles, '.HyperMD-header-1', 'font-size')).toBe('18px');
+    // Level two was pulled down onto the body token by a later pass; the 16.5px
+    // the 0.7.23 block wrote is still in the file and loses.
+    expect(winningValue(styles, '.markdown-preview-view h2', 'font-size')).toBe('var(--ms-editor-font-size, 14.5px)');
+    expect(winningValue(styles, '.HyperMD-header-2', 'font-size')).toBe('var(--ms-editor-font-size, 14.5px)');
+    expect(winningValue(styles, '.markdown-preview-view h3', 'font-size')).toBe('15.5px');
+    expect(winningValue(styles, '.HyperMD-header-3', 'font-size')).toBe('15.5px');
+    expect(importantWin('.HyperMD-header-1', 'font-size')).toBe(true);
+    expect(importantWin('.HyperMD-header-2', 'font-size')).toBe(true);
+    expect(importantWin('.HyperMD-header-3', 'font-size')).toBe(true);
+
+    // Tables follow the body scale in both modes. These rules end in :is(...),
+    // so ask the analyser for the key rather than guessing it.
+    const previewTables = groupKey(
+      'body.manuscript-light .ms-writing-leaf .markdown-preview-view :is(table, thead, tbody, tr, th, td)',
+    );
+    const liveTables = groupKey(
+      'body.manuscript-light .ms-writing-leaf .markdown-source-view.mod-cm6 :is(.HyperMD-table-row, .cm-table-widget, .cm-table-widget table, .cm-table-widget thead, .cm-table-widget tbody, .cm-table-widget tr, .cm-table-widget th, .cm-table-widget td)',
+    );
+    expect(winningValue(styles, previewTables, 'font-size')).toBe('13.25px');
+    expect(winningValue(styles, liveTables, 'font-size')).toBe('13.25px');
+    expect(importantWin(previewTables, 'font-size')).toBe(true);
+    expect(importantWin(liveTables, 'font-size')).toBe(true);
+
+    const previewCells = groupKey('body.manuscript-light .ms-writing-leaf .markdown-preview-view :is(th, td)');
+    const widgetCells = groupKey(
+      'body.manuscript-light .ms-writing-leaf .markdown-source-view.mod-cm6 .cm-table-widget :is(th, td)',
+    );
+    expect(winningValue(styles, previewCells, 'padding')).toBe('5px 7px');
+    expect(winningValue(styles, widgetCells, 'padding')).toBe('5px 7px');
+    expect(importantWin(previewCells, 'padding')).toBe(true);
+    expect(importantWin(widgetCells, 'padding')).toBe(true);
+  });
+
+  it('locks the final writing chrome to one quiet Ulysses toolbar datum', () => {
+    // The writing header uses the same desktop height for all constraints.
+    expect(winningValue(styles, '.view-header', 'height')).toBe('var(--ms-ulysses-toolbar-height)');
+    expect(winningValue(styles, '.view-header', 'min-height')).toBe('var(--ms-ulysses-toolbar-height)');
+    expect(importantWin('.view-header', 'height')).toBe(true);
+    expect(winningValue(styles, '.view-header', 'max-height')).toBe('var(--ms-ulysses-toolbar-height)');
+    expect(winningValue(styles, '.ms-dashboard-tabs', 'height')).toBe('var(--ms-ulysses-toolbar-height)');
+    expect(winningValue(styles, '.manuscript-light', '--ms-ulysses-toolbar-height')).toBe('42px');
+
+    // Compact circular hit regions in that row. The 0.7.27 block asked for
+    // 32px; three later passes at the same reach settled on 30px.
+    const toggles = groupKey(
+      'body.manuscript-light .ms-writing-leaf .view-actions > :is(.ms-sheet-share-toggle, .ms-sheet-find-toggle, .ms-dashboard-toggle)',
+    );
+    expect(winningValue(styles, toggles, 'width')).toBe('30px');
+    expect(winningValue(styles, toggles, 'height')).toBe('30px');
+    expect(importantWin(toggles, 'width')).toBe(true);
+    expect(importantWin(toggles, 'height')).toBe(true);
+
+    expect(main).toContain("'aria-pressed': 'false'");
+    expect(main).toContain("inspectorToggle.setAttribute('aria-pressed', String(dashboardOpen))");
+    expect(main).toContain("findToggle.classList?.toggle('is-active', findOpen)");
+
+    /* The pressed toggle reads as pressed. `.is-active` is a shared key, so
+       check the winning rule is the one aimed at these two toggles: it paints
+       them white, not var(--text-normal) as the 0.7.27 block wrote.
+
+       Desktop contract: a phone has no pressed toggle to paint — its rows drop
+       the selected state entirely and its Inspector button stops going blue
+       when the sheet is up — so the winner is read off the desktop cascade. */
+    expect(desktopWinners(styles).get('.is-active {color}')).toBe('#ffffff !important');
+    const pressed = winningDeclaration(styles, '.is-active', 'color');
+    expect(pressed?.important).toBe(true);
+  });
+
+  it('removes the host ribbon and purple tab pill from the mounted library toolbar', () => {
+    expect(acceptance).toMatch(
+      /body:has\(\.manuscript-studio-library:not\(\.manuscript-studio-sheet-list\)\)[\s\S]*?\.workspace-ribbon,[\s\S]*?> \.workspace-tab-header-container\s*\{[\s\S]*?display:\s*none\s*!important;/,
+    );
+    expect(acceptance).toMatch(
+      /> \.workspace-tab-container\s*\{[\s\S]*?height:\s*100%\s*!important;/,
+    );
+  });
+});

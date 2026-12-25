@@ -1,0 +1,40 @@
+{
+  "name": "obsidian-ulixes",
+  "version": "1.6.0",
+  "description": "Organize Markdown sheets into projects, set writing goals, import library backups, and export drafts with attachments.",
+  "main": "main.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc --noEmit --skipLibCheck && node esbuild.config.mjs production",
+    "test": "vitest run",
+    "check": "npm run lint && npm test && npm run build && node scripts/verify-release.mjs",
+    "lint": "eslint src"
+  },
+  "keywords": [
+    "obsidian",
+    "writing",
+    "ulixes",
+    "textbundle"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@zip.js/zip.js": "2.7.60",
+    "fast-xml-parser": "5.7.0"
+  },
+  "devDependencies": {
+    "@codemirror/state": "6.5.0",
+    "@codemirror/view": "6.38.6",
+    "@types/node": "^22.15.17",
+    "esbuild": "0.25.5",
+    "eslint": "9.39.5",
+    "eslint-plugin-obsidianmd": "0.6.0",
+    "framework7-icons": "^5.0.5",
+    "obsidian": "1.13.1",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "^3.2.4",
+    "ws": "^8.21.3"
+  },
+  "private": true
+}
