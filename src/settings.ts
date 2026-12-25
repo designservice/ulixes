@@ -510,9 +510,8 @@ export class ManuscriptStudioSettingTab extends PluginSettingTab {
               ? t('请重新安装 Ulixes Touch ID，恢复指纹解锁。','Reinstall Ulixes Touch ID to use your fingerprint again.')
               : t('触控 ID 需要单独安装扩展。也可使用文库密码。','Touch ID requires a separate add-on. You can also use a library password.');
             const steps = [
-              t('下载并解压 Ulixes Touch ID 扩展。','Download and unzip Ulixes Touch ID.'),
-              t('在访达中打开当前文库，按 ⌘⇧. 显示隐藏文件。将 ulixes-touch-id 文件夹放进 ', 'Open this vault in Finder. Press ⌘⇧. to show hidden files. Move the ulixes-touch-id folder into ') + this.app.vault.configDir + '/plugins' + t('。','.'),
-              t('在「设置 → 第三方插件」刷新列表，启用 Ulixes Touch ID。','In Settings → Community plugins, refresh the list and turn on Ulixes Touch ID.'),
+              t('点击上方链接，或在「设置 → 第三方插件」中搜索 Ulixes Touch ID。','Follow the link above or search for Ulixes Touch ID in Settings → Community plugins.'),
+              t('点击「安装」，然后启用插件。','Select Install, then Enable.'),
             ];
             if (!enrolled) steps.push(t('回到「隐私锁」，开启触控 ID。','Return to Privacy Lock and turn on Touch ID.'));
             touch.setDesc(intro).addButton(button => {
@@ -522,15 +521,19 @@ export class ManuscriptStudioSettingTab extends PluginSettingTab {
                 touch.setDesc(intro);
                 touch.descEl.createEl('br');
                 touch.descEl.createEl('a', {
-                  text: t('下载 Ulixes Touch ID 1.3.0（Mac · ZIP）','Download Ulixes Touch ID 1.3.0 (Mac · ZIP)'),
+                  text: t('在社区插件中打开 Ulixes Touch ID','Open Ulixes Touch ID in Community plugins'),
                   cls: 'external-link', attr: {
-                    href: 'https://github.com/designservice/ulixes/releases/download/1.6.0/Ulixes-Touch-ID-1.3.0.zip',
+                    href: 'obsidian://show-plugin?id=ulixes-touch-id',
                     target: '_blank', rel: 'noopener noreferrer',
                   },
                 });
                 if (show) {
                   const list = touch.descEl.createEl('ol');
                   for (const step of steps) list.createEl('li', {text:step});
+                  touch.descEl.createEl('a', {
+                    text: t('手动安装说明','Manual installation instructions'), cls: 'external-link',
+                    attr: { href: 'https://github.com/designservice/ulixes-touch-id', target: '_blank', rel: 'noopener noreferrer' },
+                  });
                 }
                 button.setButtonText(show ? t('收起','Show less') : t('安装指南','How to install'));
                 button.buttonEl.setAttribute('aria-expanded', String(show));
@@ -658,7 +661,13 @@ export class ManuscriptStudioSettingTab extends PluginSettingTab {
     const back = header.createEl('button', {cls:'ms-file-back',
       attr:{type:'button','aria-label':backLabel}});
     setIcon(back.createSpan({attr:{'aria-hidden':'true'}}), 'chevron-left');
-    const title = header.createEl('h2', {text:label,attr:{tabindex:'-1'}});
+    const heading = new Setting(header).setName(label).setHeading();
+    heading.infoEl.addClass('ms-file-title-info');
+    const title = heading.nameEl;
+    title.addClass('ms-file-title');
+    title.setAttribute('tabindex', '-1');
+    title.setAttribute('role', 'heading');
+    title.setAttribute('aria-level', '2');
     const done = () => {
       if (!back.isConnected) return;
       this.renderOverview();

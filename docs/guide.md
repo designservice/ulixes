@@ -2,15 +2,20 @@
 
 [Home](../README.md) · [简体中文](./guide.zh-CN.md)
 
-## 1.6.2 Public Beta
+## 1.6.3 Public Beta
 
 Back up your vault and try the beta on a copy first. Requires Obsidian 1.15.1 or later.
 
-- In BRAT, add https://github.com/designservice/ulixes and select 1.6.2.
-- To install manually, download `main.js`, `manifest.json` and `styles.css` from the [release](https://github.com/designservice/ulixes/releases/tag/1.6.2). Place them in `.obsidian/plugins/ulixes/` inside the vault and enable Ulixes in Community plugins.
+- In **Settings → Community plugins → Browse**, find Ulixes and select **Install**, then **Enable**.
+- In BRAT, add https://github.com/designservice/ulixes and select 1.6.3.
+- To install manually, download `main.js`, `manifest.json` and `styles.css` from the [release](https://github.com/designservice/ulixes/releases/tag/1.6.3). Place them in `.obsidian/plugins/ulixes/` inside the vault and enable Ulixes in Community plugins.
 - Use the same version on each device. Cross-device history is optional. Sync timing depends on your provider. [Report issues](https://github.com/designservice/ulixes/issues) with synthetic examples only. Reports are public.
 
 ### Touch ID for Mac
+
+Install and enable [Ulixes Touch ID](https://community.obsidian.md/plugins/ulixes-touch-id) in Community plugins. Then turn on Touch ID in **Settings → Ulixes → Privacy Lock**.
+
+For manual installation, follow these steps.
 
 1. [Download Ulixes Touch ID 1.3.0](https://github.com/designservice/ulixes-touch-id/releases/download/1.3.0/Ulixes-Touch-ID-1.3.0.zip) and unzip it.
 2. Open your vault in Finder. Press ⌘⇧. to show hidden files. Place the whole `ulixes-touch-id` folder in `.obsidian/plugins/`. If you use a custom config folder, use its plugins directory.

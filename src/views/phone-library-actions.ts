@@ -89,7 +89,7 @@ export function enablePhoneLibraryActions(section: HTMLElement, library = false)
       return;
     }
     shown.row.addClass('is-settled');
-    shown.row.style.setProperty('--ms-swipe-offset','0px');
+    shown.row.setCssProps({ '--ms-swipe-offset': '0px' });
     // Remove the temporary tray after the transition, even on an interrupted
     // animation. A new touch or scroll cancels this cleanup synchronously.
     closing = window.setTimeout(close,190);

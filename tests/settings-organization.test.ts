@@ -12,6 +12,7 @@ function settings(enabled = true, focusLineWidth = 760, status = 'missing', pass
   const rows: Row[] = [];
   class Row {
     settingEl = new obsidian.MockElement();
+    infoEl = new obsidian.MockElement();
     nameEl = new obsidian.MockElement();
     descEl = new obsidian.MockElement();
     buttonEl = new obsidian.MockElement();
@@ -19,8 +20,15 @@ function settings(enabled = true, focusLineWidth = 760, status = 'missing', pass
     name = ''; value: unknown;
     change?: Function; click?: Function;
     constructor(public parent: any) { rows.push(this); }
-    setName(n:string) { this.name = n; return this; }
-    setHeading() { return this; }
+    setName(n:string) { this.name = n; this.nameEl.textContent = n; return this; }
+    setHeading() {
+      this.settingEl.addClass('setting-item-heading');
+      this.nameEl.addClass('setting-item-name');
+      this.infoEl.children.push(this.nameEl);
+      this.settingEl.children.push(this.infoEl);
+      this.parent.children.push(this.settingEl);
+      return this;
+    }
     desc = "";
     setDesc(d:string) { this.desc = d; return this; }
     setValue(v:unknown) { this.value = v; this.change?.(v); return this; }
@@ -340,7 +348,7 @@ it('shows a reversible install guide beside the Mac password even before setup',
     const row = get('Touch ID (recommended)');
     expect(rows.indexOf(row)).toBe(rows.indexOf(get('Library password lock'))-1);
     expect(row.descEl.querySelector('.external-link')?.attributes.get('href')).toBe(
-      'https://github.com/designservice/ulixes/releases/download/1.6.0/Ulixes-Touch-ID-1.3.0.zip');
+      'obsidian://show-plugin?id=ulixes-touch-id');
     const intro = row.desc;
     row.click!();
     expect(row.buttonEl.attributes.get('aria-expanded')).toBe('true');
@@ -407,7 +415,11 @@ it.each([false,true])('hosts import inside the Library page and releases it on n
     expect(container).toBeTruthy();
     const header = tab.containerEl.querySelector('.ms-file-header')!;
     expect(header.querySelector('.ms-file-back')?.attributes.get('aria-label')).toBe('Back to Library settings');
-    expect(header.children[1].textContent).toBe('Import');
+    const title = header.querySelector('.setting-item-heading')?.querySelector('.setting-item-name');
+    expect(title?.hasClass('ms-file-title')).toBe(true);
+    expect(title?.textContent).toBe('Import');
+    expect(title?.attributes.get('tabindex')).toBe('-1');
+    expect(title?.attributes.get('aria-level')).toBe('2');
     expect(plugin.openMigration).toHaveBeenCalledWith(undefined,false,expect.any(Function),{container,done:expect.any(Function),renderPickerFooter:expect.any(Function)});
     tab.renderOverview();
     expect(close).toHaveBeenCalledOnce();

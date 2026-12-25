@@ -12,6 +12,9 @@ function navigator(width = 358, sheet = false, fixed = false, holdOnly = false) 
   vi.stubGlobal('window',globalThis);
   const section = new MockElement();
   class Row extends MockElement {
+    setCssProps(props: Record<string,string>) {
+      for (const [key,value] of Object.entries(props)) this.style.setProperty(key,value);
+    }
     closest(selector:string) {
       if (this.hasClass('ms-sheet-row') && ['button.ms-sheet-main','.ms-sheet-row'].includes(selector)) return this;
       if (this.hasClass('ms-group-row') && ['button.ms-group-main','.ms-group-row'].includes(selector)) return this;
@@ -117,6 +120,7 @@ it('an interrupted closing transition cannot remove the next swipe',()=>{
   send('touchend');
   send('touchstart');
   send('touchend');
+  expect(row.style.setProperty).toHaveBeenLastCalledWith('--ms-swipe-offset','0px');
   send('touchstart');
   send('touchmove',35);
   send('touchend');

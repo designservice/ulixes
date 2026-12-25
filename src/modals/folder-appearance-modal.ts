@@ -347,7 +347,6 @@ export class FolderAppearanceModal extends Modal {
       selected && !Platform.isPhone ? 'var(--text-on-accent, #fff)' : this.selectedColor ?? 'var(--text-normal)',
       'important',
     );
-    button.style.setProperty('--icon-color', 'currentColor', 'important');
     const svg = button.querySelector<SVGElement>('svg');
     if (svg && !svg.querySelector('[data-odyssey-line]')) svg.classList.add('ms-choice-fallback');
   }

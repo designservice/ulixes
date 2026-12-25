@@ -2,15 +2,20 @@
 
 [首页](../README.zh-CN.md) · [English](./guide.md)
 
-## 1.6.2 公开测试版
+## 1.6.3 公开测试版
 
 需要 Obsidian 1.15.1 或更新版本。请先备份文库，建议用副本试用。
 
-- 在 BRAT 中添加 https://github.com/designservice/ulixes 并选择 1.6.2。
-- 手动安装时，从[发布页](https://github.com/designservice/ulixes/releases/tag/1.6.2)下载 main.js、manifest.json 和 styles.css，放进文库内的 .obsidian/plugins/ulixes/ 目录，再到第三方插件中启用 Ulixes。
+- 在「设置 → 第三方插件 → 浏览」中搜索 Ulixes，安装并启用。
+- 在 BRAT 中添加 https://github.com/designservice/ulixes 并选择 1.6.3。
+- 手动安装时，从[发布页](https://github.com/designservice/ulixes/releases/tag/1.6.3)下载 main.js、manifest.json 和 styles.css，放进文库内的 .obsidian/plugins/ulixes/ 目录，再到第三方插件中启用 Ulixes。
 - 请在各设备使用相同版本。跨设备历史需单独开启，同步速度取决于同步服务。[问题反馈](https://github.com/designservice/ulixes/issues)公开可见，请使用虚构示例，避免上传文稿或个人信息。
 
 ### Mac 触控 ID
+
+在第三方插件中安装并启用 [Ulixes Touch ID](https://community.obsidian.md/plugins/ulixes-touch-id)，再到「设置 → Ulixes → 隐私锁」开启触控 ID。
+
+也可以手动安装。
 
 1. [下载 Ulixes Touch ID 1.3.0](https://github.com/designservice/ulixes-touch-id/releases/download/1.3.0/Ulixes-Touch-ID-1.3.0.zip)，解压 ZIP。
 2. 在访达打开文库，按 ⌘⇧. 显示隐藏文件。将整个 `ulixes-touch-id` 文件夹放入 `.obsidian/plugins/`。自定义配置目录的文库请使用对应目录。

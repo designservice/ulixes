@@ -101,7 +101,6 @@ export class AppearanceBand {
          left to a stylesheet a theme can outrank. */
       const tint = this.selection.color ?? 'var(--text-normal)';
       choice.style.setProperty('color', tint, 'important');
-      choice.style.setProperty('--icon-color', 'currentColor', 'important');
       choice.addEventListener('click', () => {
         /* Tapping the chosen icon again clears it: "automatic" has to be
            reachable without reopening the dialog. */
