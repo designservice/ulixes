@@ -1,6 +1,6 @@
 <a href="https://designservice.github.io/ulixes/"><img src="./images/tour-en-home.png" width="100%" alt="Ulixes · Focused writing in Obsidian. Import a Ulysses library backup and keep writing in Markdown."></a>
 
-<p align="center"><a href="https://designservice.github.io/ulixes/">Interactive tour</a>　·　<a href="https://github.com/designservice/ulixes/releases/tag/1.6.6">Download 1.6.6 Public Beta</a>　·　<a href="./docs/guide.md">Guide</a>　·　<a href="https://community.obsidian.md/plugins/ulixes-touch-id">Touch ID for Mac</a>　·　<a href="./README.zh-CN.md">简体中文</a></p>
+<p align="center"><a href="https://designservice.github.io/ulixes/">Interactive tour</a>　·　<a href="https://github.com/designservice/ulixes/releases/tag/1.6.7">Download 1.6.7 Public Beta</a>　·　<a href="./docs/guide.md">Guide</a>　·　<a href="https://community.obsidian.md/plugins/ulixes-touch-id">Touch ID for Mac</a>　·　<a href="./README.zh-CN.md">简体中文</a></p>
 
 ## Installation
 
@@ -24,7 +24,7 @@ Open Ulixes from the ribbon, select a sheet or create one, and write in Markdown
 
 <a href="https://designservice.github.io/ulixes/#projects"><img src="./images/tour-en-projects.png" width="100%" alt="Reorder drafts and check a project’s word count"></a>
 
-<p align="center"><a href="https://designservice.github.io/ulixes/">Interactive tour</a>　·　<a href="https://github.com/designservice/ulixes/releases/tag/1.6.6">Download 1.6.6 Public Beta</a>　·　<a href="./docs/guide.md">Guide</a>　·　<a href="https://community.obsidian.md/plugins/ulixes-touch-id">Touch ID for Mac</a>　·　<a href="./README.zh-CN.md">简体中文</a></p>
+<p align="center"><a href="https://designservice.github.io/ulixes/">Interactive tour</a>　·　<a href="https://github.com/designservice/ulixes/releases/tag/1.6.7">Download 1.6.7 Public Beta</a>　·　<a href="./docs/guide.md">Guide</a>　·　<a href="https://community.obsidian.md/plugins/ulixes-touch-id">Touch ID for Mac</a>　·　<a href="./README.zh-CN.md">简体中文</a></p>
 
 Requires Obsidian 1.15.1 or later. Back up your vault and try the beta on a copy first. [Report an issue](https://github.com/designservice/ulixes/issues) · [MIT](./LICENSE)
 

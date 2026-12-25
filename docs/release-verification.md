@@ -7,7 +7,7 @@ For a new release, wait for both jobs to pass on the tag in the official reposit
 From that directory, use the [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify) to check each file before publishing. Replace the example tag with the release version. Repeat on the files downloaded from the release.
 
 ```sh
-tag=1.6.6
+tag=1.6.7
 for file in main.js styles.css manifest.json; do
   gh attestation verify "$file" --repo designservice/ulixes \
     --signer-workflow designservice/ulixes/.github/workflows/plugin-provenance.yml \
