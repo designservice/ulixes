@@ -1,6 +1,8 @@
 <a href="https://designservice.github.io/ulixes/"><img src="./images/tour-en-home.png" width="100%" alt="Ulixes · Focused writing in Obsidian. Import a Ulysses library backup and keep writing in Markdown."></a>
 
-<p align="center"><a href="https://designservice.github.io/ulixes/">Interactive tour</a>　·　<a href="https://github.com/designservice/ulixes/releases/tag/1.6.2">Download 1.6.2 Public Beta</a>　·　<a href="./docs/guide.md">Guide</a>　·　<a href="https://github.com/designservice/ulixes/releases/download/1.6.0/Ulixes-Touch-ID-1.3.0.zip">Touch ID for Mac</a>　·　<a href="./README.zh-CN.md">简体中文</a></p>
+<p align="center"><a href="https://designservice.github.io/ulixes/">Interactive tour</a>　·　<a href="https://github.com/designservice/ulixes/releases/tag/1.6.2">Download 1.6.2 Public Beta</a>　·　<a href="./docs/guide.md">Guide</a>　·　<a href="https://github.com/designservice/ulixes-touch-id/releases/download/1.3.0/Ulixes-Touch-ID-1.3.0.zip">Touch ID for Mac</a>　·　<a href="./README.zh-CN.md">简体中文</a></p>
+
+Ulixes is a writing plugin for Obsidian. Open Ulixes from the ribbon, select a sheet or create one, and write in Markdown. To bring in a Ulysses library, choose Import in Ulixes and select your backup.
 
 <a href="https://designservice.github.io/ulixes/#bring"><img src="./images/tour-en-bring.png" width="100%" alt="Import a Ulysses backup or individual files"></a>
 
@@ -16,6 +18,12 @@
 
 <a href="https://designservice.github.io/ulixes/#projects"><img src="./images/tour-en-projects.png" width="100%" alt="Reorder drafts and check a project’s word count"></a>
 
-<p align="center"><a href="https://designservice.github.io/ulixes/">Interactive tour</a>　·　<a href="https://github.com/designservice/ulixes/releases/tag/1.6.2">Download 1.6.2 Public Beta</a>　·　<a href="./docs/guide.md">Guide</a>　·　<a href="https://github.com/designservice/ulixes/releases/download/1.6.0/Ulixes-Touch-ID-1.3.0.zip">Touch ID for Mac</a>　·　<a href="./README.zh-CN.md">简体中文</a></p>
+<p align="center"><a href="https://designservice.github.io/ulixes/">Interactive tour</a>　·　<a href="https://github.com/designservice/ulixes/releases/tag/1.6.2">Download 1.6.2 Public Beta</a>　·　<a href="./docs/guide.md">Guide</a>　·　<a href="https://github.com/designservice/ulixes-touch-id/releases/download/1.3.0/Ulixes-Touch-ID-1.3.0.zip">Touch ID for Mac</a>　·　<a href="./README.zh-CN.md">简体中文</a></p>
 
 Requires Obsidian 1.15.1 or later. Back up your vault and try the beta on a copy first. [Report an issue](https://github.com/designservice/ulixes/issues) · [MIT](./LICENSE)
+
+## Privacy and file access
+
+Ulixes requires no account and collects no telemetry. Import and attachment pickers read files or folders you select, which may be outside the vault. The optional theme gallery opens styles.ulysses.app. The Mac add-on download opens GitHub. External links and embedded remote content can contact their hosts. Vault sync is handled by your sync provider. The privacy screen does not encrypt files.
+
+[Optional Touch ID companion](https://github.com/designservice/ulixes-touch-id) · [Third-party licenses](./THIRD_PARTY_NOTICES.md)

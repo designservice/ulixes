@@ -12,7 +12,7 @@ Back up your vault and try the beta on a copy first. Requires Obsidian 1.15.1 or
 
 ### Touch ID for Mac
 
-1. [Download Ulixes Touch ID 1.3.0](https://github.com/designservice/ulixes/releases/download/1.6.0/Ulixes-Touch-ID-1.3.0.zip) and unzip it.
+1. [Download Ulixes Touch ID 1.3.0](https://github.com/designservice/ulixes-touch-id/releases/download/1.3.0/Ulixes-Touch-ID-1.3.0.zip) and unzip it.
 2. Open your vault in Finder. Press ⌘⇧. to show hidden files. Place the whole `ulixes-touch-id` folder in `.obsidian/plugins/`. If you use a custom config folder, use its plugins directory.
 3. In **Settings → Community plugins**, refresh the list and enable Ulixes Touch ID. Open **Settings → Ulixes → Privacy Lock** and turn on Touch ID.
 

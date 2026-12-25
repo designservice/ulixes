@@ -12,7 +12,7 @@
 
 ### Mac 触控 ID
 
-1. [下载 Ulixes Touch ID 1.3.0](https://github.com/designservice/ulixes/releases/download/1.6.0/Ulixes-Touch-ID-1.3.0.zip)，解压 ZIP。
+1. [下载 Ulixes Touch ID 1.3.0](https://github.com/designservice/ulixes-touch-id/releases/download/1.3.0/Ulixes-Touch-ID-1.3.0.zip)，解压 ZIP。
 2. 在访达打开文库，按 ⌘⇧. 显示隐藏文件。将整个 `ulixes-touch-id` 文件夹放入 `.obsidian/plugins/`。自定义配置目录的文库请使用对应目录。
 3. 进入「设置 → 第三方插件」，刷新列表并启用 Ulixes Touch ID。回到「设置 → Ulixes → 隐私锁」开启触控 ID。
 
