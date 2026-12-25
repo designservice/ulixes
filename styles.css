@@ -15685,99 +15685,6 @@ body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-conta
   transform: none !important;
 }
 
-/* ── Create-time appearance: one card, colours over icons ──────────────── */
-/* New Group and New Project both offer an icon in the reference. The reference's New
-   Project sheet is a single card — twelve dots in two rows of six, a hairline,
-   a six-across icon grid tinted with the chosen colour, a hairline, and the
-   toggle that opens the rest. The swatch and choice faces are the Edit Group
-   dialog's, so there is one look to maintain; only the layout is new. */
-.ms-create-with-appearance .ms-appearance-band {
-  margin: 4px 0 16px;
-  padding: 12px;
-  border-radius: 10px;
-  background: var(--background-secondary);
-}
-
-.ms-create-with-appearance .ms-appearance-band .ms-color-palette {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 10px;
-  justify-items: center;
-  margin-top: 0;
-}
-
-.ms-appearance-band-rule {
-  height: 1px;
-  margin: 12px 2px;
-  background: var(--background-modifier-border);
-}
-
-/* The icon grid's first row was clipped — the grid scrolls, and a scroller clips its
-   own first row's ring at the top edge. Pad the scroll box rather than shrink
-   the tiles. */
-.ms-appearance-band-icons {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 8px;
-  max-height: 268px;
-  padding: 4px 2px;
-  overflow-y: auto;
-}
-
-/* Square, so the ring on the chosen one is a circle rather than an ellipse. */
-.ms-appearance-band-icons .ms-icon-choice {
-  width: 40px;
-  height: 40px;
-  margin-inline: auto;
-  aspect-ratio: auto;
-}
-
-/* The toggle is a caption that happens to be pressable, as the reference draws
-   "More Icons ›" — not a second call to action beside Create. */
-.ms-appearance-band-more {
-  display: block;
-  width: auto;
-  margin-inline-start: auto;
-  padding: 2px 4px;
-  border: 0;
-  box-shadow: none;
-  background: transparent;
-  color: var(--text-muted);
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.ms-appearance-band-more:hover {
-  color: var(--text-normal);
-  background: transparent;
-}
-
-/* A host theme can paint a face on every generic <button>, which turns a row
-   of dots into a row of grey discs and a grid of glyphs into a grid of tiles.
-   The reference draws the marks alone on the card, so the band owns its own
-   faces — !important because the face comes from the THEME, not from here. */
-.ms-create-with-appearance .ms-appearance-band :is(.ms-color-swatch, .ms-icon-choice),
-.ms-create-with-appearance .ms-appearance-band :is(.ms-color-swatch, .ms-icon-choice):hover,
-.ms-create-with-appearance .ms-appearance-band-more,
-.ms-create-with-appearance .ms-appearance-band-more:hover {
-  background: transparent !important;
-  background-image: none !important;
-  box-shadow: none !important;
-  border: 0 !important;
-}
-/* The chosen icon is ringed in the chosen colour rather than filled with the
-   host accent: the reference tints every glyph and rings one of them, so the
-   colour above and the icon below read as a single decision. `currentColor` is
-   that tint, which the picker sets on the button itself. */
-.ms-create-with-appearance .ms-appearance-band-icons .ms-icon-choice.is-selected {
-  border-radius: 50% !important;
-  box-shadow: 0 0 0 2px currentColor !important;
-  background: transparent !important;
-}
-.ms-create-with-appearance .ms-appearance-band-icons .ms-icon-choice:hover {
-  background: var(--background-modifier-hover) !important;
-}
-
 /* ── Phone: the two controls that press hard ───────────────────────────── */
 /* The search pill's flanking discs are `clickable-icon` and inherit a
    120ms background fade; the pill is a plain <button>, and Obsidian's base
@@ -16521,27 +16428,107 @@ body.is-phone .modal-container .modal.ms-has-phone-commit
   display: none !important;
 }
 
-/* The colour-and-icon card is LIGHTER than the sheet it sits on — the same
-   relationship the name pill already has. Ours was painted the sheet's own
-   #1e1e1e, so the card was there in the markup and invisible on screen. The
-   fill is the one the form fields use and the radius is the host's touch
-   radius, which is what its own menu cards are cut to. */
+/* AppearanceBand | Shared by creation, edit and fixed group dialogs.
+   Keep its layout, phone sizing and theme overrides together. */
+.ms-create-with-appearance .ms-appearance-band {
+  margin: 4px 0 16px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--background-secondary);
+}
+
+.ms-create-with-appearance .ms-appearance-band .ms-color-palette {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  justify-items: center;
+  margin-top: 0;
+}
+
+.ms-appearance-band-rule {
+  height: 1px;
+  margin: 12px 2px;
+  background: var(--background-modifier-border);
+}
+
+/* The icon grid's first row was clipped — the grid scrolls, and a scroller clips its
+   own first row's ring at the top edge. Pad the scroll box rather than shrink
+   the tiles. */
+.ms-appearance-band-icons {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  max-height: 268px;
+  padding: 4px 2px;
+  overflow-y: auto;
+}
+
+/* Square, so the ring on the chosen one is a circle rather than an ellipse. */
+.ms-appearance-band-icons .ms-icon-choice {
+  width: 40px;
+  height: 40px;
+  margin-inline: auto;
+  aspect-ratio: auto;
+}
+
+/* The toggle is a caption that happens to be pressable, as the reference draws
+   "More Icons ›" — not a second call to action beside Create. */
+.ms-appearance-band-more {
+  display: block;
+  width: auto;
+  margin-inline-start: auto;
+  padding: 2px 4px;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ms-appearance-band-more:hover {
+  color: var(--text-normal);
+  background: transparent;
+}
+/* Host overrides for button surfaces and selection rings. */
+.ms-create-with-appearance .ms-appearance-band :is(.ms-color-swatch, .ms-icon-choice),
+.ms-create-with-appearance .ms-appearance-band :is(.ms-color-swatch, .ms-icon-choice):hover,
+.ms-create-with-appearance .ms-appearance-band-more,
+.ms-create-with-appearance .ms-appearance-band-more:hover {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+.ms-create-with-appearance .ms-appearance-band-icons .ms-icon-choice.is-selected {
+  border-radius: 50% !important;
+  box-shadow: 0 0 0 2px currentColor !important;
+  background: transparent !important;
+}
+.ms-create-with-appearance .ms-appearance-band-icons .ms-icon-choice:hover {
+  background: var(--background-modifier-hover) !important;
+}
+
+/* Phone layout. The same target size controls column count and hit areas.
+   Both grids fit six columns on a full width phone and wrap on narrow ones. */
+body.is-phone .modal .ms-create-with-appearance {
+  --ms-appearance-target: 44px;
+  --ms-appearance-grid-limit: 316px;
+}
+
+body.is-phone .modal.ms-phone-form .ms-create-with-appearance > :is(.setting-item,.ms-appearance-band) {
+  flex-shrink: 0;
+}
 body.is-phone .modal-container .modal.ms-has-phone-commit .ms-appearance-band {
   background: var(--interactive-normal) !important;
   border-radius: var(--touch-radius-xxs, 16px) !important;
   padding: 16px !important;
 }
-
-/* The card fill above hid the band's own hairlines: they were painted the same
-   #333 the card now is. They take the host's menu divider, which is the same
-   hairline Obsidian draws between items on a card of exactly this fill. */
 body.is-phone .modal-container .modal.ms-has-phone-commit
   .ms-appearance-band-rule {
-  height: var(--menu-divider-width, 0.5px) !important;
-  background: var(--menu-divider-color, var(--background-modifier-border)) !important;
+  height: var(--menu-divider-width, 0.5px);
+  background: var(--menu-divider-color, var(--background-modifier-border));
 }
-/* The reference writes "More Icons ›" in the muted grey of a disclosure, not in the
-   card's own ink. */
 body.is-phone .modal-container .modal.ms-has-phone-commit
   .ms-appearance-band-more {
   display: flex !important;
@@ -16552,8 +16539,8 @@ body.is-phone .modal-container .modal.ms-has-phone-commit
 }
 body.is-phone .modal-container .modal.ms-has-phone-commit
   .ms-appearance-band-more-chevron {
-  display: inline-flex !important;
-  align-items: center !important;
+  display: inline-flex;
+  align-items: center;
 }
 body.is-phone .modal-container .modal.ms-has-phone-commit
   .ms-appearance-band-more-chevron .svg-icon {
@@ -16561,14 +16548,88 @@ body.is-phone .modal-container .modal.ms-has-phone-commit
   height: 15px !important;
 }
 
-/* Same cause as the nav discs: `corner-shape: superellipse(1.33)` turns the
-   selection ring on a swatch and on an icon tile into a rounded square. The
-   reference rings both with a circle. Phone-scoped — the desktop's pixels are
-   held still by tests/desktop-untouched.test.ts and are not part of this pass. */
+body.is-phone .modal.ms-phone-form .ms-create-with-appearance .ms-appearance-band-icons,
+body.is-phone .modal.ms-phone-form .ms-create-with-appearance .ms-color-palette {
+  max-width: var(--ms-appearance-grid-limit);
+  margin-inline: auto;
+}
+
+body.is-phone .modal .ms-create-with-appearance .ms-appearance-band-icons,
+body.is-phone .modal.ms-phone-form .ms-create-with-appearance .ms-color-palette {
+  grid-template-columns: repeat(auto-fit, minmax(var(--ms-appearance-target), 1fr)) !important;
+}
+body.is-phone .modal.ms-phone-form .ms-create-with-appearance .ms-color-palette {
+  gap: 6px !important;
+}
+body.is-phone .modal .ms-create-with-appearance .ms-appearance-band-icons {
+  gap: 4px;
+  justify-items: center;
+  max-height: none;
+  overflow: visible;
+}
+
+/* Keep the dot and the ring inside the button hit area. */
+body.is-phone .modal .ms-create-with-appearance .ms-appearance-band-icons .ms-icon-choice,
+body.is-phone .modal.ms-phone-form .ms-appearance-band button.ms-color-swatch {
+  display: grid !important;
+  box-sizing: border-box !important;
+  width: var(--ms-appearance-target) !important;
+  height: var(--ms-appearance-target) !important;
+  min-width: var(--ms-appearance-target) !important;
+  min-height: var(--ms-appearance-target) !important;
+  border-radius: 50% !important;
+}
+body.is-phone .modal.ms-phone-form .ms-appearance-band button.ms-color-swatch {
+  place-items: center;
+  justify-self: center;
+  border: 0 !important;
+}
+body.is-phone .modal.ms-phone-form .ms-appearance-band button.ms-color-swatch::before,
+body.is-phone .modal.ms-phone-form .ms-appearance-band button.ms-color-swatch.is-selected::after {
+  box-sizing: border-box;
+  inset: 0;
+  margin: auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  corner-shape: round;
+  pointer-events: none;
+}
+body.is-phone .modal.ms-phone-form .ms-appearance-band button.ms-color-swatch.is-selected::after {
+  width: 36px;
+  height: 36px;
+}
+
+/* The host may apply button rounding and padding to individual SVG tiles. */
 body.is-phone .modal-container .modal.ms-has-phone-commit .ms-color-swatch,
 body.is-phone .modal-container .modal.ms-has-phone-commit .ms-icon-choice {
   corner-shape: round !important;
 }
+body.is-phone .modal.ms-phone-form .ms-appearance-band button.ms-color-swatch,
+body.is-phone .modal .ms-create-with-appearance .ms-appearance-band-icons .ms-icon-choice,
+body.is-phone .modal .ms-create-with-appearance .ms-icon-choice-symbol,
+body.is-phone .modal .ms-create-with-appearance .ms-icon-choice-symbol svg {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+body.is-phone .modal .ms-create-with-appearance .ms-appearance-band-icons .ms-icon-choice {
+  place-items: center !important;
+  corner-shape: round !important;
+  line-height: 0 !important;
+  max-width: var(--ms-appearance-target) !important;
+  max-height: var(--ms-appearance-target) !important;
+}
+body.is-phone .modal .ms-create-with-appearance .ms-appearance-band-icons .ms-icon-choice.is-selected {
+  box-shadow: inset 0 0 0 2px currentColor !important;
+}
+body.is-phone .modal .ms-create-with-appearance .ms-icon-choice-symbol,
+body.is-phone .modal .ms-create-with-appearance .ms-icon-choice-symbol svg {
+  line-height: 0 !important;
+  display: block !important;
+  width: 22px !important;
+  height: 22px !important;
+}
+/* End AppearanceBand */
 
 /* ── Phone: the Inspector's counts read as sentences ──────────────── */
 /* The reference writes them "494 characters / 192 words / 48 sec average
@@ -17421,8 +17482,7 @@ body.is-phone .modal-container .modal.ms-phone-inspector :is(.modal-close-button
   padding: 0 !important;
   margin: 0 !important;
 }
-body.is-phone .modal-container .modal.ms-phone-inspector :is(.modal-close-button, .modal-header-button),
-body.is-phone .modal .ms-create-with-appearance .ms-appearance-band-icons .ms-icon-choice {
+body.is-phone .modal-container .modal.ms-phone-inspector :is(.modal-close-button, .modal-header-button) {
   display: grid !important;
   place-items: center !important;
   box-sizing: border-box !important;
@@ -17441,40 +17501,6 @@ body.is-phone .modal-container .modal.ms-phone-inspector :is(.modal-close-button
 body.is-phone .modal-container .modal.ms-phone-inspector :is(.modal-close-button, .modal-header-button) svg {
   display: block;
   margin: 0 !important;
-  width: 22px !important;
-  height: 22px !important;
-}
-
-/* Keep the selection entirely inside the target even on the first/last
-   grid row. Drop a column on narrow screens rather than squash an icon. */
-body.is-phone .modal .ms-create-with-appearance .ms-appearance-band-icons {
-  grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)) !important;
-  gap: 4px !important;
-  justify-items: center;
-  max-height: none;
-  overflow: visible;
-}
-body.is-phone .modal .ms-create-with-appearance .ms-appearance-band-icons .ms-icon-choice,
-body.is-phone .modal .ms-create-with-appearance .ms-icon-choice-symbol,
-body.is-phone .modal .ms-create-with-appearance .ms-icon-choice-symbol svg {
-  line-height: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-body.is-phone .modal .ms-create-with-appearance .ms-appearance-band-icons .ms-icon-choice {
-  width: 44px !important;
-  height: 44px !important;
-  min-width: 44px !important;
-  min-height: 44px !important;
-  max-width: 44px !important;
-  max-height: 44px !important;
-}
-body.is-phone .modal .ms-create-with-appearance .ms-appearance-band-icons .ms-icon-choice.is-selected {
-  box-shadow: inset 0 0 0 2px currentColor !important;
-}
-body.is-phone .modal .ms-create-with-appearance .ms-icon-choice-symbol,
-body.is-phone .modal .ms-create-with-appearance .ms-icon-choice-symbol svg {
-  display: block !important;
   width: 22px !important;
   height: 22px !important;
 }
@@ -18005,48 +18031,6 @@ body.is-phone .modal.ms-phone-form .ms-create-with-appearance input[type=text] {
   font-size: 16px;
 }
 body.is-phone .modal.ms-phone-form input.ms-phone-edit-name { margin-bottom: 12px; flex: none; }
-body.is-phone .modal.ms-phone-form .ms-create-with-appearance > :is(.setting-item,.ms-appearance-band) {
-  flex-shrink: 0;
-}
-body.is-phone .modal.ms-phone-form .ms-create-with-appearance .ms-appearance-band-icons {
-  max-width: 316px;
-  margin-inline: auto;
-}
-body.is-phone .modal.ms-phone-form .ms-create-with-appearance .ms-color-palette {
-  grid-template-columns: repeat(auto-fit,minmax(44px,1fr)) !important;
-  gap: 6px !important;
-  max-width: 316px;
-  margin-inline: auto;
-}
-body.is-phone .modal.ms-phone-form .ms-appearance-band button.ms-color-swatch {
-  display: grid !important;
-  place-items: center;
-  box-sizing: border-box !important;
-  width: 44px !important;
-  height: 44px !important;
-  min-width: 44px !important;
-  min-height: 44px !important;
-  justify-self: center;
-  padding: 0 !important;
-  margin: 0 !important;
-  border: 0 !important;
-  border-radius: 50% !important;
-}
-body.is-phone .modal.ms-phone-form .ms-appearance-band button.ms-color-swatch::before,
-body.is-phone .modal.ms-phone-form .ms-appearance-band button.ms-color-swatch.is-selected::after {
-  box-sizing: border-box;
-  inset: 0;
-  margin: auto;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  corner-shape: round;
-  pointer-events: none;
-}
-body.is-phone .modal.ms-phone-form .ms-appearance-band button.ms-color-swatch.is-selected::after {
-  width: 36px;
-  height: 36px;
-}
 body.is-phone:has(.modal.ms-phone-form) .manuscript-studio-library
   :is(.ms-phone-library-tools,.ms-phone-bottom-bar) {
   visibility: hidden !important;

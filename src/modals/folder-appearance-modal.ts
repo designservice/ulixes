@@ -1,3 +1,4 @@
+import { appearanceTint, applyIconTint, mountColorPalette, type PaletteColor } from './appearance-controls';
 import { PrivateModal as Modal } from '../private-modal';
 import { isCompositionKey } from '../ime';
 import { userMessage } from '../user-message';
@@ -18,7 +19,7 @@ import { APPEARANCE_ICON_GROUPS, iconAriaLabel, pickerGroups, iconForPicker } fr
 // ring first, then the system palette. Project purple and the built-in
 // Favorites magenta stay selectable — Extras rows are painted with exactly
 // those values and the dialog must be able to reproduce them.
-export const APPEARANCE_COLORS: Array<{ label: string; englishLabel: string; value: string | null }> = [
+export const APPEARANCE_COLORS: PaletteColor[] = [
   { label: '自动', englishLabel: 'Automatic', value: null },
   { label: '红色', englishLabel: 'Red', value: '#ff3b30' },
   { label: '橙色', englishLabel: 'Orange', value: '#ff9500' },
@@ -261,30 +262,17 @@ export class FolderAppearanceModal extends Modal {
 
   private tintFixedIcons(): void {
     if (this.editableName) return;
-    const tint = this.selectedColor ?? this.wording.automaticColor ?? 'var(--text-normal)';
+    const tint = appearanceTint(this.selectedColor, this.wording.automaticColor);
     for (const well of Array.from(this.contentEl.querySelectorAll<HTMLElement>('.ms-eg-icon-well'))) {
-      well.style.setProperty('color', tint, 'important');
+      applyIconTint(well, tint);
     }
   }
 
   private renderColors(section: HTMLElement): void {
-    const palette = section.createDiv({ cls: 'ms-color-palette' });
-    for (const color of APPEARANCE_COLORS) {
-      const button = palette.createEl('button', {
-        cls: `ms-color-swatch${this.selectedColor === color.value ? ' is-selected' : ''}`,
-        attr: { 'aria-label': this.t(color.label, color.englishLabel), type: 'button' },
-      });
-      button.style.setProperty('--ms-swatch', color.value ?? 'transparent');
-      if (color.value === null) {
-        setIcon(button, 'f7-circle-off');
-      }
-      button.addEventListener('click', () => {
-        this.selectedColor = color.value;
-        this.tintFixedIcons();
-        for (const sibling of Array.from(palette.children)) sibling.removeClass('is-selected');
-        button.addClass('is-selected');
-      });
-    }
+    mountColorPalette(section, APPEARANCE_COLORS, this.t, this.selectedColor, 'desktop', value => {
+      this.selectedColor = value;
+      this.tintFixedIcons();
+    });
   }
 
   private renderIcons(): void {
@@ -344,11 +332,10 @@ export class FolderAppearanceModal extends Modal {
    * foreground so theme rules cannot turn every choice into an empty tile.
    */
   private stabilizeChoiceIcon(button: HTMLButtonElement, selected: boolean): void {
-    button.style.setProperty(
-      'color',
-      selected && !Platform.isPhone ? 'var(--text-on-accent, #fff)' : this.selectedColor ?? this.wording.automaticColor ?? 'var(--text-normal)',
-      'important',
-    );
+    const tint = selected && !Platform.isPhone
+      ? 'var(--text-on-accent, #fff)'
+      : appearanceTint(this.selectedColor, this.wording.automaticColor);
+    applyIconTint(button, tint);
     const svg = button.querySelector<SVGElement>('svg');
     if (svg && !svg.querySelector('[data-odyssey-line]')) svg.classList.add('ms-choice-fallback');
   }
