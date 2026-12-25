@@ -31,15 +31,19 @@ export function reservedChoice(path: string, current?: LibraryRoots): boolean {
     || (!!current && isWithinPath(pathKey(path), pathKey(libraryTrash(current))));
 }
 
-// Other Folders live alongside Notes. In a legacy vault whose Notes are
-// themselves top-level, this keeps the original top-level scope.
+// Imports still go next to Notes. Browsing also includes vault-level folders.
 export function otherFolderBase(roots: LibraryRoots): string {
   return dirname(roots.notesFolder);
 }
 
+export function otherFolderBases(roots: LibraryRoots): string[] {
+  const base = otherFolderBase(roots);
+  return base ? [base, ''] : [''];
+}
+
 export function isOtherFolderPath(path: string, roots: LibraryRoots): boolean {
   const name = path.split('/').pop();
-  return !!name && dirname(path) === otherFolderBase(roots) && validRoot(name) && validRoot(path)
+  return !!name && otherFolderBases(roots).includes(dirname(path)) && validRoot(name) && validRoot(path)
     && !['ulixes', 'ulysses', 'notes', 'projects', 'trash', '_backups'].includes(pathKey(name))
     && !overlaps(path, roots.notesFolder) && !overlaps(path, roots.rootFolder)
     && !overlaps(path, libraryTrash(roots));

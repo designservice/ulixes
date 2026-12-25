@@ -2,12 +2,12 @@
 
 [首页](../README.zh-CN.md) · [English](./guide.md)
 
-## 1.6.0 公开测试版
+## 1.6.2 公开测试版
 
 需要 Obsidian 1.15.1 或更新版本。请先备份文库，建议用副本试用。
 
-- 在 BRAT 中添加 https://github.com/designservice/ulixes 并选择 1.6.0。
-- 手动安装时，从[发布页](https://github.com/designservice/ulixes/releases/tag/1.6.0)下载 main.js、manifest.json 和 styles.css，放进文库内的 .obsidian/plugins/ulixes/ 目录，再到第三方插件中启用 Ulixes。
+- 在 BRAT 中添加 https://github.com/designservice/ulixes 并选择 1.6.2。
+- 手动安装时，从[发布页](https://github.com/designservice/ulixes/releases/tag/1.6.2)下载 main.js、manifest.json 和 styles.css，放进文库内的 .obsidian/plugins/ulixes/ 目录，再到第三方插件中启用 Ulixes。
 - 请在各设备使用相同版本。跨设备历史需单独开启，同步速度取决于同步服务。[问题反馈](https://github.com/designservice/ulixes/issues)公开可见，请使用虚构示例，避免上传文稿或个人信息。
 
 ### Mac 触控 ID
@@ -53,7 +53,7 @@ Ulixes 文稿默认收起属性面板。需要时可用命令「显示或隐藏�
 
 ## 文件与恢复
 
-- 首次启用会创建缺少的目录，默认包括 `Ulixes/Projects`、`Ulixes/Notes`、后者下的 `Inbox` 以及 `Ulixes/Trash`。这些目录中已有的文件可能会出现在文库里。1.6.0 的「其他文件夹」显示与 Notes 同级的普通目录。
+- 首次启用会创建缺少的目录，默认包括 `Ulixes/Projects`、`Ulixes/Notes`、后者下的 `Inbox` 以及 `Ulixes/Trash`。这些目录中已有的文件可能会出现在文库里。1.6.2 起，「其他文件夹」同时显示文库顶层和 Notes 旁边的普通目录。1.6.0 只显示 Notes 旁边的目录。如需在「全部」里显示，请在对应文件夹菜单中开启。
 - 部分操作会在 Markdown 属性中保存标识、顺序、目标、收藏、笔记、链接或导入来源。新文稿可以根据正文自动命名，导入文稿跟随标题改名需要主动开启。移动文稿或组会改变文件路径。项目可能包含 `_project.md`、`Extras` 和 `_assets`。保存过滤器会在 `_Ulixes Filters` 中写入 JSON。
 - 笔记、项目目录不可重叠。Ulixes 会拒绝与废纸篓冲突的位置，也不会把已有内容的目录直接当成新废纸篓。遇到其他设备更改设置的提示，请等同步完成并重启 Obsidian 再操作。两端同时离线修改仍可能产生冲突。
 - 升级或更换设备后，如果无法确认废纸篓的身份，Ulixes 将停止清倒和单项删除。请在 Obsidian 中逐项核对，独立备份要保留的文件。插件下次启动时可识别空目录。清倒或清空其他文件夹时，仅逐一处理确认范围内的文件，保留目录，以免移走后来同步的稿件。

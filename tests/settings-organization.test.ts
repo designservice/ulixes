@@ -339,6 +339,8 @@ it('shows a reversible install guide beside the Mac password even before setup',
     const {get,rows,plugin} = settings();
     const row = get('Touch ID (recommended)');
     expect(rows.indexOf(row)).toBe(rows.indexOf(get('Library password lock'))-1);
+    expect(row.descEl.querySelector('.external-link')?.attributes.get('href')).toBe(
+      'https://github.com/designservice/ulixes/releases/download/1.6.0/Ulixes-Touch-ID-1.3.0.zip');
     const intro = row.desc;
     row.click!();
     expect(row.buttonEl.attributes.get('aria-expanded')).toBe('true');

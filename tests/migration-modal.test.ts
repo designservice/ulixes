@@ -704,14 +704,17 @@ describe('Saved import reports', () => {
     const base=new TFolder('Ulixes');
     const project=new TFolder('Ulixes/Projects/Book');
     const other=new TFolder('Ulixes/Diary');
+    other.parent=base;
     base.children.push(other);
     const summary=new TFolder('Ulixes/Notes/_Ulixes Import');
     const parts=[other,project,new TFolder('Elsewhere')].map(root=>new TFolder(root.path+'/_migration'));
-    const folders=[base,summary,...parts];
+    const folders=[base,other,summary,...parts];
     const vault={getAbstractFileByPath:(path:string)=>folders.find(folder=>folder.path===path)};
     const bindReport=vi.fn();
     const flow=Object.assign(Object.create(MigrationFlow.prototype),{
-      plugin:{app:{vault},settings:{notesFolder:'Ulixes/Notes',rootFolder:'Ulixes/Projects'}},
+      plugin:{app:{vault},settings:{notesFolder:'Ulixes/Notes',rootFolder:'Ulixes/Projects'},
+        notesRepository:new (await import('../src/notes/notes-repository')).NotesRepository({vault} as never,()=> 'Ulixes/Notes')},
+
       projects:[{rootPath:project.path}],bindReport,t:(_cn:string,en:string)=>en,
     });
     const el=new MockElement();

@@ -837,6 +837,27 @@ export class WriterLibraryView extends ItemView {
     request: number;
   };
 
+  // Choose from committed rows only. A recent path alone must never
+  // open hidden, deleted or out-of-scope material.
+  desktopEntrySheet(recent: readonly string[]): TFile | undefined {
+    if (this.closed || this.pendingFolderPreview || this.hasListFilter()) return;
+    const trash = this.plugin.notesRepository.trashPath;
+    const rows = new Map<string, TFile>();
+    for (const {file} of this.currentVisibleDocuments) {
+      if (file.extension !== 'md' || file.name === PROJECT_FILE
+        || (trash && isWithinPath(file.path, trash))
+        || (!this.renderedProjectRoot && this.noteProjectOwners.has(file.path))
+        || (this.renderedProjectRoot && isWithinPath(file.path, joinPath(this.renderedProjectRoot, 'Extras', 'Trash')))
+        || this.app.vault.getAbstractFileByPath(file.path) !== file) continue;
+      rows.set(file.path, file);
+    }
+    for (const path of recent) {
+      const file = rows.get(path);
+      if (file) return file;
+    }
+    return rows.values().next().value;
+  }
+
   private async previewFolderSelection(key: string): Promise<void> {
     // Do not preview a different project's sheet on a folder switch.
     const rows = this.currentVisibleDocuments;
@@ -2854,20 +2875,37 @@ export class WriterLibraryView extends ItemView {
     )), root, 1, undefined, 'notes', byGroup);
     this.renderFilters(notesContent, rootFilters.filter(r => r.notesOnly), 0);
 
-    if (externalTrees.length) {
+    const desktopFolders = Platform.isDesktopApp && !Platform.isMobile && !this.isPhoneLayout();
+    if (externalTrees.length || desktopFolders) {
       const externalSection = nav.createDiv({ cls: 'ms-structure-section' });
       const externalHeading = externalSection.createDiv({ cls: 'ms-project-structure-label ms-structure-heading' });
       externalHeading.createSpan({ text: this.plugin.t('其他文件夹', 'Other Folders') });
       const externalActions = externalHeading.createSpan({ cls: 'ms-structure-heading-actions' });
-      this.appendStructureSectionToggle(externalActions, externalSection, 'external');
+      if (desktopFolders) {
+        externalActions.append(this.sectionMenuButton(this.plugin.t('其他文件夹菜单', 'Other Folders menu'), button => {
+          const menu = new Menu();
+          menu.addItem(item => item.setTitle(this.plugin.t('新建文件夹…', 'New Folder…'))
+            .setIcon('f7-folder').onClick(() => void this.run(() => this.plugin.createExternalFolderFromUi())));
+          this.showMenu(menu, button);
+        }));
+      }
+      if (externalTrees.length) this.appendStructureSectionToggle(externalActions, externalSection, 'external');
       const externalContent = externalSection.createDiv({ cls: 'ms-structure-section-content' });
       const orderedExternalTrees = this.orderNavigationItems(
         'external-roots',
         externalTrees,
         (tree) => tree.root.path,
       );
+      const names = new Set<string>(), duplicates = new Set<string>();
+      for (const {root} of orderedExternalTrees) {
+        if (names.has(root.name)) duplicates.add(root.name);
+        names.add(root.name);
+      }
       for (const tree of orderedExternalTrees) {
-        this.renderNoteTree(externalContent, tree.groups, tree.root.path, 0, 'external-roots', 'external', byGroup);
+        const rows = duplicates.has(tree.root.name)
+          ? tree.groups.map(g => g.path === tree.root.path ? {...g, name: g.path} : g)
+          : tree.groups;
+        this.renderNoteTree(externalContent, rows, tree.root.path, 0, 'external-roots', 'external', byGroup);
       }
     }
 

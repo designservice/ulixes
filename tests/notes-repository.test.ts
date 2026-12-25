@@ -339,3 +339,29 @@ it('uses the latest default word goal for new Notes sheets only', async()=>{
   await repo.createDocument('Notes','Three','markdown');
   expect(create.mock.calls[2]![1]).not.toContain('writer-goal-words');
 });
+
+it.each(['Ulixes','Library/Writer'])('browses vault and %s siblings without importing or merging same-name folders',async base=>{
+  const root=new TFolder('/');
+  const files=new Map<string,TFolder>();
+  function add(path:string,parent=root) {
+    const child=new TFolder(path);
+    attach(parent,child); files.set(path,child); return child;
+  }
+  const container=base.split('/').reduce((parent,name)=>add(parent===root?name:parent.path+'/'+name,parent),root);
+  const notes=add(base+'/Notes',container), projects=add(base+'/Projects',container);
+  add(base+'/Trash',container);add(base+'/Imports',container);add('Imports');
+  const study=add('Study');add('Study/Lessons',study);
+  for (const n of ['_Ulixes History','_Ulixes Filters','_Odyssey Filters','.obsidian','_backups']) add(n);
+  const repo=new NotesRepository({vault:{getRoot:()=>root,getAbstractFileByPath:(p:string)=>files.get(p)}} as never,()=>notes.path,()=>projects.path);
+  const paths=()=>repo.listExternalRoots().map(f=>f.path).sort();
+  expect(paths()).toEqual(['Imports','Study',base+'/Imports'].sort());
+  expect(repo.otherFolderContainer()).toBe(container);
+  expect((await repo.listGroups('Study')).map(g=>g.path)).toEqual(['Study','Study/Lessons']);
+  for (const p of paths()) expect(repo.externalRootFor(p+'/Sub/a.md')).toBe(files.get(p));
+  for (const p of [notes.path,projects.path,base+'/Trash','.obsidian','_Ulixes History',base]) expect(repo.externalRootFor(p+'/a.md')).toBeNull();
+  const extra=add('Idea collection');
+  expect(paths()).toContain(extra.path);
+  root.children=root.children.filter(f=>f!==extra);files.delete(extra.path);
+  expect(paths()).not.toContain(extra.path);
+  expect(repo.externalRootFor(extra.path+'/a.md')).toBeNull();
+});

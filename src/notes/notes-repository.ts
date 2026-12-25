@@ -1,4 +1,4 @@
-import { isOtherFolderPath, otherFolderBase, libraryTrash, overlaps as pathsOverlap } from '../library-paths';
+import { isOtherFolderPath, otherFolderBase, otherFolderBases, libraryTrash, overlaps as pathsOverlap } from '../library-paths';
 import { DEFAULT_NOTES_FOLDER, DEFAULT_PROJECTS_FOLDER, isInternalNoteFolder } from '../constants';
 import { localeForSorting, type OdysseyLanguage } from '../i18n';
 import { RemovalPlan, stamp } from '../removal-plan';
@@ -88,9 +88,14 @@ export class NotesRepository {
   listExternalRoots(): TFolder[] {
     const locale = localeForSorting(this.language());
     const roots = this.roots;
-    return (this.otherFolderContainer()?.children ?? [])
-      .filter((child): child is TFolder => child instanceof TFolder && isOtherFolderPath(child.path, roots))
-      .sort((left, right) => left.name.localeCompare(right.name, locale));
+    const folders = otherFolderBases(roots).flatMap(base => {
+      const parent = base ? this.app.vault.getAbstractFileByPath(base) : this.app.vault.getRoot?.();
+      if (!(parent instanceof TFolder)) return [];
+      return parent.children.filter((child): child is TFolder =>
+        child instanceof TFolder && child.parent === parent && isOtherFolderPath(child.path, roots));
+    });
+    return folders.sort((left, right) => left.name.localeCompare(right.name, locale)
+      || left.path.localeCompare(right.path, locale));
   }
 
   // Only the navigator reuses directory snapshots. File operations always
@@ -397,20 +402,22 @@ export class NotesRepository {
     throw new Error('Target path is outside Notes and trusted external folders.');
   }
 
-  // Resolve just the direct child of the library container, even for
-  // deeply nested sheets. Do not scan all folders for every document.
+  // Look up at most two direct children, independent of vault size.
   externalRootFor(path: string): TFolder | null {
     const roots = this.roots;
-    const base = otherFolderBase(roots);
-    const prefix = base ? base + '/' : '';
     const normalized = normalizePath(path);
-    if (!normalized.startsWith(prefix)) return null;
-    const candidate = prefix + normalized.slice(prefix.length).split('/', 1)[0]!;
-    if (!isOtherFolderPath(candidate, roots)) return null;
-    const folder = this.app.vault.getAbstractFileByPath(candidate);
-    const container = this.otherFolderContainer();
-    return container && folder instanceof TFolder && folder.path === candidate
-      && folder.parent === container ? folder : null;
+    if (normalized.split('/').some(part => part === '.' || part === '..')) return null;
+    for (const base of otherFolderBases(roots)) {
+      const prefix = base ? base + '/' : '';
+      if (!normalized.startsWith(prefix)) continue;
+      const candidate = prefix + normalized.slice(prefix.length).split('/', 1)[0]!;
+      if (!isOtherFolderPath(candidate, roots)) continue;
+      const folder = this.app.vault.getAbstractFileByPath(candidate);
+      const parent = base ? this.app.vault.getAbstractFileByPath(base) : this.app.vault.getRoot?.();
+      if (parent instanceof TFolder && folder instanceof TFolder && folder.path === candidate
+        && folder.parent === parent) return folder;
+    }
+    return null;
   }
 
   private uniqueFilePath(desiredPath: string): string {

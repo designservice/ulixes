@@ -1,7 +1,7 @@
 import {otherPlan,otherGroup,type OtherPlan} from './importer/other-folders';
 import { hostTimers } from './yield';
 import { isObjectRecord } from './record';
-import { isOtherFolderPath, validRoot, safeRoots, reservedChoice, libraryTrash } from './library-paths';
+import { isOtherFolderPath, pathKey, validRoot, safeRoots, reservedChoice, libraryTrash } from './library-paths';
 import { isCompositionKey } from './ime';
 import { workspaceDocument, domType, focusedLeaf, elementTarget, watchPopouts } from './windows';
 import { clearImportValue } from './import-properties';
@@ -1442,7 +1442,84 @@ export default class ManuscriptStudioPlugin extends Plugin {
     return file instanceof TFile && isLibraryDocument(file) && file.name !== PROJECT_FILE ? file : null;
   }
 
+  get restoreDesktopWriting(): boolean {
+    return !this.seenHere('keep-native-startup');
+  }
+
+  setRestoreDesktopWriting(enabled: boolean): void {
+    this.app.saveLocalStorage(localKey('keep-native-startup'), !enabled);
+  }
+
+  private desktopEntry?: Promise<void>;
+
   async activateLibrary(returningFrom?: string): Promise<void> {
+    if (returningFrom || Platform.isMobile || Platform.isPhone || !Platform.isDesktopApp || this.focusMode) {
+      return this.revealLibrary(returningFrom);
+    }
+    if (this.unloading || this.lock?.isLocked()) return;
+    if (this.desktopEntry) return this.desktopEntry;
+    const task = this.enterDesktopWriting();
+    this.desktopEntry = task;
+    try { await task; }
+    finally { if (this.desktopEntry === task) this.desktopEntry = undefined; }
+  }
+
+  private async enterDesktopWriting(): Promise<void> {
+    const ws = this.app.workspace;
+    const anchor = this.preferredWritingLeaf();
+    // getActiveFile() can still refer to the previous tab while a sidebar
+    // owns focus. The visible central editor is authoritative on entry.
+    const previous = ws.getActiveFile();
+    const file = anchor?.view instanceof MarkdownView ? anchor.view.file : this.editorForLibrary();
+    if (file && !isLibraryDocument(file)) return this.revealLibrary();
+    const input = this.lastDockInput;
+    const request = this.navigationRequest;
+    const intent = this.inspectorIntent;
+    const live = () => !this.unloading && !this.lock?.isLocked() && !this.focusMode
+      && input === this.lastDockInput && intent === this.inspectorIntent;
+    const restoreInspector = !ws.rightSplit.collapsed;
+    await this.revealLibrary(undefined, file);
+    if (!live() || request !== this.navigationRequest) return;
+    const library = ws.getLeavesOfType(VIEW_TYPE_WRITER_LIBRARY)[0]?.view;
+    if (!(library instanceof WriterLibraryView)) return;
+    ws.leftSplit.expand();
+    let editor = anchor;
+    let target = file;
+    if (!file || !this.isOdysseyFile(file)) {
+      const current = ws.getActiveFile();
+      if (current && current !== file && current !== previous) return;
+      const recent = [...(ws.getLastOpenFiles?.() ?? [])];
+      if (previous && previous !== file) recent.unshift(previous.path);
+      const next = library.desktopEntrySheet(recent);
+      if (!next || !this.isOdysseyWritingFile(next)) return;
+      // A native note may be dirty, pinned, or still loading. Never open
+      // into that tab, even when the native note was restored on startup.
+      const existing = ws.getLeavesOfType('markdown').find(leaf =>
+        leaf.parent === anchor?.parent && leaf.view instanceof MarkdownView && leaf.view.file === next);
+      editor = existing ?? (anchor
+        ? anchor.view.getViewType() === 'empty' && !anchor.getViewState().pinned
+          ? anchor : this.adjacentEditor(anchor)
+        : this.newWritingLeaf());
+      target = next;
+      await this.openFile(next, undefined, 'preview', editor);
+      if (!live() || request + 1 !== this.navigationRequest) return;
+    }
+    if (!editor || (editor.view instanceof MarkdownView && editor.view.file !== target)) return;
+    if (editor.view.containerEl.closest<HTMLElement>('.workspace-leaf')?.style.display === 'none') {
+      await ws.revealLeaf(editor);
+      if (!live()) return;
+    }
+    const list = this.getSheetListView();
+    if (list && restoreInspector) await this.openInitialInspector(list, true);
+    if (this.unloading || this.lock?.isLocked() || input !== this.lastDockInput
+      || !editor.view.containerEl.isConnected) return;
+    const active = focusedLeaf(ws);
+    if (active !== editor) ws.setActiveLeaf(editor, {focus:false});
+    this.syncWritingLeafClasses();
+    ws.requestSaveLayout();
+  }
+
+  private async revealLibrary(returningFrom?: string, activeFile = this.editorForLibrary()): Promise<void> {
     if (returningFrom && !this.projectMode.isActive()) {
       const previous = this.app.workspace.getLeavesOfType(VIEW_TYPE_WRITER_LIBRARY)[0]?.view;
       if (previous instanceof WriterLibraryView && previous.resumeLibrary(returningFrom)) {
@@ -1450,7 +1527,6 @@ export default class ManuscriptStudioPlugin extends Plugin {
         return;
       }
     }
-    const activeFile = this.editorForLibrary();
     if (activeFile && !isLibraryDocument(activeFile)) return this.restoreSheetList();
     if (!Platform.isMobile && !Platform.isPhone && !returningFrom && !this.projectMode.isActive()
       && activeFile instanceof TFile && activeFile.name !== PROJECT_FILE
@@ -1506,10 +1582,10 @@ export default class ManuscriptStudioPlugin extends Plugin {
     }
   }
 
-  private async openInitialInspector(view: WriterSheetListView): Promise<true | void> {
+  private async openInitialInspector(view: WriterSheetListView, restore = false): Promise<true | void> {
     const workspace = this.app.workspace;
     const key = ManuscriptStudioPlugin.inspectorKey;
-    if (this.openingInitialInspector || this.inspectorInitialized || this.app.loadLocalStorage?.(key)
+    if (this.openingInitialInspector || (!restore && (this.inspectorInitialized || this.app.loadLocalStorage?.(key)))
       || this.unloading || this.sheetListView !== view || this.focusMode) return;
     this.openingInitialInspector = true;
     try {
@@ -1518,7 +1594,8 @@ export default class ManuscriptStudioPlugin extends Plugin {
       if (!leaf) return;
       const previous = focusedLeaf(workspace);
       if (!existing) await leaf.setViewState({ type: VIEW_TYPE_WRITER_DASHBOARD, active: false });
-      if (this.unloading || this.sheetListView !== view || this.inspectorInitialized) return;
+      if (this.unloading || this.lock?.isLocked() || this.sheetListView !== view || (!restore && this.inspectorInitialized)
+        || (restore && workspace.rightSplit.collapsed)) return;
       const intent = ++this.inspectorIntent;
       workspace.rightSplit.expand();
       await workspace.revealLeaf(leaf);
@@ -1672,6 +1749,10 @@ export default class ManuscriptStudioPlugin extends Plugin {
 
   private targetForFile(leaf: WorkspaceLeaf, file: TFile): WorkspaceLeaf {
     if (!this.pinnedElsewhere(leaf, file)) return leaf;
+    return this.adjacentEditor(leaf);
+  }
+
+  private adjacentEditor(leaf: WorkspaceLeaf): WorkspaceLeaf {
     const workspace = this.app.workspace;
     // Keep the sheet list in its own pane even when it has keyboard focus.
     const group = leaf.parent;
@@ -2755,6 +2836,39 @@ export default class ManuscriptStudioPlugin extends Plugin {
     }
   }
 
+  async createExternalFolderFromUi(): Promise<void> {
+    const epoch = this.lockEpoch;
+    const active = () => !this.unloading && !this.lock?.isLocked() && this.lockEpoch === epoch;
+    if (!active() || !this.libraryPathsReady()) return;
+    const value = await promptForName(this.app, this.t('新建文件夹', 'New Folder'),
+      this.t('文库顶层的文件夹名称', 'Folder name at the vault root'), (zh, en) => this.t(zh, en));
+    const path = value?.trim().normalize('NFC');
+    if (!path || !active()) return;
+    await this.verifySettingsCurrent();
+    if (!active() || !this.libraryPathsReady()) return;
+    if (/[\\/:*?"<>|]|\.$/.test(path) || Array.from(path).some(c => c.charCodeAt(0) < 32) || !isOtherFolderPath(path, this.settings)) {
+      new Notice(this.t('名称无效或已保留，请换一个文件夹名。', 'Invalid or reserved folder name. Choose another name.'));
+      return;
+    }
+    const vault = this.app.vault;
+    if (vault.getRoot().children.some(entry => pathKey(entry.name) === pathKey(path))) {
+      new Notice(this.t('文库顶层已有同名文件或文件夹。', 'This name is already in use at the vault root.'));
+      return;
+    }
+    // Create exclusively. A folder arriving from sync must never be opted in by accident.
+    const created = await vault.createFolder(path);
+    if (!active() || vault.getAbstractFileByPath(path) !== created) return;
+    try {
+      await this.setGlobalExternalFolder(path, true);
+    } catch {
+      if (active()) {
+        this.scheduleLibraryRefresh();
+        new Notice(this.t('文件夹已创建，请在文件夹菜单中核对是否已加入「全部」。',
+          'Folder created. Check Include in All and Global Filters in its menu.'));
+      }
+    }
+  }
+
   async setGlobalExternalFolder(path: string, enabled: boolean): Promise<void> {
     if (!this.notesRepository.listExternalRoots().some(root => root.path === path)) {
       throw new Error(this.t('其他文件夹不可用。', 'Folder unavailable.'));
@@ -3000,7 +3114,7 @@ export default class ManuscriptStudioPlugin extends Plugin {
     }
   }
 
-  async openFile(file: TFile, search?: SearchRequest, intent: VisitIntent = 'open'): Promise<void> {
+  async openFile(file: TFile, search?: SearchRequest, intent: VisitIntent = 'open', destination?: WorkspaceLeaf): Promise<void> {
     this.searchReveal.cancel();
     this.returnToPhoneLibrary = false;
     this.leavePhoneStartup();
@@ -3010,7 +3124,7 @@ export default class ManuscriptStudioPlugin extends Plugin {
     const navigationPath = file.path;
     this.explicitNavigationPath = navigationPath;
     this.fileFollowSequence += 1;
-    const candidate = typeof intent === 'object' ? intent.leaf : this.preferredWritingLeaf() ?? this.newWritingLeaf();
+    const candidate = typeof intent === 'object' ? intent.leaf : destination ?? this.preferredWritingLeaf() ?? this.newWritingLeaf();
     try {
       // A slow Inspector read must never hold the editor behind it.
       await this.syncVisibleLibrarySelection(file);
@@ -6657,7 +6771,22 @@ export default class ManuscriptStudioPlugin extends Plugin {
     const {firstLibrary}=entry;
     const ws=this.app.workspace;
     let offered=false;
-    if (this.seenHere('library-opened')) {
+    // A saved navigator can be a deferred background tab. Its presence
+    // does not mean the editor or the inspector has actually been restored.
+    const desktop = Platform.isDesktopApp && !Platform.isMobile && !Platform.isPhone;
+    const resume = desktop && !firstLibrary && !this.focusMode && this.restoreDesktopWriting
+      && !this.editorNavigationPending && !ws.leftSplit?.collapsed
+      && (ws.getLeavesOfType(VIEW_TYPE_WRITER_LIBRARY).length > 0
+        || ws.getLeavesOfType(VIEW_TYPE_WRITER_SHEET_LIST).length > 0);
+    const central = resume ? this.preferredWritingLeaf() : null;
+    if (central && (central.view.getViewType() === 'markdown' || central.view.getViewType() === 'empty')
+      && !this.isPopoutLeaf(central)) {
+      try {
+        await this.activateLibrary();
+        if (this.unloading || this.lock?.isLocked()) {this.pendingFirstEntry=entry;return;}
+        this.rememberHere('library-opened');
+      } catch { if (!this.unloading && !this.lock?.isLocked()) this.offerLibraryEntry(false); }
+    } else if (this.seenHere('library-opened')) {
       await this.resumeDesktopLibrary();
       if (this.unloading || this.lock?.isLocked()) {this.pendingFirstEntry=entry;return;}
     } else {

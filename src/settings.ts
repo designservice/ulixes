@@ -348,6 +348,12 @@ export class ManuscriptStudioSettingTab extends PluginSettingTab {
           }));
     });
     if (Platform.isDesktopApp && !Platform.isMobile && !Platform.isPhone) {
+      row(t('启动时恢复写作布局', 'Restore writing layout on startup'), setting => {
+        setting.setDesc(t('上次保留了文库或文稿列表时，重新打开文稿，保留普通笔记标签。仅在这台电脑生效。',
+          'When the library or sheet list was open, return to a sheet and keep ordinary notes in their tabs. This computer only.'))
+          .addToggle(toggle => toggle.setValue(this.plugin.restoreDesktopWriting)
+            .onChange(value => this.plugin.setRestoreDesktopWriting(value)));
+      });
       row(t('恢复默认布局', 'Restore default layout'), setting => {
         setting
           .setDesc(t(
@@ -504,7 +510,7 @@ export class ManuscriptStudioSettingTab extends PluginSettingTab {
               ? t('请重新安装 Ulixes Touch ID，恢复指纹解锁。','Reinstall Ulixes Touch ID to use your fingerprint again.')
               : t('触控 ID 需要单独安装扩展。也可使用文库密码。','Touch ID requires a separate add-on. You can also use a library password.');
             const steps = [
-              t('如已单独取得 Ulixes Touch ID 扩展，请先解压。','If you have the separate Ulixes Touch ID add-on, unzip it first.'),
+              t('下载并解压 Ulixes Touch ID 扩展。','Download and unzip Ulixes Touch ID.'),
               t('在访达中打开当前文库，按 ⌘⇧. 显示隐藏文件。将 ulixes-touch-id 文件夹放进 ', 'Open this vault in Finder. Press ⌘⇧. to show hidden files. Move the ulixes-touch-id folder into ') + this.app.vault.configDir + '/plugins' + t('。','.'),
               t('在「设置 → 第三方插件」刷新列表，启用 Ulixes Touch ID。','In Settings → Community plugins, refresh the list and turn on Ulixes Touch ID.'),
             ];
@@ -514,6 +520,14 @@ export class ManuscriptStudioSettingTab extends PluginSettingTab {
               const render = (show: boolean) => {
                 expanded = show;
                 touch.setDesc(intro);
+                touch.descEl.createEl('br');
+                touch.descEl.createEl('a', {
+                  text: t('下载 Ulixes Touch ID 1.3.0（Mac · ZIP）','Download Ulixes Touch ID 1.3.0 (Mac · ZIP)'),
+                  cls: 'external-link', attr: {
+                    href: 'https://github.com/designservice/ulixes/releases/download/1.6.0/Ulixes-Touch-ID-1.3.0.zip',
+                    target: '_blank', rel: 'noopener noreferrer',
+                  },
+                });
                 if (show) {
                   const list = touch.descEl.createEl('ol');
                   for (const step of steps) list.createEl('li', {text:step});

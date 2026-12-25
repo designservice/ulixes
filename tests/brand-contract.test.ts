@@ -23,6 +23,8 @@ const BRANDED_FILES = [
   'manifest.json',
   'package.json',
   'README.md',
+  'README.zh-CN.md',
+  'LICENSE',
   'esbuild.config.mjs',
   /* `outputs/` is a build product and gitignored, so a fresh clone does not
      have it — reading it unconditionally made this contract fail for anyone

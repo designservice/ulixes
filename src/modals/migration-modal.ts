@@ -1,5 +1,4 @@
 import { odysseyIcon as appearanceIcon, projectIcon } from '../appearance-icons';
-import { isOtherFolderPath, otherFolderBase } from '../library-paths';
 import {combineLibraries,type LibrarySource} from '../importer/combine-libraries';
 import {otherGroup,type OtherPlan} from '../importer/other-folders';
 import { resultNotice } from './result-notice';
@@ -478,14 +477,6 @@ export class MigrationFlow {
   }
 
   private renderSourcePicker(container: HTMLElement): void {
-    if (this.plugin.settings.notesFolder.startsWith('Ulixes/')) {
-      const reports=this.app.vault.getAbstractFileByPath('Imports/_migration');
-      if (reports instanceof TFolder && reports.children.some(item=>item instanceof TFile && /^import-report-.+[.]md$/.test(item.name))) {
-        container.createEl('p',{cls:'ms-import-warning',text:this.t(
-          '旧版导入的文稿仍在库顶层的 Imports。要在其他文件夹中显示，请在 Obsidian 中将该文件夹移入 Ulixes，无需重新导入。',
-          'Earlier imports are still in the top-level Imports folder. Move it into Ulixes in Obsidian to show it in Other Folders. No need to import again.')});
-      }
-    }
     if (this.sourceLabel) container.createEl('p', {cls:'ms-import-warning',text:this.sourceLabel,attr:{role:'alert'}});
     this.renderSources(container);
   }
@@ -1193,7 +1184,7 @@ export class MigrationFlow {
   }
 
   private renderReports(shell: HTMLElement,entries:{toggle:HTMLButtonElement;group:HTMLElement}[]=[]): void {
-    const vault=this.app.vault, settings=this.plugin.settings;
+    const vault=this.app.vault;
     const files: {file:TFile; label:string}[]=[];
     const collect=(path:string,pattern:RegExp,label:string)=>{
       const folder=vault.getAbstractFileByPath(path);
@@ -1204,11 +1195,7 @@ export class MigrationFlow {
     };
     collect(this.notesRoot+'/_Ulixes Import',/^Ulixes Backup [0-9]{4}-.+[.]md$/,this.t('Ulysses 备份汇总','Ulysses backup summary'));
     const roots=new Set([this.notesRoot,...this.projects.map(item=>item.rootPath)]);
-    const base=otherFolderBase(settings);
-    const parent=base ? vault.getAbstractFileByPath(base) : vault.getRoot();
-    if (parent instanceof TFolder) for (const item of parent.children) {
-      if (item instanceof TFolder && isOtherFolderPath(item.path,settings)) roots.add(item.path);
-    }
+    for (const item of this.plugin.notesRepository?.listExternalRoots?.() ?? []) roots.add(item.path);
     for (const root of roots) collect(root+'/_migration',/^import-report-[0-9]{4}-.+[.]md$/,root);
     if (!files.length) return;
     files.sort((a,b)=>b.file.stat.ctime-a.file.stat.ctime || b.file.path.localeCompare(a.file.path));

@@ -248,7 +248,7 @@ describe('final navigator hierarchy and header layout', () => {
     expect(rows.filter((element) => element.dataset.groupPath === 'Notes/Trash')).toHaveLength(0);
   });
 
-  it.each([false,true])('keeps only Notes when optional sections are empty, phone=%s', phone => {
+  it.each([false,true])('offers creation on an empty desktop without adding empty phone sections, phone=%s', phone => {
     const testPlugin = plugin({
       notesFolder: 'Notes',
       showMaterialsInLibrary: true,
@@ -274,7 +274,10 @@ describe('final navigator hierarchy and header layout', () => {
       .filter((element) => element.hasClass('ms-structure-section-toggle'));
     expect(toggles).toHaveLength(1);
     expect(textWithin(container)).toContain('Notes');
-    expect(textWithin(container)).not.toMatch(/Projects|Other Folders|Import|New Folder|New Project/);
+    expect(textWithin(container)).not.toMatch(/Projects|Import|New Folder|New Project/);
+    expect(textWithin(container).includes('Other Folders')).toBe(!phone);
+    const createMenu = allElements(container).filter(el => el.attributes.get('aria-label') === 'Other Folders menu');
+    expect(createMenu).toHaveLength(phone ? 0 : 1);
     const firstSection = allElements(container)
       .find((element) => element.hasClass('ms-structure-section'));
     toggles[0]?.click();

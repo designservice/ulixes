@@ -228,3 +228,88 @@ it('recovers from focus falling into Bookmarks only when the central active file
     expect(plugin.activateLibrary).toHaveBeenCalledOnce();
   } finally {Platform.isDesktopApp=old;}
 });
+
+describe('desktop entry from an ordinary note', () => {
+  function desk() {
+    const env = setup();
+    const {workspace,plugin,library,list,current,editor} = env;
+    const other = editor('Reference.md');
+    const group = {children:[other]};
+    other.parent = group;
+    Object.assign(other.view, {getViewType:()=> 'markdown'});
+    Object.assign(current.view, {getViewType:()=> 'markdown'});
+    const prefs = new Map<string,boolean>();
+    Object.assign(plugin.app, {
+      loadLocalStorage:(key:string)=>prefs.get(key),
+      saveLocalStorage:(key:string,value:boolean)=>prefs.set(key,value),
+    });
+    Object.assign(workspace, {
+      activeLeaf:other, getLastOpenFiles:()=>[other.view.file!.path,current.view.file!.path],
+      createLeafInParent:vi.fn(()=>editor('New.md',group)), requestSaveLayout:vi.fn(),
+      setActiveLeaf:(leaf:any)=>workspace.activeLeaf=leaf,
+    });
+    Object.assign(workspace.rightSplit,{collapsed:false});
+    Object.assign(library.view, {app:plugin.app,currentVisibleDocuments:[{file:current.view.file}]});
+    const open = vi.fn(async(file:TFile,_search:unknown,_how:unknown,leaf:any)=>{
+      plugin.navigationRequest++;
+      leaf.view.file=file;
+      leaf.view.containerEl.isConnected=true;
+      workspace.activeLeaf=leaf;
+    });
+    Object.assign(plugin, {
+      sheetListView:list.view, notesRepository:{trashPath:'Notes/Trash'}, openFile:open,
+      revealLibrary:vi.fn(async()=>{workspace.activeLeaf=library;}),
+      isOdysseyFile:plugin.isOdysseyWritingFile, lock:{isLocked:()=>false},
+      pendingFirstEntry:{firstLibrary:false}, inspectorInitialized:true,
+    });
+    return {...env,other,group,open};
+  }
+
+  it('waits for unlock, restores the inspector behind Properties and keeps the original tab',async()=>{
+    const {workspace,plugin,other,open,inspector,current}=desk();
+    plugin.lock.isLocked=()=>true;
+    await plugin.finishFirstEntry();
+    expect(open).not.toHaveBeenCalled();
+    plugin.lock.isLocked=()=>false;
+    await plugin.finishFirstEntry();
+    expect(open).toHaveBeenCalledWith(current.view.file,undefined,'preview',expect.anything());
+    expect(workspace.revealLeaf).toHaveBeenCalledWith(inspector);
+    expect(other.view.file!.path).toBe('Reference.md');
+    expect(other.detach).not.toHaveBeenCalled();
+    expect(other.openFile).not.toHaveBeenCalled();
+    expect(plugin.entryReady).toBe(true);
+  });
+  it('reuses the sibling sheet for repeated icon clicks and respects a collapsed inspector',async()=>{
+    const {plugin,workspace,group,current,open,inspector}=desk();
+    current.parent=group;
+    Object.assign(workspace.rightSplit,{collapsed:true});
+    await Promise.all([plugin.activateLibrary(),plugin.activateLibrary()]);
+    expect(open).toHaveBeenCalledExactlyOnceWith(current.view.file,undefined,'preview',current);
+    expect(workspace.revealLeaf).not.toHaveBeenCalledWith(inspector);
+  });
+  it('keeps a native launch when disabled, while the explicit icon still works',async()=>{
+    const {plugin,open}=desk();
+    plugin.setRestoreDesktopWriting(false);
+    await plugin.finishFirstEntry();
+    expect(open).not.toHaveBeenCalled();
+    await plugin.activateLibrary();
+    expect(open).toHaveBeenCalledOnce();
+  });
+  it('does not steal focus after intervening user input during library loading',async()=>{
+    const {plugin,open}=desk();
+    plugin.revealLibrary.mockImplementation(async()=>{plugin.lastDockInput++;});
+    await plugin.activateLibrary();
+    expect(open).not.toHaveBeenCalled();
+  });
+  it('never uses recent paths to reopen missing, trashed or other-project files',()=>{
+    const {library,editor,current}=desk();
+    const rows=['Notes/Trash/Gone.md','Notes/Project.md','Notes/Fresh.md'].map(path=>({file:editor(path).view.file!}));
+    const v=library.view as any;
+    v.currentVisibleDocuments=[...rows,{file:current.view.file}];
+    v.noteProjectOwners.set(rows[1].file.path,{});
+    expect(v.desktopEntrySheet(['Notes/Deleted.md',rows[0].file.path,rows[1].file.path,current.view.file!.path])).toBe(current.view.file);
+    expect(v.desktopEntrySheet([])).toBe(rows[2].file);
+    v.currentVisibleDocuments=[];
+    expect(v.desktopEntrySheet([])).toBeUndefined();
+  });
+});

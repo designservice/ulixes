@@ -2,12 +2,12 @@
 
 [Home](../README.md) · [简体中文](./guide.zh-CN.md)
 
-## 1.6.0 Public Beta
+## 1.6.2 Public Beta
 
 Back up your vault and try the beta on a copy first. Requires Obsidian 1.15.1 or later.
 
-- In BRAT, add https://github.com/designservice/ulixes and select 1.6.0.
-- To install manually, download `main.js`, `manifest.json` and `styles.css` from the [release](https://github.com/designservice/ulixes/releases/tag/1.6.0). Place them in `.obsidian/plugins/ulixes/` inside the vault and enable Ulixes in Community plugins.
+- In BRAT, add https://github.com/designservice/ulixes and select 1.6.2.
+- To install manually, download `main.js`, `manifest.json` and `styles.css` from the [release](https://github.com/designservice/ulixes/releases/tag/1.6.2). Place them in `.obsidian/plugins/ulixes/` inside the vault and enable Ulixes in Community plugins.
 - Use the same version on each device. Cross-device history is optional. Sync timing depends on your provider. [Report issues](https://github.com/designservice/ulixes/issues) with synthetic examples only. Reports are public.
 
 ### Touch ID for Mac
@@ -46,7 +46,7 @@ This is a privacy screen. Other apps can read your files. It cannot cover the ti
 
 - Choose separate Notes and Projects folders. Ulixes refuses overlapping paths, a conflicting Trash location or a nonempty new Trash folder. If another device changes settings, let sync finish and restart Obsidian before making further edits. Simultaneous offline changes can still conflict.
 - If Ulixes cannot confirm the identity of its Trash folder, including after an upgrade, review its contents in Obsidian. Keep independent copies of anything you need. Ulixes can recognize an empty folder on the next startup. Emptying Trash or a folder under Other Folders processes only confirmed files one at a time. Folders remain in place to protect late arrivals. Empty Trash affects only the current library or project. You cannot restore removed items in Ulixes. Obsidian handles deletion. Ulixes warns you before permanent deletion and stops if the deletion method is unknown or changes.
-- Enabling the plugin creates missing library folders. The defaults are `Ulixes/Projects`, `Ulixes/Notes`, its `Inbox`, and `Ulixes/Trash`. Existing files inside these locations can appear in the library. In 1.6.0, Other Folders lists ordinary folders alongside Notes. Document import copies loose sheets to Imports by default and preserves folder hierarchies. Additional library ZIPs can be added in backup preview. Overlapping source IDs require separate imports.
+- Enabling the plugin creates missing library folders. The defaults are `Ulixes/Projects`, `Ulixes/Notes`, its `Inbox`, and `Ulixes/Trash`. Existing files inside these locations can appear in the library. From 1.6.2, Other Folders shows ordinary folders at the vault root as well as those beside Notes. In 1.6.0 only folders beside Notes are shown. To include a folder in All, use its menu. Document import copies loose sheets to Imports by default and preserves folder hierarchies. Additional library ZIPs can be added in backup preview. Overlapping source IDs require separate imports.
 - Sheets remain Markdown. Some actions add properties for identity, order, goals, favorites, notes, links or import provenance. New sheets can take their names from the text. Following imported titles is optional. Group and sheet moves can change paths. Project data can include `_project.md`, `Extras` and `_assets`. Saved filters can create JSON files in `_Ulixes Filters`.
 - Review import previews and reports. Imports, backups and exports can create additional files under the selected library, including `_migration` and `_exports`. Check your copies before deleting originals. Emptying trash includes nested items, attachments and files hidden by filters. Removal from Ulixes trash follows Obsidian’s deletion preference. You cannot restore these items in Ulixes. Recovery depends on the host and device.
 - **Library → Version History** keeps automatic versions, settings and conflict drafts on this device. After a short pause the latest local draft is updated. The default interval for keeping separate versions is 5 minutes, with 12 automatic versions per sheet. Opening history or leaving the app can send the latest draft sooner when history sync is on. Lowering this count prunes older automatic versions on the next automatic save. Manual saves and conflicts are retained until you delete them. Existing preferences are preserved.
