@@ -2,13 +2,13 @@
 
 [首页](../README.zh-CN.md) · [English](./guide.md)
 
-## 1.6.5 公开测试版
+## 1.6.6 公开测试版
 
 需要 Obsidian 1.15.1 或更新版本。请先备份文库，建议用副本试用。
 
 - 在「设置 → 第三方插件 → 浏览」中搜索 Ulixes，安装并启用。
-- 在 BRAT 中添加 https://github.com/designservice/ulixes 并选择 1.6.5。
-- 手动安装时，从[发布页](https://github.com/designservice/ulixes/releases/tag/1.6.5)下载 main.js、manifest.json 和 styles.css，放进文库内的 .obsidian/plugins/ulixes/ 目录，再到第三方插件中启用 Ulixes。
+- 在 BRAT 中添加 https://github.com/designservice/ulixes 并选择 1.6.6。
+- 手动安装时，从[发布页](https://github.com/designservice/ulixes/releases/tag/1.6.6)下载 main.js、manifest.json 和 styles.css，放进文库内的 .obsidian/plugins/ulixes/ 目录，再到第三方插件中启用 Ulixes。
 - 请在各设备使用相同版本。跨设备历史需单独开启，同步速度取决于同步服务。[问题反馈](https://github.com/designservice/ulixes/issues)公开可见，请使用虚构示例，避免上传文稿或个人信息。
 
 ### Mac 触控 ID

@@ -1,6 +1,6 @@
 {
   "name": "obsidian-ulixes",
-  "version": "1.6.5",
+  "version": "1.6.6",
   "description": "Organize Markdown sheets into projects, set writing goals, import library backups, and export drafts with attachments.",
   "main": "main.js",
   "type": "module",

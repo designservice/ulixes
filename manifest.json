@@ -1,7 +1,7 @@
 {
   "id": "ulixes",
   "name": "Ulixes",
-  "version": "1.6.5",
+  "version": "1.6.6",
   "minAppVersion": "1.15.1",
   "description": "Organize Markdown sheets into projects, set writing goals, import library backups, and export drafts with attachments.",
   "author": "Ulixes contributors",
