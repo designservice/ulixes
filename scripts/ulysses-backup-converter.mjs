@@ -74,9 +74,16 @@ const PROP_IMPORT_SOURCE = 'ulysses-source-name';
 const PROP_IMPORT_HASH = 'ulysses-import-hash';
 
 export async function readPlist(filePath) {
+  // The standalone converter uses the system plist reader. On Linux CI,
+  // Python's standard library can also read binary and XML property lists.
+  const mac = process.platform === 'darwin';
   const result = await execFileAsync(
-    PLUTIL,
-    ['-convert', 'json', '-o', '-', filePath],
+    mac ? PLUTIL : 'python3',
+    mac ? ['-convert', 'json', '-o', '-', filePath] : [
+      '-I', '-c',
+      'import json, pathlib, plistlib, sys; print(json.dumps(plistlib.loads(pathlib.Path(sys.argv[1]).read_bytes())))',
+      filePath,
+    ],
     { encoding: 'utf8', maxBuffer: 128 * 1024 * 1024 },
   );
   return JSON.parse(result.stdout);

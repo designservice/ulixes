@@ -42,7 +42,17 @@ function plist(value: PlistValue): string {
 async function writePlist(filePath: string, value: PlistValue, binary = false): Promise<void> {
   await mkdir(path.dirname(filePath), { recursive: true });
   await writeFile(filePath, plist(value));
-  if (binary) execFileSync('/usr/bin/plutil', ['-convert', 'binary1', filePath]);
+  if (!binary) return;
+  if (process.platform === 'darwin') {
+    execFileSync('/usr/bin/plutil', ['-convert', 'binary1', filePath]);
+  } else {
+    execFileSync('python3', ['-I', '-c', [
+      'import pathlib, plistlib, sys',
+      'p = pathlib.Path(sys.argv[1])',
+      'p.write_bytes(plistlib.dumps(plistlib.loads(p.read_bytes()), fmt=plistlib.FMT_BINARY))',
+    ].join('\n'), filePath]);
+  }
+  expect((await readFile(filePath)).subarray(0, 8).toString()).toBe('bplist00');
 }
 
 async function writeSheet(
