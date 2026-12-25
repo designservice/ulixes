@@ -173,6 +173,12 @@ describe('Ulysses editor theme import', () => {
 		expect(preset.dark.foreground).toBe('#dddddd');
 	});
 
+	it('rejects mismatched XML tags before reading the palette', async () => {
+		const broken = SIMPLE_XML.replace('</theme>', '</wrong>');
+		await expect(parseUlyssesTheme(await themeArchive('Broken.ultheme', broken)))
+			.rejects.toThrow('The theme contains invalid Theme.xml markup.');
+	});
+
 	it('rejects ZIP files without Theme.xml', async () => {
 		await expect(parseUlyssesTheme(await themeArchive(
 			'Not a theme.ultheme',

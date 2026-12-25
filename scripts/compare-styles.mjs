@@ -1,4 +1,4 @@
-// Usage: node scripts/compare-styles.mjs path/to/previous/styles.css [styles.css]
+// Usage: node scripts/compare-styles.mjs path/to/previous/styles.css [styles.css] [--strict-order]
 // Supplement the desktop snapshot with a comparison for every selector,
 // including phone, hover, pseudo-elements and conditional rules. This checks
 // the source cascade, not DOM membership, shorthands or browser support.
@@ -37,7 +37,8 @@ function winners(source) {
   return results;
 }
 
-const [, , previous, candidate = 'styles.css'] = process.argv;
+const args = process.argv.slice(2);
+const [previous, candidate = 'styles.css'] = args.filter(arg => arg !== '--strict-order');
 if (!previous) throw new Error('Provide the previous styles.css path.');
 // Row metadata is now set by the renderer. The DOM tests cover populated,
 // hidden and re-used rows. Match the four former selectors for this comparison.
@@ -48,3 +49,32 @@ const before = readFileSync(previous, 'utf8')
 const after = readFileSync(candidate, 'utf8');
 compare('Selector declarations', declarations(before), declarations(after));
 compare('Cascade groups', winners(before), winners(after));
+
+// Use after grouping declarations, with a baseline that already includes
+// any deletions. Detect a value crossing a competing selector anywhere in
+// the sheet, even when the selector groups have different final classes.
+function order(source) {
+  const runs = new Map();
+  for (const rule of parseStylesheet(source).rules) {
+    const selectors = specificityList(rule.selector);
+    for (const { property, important, value } of rule.declarations) {
+      for (const { selector, specificity } of selectors) {
+        const key = JSON.stringify([property, important, specificity]);
+        if (!runs.has(key)) runs.set(key, []);
+        const list = runs.get(key);
+        // Only adjacent identical values commute at a given priority.
+        if (list.at(-1)?.value !== value) list.push({ value, matches: [] });
+        list.at(-1).matches.push(JSON.stringify([rule.context, selector]));
+      }
+    }
+  }
+  const result = new Map();
+  for (const [key, list] of runs) {
+    for (const run of list) run.matches.sort();
+    result.set(key, JSON.stringify(list));
+  }
+  return result;
+}
+if (args.includes('--strict-order')) {
+  compare('Equal-priority source order', order(before), order(after));
+}
