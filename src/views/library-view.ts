@@ -35,7 +35,7 @@ import {
 import { searchScopes, type SearchScope, type SmartFolder } from '../library-shortcuts';
 export { markdownSearchText } from '../sheet-search';
 import { appendHighlightedText, matchSearch, normalizeSearch, parseSearch, markdownSearchText } from '../sheet-search';
-import { enablePhoneLibraryActions, phoneActions } from './phone-library-actions';
+import { attachPhoneLibraryActions, phoneActions } from './phone-library-actions';
 import { rememberListTop, restoreDesktopListTop, updateReviewDot, watchReviewDots } from './sheet-list-view';
 import { PROJECT_FILE, VIEW_TYPE_WRITER_LIBRARY } from '../constants';
 import type ManuscriptStudioPlugin from '../main';
@@ -361,6 +361,14 @@ export class WriterLibraryView extends ItemView {
       }));
     }
     this.contentEl.addClass('manuscript-studio-library');
+    if (this.isPhoneLayout()) {
+      // The side gutters and the space above the dock belong to the view,
+      // outside the shell that is replaced on navigation.
+      const gestures = attachPhoneLibraryActions(this.contentEl,
+        () => !this.renderedProjectRoot && !this.showsPhoneSheets());
+      this.resetPhoneGestures = gestures.resetPage;
+      this.register(gestures.dispose);
+    }
     this.containerEl
       .closest<HTMLElement>('.workspace-tabs')
       ?.addClass('ms-library-tabs');
@@ -387,6 +395,7 @@ export class WriterLibraryView extends ItemView {
     else await this.restoreEditorSelection();
   }
 
+  private resetPhoneGestures?: () => void;
   private phoneWindow?: Document;
   private releasePhoneWindow?: () => void;
 
@@ -1109,7 +1118,10 @@ export class WriterLibraryView extends ItemView {
     const phone = this.isPhoneLayout();
     const previous = phone && this.contentEl.querySelector<HTMLElement>('.ms-library-shell');
     const next = phone && staging.querySelector<HTMLElement>('.ms-library-shell');
-    if (phone && previous) this.rememberPhoneScroll(previous);
+    if (previous) {
+      this.resetPhoneGestures?.();
+      this.rememberPhoneScroll(previous);
+    }
     const direction = this.phoneTransitionDirection();
     const departing = direction && previous && !this.searchVisible
       && !previous.querySelector('.is-searching') && this.phoneCollapseMotion()
@@ -6662,9 +6674,6 @@ export class WriterLibraryView extends ItemView {
     },
   ): void {
     if (!this.isPhoneLayout()) return;
-    // Bind once to the whole page. A short list can end well above the dock,
-    // leaving the lower part of the screen outside both nav and list.
-    enablePhoneLibraryActions(host, !this.renderedProjectRoot && !this.showsPhoneSheets());
     const bar = host.createDiv({ cls: 'ms-phone-bottom-bar' });
     if (nativePhoneUI(bar.ownerDocument)) bar.addClass('ms-ios-dock');
     else if (iosPhoneInterface()) bar.addClass('ms-classic-ios-bar');

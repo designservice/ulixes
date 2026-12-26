@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { MockElement } from 'obsidian';
-import { enablePhoneLibraryActions, phoneActions } from '../src/views/phone-library-actions';
+import { attachPhoneLibraryActions, phoneActions } from '../src/views/phone-library-actions';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -35,14 +35,14 @@ function navigator(width = 358, sheet = false, fixed = false, holdOnly = false, 
   if (sheet) row.addClass('ms-sheet-row');
   if (!fixed) phoneActions(row as never,{title:'More',icon:'ellipsis',run:more,holdOnly},
     {title:sheet?'Move':'Edit',icon:'test',run:second});
-  enablePhoneLibraryActions(section as never,home);
+  const {dispose: release, resetPage} = attachPhoneLibraryActions(section as never, () => home);
   const send=(type:string,x=120,y=40,fingers=1)=>{
     const ev={target:row, touches:Array.from({length:fingers},(_,identifier)=>({clientX:x,clientY:y,identifier})),
       preventDefault:vi.fn(), stopPropagation:vi.fn(),stopImmediatePropagation:vi.fn(),cancelable:true};
     for(const listener of section.listeners.get(type) ?? []) listener(ev);
     return ev;
   };
-  return {row,more,second,send};
+  return {row,more,second,send,release,resetPage, setHome: (value: boolean) => { home = value; }};
 }
 
 it('opens one menu on hold, swallowing the following native contextmenu and tap',()=>{
@@ -266,4 +266,67 @@ it.each([false, true])('keeps a blank swipe inside the project or list without o
   expect(send('touchstart', 12).stopPropagation).not.toHaveBeenCalled();
   expect(send('touchmove', 112).preventDefault).not.toHaveBeenCalled();
   send('touchend');
+});
+
+it('reserves edge Back only below Home when the same view changes pages', () => {
+  const {send, setHome} = navigator();
+  for (const home of [true, false, true]) {
+    setHome(home);
+    expect(send('touchstart', 8).stopPropagation).toHaveBeenCalledTimes(home ? 1 : 0);
+    expect(send('touchmove', 110).preventDefault).toHaveBeenCalledTimes(home ? 1 : 0);
+    send('touchend');
+  }
+});
+
+it('cancels a pending hold and highlight on view unload', () => {
+  const {row, send, more, release} = navigator();
+  row.addClass('ms-group-row');
+  send('touchstart');
+  vi.advanceTimersByTime(60);
+  expect(row.hasClass('ms-phone-pressed')).toBe(true);
+  release();
+  vi.advanceTimersByTime(600);
+  expect(row.hasClass('ms-phone-pressed')).toBe(false);
+  expect(more).not.toHaveBeenCalled();
+});
+
+it.each(['hold', 'move', 'end'])('drops an interrupted %s when a row is replaced', phase => {
+  const {row, send, more} = navigator();
+  send('touchstart');
+  if (phase !== 'hold') send('touchmove', 50);
+  Object.assign(row, {isConnected: false});
+  if (phase === 'move') send('touchmove', 15);
+  if (phase === 'hold') vi.advanceTimersByTime(600);
+  send('touchend');
+  expect(row.children).toHaveLength(0);
+  expect(more).not.toHaveBeenCalled();
+});
+
+it('cancels a hold or tray on a departing page even while its rows are connected', () => {
+  const {row, send, more, resetPage} = navigator();
+  send('touchstart');
+  resetPage();
+  vi.advanceTimersByTime(600);
+  expect(more).not.toHaveBeenCalled();
+  send('touchstart');
+  send('touchmove', 25);
+  send('touchend');
+  expect(row.children).toHaveLength(1);
+  resetPage();
+  expect(row.children).toHaveLength(0);
+  send('touchstart');
+  vi.advanceTimersByTime(600);
+  expect(more).toHaveBeenCalledOnce();
+});
+
+it('preserves a completed tap through the departure animation', () => {
+  const {row, send, resetPage} = navigator();
+  row.addClass('ms-group-row');
+  send('touchstart');
+  send('touchend');
+  send('click');
+  resetPage();
+  expect(row.hasClass('ms-phone-pressed')).toBe(true);
+  vi.advanceTimersByTime(500);
+  expect(row.hasClass('ms-phone-pressed')).toBe(false);
 });

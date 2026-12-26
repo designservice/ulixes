@@ -39,7 +39,9 @@ function feedbackOnHold(): void {
   } catch { /* Selection remains visible without a vibration motor. */ }
 }
 
-export function enablePhoneLibraryActions(section: HTMLElement, library = false): void {
+export function attachPhoneLibraryActions(section: HTMLElement, atHome: () => boolean) {
+  const controller = new AbortController();
+  const {signal} = controller;
   let press: Press | null = null;
   let highlighted: HTMLElement | null = null;
   let highlightTimer: number | undefined;
@@ -50,7 +52,7 @@ export function enablePhoneLibraryActions(section: HTMLElement, library = false)
     highlighted = null;
   };
   const light = (row: HTMLElement) => {
-    if (highlighted === row) return;
+    if (highlighted === row || row.isConnected === false) return;
     clearHighlight();
     highlighted = row;
     row.removeClass('ms-phone-returned');
@@ -132,7 +134,8 @@ export function enablePhoneLibraryActions(section: HTMLElement, library = false)
 
   const openHeldRow = (start: Press) => {
     const row = start.row;
-    if (press !== start || start.dragging || !actions.has(row) || row.isConnected === false) return;
+    if (press !== start || start.dragging || !actions.has(row)) return;
+    if (row.isConnected === false) { cancel(); return; }
     cancel();
     blockTap(row);
     feedbackOnHold();
@@ -142,11 +145,11 @@ export function enablePhoneLibraryActions(section: HTMLElement, library = false)
   // drawer drag on its ancestors. Leave native scrolling and clicks intact.
   // In a Project the screen-edge Back gesture still belongs to the host.
   section.addEventListener('pointerdown', event => {
-    if (event.pointerType === 'touch' && event.isPrimary && (library || event.clientX > EDGE)) event.stopPropagation();
-  }, {passive:true});
+    if (event.pointerType === 'touch' && event.isPrimary && (atHome() || event.clientX > EDGE)) event.stopPropagation();
+  }, {signal, passive:true});
   section.addEventListener('touchstart', event => {
-    if (event.touches.length === 1 && (library || event.touches[0]!.clientX > EDGE)) event.stopPropagation();
-  }, {passive:true});
+    if (event.touches.length === 1 && (atHome() || event.touches[0]!.clientX > EDGE)) event.stopPropagation();
+  }, {signal, passive:true});
   section.addEventListener('touchstart', event => {
     clearHighlight();
     clearHold();
@@ -167,11 +170,9 @@ export function enablePhoneLibraryActions(section: HTMLElement, library = false)
     if (shown && (!items || shown.row !== row)) close();
     // Briefly defer touch-down paint so a flick does not light every row
     // it starts on. Fixed rows (All, Trash) have no long-press actions.
-    const hit = !shown && (library || touch.clientX > EDGE) && destination(target);
+    if (!atHome() && touch.clientX <= EDGE) return;
+    const hit = !shown && destination(target);
     if (hit) highlightTimer = window.setTimeout(() => light(hit), hit.hasClass('ms-sheet-row') ? 30 : 45);
-    // A drawer can still follow touchmove when a drag starts in empty space.
-    // Keep only the leading edge free for Back on project and sheet pages.
-    if (!library && touch.clientX <= EDGE) return;
     // Also track drags over headings, fixed links and gaps. They must not
     // dismiss the drawer or generate a click, and never get a tray.
     const start: Press = {id:touch.identifier, x:touch.clientX, y:touch.clientY, row:row ?? section,
@@ -181,12 +182,12 @@ export function enablePhoneLibraryActions(section: HTMLElement, library = false)
     if (items && !start.offset && !target.closest('.ms-group-disclosure,.ms-structure-section-toggle')) {
       hold = window.setTimeout(() => openHeldRow(start), HOLD_MS);
     }
-  }, {passive:true, capture:true});
+  }, {signal, passive:true, capture:true});
 
   section.addEventListener('touchmove', event => {
     if (!press) return;
     const touch = event.touches[0];
-    if (event.touches.length !== 1 || !touch || touch.identifier !== press.id) { cancel(); return; }
+    if (press.row.isConnected === false || event.touches.length !== 1 || !touch || touch.identifier !== press.id) { cancel(); return; }
     const dx = touch.clientX - press.x;
     const dy = touch.clientY - press.y;
     if (!press.dragging) {
@@ -202,7 +203,7 @@ export function enablePhoneLibraryActions(section: HTMLElement, library = false)
     if (event.cancelable) event.preventDefault();
     event.stopPropagation();
     if (press.width) reveal(press,press.offset - dx);
-  }, {passive:false, capture:true});
+  }, {signal, passive:false, capture:true});
 
   section.addEventListener('touchend', event => {
     clearHold();
@@ -212,6 +213,7 @@ export function enablePhoneLibraryActions(section: HTMLElement, library = false)
       if (blocked && event.cancelable) event.preventDefault();
       return;
     }
+    if (start.row.isConnected === false) { cancel(); return; }
     if (!start.dragging && !start.offset) {
       // If the system suppresses the click, never leave a pressed row behind.
       if (highlightTimer !== undefined) window.clearTimeout(highlightTimer);
@@ -228,9 +230,9 @@ export function enablePhoneLibraryActions(section: HTMLElement, library = false)
       }
     }
     settleClosed();
-  }, {passive:false, capture:true});
-  section.addEventListener('touchcancel', cancel, {passive:true});
-  section.addEventListener('scroll', cancel, {passive:true, capture:true});
+  }, {signal, passive:false, capture:true});
+  section.addEventListener('touchcancel', cancel, {signal, passive:true});
+  section.addEventListener('scroll', cancel, {signal, passive:true, capture:true});
   section.addEventListener('click', event => {
     if (blocked && (rowOf(event) ?? section) === blocked && Date.now() < blockedUntil
       && !(domType(event.target, Element) && event.target.closest('.ms-swipe-action'))) {
@@ -245,7 +247,7 @@ export function enablePhoneLibraryActions(section: HTMLElement, library = false)
       if (highlightTimer !== undefined) window.clearTimeout(highlightTimer);
       highlightTimer = window.setTimeout(clearHighlight, hit.hasClass('ms-sheet-row') ? 160 : 480);
     }
-  }, true);
+  }, {signal, capture:true});
   section.addEventListener('contextmenu', event => {
     const row = rowOf(event);
     if (!row || !actions.has(row)) return;
@@ -253,5 +255,19 @@ export function enablePhoneLibraryActions(section: HTMLElement, library = false)
     event.stopImmediatePropagation();
     if (press && hold !== undefined) openHeldRow(press);
     else if (!press && (blocked !== row || Date.now() >= blockedUntil)) actions.get(row)?.[0]?.run(row);
-  }, true);
+  }, {signal, capture:true});
+  return {
+    resetPage: () => {
+      // A departing page may remain connected during its slide. Stop pending
+      // gestures but let a completed tap fade out on the departing row.
+      if (press) cancel();
+      else close();
+      blocked = null;
+    },
+    dispose: () => {
+      controller.abort();
+      cancel();
+      blocked = null;
+    },
+  };
 }
