@@ -232,7 +232,18 @@ export function attachPhoneLibraryActions(section: HTMLElement, atHome: () => bo
     settleClosed();
   }, {signal, passive:false, capture:true});
   section.addEventListener('touchcancel', cancel, {signal, passive:true});
-  section.addEventListener('scroll', cancel, {signal, passive:true, capture:true});
+  section.addEventListener('scroll', () => {
+    // Momentum may deliver a final scroll after a new finger is down.
+    // Cancel row actions, but keep tracking direction until the first move
+    // so a horizontal swipe cannot be handed to the underlying drawer.
+    clearHold();
+    clearHighlight();
+    close();
+    if (press) {
+      press.width = 0;
+      press.offset = 0;
+    }
+  }, {signal, passive:true, capture:true});
   section.addEventListener('click', event => {
     if (blocked && (rowOf(event) ?? section) === blocked && Date.now() < blockedUntil
       && !(domType(event.target, Element) && event.target.closest('.ms-swipe-action'))) {

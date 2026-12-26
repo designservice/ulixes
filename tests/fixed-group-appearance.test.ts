@@ -103,3 +103,29 @@ it('allows colour changes without changing the icon, and cancelling keeps the sa
   expect(plugin.saveSettings).toHaveBeenCalledTimes(1);
   expect(edit('Favorites').selectedColor).toBe('#ff3b30');
 });
+
+it.each([true, false])('retains custom tints after Back without changing desktop selection (phone %s)', phone => {
+  const {plugin} = fixture(phone);
+  const view = new WriterLibraryView(new WorkspaceLeaf(),plugin) as any;
+  const create = MockElement.prototype.createEl;
+  vi.spyOn(MockElement.prototype,'createEl').mockImplementation(function(this: MockElement, tag, options) {
+    const el = create.call(this, tag, options);
+    Object.assign(el.style, {setProperty: (key:string, value:string) => { el.style[key] = value; }});
+    return el;
+  });
+  Object.assign(view, {bindRowMenu: vi.fn(), bindFilterDrop: vi.fn(), bindNavigationDrag: vi.fn(),
+    menuButton: () => new MockElement()});
+  for (const folder of ['Drafts/Nested', 'Extras/Templates']) {
+    const path = root + '/' + folder;
+    view.selectedGroupPath = path;
+    for (const color of ['#d73282', null]) {
+      plugin.settings.folderAppearances[path] = {icon:'files', color};
+      const host = new MockElement();
+      view.renderGroupRow(host, {path, name:folder}, {rootPath:root}, 1, false);
+      const row = host.querySelector('.ms-group-row')!;
+      expect(row.hasClass('is-active')).toBe(true);
+      expect(row.style['--ms-group-accent']).toBe(color ?? undefined);
+      expect(row.querySelector('.ms-group-icon')!.style.color).toBe(phone && color ? color : undefined);
+    }
+  }
+});

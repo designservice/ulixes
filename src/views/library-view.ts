@@ -77,6 +77,13 @@ const LIBRARY_COLLAPSE_TIMING: KeyframeAnimationOptions = {
 const collators = new Map<string,Intl.Collator>();
 const folderCollator = new Intl.Collator(undefined, { numeric: true });
 
+// A selected row can override the wrapper's text colour. Keep a saved tint
+// on the glyph itself, leaving labels and automatic colours to the theme.
+function tintGroupIcon(icon: HTMLElement, color: string): void {
+  const glyph = icon.querySelector('svg') ?? icon;
+  glyph.style.color = color;
+}
+
 export class WriterLibraryView extends ItemView {
   private get sheetCollator(): Intl.Collator {
     const locale = localeForSorting(this.plugin.settings.language ?? 'auto');
@@ -3138,12 +3145,7 @@ export class WriterLibraryView extends ItemView {
     setIcon(icon, appearanceIcon(forceDefaultIcon ? defaultIcon
       : group.path === joinPath(this.plugin.settings.notesFolder, 'Inbox') && (!appearance.icon || appearance.icon === 'folder')
         ? 'inbox' : appearance.icon ?? defaultIcon));
-    // Selection colours belong to the row label. Paint the actual glyph so
-    // that the selected row's inherited text colour cannot mask the tint.
-    if (!forceDefaultIcon && appearance.color) {
-      const glyph = icon.querySelector('svg') ?? icon;
-      glyph.style.color = appearance.color;
-    }
+    if (!forceDefaultIcon && appearance.color) tintGroupIcon(icon, appearance.color);
     open.createSpan({ text: displayName });
     /* The desktop shows that count in the reference too — it badges
        its Inbox in the macOS sidebar too. 1.3.13 removed it from the desktop
@@ -4736,6 +4738,9 @@ export class WriterLibraryView extends ItemView {
     }
     if (iconColor && group.path !== project.rootPath) {
       row.style.setProperty('--ms-group-accent', iconColor);
+      // Back restores a plain phone row. Desktop still uses a white glyph
+      // against its selected background, and Trash keeps its own fallback.
+      if (this.isPhoneLayout() && !isProjectTrash) tintGroupIcon(icon, iconColor);
     }
     open.createSpan({ text: displayName });
     open.addEventListener('click', () => {

@@ -330,3 +330,21 @@ it('preserves a completed tap through the departure animation', () => {
   vi.advanceTimersByTime(500);
   expect(row.hasClass('ms-phone-pressed')).toBe(false);
 });
+
+it.each([false,true])('keeps the horizontal guard when momentum scroll ends after touch-down (blank=%s)', blank => {
+  const {row, send, more} = navigator(358, false, blank, false, false);
+  send('touchstart', 240);
+  send('scroll');
+  vi.advanceTimersByTime(550);
+  expect(more).not.toHaveBeenCalled();
+  const move = send('touchmove', 65);
+  expect(move.preventDefault).toHaveBeenCalledOnce();
+  expect(move.stopPropagation).toHaveBeenCalledOnce();
+  expect(send('touchend').preventDefault).toHaveBeenCalledOnce();
+  expect(row.children).toHaveLength(0);
+  expect(send('click').stopImmediatePropagation).toHaveBeenCalledOnce();
+  send('touchstart', 240);
+  send('scroll');
+  expect(send('touchmove', 235, 220).preventDefault).not.toHaveBeenCalled();
+  send('touchend');
+});
