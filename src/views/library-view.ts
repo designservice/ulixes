@@ -2963,6 +2963,13 @@ export class WriterLibraryView extends ItemView {
     });
   }
 
+  private async enterLibraryProject(root: string): Promise<void> {
+    this.rememberLibrary(root);
+    const phone = this.isPhoneLayout();
+    if (phone) this.plugin.keepPhoneLibraryLocation?.();
+    await this.plugin.projectMode.enter(root, phone ? this : undefined);
+  }
+
   private renderProjectLibraryRow(
     container: HTMLElement,
     project: ProjectRecord,
@@ -2988,11 +2995,7 @@ export class WriterLibraryView extends ItemView {
       });
       setIcon(lock, 'f7-lock');
     }
-    open.addEventListener('click', () => {
-      this.rememberLibrary(project.rootPath);
-      if (this.isPhoneLayout()) this.plugin.keepPhoneLibraryLocation?.();
-      void this.plugin.projectMode.enter(project.rootPath, this.isPhoneLayout() ? this : undefined);
-    });
+    open.addEventListener('click', () => void this.enterLibraryProject(project.rootPath));
     if (!project.archived) {
       open.addEventListener('dblclick', (event) => {
         event.preventDefault();
@@ -6840,7 +6843,9 @@ export class WriterLibraryView extends ItemView {
         setIcon(icon, appearanceIcon(group.path === project ? projectIcon(appearance.icon) : appearance.icon ?? 'files'));
         if (appearance.color) icon.style.color = appearance.color;
         button.createSpan({text:group.name});
-        button.addEventListener('click', () => void this.run(() => this.openPhoneFolder(group.path, project)));
+        button.addEventListener('click', () => void this.run(() => group.path === project
+          ? this.enterLibraryProject(project)
+          : this.openPhoneFolder(group.path, project)));
       }
     }
     if (!count && groups.length) return list;

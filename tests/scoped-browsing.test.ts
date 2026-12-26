@@ -894,3 +894,46 @@ it('opens the first draft in displayed group order with mixed languages, numbers
   ordered.reverse();
   expect((await controller.firstProjectFile('Novel',0)).path).toBe('Novel/Chapter 10/Start.md');
 });
+
+it.each(['Book', 'Part'])('opens a phone search hit at the tapped level (%s) and restores search on Back', async term => {
+  const {view, app, book, project, folder, cachedRead, render} = library(true, false);
+  const part = folder(book.path + '/A/Part', 1);
+  Object.assign(project, {name: 'Book'});
+  view.app = app;
+  view.plugin.getFolderAppearance = () => ({});
+  view.plugin.keepPhoneLibraryLocation = vi.fn();
+  view.plugin.repository.listProjects = async () => [project];
+  view.plugin.projectMode.enter = vi.fn(async (root: string, navigator: { refresh(root: string): Promise<void> }) => {
+    view.plugin.projectMode.isActive = () => true;
+    view.plugin.projectMode.getProjectRoot = () => root;
+    await navigator.refresh(root);
+    return true;
+  });
+  Object.assign(view, {mobilePane: 'sheets', selectedGroupPath: 'Notes', phoneSearchOrigin: 'notes',
+    searchVisible: true, searchTerm: term});
+  await render();
+  cachedRead.mockClear();
+  const list = new MockElement();
+  view.renderPhoneSearchResults(list, 0);
+  const hit = list.querySelector('.ms-search-group')!;
+  expect(hit.attributes.get('title')).toBe(term);
+  hit.click();
+  expect(view.plugin.projectMode.enter).toHaveBeenCalledWith(book.path, expect.anything());
+  await view.plugin.projectMode.enter.mock.results[0].value;
+  expect(view.renderedProjectRoot).toBe(book.path);
+  expect(view.searchVisible).toBe(false);
+  if (term === 'Book') {
+    expect(view.mobilePane).toBe('groups');
+    expect(view.renderGroups).toHaveBeenCalledOnce();
+    expect(view.renderSheets).not.toHaveBeenCalled();
+    expect(cachedRead).not.toHaveBeenCalled();
+  } else {
+    expect(view.mobilePane).toBe('sheets');
+    expect(view.selectedGroupPath).toBe(part.path);
+    expect(view.renderSheets).toHaveBeenCalledOnce();
+  }
+  expect(view.resumeLibrary(book.path)).toBe(true);
+  expect(view.searchVisible).toBe(true);
+  expect(view.searchTerm).toBe(term);
+  expect(view.selectedGroupPath).toBe('Notes');
+});
