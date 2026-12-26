@@ -1,18 +1,5 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { parseStylesheet, splitSelectorList } from '../scripts/css-cascade.mjs';
-
-const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
-const rules = parseStylesheet(css).rules.map(rule => ({
-  selectors: splitSelectorList(rule.selector),
-  declarations: rule.declarations,
-}));
-function values(selector: string, property: string) {
-  return rules.filter(rule => rule.selectors.includes(selector))
-    .flatMap(rule => rule.declarations)
-    .filter(d => d.property === property)
-    .map(d => d.value);
-}
+import { values } from './phone-style-values';
 
 const library = 'body.is-phone .manuscript-studio-library';
 const screen = library + ' .ms-phone-screen';
