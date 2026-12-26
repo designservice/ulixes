@@ -7,7 +7,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function navigator(width = 358, sheet = false, fixed = false, holdOnly = false) {
+function navigator(width = 358, sheet = false, fixed = false, holdOnly = false, home = !sheet) {
   vi.useFakeTimers();
   vi.stubGlobal('window',globalThis);
   const section = new MockElement();
@@ -35,7 +35,7 @@ function navigator(width = 358, sheet = false, fixed = false, holdOnly = false) 
   if (sheet) row.addClass('ms-sheet-row');
   if (!fixed) phoneActions(row as never,{title:'More',icon:'ellipsis',run:more,holdOnly},
     {title:sheet?'Move':'Edit',icon:'test',run:second});
-  enablePhoneLibraryActions(section as never,!sheet);
+  enablePhoneLibraryActions(section as never,home);
   const send=(type:string,x=120,y=40,fingers=1)=>{
     const ev={target:row, touches:Array.from({length:fingers},(_,identifier)=>({clientX:x,clientY:y,identifier})),
       preventDefault:vi.fn(), stopPropagation:vi.fn(),stopImmediatePropagation:vi.fn(),cancelable:true};
@@ -247,4 +247,23 @@ it.each(['scroll','swipe','hold','cancel','vertical'])('removes sheet feedback o
   if (action === 'hold') vi.advanceTimersByTime(450);
   expect(row.hasClass('ms-phone-pressed')).toBe(false);
   expect(more).toHaveBeenCalledTimes(action === 'hold' ? 1 : 0);
+});
+
+it.each([false, true])('keeps a blank swipe inside the project or list without opening a row (list=%s)', sheet => {
+  const {row, send, more} = navigator(358, sheet, true, false, false);
+  // No row, action, or button under the touch, even in a one-sheet folder.
+  row.removeClass('ms-sheet-row');
+  expect(send('touchstart', 265).stopPropagation).toHaveBeenCalled();
+  const left = send('touchmove', 60);
+  expect(left.preventDefault).toHaveBeenCalledOnce();
+  expect(left.stopPropagation).toHaveBeenCalledOnce();
+  send('touchend');
+  expect(row.children).toHaveLength(0);
+  expect(more).not.toHaveBeenCalled();
+  send('touchstart', 265);
+  expect(send('touchmove', 253, 165).preventDefault).not.toHaveBeenCalled();
+  send('touchend');
+  expect(send('touchstart', 12).stopPropagation).not.toHaveBeenCalled();
+  expect(send('touchmove', 112).preventDefault).not.toHaveBeenCalled();
+  send('touchend');
 });

@@ -13973,6 +13973,14 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list {
   overscroll-behavior: contain !important;
 }
 
+/* Keep blank space in the same vertical scroller as the rows. The row
+   actions and leading-edge Back use touch events, not horizontal scroll. */
+body.is-phone .manuscript-studio-library .ms-library-shell :is(.ms-groups, .ms-sheet-list) {
+  overflow-x: hidden;
+  touch-action: pan-y pinch-zoom;
+  overscroll-behavior-x: none;
+}
+
 /* ── Phone editor ──────────────────────────────────────────────────────── */
 
 /* Not every desktop control belongs on a phone. Ulysses' phone editor carries a
@@ -19121,6 +19129,15 @@ body.is-phone .manuscript-studio-library .ms-search-card mark {
   background: rgba(46,145,255,.23);
   color: var(--color-blue, #389aff);
   padding: 0;
+}
+
+/* Keep the measured ellipsis width and accessible text, but draw three
+   equal dots at the chip midline independently of the font's baseline. */
+.ms-sheet-keywords .ms-keyword-dots {
+  display: block;
+  height: 100%;
+  -webkit-text-fill-color: transparent;
+  background: radial-gradient(circle, currentColor .065em, transparent .1em) center / calc(100% / 3) 100% repeat-x;
 }
 
 /* Desktop keyword shelf. The Inspector wraps; the list reserves its last line. */

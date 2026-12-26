@@ -157,6 +157,10 @@ export function enablePhoneLibraryActions(section: HTMLElement, library = false)
     const touch = event.touches[0];
     if (!touch || event.touches.length !== 1 || !(domType(target, Element))) { close(); return; }
     if (target.closest('.ms-swipe-action')) return;
+    if (target.closest('.ms-phone-bottom-bar, input, textarea, select, [contenteditable=true]')) {
+      close();
+      return;
+    }
     const row = rowOf(event);
     const items = row && touch.clientX > EDGE && !target.closest('.ms-more-button')
       ? actions.get(row) : undefined;
@@ -165,7 +169,9 @@ export function enablePhoneLibraryActions(section: HTMLElement, library = false)
     // it starts on. Fixed rows (All, Trash) have no long-press actions.
     const hit = !shown && (library || touch.clientX > EDGE) && destination(target);
     if (hit) highlightTimer = window.setTimeout(() => light(hit), hit.hasClass('ms-sheet-row') ? 30 : 45);
-    if (!items && !library && !hit) return;
+    // A drawer can still follow touchmove when a drag starts in empty space.
+    // Keep only the leading edge free for Back on project and sheet pages.
+    if (!library && touch.clientX <= EDGE) return;
     // Also track drags over headings, fixed links and gaps. They must not
     // dismiss the drawer or generate a click, and never get a tray.
     const start: Press = {id:touch.identifier, x:touch.clientX, y:touch.clientY, row:row ?? section,

@@ -28,6 +28,13 @@ describe('sheet list metadata and layout', () => {
     render([]);
     expect(row.dataset).toEqual({});
     if (phone) {
+      render(['one', 'two', 'three', 'four']);
+      expect(open.querySelector('.ms-keyword-dots')).toBeNull();
+      render(['one', 'two', 'three', 'four', 'five', 'six']);
+      const chips = open.querySelector('.ms-sheet-keywords')!.children;
+      expect(chips).toHaveLength(5);
+      expect(chips.slice(0, 4).map(chip => chip.textContent)).toEqual(['#one', '#two', '#three', '#four']);
+      expect(chips[4]!.querySelector('.ms-keyword-dots')?.textContent).toBe('…');
       view.phoneListDisplay.keywords = false;
       render(['draft']);
       expect(row.dataset).toEqual({});

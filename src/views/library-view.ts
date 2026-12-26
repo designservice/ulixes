@@ -1769,7 +1769,9 @@ export class WriterLibraryView extends ItemView {
     for (const keyword of keywords.length > limit ? keywords.slice(0, limit) : keywords) {
       list.createSpan({ cls: 'ms-sheet-keyword', text: `#${keyword.replace(/^#+/u, '')}` });
     }
-    if (keywords.length > limit) list.createSpan({ cls: 'ms-sheet-keyword', text: '…' });
+    if (keywords.length > limit) {
+      list.createSpan({ cls: 'ms-sheet-keyword' }).createSpan({ cls: 'ms-keyword-dots', text: '…' });
+    }
     if (!Platform.isMobile) fitKeywordStrip(list, () => {
       void this.plugin.editWritingFileKeywords(document.file, open.parentElement ?? open);
     });
@@ -2106,7 +2108,6 @@ export class WriterLibraryView extends ItemView {
 
     if (!this.showsPhoneSheets()) {
       const structureColumn = container.createDiv({ cls: 'ms-project-structure-column ms-notes-structure-column' });
-      if (this.isPhoneLayout()) enablePhoneLibraryActions(container, true);
       this.renderNotesGroups(structureColumn, projects, groups, externalTrees);
       this.renderStructureCornerToggle(
         container,
@@ -3125,7 +3126,12 @@ export class WriterLibraryView extends ItemView {
     setIcon(icon, appearanceIcon(forceDefaultIcon ? defaultIcon
       : group.path === joinPath(this.plugin.settings.notesFolder, 'Inbox') && (!appearance.icon || appearance.icon === 'folder')
         ? 'inbox' : appearance.icon ?? defaultIcon));
-    if (!forceDefaultIcon && appearance.color) icon.style.color = appearance.color;
+    // Selection colours belong to the row label. Paint the actual glyph so
+    // that the selected row's inherited text colour cannot mask the tint.
+    if (!forceDefaultIcon && appearance.color) {
+      const glyph = icon.querySelector('svg') ?? icon;
+      glyph.style.color = appearance.color;
+    }
     open.createSpan({ text: displayName });
     /* The desktop shows that count in the reference too — it badges
        its Inbox in the macOS sidebar too. 1.3.13 removed it from the desktop
@@ -3412,7 +3418,6 @@ export class WriterLibraryView extends ItemView {
     const list = section.createDiv({
       cls: `ms-sheet-list${showsSubgroupHeadings ? ' has-group-headings' : ''}`,
     });
-    if (this.isPhoneLayout()) enablePhoneLibraryActions(list);
     this.renderRetry(list);
     const results = this.renderPhoneSearchResults(list, visible.length);
     if (visible.length === 0 && !this.unavailableSheets && !list.querySelector('.ms-search-group')) {
@@ -4496,7 +4501,6 @@ export class WriterLibraryView extends ItemView {
     rootHasDocuments: boolean,
   ): void {
     const section = container.createEl('section', { cls: 'ms-groups' });
-    if (this.isPhoneLayout()) enablePhoneLibraryActions(section);
     const nav = section.createEl('nav');
     const extrasPath = joinPath(project.rootPath, 'Extras');
     const extrasRoot = groups.find((group) => group.path === extrasPath);
@@ -4854,7 +4858,6 @@ export class WriterLibraryView extends ItemView {
 
     if (keepRows) return;
     const list = section.createDiv({ cls: 'ms-sheet-list' });
-    if (this.isPhoneLayout()) enablePhoneLibraryActions(list);
     this.renderRetry(list);
     const results = this.renderPhoneSearchResults(list, visible.length);
     if (visible.length === 0 && !this.unavailableSheets && !list.querySelector('.ms-search-group')) {
@@ -6659,6 +6662,9 @@ export class WriterLibraryView extends ItemView {
     },
   ): void {
     if (!this.isPhoneLayout()) return;
+    // Bind once to the whole page. A short list can end well above the dock,
+    // leaving the lower part of the screen outside both nav and list.
+    enablePhoneLibraryActions(host, !this.renderedProjectRoot && !this.showsPhoneSheets());
     const bar = host.createDiv({ cls: 'ms-phone-bottom-bar' });
     if (nativePhoneUI(bar.ownerDocument)) bar.addClass('ms-ios-dock');
     else if (iosPhoneInterface()) bar.addClass('ms-classic-ios-bar');

@@ -56,6 +56,7 @@ export function fitKeywordStrip(list: HTMLElement, edit: () => void): void {
     chip.classList.add('ms-desktop-word');
     observer.observe(chip);
   }
-  const more = list.createSpan({cls:'ms-sheet-keyword ms-desktop-word ms-keyword-more',text:'…'});
+  const more = list.createSpan({cls:'ms-sheet-keyword ms-desktop-word ms-keyword-more'});
+  more.createSpan({cls:'ms-keyword-dots',text:'…'});
   more.addEventListener('click', event => { event.stopPropagation(); edit(); });
 }
