@@ -937,3 +937,48 @@ it.each(['Book', 'Part'])('opens a phone search hit at the tapped level (%s) and
   expect(view.searchTerm).toBe(term);
   expect(view.selectedGroupPath).toBe('Notes');
 });
+
+it('guards the phone view gutters and updates edge Back without rebinding the shell', async () => {
+  const {view} = library(true, false);
+  const root = view.contentEl as MockElement;
+  const signals = new Set<AbortSignal>();
+  const listen = root.addEventListener.bind(root);
+  Object.assign(root, {
+    addEventListener(type: string, callback: (...args: unknown[]) => void, options: AddEventListenerOptions) {
+      if (options?.signal) signals.add(options.signal);
+      listen(type, callback);
+    },
+    closest: () => null,
+  });
+  Object.assign(view.containerEl, {closest: () => null, ownerDocument: document});
+  Object.assign(view, {
+    app: {workspace: {leftSplit: {collapsed: false}}},
+    register: vi.fn(), refresh: vi.fn(), restoreFolds: vi.fn(),
+  });
+  vi.stubGlobal('Element', MockElement);
+  await view.onOpen();
+  const at = (type: string, x: number, y = 400) => {
+    const event = {target: root, touches: [{identifier: 1, clientX: x, clientY: y}],
+      cancelable: true, preventDefault: vi.fn(), stopPropagation: vi.fn()};
+    for (const listener of root.listeners.get(type) ?? []) listener(event);
+    return event;
+  };
+  for (const [project, pane, home] of [
+    [null, 'groups', true], ['Projects/Book', 'groups', false],
+    ['Projects/Book', 'sheets', false], [null, 'sheets', false], [null, 'groups', true],
+  ] as const) {
+    Object.assign(view, {renderedProjectRoot: project, mobilePane: pane});
+    root.empty();
+    expect(at('touchstart', 390).stopPropagation).toHaveBeenCalledOnce();
+    expect(at('touchmove', 180).preventDefault).toHaveBeenCalledOnce();
+    at('touchend', 180);
+    expect(at('touchstart', 7).stopPropagation).toHaveBeenCalledTimes(home ? 1 : 0);
+    at('touchcancel', 7);
+    at('touchstart', 195, 764);
+    expect(at('touchmove', 192, 560).preventDefault).not.toHaveBeenCalled();
+    at('touchend', 192);
+  }
+  expect(signals.size).toBe(1);
+  for (const [dispose] of view.register.mock.calls) dispose();
+  expect([...signals][0]?.aborted).toBe(true);
+});
