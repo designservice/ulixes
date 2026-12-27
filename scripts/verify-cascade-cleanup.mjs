@@ -12,7 +12,11 @@ const cwd = new URL('../', import.meta.url);
 const read = file => readFileSync(new URL(file, cwd), 'utf8');
 const original = file => execFileSync('git', ['show', base + ':' + file], { cwd, encoding: 'utf8' });
 const before = original('styles.css');
-const after = read('styles.css');
+// Hold the intermediate QA artifact to the original contract, then verify
+// the current CSS against that artifact in verify-priority-batch.mjs.
+const reviewed = file => execFileSync('git', ['show', '8fc4c721d350d7e6f40f829b170d4f48a6877779:' + file],
+  {cwd, encoding: 'utf8'});
+const after = reviewed('styles.css');
 const baseline = 'tests/fixtures/desktop-cascade-baseline.json';
 const retired = new Set([
   'ms-collection-copy',
@@ -111,8 +115,9 @@ for (const [key, {entries}] of analyse(expandWorkspaceSelectors(before)).groups)
   if (!winner) delete expected[key];
   else expected[key] = winner.value + (winner.important ? ' !important' : '');
 }
-assert.deepEqual(JSON.parse(read(baseline)), expected);
+assert.deepEqual(JSON.parse(reviewed(baseline)), expected);
 assert.deepEqual(compareToBaseline(after, expected), {
   changed: [], removed: [], added: [], total: Object.keys(expected).length,
 });
 console.log('Source order, priority, startup styles and desktop expectations verified.');
+await import('./verify-priority-batch.mjs');
