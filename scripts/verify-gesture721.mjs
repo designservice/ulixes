@@ -2,11 +2,11 @@
 // Requires both local branch histories. Reads the snapshot without updating it.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { compareToBaseline } from './desktop-cascade.mjs';
 
-const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+// Verify the original QA artifact first, then the cleanup against that artifact.
+const read = file => ref('2848c18168c41251a591c33968d49dc7f2cc8f2e', file);
 const ref = (commit, file) => execFileSync('git', ['show', commit + ':' + file], {
   cwd: new URL('../', import.meta.url), encoding: 'utf8', maxBuffer: 10 * 1024 * 1024,
 });
@@ -64,3 +64,4 @@ assert.equal(sha(read('styles.css')), sha(css));
 assert.deepEqual(JSON.parse(read(baseline)), expected);
 assert.deepEqual(compareToBaseline(css, expected), { changed: [], added: [], removed: [], total: 7450 });
 console.log('Gesture721 matches the audited 721 changes and all 7450 desktop expectations.');
+await import('./verify-cascade-cleanup.mjs');

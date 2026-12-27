@@ -7,11 +7,11 @@
 保留以上两个本地提交，在安装项目依赖后运行下列命令。
 
 ```sh
+npm run build
 node scripts/verify-gesture721.mjs
 node scripts/desktop-cascade.mjs
 npm test -- --minWorkers=1 --maxWorkers=3
 npm run lint
-npm run build
 node scripts/verify-release.mjs
 ```
 

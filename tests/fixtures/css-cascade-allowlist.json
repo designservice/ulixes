@@ -2,7 +2,7 @@
   "generatedFrom": "styles.css",
   "note": "Cascade conflicts known at snapshot time. Shrink this list; do not grow it without a reason.",
   "regenerate": "node scripts/css-cascade.mjs --snapshot",
-  "count": 201,
+  "count": 192,
   "conflicts": [
     {
       "id": ".ms-home-entry | color | .ms-home-entry | var(--text-normal)",
@@ -82,27 +82,6 @@
       "lastWritten": "L3438 .ms-sheet-actions → 1"
     },
     {
-      "id": ".ms-library-workspace | border | .ms-library-workspace | 0",
-      "key": ".ms-library-workspace",
-      "property": "border",
-      "winner": "L3444 body.is-phone.manuscript-studio-notes-mode .ms-library-workspace → 0",
-      "lastWritten": "L3504 .ms-library-workspace → 0"
-    },
-    {
-      "id": ".ms-library-workspace | border-radius | .ms-library-workspace | 0",
-      "key": ".ms-library-workspace",
-      "property": "border-radius",
-      "winner": "L3445 body.is-phone.manuscript-studio-notes-mode .ms-library-workspace → 0",
-      "lastWritten": "L3505 .ms-library-workspace → 0"
-    },
-    {
-      "id": ".ms-library-workspace | box-shadow | .ms-library-workspace | none",
-      "key": ".ms-library-workspace",
-      "property": "box-shadow",
-      "winner": "L3446 body.is-phone.manuscript-studio-notes-mode .ms-library-workspace → none",
-      "lastWritten": "L3506 .ms-library-workspace → none"
-    },
-    {
       "id": ".ms-mobile-structure-button | margin-right | .ms-mobile-structure-button | 3px",
       "key": ".ms-mobile-structure-button",
       "property": "margin-right",
@@ -122,13 +101,6 @@
       "property": "font-family",
       "winner": "L3661 body.manuscript-light .ms-dashboard-panel → var(--font-interface)",
       "lastWritten": "L3966 .ms-dashboard-panel → var(--font-interface)"
-    },
-    {
-      "id": ".ms-dashboard-empty | padding | .ms-dashboard-panel > .ms-dashboard-empty:first-child | 16px 0 !important",
-      "key": ".ms-dashboard-empty",
-      "property": "padding",
-      "winner": "L3682 body.manuscript-light .ms-dashboard-panel > .ms-dashboard-empty:first-child → 16px 0 !important",
-      "lastWritten": "L3985 .ms-dashboard-panel > .ms-dashboard-empty:first-child → 16px 0 !important"
     },
     {
       "id": ".ms-dashboard-metric * | font-variant-numeric | .ms-dashboard-dates .ms-dashboard-metric > :last-child | tabular-nums",
@@ -544,13 +516,6 @@
       "lastWritten": "L6145 .manuscript-studio-sheet-list .ms-project-sheets-column → flex"
     },
     {
-      "id": ".ms-project-sheets-column | min-width | .manuscript-studio-sheet-list .ms-project-sheets-column | 0",
-      "key": ".ms-project-sheets-column",
-      "property": "min-width",
-      "winner": "L3195 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .ms-library-workspace.is-structure-collapsed > .ms-project-sheets-column → 0",
-      "lastWritten": "L6150 .manuscript-studio-sheet-list .ms-project-sheets-column → 0"
-    },
-    {
       "id": ".workspace-leaf | animation | body:not(.is-mobile) .workspace-leaf:has(.view-content.manuscript-studio-sheet-list) | none !important",
       "key": ".workspace-leaf",
       "property": "animation",
@@ -866,13 +831,6 @@
       "lastWritten": "L7383 button.ms-dashboard-metric-value-action:is(:hover, :focus-visible) → none"
     },
     {
-      "id": ".view-header | display | body.manuscript-light .ms-writing-leaf .view-header | flex !important",
-      "key": ".view-header",
-      "property": "display",
-      "winner": "L6786 .workspace-leaf-content:has(> .view-content.manuscript-studio-sheet-list) > .view-header → none !important",
-      "lastWritten": "L7929 body.manuscript-light .ms-writing-leaf .view-header → flex !important"
-    },
-    {
       "id": ".workspace-tab-container | height | body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .workspace-tabs:has(> .workspace-leaf-container .ms-writing-leaf) > .workspace-tab-container | 100% !important",
       "key": ".workspace-tab-container",
       "property": "height",
@@ -899,13 +857,6 @@
       "property": "padding",
       "winner": "L4355 body.manuscript-light .ms-dashboard-link → 2px !important",
       "lastWritten": "L9036 body.manuscript-light .ms-dashboard-link → 2px"
-    },
-    {
-      "id": ".ms-dashboard-link-icon | display | body.manuscript-light .ms-dashboard-link-icon | inline-flex",
-      "key": ".ms-dashboard-link-icon",
-      "property": "display",
-      "winner": "L4468 body.manuscript-light .ms-dashboard-link-icon → none !important",
-      "lastWritten": "L9052 body.manuscript-light .ms-dashboard-link-icon → inline-flex"
     },
     {
       "id": ".ms-dashboard-link-label | font-size | body.manuscript-light .ms-dashboard-link-label | 11.5px",
@@ -1237,13 +1188,6 @@
       "lastWritten": "L13211 body.manuscript-light .ms-writing-leaf .view-header::after → none !important"
     },
     {
-      "id": "[type='search'] | min-width | body.manuscript-light .ms-library-search input[type='search'] | 0 !important",
-      "key": "[type='search']",
-      "property": "min-width",
-      "winner": "L13278 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-search-wrap input[type='search'] → 0 !important",
-      "lastWritten": "L13637 body.manuscript-light .ms-library-search input[type='search'] → 0 !important"
-    },
-    {
       "id": ".is-favorite.ms-sheet-state-icon svg | fill | body.manuscript-light .ms-sheet-state-icon.is-favorite svg | currentColor !important",
       "key": ".is-favorite.ms-sheet-state-icon svg",
       "property": "fill",
@@ -1403,13 +1347,6 @@
       "property": "display",
       "winner": "L14676 body .modal.ms-icon-picker-modal:not(.is-catalogue) .ms-color-palette → grid !important",
       "lastWritten": "L17820 .ms-create-with-appearance .ms-appearance-band .ms-color-palette → grid"
-    },
-    {
-      "id": ".ms-sheet-row | border-top | body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row | 0 !important",
-      "key": ".ms-sheet-row",
-      "property": "border-top",
-      "winner": "L16601 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row + .ms-sheet-row → 0 !important",
-      "lastWritten": "L18324 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row → 0 !important"
     }
   ]
 }
