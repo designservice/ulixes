@@ -1278,13 +1278,21 @@ body.manuscript-light .ms-writing-leaf .ms-attachment-shell.is-collapsed
   padding: 0;
 }
 
+.ms-group-disclosure,
+body.manuscript-light .ms-writing-leaf :is(
+  .view-header-title-container,
+  .view-header-left,
+  .view-actions
+) {
+  background: transparent !important;
+}
+
 .ms-group-disclosure {
   position: relative;
   overflow: visible;
   border: 0;
   border-radius: 6px;
   box-shadow: none;
-  background: transparent !important;
   color: inherit;
 }
 
@@ -2925,13 +2933,29 @@ body.manuscript-studio-notes-mode .ms-note-sheets .ms-sheet-row.is-active {
 /* Writing chrome is scoped to Ulixes leaves. Neutral controls keep the
    window from inheriting Cupertino's glowing purple active button. */
 
+body.manuscript-light .ms-writing-leaf .view-actions .clickable-icon,
+body.manuscript-light .ms-writing-leaf .view-actions
+:is(.view-action, .clickable-icon, button) {
+  color: var(--text-muted) !important;
+  transform: none !important;
+}
+
 body.manuscript-light .ms-writing-leaf .view-actions .clickable-icon {
   border: 0 !important;
   background: transparent;
   background-image: none !important;
   box-shadow: none;
-  color: var(--text-muted) !important;
-  transform: none !important;
+}
+
+body.manuscript-light .ms-writing-leaf .view-actions .clickable-icon:is(
+  :hover,
+  :focus-visible,
+  .is-active,
+  [aria-pressed='true']
+),
+body.manuscript-light .ms-writing-leaf .view-actions
+:is(.view-action, .clickable-icon, button) {
+  box-shadow: none !important;
 }
 
 body.manuscript-light .ms-writing-leaf .view-actions .clickable-icon:is(
@@ -2941,7 +2965,6 @@ body.manuscript-light .ms-writing-leaf .view-actions .clickable-icon:is(
   [aria-pressed='true']
 ) {
   background: var(--background-modifier-hover) !important;
-  box-shadow: none !important;
   color: var(--text-normal) !important;
 }
 
@@ -2965,7 +2988,8 @@ body.manuscript-light .ms-writing-leaf .markdown-source-view .HyperMD-header-1 {
   margin-top: 0.9em;
 }
 
-body.manuscript-light .ms-writing-leaf .cm-line.cm-active::before {
+body.manuscript-light .ms-writing-leaf .cm-line.cm-active::before,
+body.is-phone :is(.ms-structure-collapse-button, .ms-structure-expand-button) {
   display: none !important;
 }
 
@@ -2994,10 +3018,6 @@ body.is-phone.manuscript-studio-project-mode
 body.is-phone .ms-mobile-structure-button {
   display: inline-flex;
   margin-right: 3px;
-}
-
-body.is-phone :is(.ms-structure-collapse-button, .ms-structure-expand-button) {
-  display: none !important;
 }
 
 @media (max-width: 520px) {
@@ -3295,7 +3315,8 @@ body.manuscript-light
   font-weight: 620;
 }
 
-body.manuscript-light .ms-dashboard-dates {
+body.manuscript-light .ms-dashboard-dates,
+.ms-dashboard-dates {
   margin-top: 7px !important;
   padding-top: 7px !important;
 }
@@ -3337,7 +3358,6 @@ body.manuscript-light
   position: relative;
   margin: 0;
   border-radius: 5px;
-  font-size: 12px !important;
 }
 
 body.manuscript-light
@@ -3401,7 +3421,6 @@ body.manuscript-light
 
 body.manuscript-light
 .ms-dashboard-panel .ms-dashboard-attachment-preview img {
-  display: block !important;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -3409,7 +3428,6 @@ body.manuscript-light
 
 body.manuscript-light
 .ms-dashboard-panel .ms-dashboard-attachment-preview svg {
-  display: block !important;
   width: 24px;
   height: 24px;
 }
@@ -3526,10 +3544,6 @@ body.manuscript-light
 /* Ulysses dates are one calm label column plus one right-aligned value
    column. Created remains clickable without changing its alignment or row
    height relative to Modified. */
-.ms-dashboard-dates {
-  margin-top: 7px !important;
-  padding-top: 7px !important;
-}
 
 .ms-dashboard-dates .ms-dashboard-metric,
 .ms-dashboard-panel .ms-dashboard-metric {
@@ -3556,7 +3570,9 @@ body.manuscript-light
 .ms-dashboard-panel .ms-dashboard-metric > strong,
 .ms-dashboard-panel .ms-dashboard-outline li,
 .ms-dashboard-panel button.ms-dashboard-outline-jump,
-.ms-dashboard-notes-list .ms-dashboard-source-note {
+.ms-dashboard-notes-list .ms-dashboard-source-note,
+body.manuscript-light
+.ms-dashboard-panel .ms-dashboard-outline li {
   font-size: 12px !important;
 }
 
@@ -3672,11 +3688,6 @@ body.manuscript-light
   justify-content: center;
   background: transparent;
   color: var(--text-muted);
-}
-
-.ms-dashboard-panel .ms-dashboard-attachment-preview img,
-.ms-dashboard-panel .ms-dashboard-attachment-preview svg {
-  display: block !important;
 }
 
 /* 0.7.22 — definitive Ulysses document toolbar ---------------------------
@@ -3850,7 +3861,7 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
 
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 .ms-structure-heading-actions > :is(.ms-more-button, .ms-structure-section-toggle)::before {
-  content: none !important;
+  content: none;
 }
 
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
@@ -3866,8 +3877,17 @@ body.manuscript-light .ms-dashboard-panel .ms-dashboard-notes-list {
   overflow: visible;
 }
 
-body.manuscript-light .ms-dashboard-panel .ms-dashboard-source-note {
+body.manuscript-light .ms-dashboard-panel .ms-dashboard-source-note,
+.ms-dashboard-panel .ms-dashboard-attachment-preview img,
+.ms-dashboard-panel .ms-dashboard-attachment-preview svg,
+body.manuscript-light
+.ms-dashboard-panel .ms-dashboard-attachment-preview svg,
+body.manuscript-light
+.ms-dashboard-panel .ms-dashboard-attachment-preview img {
   display: block !important;
+}
+
+body.manuscript-light .ms-dashboard-panel .ms-dashboard-source-note {
   word-break: break-word;
   text-overflow: clip;
   -webkit-line-clamp: unset !important;
@@ -3893,12 +3913,16 @@ body.manuscript-light .ms-dashboard-attachment-bullet {
   box-sizing: border-box;
 }
 
+body.manuscript-light .ms-dashboard-link-bullet,
+body.manuscript-light .ms-dashboard-attachment-bullet {
+  border-radius: 50% !important;
+}
+
 body.manuscript-light .ms-dashboard-link-bullet {
   width: 8px;
   height: 8px;
   border: 1.25px solid !important;
   border-color: var(--ms-editor-link, var(--text-muted)) !important;
-  border-radius: 50% !important;
   background: transparent;
 }
 
@@ -3914,7 +3938,6 @@ body.manuscript-light .ms-dashboard-attachment-bullet {
   height: 8px;
   border: 1.25px solid !important;
   border-color: var(--ms-editor-strong, var(--ms-magenta)) !important;
-  border-radius: 50% !important;
   background: var(--ms-ulysses-inspector, var(--background-secondary));
 }
 
@@ -4063,13 +4086,20 @@ body.manuscript-studio-project-mode
 
 .manuscript-studio-library:not(.manuscript-studio-sheet-list)
 .ms-structure-heading-actions
+:is(.ms-more-button, .ms-structure-section-toggle),
+.manuscript-studio-library:not(.manuscript-studio-sheet-list)
+.ms-group-row > .ms-more-button {
+  padding: 3px !important;
+}
+
+.manuscript-studio-library:not(.manuscript-studio-sheet-list)
+.ms-structure-heading-actions
 :is(.ms-more-button, .ms-structure-section-toggle) {
   width: 22px;
   min-width: 22px;
   height: 22px;
   min-height: 22px;
   margin: 0;
-  padding: 3px !important;
   border-radius: 50%;
 }
 
@@ -4124,7 +4154,6 @@ body.manuscript-studio-project-mode
   inset-inline-end: 1px;
   width: 22px;
   height: 22px;
-  padding: 3px !important;
   border-radius: 50%;
 }
 
@@ -4293,15 +4322,9 @@ body.manuscript-light .ms-writing-leaf .view-header {
   border-bottom-color: var(--ms-divider, var(--background-modifier-border));
 }
 
-body.manuscript-light .ms-writing-leaf :is(
-  .view-header-title-container,
-  .view-header-left,
-  .view-actions
-) {
-  background: transparent !important;
-}
-
-.workspace-leaf-content:has(> .view-content.ms-dashboard-view) > .view-header {
+.workspace-leaf-content:has(> .view-content.ms-dashboard-view) > .view-header,
+.workspace-leaf-content:has(> .view-content.manuscript-studio-sheet-list)
+> .view-header {
   display: none !important;
 }
 
@@ -5105,7 +5128,7 @@ body.manuscript-light .ms-writing-leaf .document-search-container
   border: 1px solid var(--ms-shell-divider, var(--background-modifier-border)) !important;
   border-radius: 8px !important;
   background: var(--background-primary) !important;
-  outline: none !important;
+  outline: none;
   box-shadow: none !important;
 }
 
@@ -5116,7 +5139,7 @@ body.manuscript-light .ms-writing-leaf .document-search-container
     var(--text-normal) 24%,
     var(--ms-shell-divider, var(--background-modifier-border))
   ) !important;
-  outline: none !important;
+  outline: none;
   box-shadow: none !important;
 }
 
@@ -5315,7 +5338,7 @@ body.manuscript-studio-project-mode
 /* The word counter must never cover native Find controls. Cmd/Ctrl+F is
    handled as a true toggle by the plugin while the search bar is open. */
 .ms-writing-leaf:has(.document-search-container) .ms-writing-tracker {
-  display: none !important;
+  display: none;
 }
 
 /* 0.7.13 — native three-pane architecture ---------------------------------
@@ -5621,7 +5644,10 @@ body:not(.is-phone):is(.manuscript-studio-notes-mode, .manuscript-studio-project
   line-height: 18px;
 }
 
-.manuscript-studio-sheet-list .ms-sheet-group-heading.is-primary {
+.manuscript-studio-sheet-list .ms-sheet-group-heading.is-primary,
+body:not(.is-mobile) .ms-dashboard-tabs > .ms-dashboard-close,
+body.manuscript-light
+.ms-writing-leaf .view-header-title-container {
   display: none !important;
 }
 
@@ -5969,10 +5995,6 @@ button.ms-dashboard-source-note,
    Custom Ulixes navigator leaves already render their own toolbar/heading.
    Obsidian's generic ItemView header is therefore duplicate chrome (the
    back/forward/ellipsis strip visible above “All” in the 0.7.14 screenshot). */
-.workspace-leaf-content:has(> .view-content.manuscript-studio-sheet-list)
-> .view-header {
-  display: none !important;
-}
 
 .workspace-leaf-content:has(> .view-content.manuscript-studio-sheet-list)
 > .view-content.manuscript-studio-sheet-list {
@@ -6539,9 +6561,6 @@ body.manuscript-light .ms-writing-leaf .view-actions
   border: 0 !important;
   background: transparent !important;
   background-image: none !important;
-  box-shadow: none !important;
-  color: var(--text-muted) !important;
-  transform: none !important;
 }
 
 body.manuscript-light .ms-writing-leaf .view-actions
@@ -6869,10 +6888,6 @@ body.manuscript-light :is(
    This marker must remain the physical final rule group. It repeats only the
    selectors whose geometry host themes have historically overridden. */
 
-body:not(.is-mobile) .ms-dashboard-tabs > .ms-dashboard-close {
-  display: none !important;
-}
-
 body.manuscript-light .ms-dashboard-panel {
   box-sizing: border-box;
   animation: none !important;
@@ -6972,11 +6987,6 @@ body.manuscript-light
 
 body.manuscript-light .ms-writing-leaf .view-header {
   display: flex;
-}
-
-body.manuscript-light
-.ms-writing-leaf .view-header-title-container {
-  display: none !important;
 }
 
 body.manuscript-light
@@ -7290,10 +7300,6 @@ body.manuscript-light .ms-writing-leaf .view-actions {
    to the old host --header-height placed it through the middle of Ulixes's
    fixed 52px toolbar. */
 
-body.manuscript-light .ms-writing-leaf.ms-material-sheet .view-header {
-  position: relative !important;
-}
-
 body.manuscript-light .ms-writing-leaf.ms-material-sheet .view-header::after {
   position: absolute;
   z-index: 9;
@@ -7326,7 +7332,7 @@ body.manuscript-light .ms-dashboard-panel .ms-dashboard-outline li {
 }
 
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-outline li::before {
-  content: none !important;
+  content: none;
 }
 
 body.manuscript-light
@@ -7468,6 +7474,13 @@ body.manuscript-light
 }
 
 body.manuscript-light
+.manuscript-studio-sheet-list .ms-library-controls input[type='search'],
+body:not(.is-mobile) .workspace-tabs.ms-library-tabs::before,
+body:not(.is-mobile) .workspace-tabs.ms-library-tabs::after {
+  border: 0 !important;
+}
+
+body.manuscript-light
 .manuscript-studio-sheet-list .ms-library-controls input[type='search'] {
   flex: 1 1 auto;
   box-sizing: border-box;
@@ -7476,10 +7489,7 @@ body.manuscript-light
   height: 28px;
   margin: 0;
   padding: 0 7px !important;
-  border: 0 !important;
   border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
   color: var(--text-normal);
   font-size: 11.5px;
 }
@@ -7635,8 +7645,8 @@ body.manuscript-light
   border-radius: 0;
   background: transparent !important;
   box-shadow: none;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 /* 0.7.31 — one toolbar datum and a quiet Inspector -----------------------
@@ -7687,6 +7697,11 @@ body.manuscript-light .ms-writing-leaf
    layers styled direct h3 and wrapped headings separately; this final lock
    gives every tab the same baseline, spacing and information density. */
 
+body.manuscript-light .ms-dashboard-panel button.ms-dashboard-section-action,
+body.manuscript-light:not(.is-mobile) .ms-dashboard-panel button.ms-dashboard-outline-jump.ms-last-jump {
+  border-radius: 5px !important;
+}
+
 body.manuscript-light .ms-dashboard-panel button.ms-dashboard-section-action {
   width: 22px !important;
   min-width: 22px !important;
@@ -7694,12 +7709,11 @@ body.manuscript-light .ms-dashboard-panel button.ms-dashboard-section-action {
   min-height: 22px !important;
   margin: -2px -4px -2px auto !important;
   padding: 4px !important;
-  border-radius: 5px !important;
 }
 
 body.manuscript-light .ms-dashboard-panel button.ms-dashboard-section-action svg {
   width: 14px;
-  height: 14px !important;
+  height: 14px;
 }
 
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-metric {
@@ -7720,8 +7734,8 @@ body.manuscript-light .ms-dashboard-dates .ms-dashboard-metric > :first-child {
 }
 
 body.manuscript-light .ms-dashboard-dates .ms-dashboard-metric > :last-child {
-  justify-self: end !important;
-  text-align: right !important;
+  justify-self: end;
+  text-align: right;
 }
 
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-outline li {
@@ -7810,8 +7824,8 @@ body:not(.is-mobile)
 .workspace-tabs.ms-library-tabs
 .manuscript-studio-library:not(.manuscript-studio-sheet-list)
 > .ms-library-shell::before {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 /* A source-list visibility icon is a plain toolbar item in Ulysses, not a
@@ -7827,8 +7841,8 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
   border: 0 !important;
   border-radius: 6px !important;
   box-shadow: none !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
@@ -8056,8 +8070,8 @@ body.manuscript-light :is(
 /* No blur on the Inspector's tab strip either: blurring what is directly
    behind it tints the row against the panel it sits on. */
 body.manuscript-light .ms-dashboard-tabs {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 /* Source titlebar actions are native glyph buttons. The Notes library gets
@@ -8078,7 +8092,7 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-sizing: border-box !important;
+  box-sizing: border-box;
   width: 28px;
   min-width: 28px;
   height: 28px;
@@ -8090,8 +8104,8 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
   box-shadow: none !important;
   opacity: .72 !important;
   pointer-events: auto !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
@@ -8159,7 +8173,7 @@ body.manuscript-light .ms-dashboard-panel .ms-dashboard-incoming-links > li {
 
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-metric,
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-metric > strong {
-  padding: 0 !important;
+  padding: 0;
   font-size: 11.5px !important;
   line-height: 20px !important;
 }
@@ -8467,8 +8481,6 @@ body.manuscript-light .ms-writing-leaf .view-header-title-container,
 body.manuscript-light .ms-writing-leaf .view-actions {
   border: 0 !important;
   border-bottom: 0 !important;
-  outline: 0 !important;
-  box-shadow: none !important;
 }
 
 /* Search is an active mode and lives above the list title. */
@@ -8488,7 +8500,6 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-library-search {
   border: 1px solid color-mix(in srgb, var(--text-normal) 22%, transparent) !important;
   border-radius: 7px !important;
   background: color-mix(in srgb, var(--background-primary) 88%, transparent);
-  box-shadow: none !important;
 }
 
 body.manuscript-light .manuscript-studio-sheet-list .ms-library-search-scope {
@@ -8506,20 +8517,33 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-library-search-scope > s
   white-space: nowrap;
 }
 
+body.manuscript-light .manuscript-studio-sheet-list .ms-library-search input,
+body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.manuscript-studio-library:not(.manuscript-studio-sheet-list) .ms-group-main {
+  font-size: 13px !important;
+}
+
 body.manuscript-light .manuscript-studio-sheet-list .ms-library-search input {
   min-width: 0;
   padding-inline: 9px;
-  font-size: 13px !important;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button:is(.is-active, :hover, :focus-visible),
+body.manuscript-light
+.manuscript-studio-sheet-list .ms-library-controls input[type='search'] {
+  background: transparent !important;
 }
 
 body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button:is(.is-active, :hover, :focus-visible) {
   color: var(--interactive-accent) !important;
-  background: transparent !important;
 }
 
 /* Ulysses uses equal-size text in the navigator; weight carries hierarchy. */
-body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-main {
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-main,
+body:not(.is-mobile) .workspace-tabs.ms-library-tabs .ms-library-toolbar {
   box-sizing: border-box !important;
+}
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-main {
   overflow: hidden !important;
 }
 
@@ -8536,7 +8560,6 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-body-preview {
 
 body:not(.is-mobile) .workspace-tabs.ms-library-tabs::before,
 body:not(.is-mobile) .workspace-tabs.ms-library-tabs::after {
-  border: 0 !important;
   box-shadow: none;
 }
 
@@ -8728,13 +8751,6 @@ body.manuscript-light :is(
 
 /* Sheet List is part of Ulixes's fixed three-column structure, not a
    disposable Obsidian tab. Recovery in main.ts covers keyboard/menu closes. */
-.workspace-tabs.ms-sheet-list-tabs :is(
-  .workspace-tab-header-inner-close-button,
-  .workspace-tab-header-status-container,
-  .mod-close
-) {
-  display: none !important;
-}
 
 body.manuscript-studio-focus:not(.is-mobile) :is(
   .workspace-ribbon,
@@ -8797,13 +8813,11 @@ body:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 body:not(.is-mobile) .workspace-tabs.ms-library-tabs .ms-library-toolbar {
   display: flex;
   align-items: center;
-  justify-content: flex-end !important;
+  justify-content: flex-end;
   flex: 0 0 var(--ms-ulysses-toolbar-height) !important;
-  box-sizing: border-box !important;
   width: 100% !important;
   height: var(--ms-ulysses-toolbar-height) !important;
   min-height: var(--ms-ulysses-toolbar-height) !important;
-  margin: 0 !important;
   padding: 0 7px 0 70px !important;
   border: 0 !important;
   border-bottom: 0 !important;
@@ -8827,7 +8841,7 @@ body:not(.is-mobile) .workspace-tabs.ms-sheet-list-tabs :is(
 /* 39 — The Goal affordance is a true, quiet circular progress ring. The
    outer element is only the hit target; the inner element owns its shape. */
 body.manuscript-light .ms-writing-leaf .ms-writing-goal-indicator {
-  overflow: hidden !important;
+  overflow: hidden;
   background-image: none !important;
   font-size: 0 !important;
   line-height: 0;
@@ -8846,7 +8860,7 @@ body.manuscript-light .ms-writing-leaf .ms-writing-goal-indicator-ring {
 body.manuscript-light .ms-dashboard-panel > .ms-dashboard-section,
 body.manuscript-light .ms-dashboard-panel > section.ms-dashboard-section {
   box-sizing: border-box;
-  margin: 0 !important;
+  margin: 0;
   border-bottom: 1px solid var(--ms-ulysses-divider, var(--background-modifier-border)) !important;
 }
 
@@ -9028,11 +9042,16 @@ body.manuscript-light .ms-dashboard-panel .ms-dashboard-section-heading {
 }
 
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-section > h3,
-body.manuscript-light .ms-dashboard-panel .ms-dashboard-section-heading > h3 {
+body.manuscript-light .ms-dashboard-panel .ms-dashboard-section-heading > h3,
+.ms-dashboard-empty-state {
   color: var(--text-faint) !important;
+}
+
+body.manuscript-light .ms-dashboard-panel .ms-dashboard-section > h3,
+body.manuscript-light .ms-dashboard-panel .ms-dashboard-section-heading > h3 {
   font-size: 11px !important;
   font-weight: 600 !important;
-  line-height: 18px !important;
+  line-height: 18px;
 }
 
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-metric {
@@ -9042,7 +9061,7 @@ body.manuscript-light .ms-dashboard-panel .ms-dashboard-metric {
   height: 20px !important;
   min-height: 20px;
   max-height: 20px;
-  gap: 6px !important;
+  gap: 6px;
   font-size: 11.5px !important;
   line-height: 20px !important;
 }
@@ -9130,7 +9149,7 @@ body.manuscript-light .ms-dashboard-panel :is(
   .ms-dashboard-outline-label,
   .ms-dashboard-link-label
 ) {
-  overflow: hidden !important;
+  overflow: hidden;
   font-size: 11.5px;
   font-weight: 450;
   line-height: 18px !important;
@@ -9198,11 +9217,16 @@ body:not(.is-mobile)
 }
 
 body:not(.is-mobile).manuscript-studio-project-mode .ms-library-toolbar {
-  justify-content: space-between !important;
+  justify-content: space-between;
+}
+
+body:not(.is-mobile) .ms-library-toolbar > .ms-icon-button,
+body.manuscript-light .ms-dashboard-tabs > button.ms-dashboard-tab,
+body:not(.is-mobile) .workspace-tabs.ms-library-tabs .ms-library-toolbar {
+  margin: 0 !important;
 }
 
 body:not(.is-mobile) .ms-library-toolbar > .ms-icon-button {
-  margin: 0 !important;
   opacity: 1 !important;
   pointer-events: auto !important;
 }
@@ -9225,7 +9249,7 @@ body:not(.is-mobile)
 .ms-project-structure-column {
   flex: 1 1 auto;
   min-height: 0;
-  overflow: hidden !important;
+  overflow: hidden;
 }
 
 body.manuscript-light.manuscript-studio-project-mode
@@ -9279,7 +9303,6 @@ body.manuscript-light .ms-dashboard-toolbar > .ms-dashboard-close svg {
 
 body.manuscript-light .ms-dashboard-tabs > button.ms-dashboard-tab {
   justify-self: center;
-  margin: 0 !important;
 }
 
 /* 0.7.37 — authoritative resizable Ulysses workbench ----------------------
@@ -9325,7 +9348,8 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
    rectangles, not edge-to-edge pills, and rare row actions do not reserve a
    permanent trailing column. */
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
-.workspace-tabs.ms-library-tabs {
+.workspace-tabs.ms-library-tabs,
+body:not(.is-mobile) .workspace-tabs.ms-library-tabs {
   overflow: hidden !important;
 }
 
@@ -9355,7 +9379,6 @@ body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-proje
 .manuscript-studio-library:not(.manuscript-studio-sheet-list) .ms-group-main {
   height: 32px;
   min-height: 32px;
-  font-size: 13px !important;
 }
 
 /* The Sheet List is a separate flat pane. Toolbar, title, sticky subgroup and
@@ -9387,8 +9410,8 @@ body.manuscript-light :is(
    it as chrome gave the row a visible band of its own. */
 
 body.manuscript-light .manuscript-studio-sheet-list .ms-section-heading {
-  flex: 0 0 var(--ms-secondary-height, 50px) !important;
-  margin: 0 !important;
+  flex: 0 0 var(--ms-secondary-height, 50px);
+  margin: 0;
 }
 
 body.manuscript-light .manuscript-studio-sheet-list
@@ -9402,7 +9425,7 @@ body.manuscript-light :is(
   .ms-writing-leaf .view-header
 ),
 body.manuscript-light .manuscript-studio-sheet-list .ms-section-heading {
-  box-sizing: border-box !important;
+  box-sizing: border-box;
 }
 
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list {
@@ -9498,7 +9521,7 @@ body:not(.is-mobile)
 > .ms-library-shell {
   display: flex;
   flex-direction: column;
-  overflow: hidden !important;
+  overflow: hidden;
 }
 
 body:not(.is-mobile)
@@ -9632,7 +9655,7 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, #fff 16%, transparent),
     0 5px 18px color-mix(in srgb, #000 8%, transparent);
-  -webkit-backdrop-filter: blur(32px) saturate(125%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(125%);
   backdrop-filter: blur(32px) saturate(125%);
 }
 
@@ -9642,7 +9665,6 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
 + .workspace-leaf-resize-handle {
   right: -5px;
   width: 10px !important;
-  margin: 0 !important;
   border: 0 !important;
   background: transparent !important;
   box-shadow: none;
@@ -9693,7 +9715,7 @@ body.manuscript-light .ms-writing-leaf .view-actions
 
 body.manuscript-light .ms-writing-leaf .view-header-nav-buttons,
 body.manuscript-light .ms-writing-leaf .view-actions {
-  align-items: center !important;
+  align-items: center;
 }
 
 body.manuscript-light .ms-writing-leaf .view-header-nav-buttons {
@@ -9710,9 +9732,9 @@ body.manuscript-light .ms-writing-leaf .view-header-nav-buttons {
 body.manuscript-light .ms-writing-leaf .view-header-nav-buttons
 > :is(.view-header-nav-button, .clickable-icon, button) {
   display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  box-sizing: border-box !important;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
   max-width: 32px !important;
   max-height: 30px !important;
 }
@@ -9766,7 +9788,7 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row:is(
 .ms-notes-project-row .ms-group-main > .ms-project-name {
   flex: 0 1 auto;
   min-width: 0;
-  overflow: hidden !important;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -9812,7 +9834,6 @@ body.theme-light.manuscript-light {
 body:not(.is-mobile) .workspace-tabs.ms-library-tabs {
   height: calc(100% - 12px);
   margin: 6px 8px 6px 6px;
-  overflow: hidden !important;
   border: 0;
   border-radius: 19px;
   background: var(--ms-ulysses-structure);
@@ -9844,7 +9865,6 @@ body:not(.is-mobile)
 .workspace-tabs.ms-library-tabs
 .manuscript-studio-library:not(.manuscript-studio-sheet-list)
 > .ms-library-shell {
-  padding: 0 !important;
   background: transparent;
 }
 
@@ -9867,8 +9887,8 @@ body.manuscript-light .manuscript-studio-sheet-list
 }
 
 body.manuscript-light .manuscript-studio-sheet-list .ms-section-heading {
-  margin-top: 0 !important;
-  box-shadow: none !important;
+  margin-top: 0;
+  box-shadow: none;
 }
 
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
@@ -10045,8 +10065,8 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar {
 
 body.manuscript-light .ms-writing-leaf .view-header
 :is(.view-header-nav-buttons, .view-actions) {
-  align-self: center !important;
-  align-items: center !important;
+  align-self: center;
+  align-items: center;
 }
 
 /* Quiet circular materials: no border, no fake dark rim, no clipped shadow. */
@@ -10086,11 +10106,11 @@ body.manuscript-light .ms-writing-leaf .view-actions
 > :is(.ms-sheet-export-toggle, .ms-sheet-find-toggle, .ms-hide-interface-toggle, .ms-dashboard-toggle) svg {
   width: 17px !important;
   height: 17px !important;
-  stroke-width: 1.75 !important;
+  stroke-width: 1.75;
 }
 
 body.manuscript-light .ms-writing-leaf .view-header-nav-buttons {
-  box-sizing: border-box !important;
+  box-sizing: border-box;
   height: 32px !important;
   min-height: 32px !important;
   padding: 0 !important;
@@ -10178,7 +10198,6 @@ body.manuscript-light:not(.ms-focus-zone-sheet-list)
 .manuscript-studio-sheet-list .ms-sheet-row.is-active {
   color: var(--ms-ink, #1c1c1e) !important;
   background: var(--ms-ulysses-soft-selection) !important;
-  box-shadow: none !important;
 }
 
 /* Children follow the row in every state. The row itself is deliberately not in
@@ -10228,10 +10247,8 @@ body.manuscript-light .ms-project-structure-column .ms-header-actions
    duplicate Inspector bar. */
 body.manuscript-light .ms-writing-leaf.ms-has-goal::before,
 body.manuscript-light .ms-writing-leaf.ms-has-goal::after {
-  display: none !important;
   width: 0 !important;
   height: 0 !important;
-  content: none !important;
 }
 
 body.manuscript-light .ms-writing-tracker {
@@ -10268,7 +10285,7 @@ body.manuscript-light .ms-dashboard-panel {
 
 body.manuscript-light .ms-dashboard-tabs {
   gap: 4px;
-  padding: 0 10px !important;
+  padding: 0 10px;
   border-bottom: 1px solid var(--ms-ulysses-hairline);
 }
 
@@ -10285,17 +10302,16 @@ body.manuscript-light .ms-dashboard-tabs > button.ms-dashboard-tab {
 body.manuscript-light .ms-dashboard-tabs > button.ms-dashboard-tab svg {
   width: 15px;
   height: 15px;
-  stroke-width: 1.7 !important;
+  stroke-width: 1.7;
 }
 
 body.manuscript-light .ms-dashboard-tabs
 > button.ms-dashboard-tab:is(.is-active, [aria-selected='true']) {
   color: var(--ms-system-blue, #007aff) !important;
-  background: transparent !important;
 }
 
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-section {
-  margin: 0 14px !important;
+  margin: 0 14px;
   padding: 13px 0 !important;
   border-bottom: 1px solid color-mix(in srgb, var(--text-normal) 12%, transparent) !important;
 }
@@ -10307,7 +10323,7 @@ body.manuscript-light .ms-dashboard-panel .ms-dashboard-section > h3 {
   padding: 0 !important;
   font-size: 12px !important;
   font-weight: 600 !important;
-  line-height: 20px !important;
+  line-height: 20px;
 }
 
 body.manuscript-light .ms-dashboard-panel :is(
@@ -10353,7 +10369,7 @@ body.manuscript-light .ms-dashboard-panel :is(
 
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-notes-list {
   display: grid;
-  gap: 7px !important;
+  gap: 7px;
 }
 
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-notes-list
@@ -10368,7 +10384,6 @@ body.manuscript-light .ms-writing-leaf .view-header
 
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-notes-list
 > .ms-dashboard-source-note {
-  box-sizing: border-box !important;
   height: auto;
   min-height: 42px !important;
   max-height: none !important;
@@ -10390,7 +10405,6 @@ body.manuscript-light .ms-dashboard-panel .ms-dashboard-notes-list
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: var(--text-faint) !important;
   text-align: center;
 }
 
@@ -10455,15 +10469,15 @@ body.manuscript-studio-focus:not(.is-mobile) .ms-writing-leaf.is-focus-target {
 body.manuscript-studio-focus:not(.is-mobile) .ms-writing-leaf.is-focus-target .ms-writing-tracker {
   position: fixed !important;
   z-index: 21 !important;
-  top: 18px !important;
+  top: 18px;
   right: 56px !important;
 }
 
 body.manuscript-studio-focus:not(.is-mobile) .ms-writing-leaf.is-focus-target .ms-writing-goal-indicator {
   position: fixed !important;
   z-index: 21 !important;
-  top: 22px !important;
-  right: 20px !important;
+  top: 22px;
+  right: 20px;
 }
 /* 0.7.47 — PHYSICAL FINAL ULYSSES CONTRACT
    This block must remain the physical end of styles.css. Historical release
@@ -10494,14 +10508,16 @@ body:not(.is-mobile).manuscript-light:has(.ms-library-tabs) .workspace {
 }
 
 /* A continuous sidebar. Only the resizable seam separates it from sheets. */
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs,
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs .view-content.manuscript-studio-library {
+  overflow: hidden !important;
+}
 body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs {
   align-self: stretch;
   margin: 0 !important;
-  outline: 0 !important;
   background: var(--ms-ulysses-side-material) !important;
-  overflow: hidden !important;
-  isolation: isolate !important;
-  -webkit-backdrop-filter: saturate(1.18) blur(24px) !important;
+  isolation: isolate;
+  -webkit-backdrop-filter: saturate(1.18) blur(24px);
   backdrop-filter: saturate(1.18) blur(24px) !important;
 }
 
@@ -10518,7 +10534,13 @@ body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs
 body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs
   :is(.workspace-tab-header-container, .workspace-tab-container, .workspace-leaf, .view-content),
 body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs
-  :is(.manuscript-studio-library, .ms-library-toolbar, .ms-library-body, .ms-library-footer) {
+  :is(.manuscript-studio-library, .ms-library-toolbar, .ms-library-body, .ms-library-footer),
+body.manuscript-light .ms-writing-leaf .view-header,
+body.manuscript-light .ms-writing-leaf .view-header::before,
+body.manuscript-light .ms-writing-leaf .view-header::after,
+body.manuscript-light .ms-writing-leaf .view-header,
+body.manuscript-light .ms-writing-leaf .view-header-title-container,
+body.manuscript-light .ms-writing-leaf .view-actions {
   outline: 0 !important;
   box-shadow: none !important;
 }
@@ -10561,9 +10583,14 @@ body.manuscript-light .manuscript-studio-sheet-list {
 }
 
 body.manuscript-light .workspace-tabs.ms-sheet-list-tabs
+  :is(.workspace-tab-header-container, .workspace-tab-container, .workspace-leaf, .view-content),
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs {
+  outline: 0 !important;
+}
+
+body.manuscript-light .workspace-tabs.ms-sheet-list-tabs
   :is(.workspace-tab-header-container, .workspace-tab-container, .workspace-leaf, .view-content) {
   border-top: 0 !important;
-  outline: 0 !important;
 }
 
 /* Editor chrome is part of the sheet canvas, not a grey tray. */
@@ -10583,12 +10610,13 @@ body.manuscript-light .ms-writing-leaf .view-header,
 body.manuscript-light .ms-writing-leaf .view-header::before,
 body.manuscript-light .ms-writing-leaf .view-header::after {
   border: 0 !important;
-  outline: 0 !important;
-  box-shadow: none !important;
 }
 
 body.manuscript-light .ms-writing-leaf .view-header::before,
-body.manuscript-light .ms-writing-leaf .view-header::after {
+body.manuscript-light .ms-writing-leaf .view-header::after,
+body.manuscript-light .ms-writing-leaf .view-header::before,
+body.manuscript-light .ms-writing-leaf.ms-has-goal::before,
+body.manuscript-light .ms-writing-leaf.ms-has-goal::after {
   content: none !important;
 }
 
@@ -10598,10 +10626,14 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-section-heading {
   background: var(--ms-ulysses-list-material) !important;
 }
 
+body.manuscript-light .manuscript-studio-sheet-list .ms-section-heading,
+body.manuscript-light .ms-library-header {
+  border-top: 0 !important;
+}
+
 body.manuscript-light .manuscript-studio-sheet-list .ms-section-heading {
   order: 1;
   padding: 0 16px !important;
-  border-top: 0 !important;
 }
 
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list {
@@ -10637,7 +10669,6 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-main {
   padding: 13px 14px !important;
   flex-direction: column;
   gap: 2px;
-  border: 0 !important;
   border-radius: 0;
 }
 
@@ -10670,10 +10701,8 @@ body.manuscript-light .manuscript-studio-sheet-list :is(.ms-sheet-preview, .ms-s
   font-weight: 400;
   opacity: 1;
   white-space: pre-line;
-  overflow: hidden !important;
+  overflow: hidden;
   display: -webkit-box;
-  -webkit-box-orient: vertical !important;
-  -webkit-line-clamp: 3 !important;
 }
 
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-meta,
@@ -10691,8 +10720,12 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-state-icon.is-favo
   color: #ffbf00 !important;
 }
 
-body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-state-icon.is-favorite svg {
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-state-icon.is-favorite svg,
+body.manuscript-light .ms-sheet-state-icon.is-favorite svg {
   fill: currentColor !important;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-state-icon.is-favorite svg {
   stroke: currentColor;
 }
 
@@ -10709,8 +10742,14 @@ body.manuscript-light :is(.ms-dashboard-view, .ms-dashboard-shell, .ms-dashboard
 }
 
 body.manuscript-light .workspace-tabs:has(.ms-dashboard-view) {
-  -webkit-backdrop-filter: saturate(1.18) blur(24px) !important;
+  -webkit-backdrop-filter: saturate(1.18) blur(24px);
   backdrop-filter: saturate(1.18) blur(24px) !important;
+}
+
+body.manuscript-light .ms-dashboard-toolbar > .ms-dashboard-close,
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-main,
+body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button {
+  border: 0 !important;
 }
 
 body.manuscript-light .ms-dashboard-toolbar > .ms-dashboard-close {
@@ -10719,7 +10758,6 @@ body.manuscript-light .ms-dashboard-toolbar > .ms-dashboard-close {
   height: 38px !important;
   margin: 10px 0 10px auto !important;
   padding: 8px !important;
-  border: 0 !important;
   border-radius: 50% !important;
   background: color-mix(in srgb, var(--background-primary) 78%, transparent);
   box-shadow:
@@ -10778,7 +10816,12 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-keyword {
 }
 
 /* Ulysses rows do not react to hover; only selection reads as a state. */
-body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row:hover:not(.is-active) {
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row:hover:not(.is-active),
+body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button,
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-group-sort,
+body.manuscript-light .ms-writing-leaf .view-actions,
+body.manuscript-light .ms-dashboard-tabs
+> button.ms-dashboard-tab:is(.is-active, [aria-selected='true']) {
   background: transparent !important;
 }
 
@@ -10798,14 +10841,14 @@ body.manuscript-light .manuscript-studio-sheet-list {
    the shared one, so their text starts on the same line. */
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list,
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list.has-group-headings {
-  padding-inline: 0 !important;
+  padding-inline: 0;
   /* The title band overlaps the scroller by its own height (negative margin
      below), so the scroller pads by the same amount. Both declarations must
      have one owner: a lower-specificity copy of this padding lost to this very
      selector once before, hiding the first rows under the title. */
   margin-top: calc(-1 * var(--ms-list-heading, 48px));
   padding-top: var(--ms-list-heading, 48px) !important;
-  padding-bottom: 0 !important;
+  padding-bottom: 0;
 }
 
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row {
@@ -10873,16 +10916,6 @@ body.manuscript-light .manuscript-studio-library .ms-group-row .ms-more-button s
   color: color-mix(in srgb, var(--ms-ink) 55%, transparent) !important;
 }
 
-body.manuscript-light .ms-library-header {
-  border-top: 0 !important;
-}
-
-body.manuscript-light .ms-library-header::before,
-body.manuscript-light .ms-writing-leaf .view-header::before,
-body.manuscript-light .ms-writing-leaf .view-header::after {
-  display: none !important;
-}
-
 /* the two archive conditions are separate lines, each with its icon. */
 body.manuscript-light .ms-project-archive-status {
   display: flex;
@@ -10910,7 +10943,7 @@ body.manuscript-light .ms-project-archive-line svg {
    row height, so Slow sat 11px shorter than every other row and Slow/Average
    read tighter than the pairs around them. Give that row the padding back. */
 body.manuscript-light .ms-project-statistics-popover .ms-project-statistics-row.is-reading-start {
-  min-height: 36px !important;
+  min-height: 36px;
 }
 
 /* the missing-Project state offers a way back instead of trapping. */
@@ -10973,23 +11006,30 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button.is
 
 /* Ulysses' tag is a bare tilted glyph, not a button pill. */
 body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button,
-body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button svg {
+body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button svg,
+body.manuscript-light .ms-library-controls > .ms-library-filter-button,
+body.manuscript-light .ms-library-filter-button {
   transition: none !important;
 }
 body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button,
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-group-sort {
-  background: transparent !important;
   box-shadow: none;
 }
 body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button,
 body.manuscript-light .ms-library-search .ms-library-search-scope {
   flex: 0 0 auto;
 }
+body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button,
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs .view-content.manuscript-studio-library,
+body:not(.is-mobile)
+.workspace-tabs.ms-library-tabs
+.manuscript-studio-library:not(.manuscript-studio-sheet-list)
+> .ms-library-shell {
+  padding: 0 !important;
+}
 body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button {
   width: 28px;
   height: 28px !important;
-  padding: 0 !important;
-  border: 0 !important;
   border-radius: 999px;
 }
 
@@ -11013,7 +11053,6 @@ body.manuscript-light .ms-dashboard-panel {
 body.manuscript-light .ms-dashboard-toolbar .ms-dashboard-close {
   width: 28px !important;
   height: 28px !important;
-  border-radius: 999px !important;
 }
 
 /* the target beside Progress/Counter/Reading Time is decoration: same
@@ -11028,7 +11067,7 @@ body.manuscript-light .ms-dashboard-section-glyph {
 
 body.manuscript-light .ms-dashboard-section-glyph svg {
   width: 13px;
-  height: 13px !important;
+  height: 13px;
 }
 
 /* the empty Notes/Attachments panes offer Ulysses' quiet Add. */
@@ -11052,14 +11091,21 @@ body.manuscript-light .ms-dashboard-empty-add:hover {
    right-click menu. Section headings keep theirs. */
 body:not(.is-mobile).manuscript-light
 .manuscript-studio-library:not(.manuscript-studio-sheet-list)
-.ms-group-row .ms-more-button {
+.ms-group-row .ms-more-button,
+body.manuscript-light .ms-library-header::before,
+body.manuscript-light .ms-writing-leaf .view-header::before,
+body.manuscript-light .ms-writing-leaf .view-header::after,
+.workspace-tabs.ms-sheet-list-tabs :is(
+  .workspace-tab-header-inner-close-button,
+  .workspace-tab-header-status-container,
+  .mod-close
+),
+body.manuscript-light .ms-writing-leaf.ms-has-goal::before,
+body.manuscript-light .ms-writing-leaf.ms-has-goal::after {
   display: none !important;
 }
 
 /* a favourited sheet shows a solid star. */
-body.manuscript-light .ms-sheet-state-icon.is-favorite svg {
-  fill: currentColor !important;
-}
 
 /* a subgroup heading reveals its sort control on hover, scaled to the
    smaller heading. */
@@ -11094,7 +11140,7 @@ body.manuscript-light .manuscript-studio-sheet-list
 body.manuscript-light .ms-writing-leaf .view-header {
   box-shadow: none;
   backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+  -webkit-backdrop-filter: none;
 }
 
 /* the word-count pill is a whisper: a very light, even shadow and
@@ -11110,6 +11156,16 @@ body.manuscript-light .ms-writing-leaf .ms-writing-tracker:is(:hover, :focus-vis
    right: 54px. Restating the default changed nothing on screen, so the rule is
    left out rather than kept as a layer that reads as if it did something. */
 
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs,
+body.manuscript-light .manuscript-studio-sheet-list .ms-library-search,
+body.manuscript-light
+.manuscript-studio-sheet-list .ms-library-controls input[type='search'],
+body.manuscript-light .ms-writing-leaf .view-actions,
+body.manuscript-light:not(.ms-focus-zone-sheet-list)
+.manuscript-studio-sheet-list .ms-sheet-row.is-active {
+  box-shadow: none !important;
+}
+
 body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs {
   border: 0 !important;
   border-inline-end: 1px solid var(--ms-ulysses-hairline) !important;
@@ -11117,7 +11173,6 @@ body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs {
   box-sizing: border-box;
   inline-size: 100%;
   margin-right: 0 !important;
-  box-shadow: none !important;
 }
 
 body:not(.is-mobile).manuscript-light .workspace-tabs:where(:not(.ms-native-front)).ms-library-tabs
@@ -11209,7 +11264,6 @@ body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheet-ti
 }
 body.manuscript-light:not(.is-mobile) .ms-dashboard-panel button.ms-dashboard-outline-jump.ms-last-jump {
   background: color-mix(in srgb, var(--text-normal) 9%, transparent) !important;
-  border-radius: 5px !important;
 }
 body.manuscript-light:not(.is-mobile) .ms-dashboard-panel button.ms-dashboard-attachment.ms-last-jump {
   outline: 2px solid var(--interactive-accent) !important;
@@ -11248,7 +11302,7 @@ body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheet-cr
 body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheet-title-line {
   flex: none;
   width: 100%;
-  align-items: flex-start !important;
+  align-items: flex-start;
 }
 body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheet-title-line > .ms-sheet-state-icon {
   margin-top: 3px;
@@ -11280,7 +11334,7 @@ body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheet-pr
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row,
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row button.ms-sheet-main {
   min-height: var(--ms-row-height) !important;
-  max-height: var(--ms-row-height) !important;
+  max-height: var(--ms-row-height);
 }
 
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row {
@@ -11312,13 +11366,21 @@ body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheet-pr
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-preview,
 body.manuscript-light .ms-note-sheets .ms-sheet-preview,
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-body-preview,
-body.manuscript-light .ms-note-sheets .ms-sheet-body-preview {
-  display: -webkit-box;
+body.manuscript-light .ms-note-sheets .ms-sheet-body-preview,
+body.manuscript-light .manuscript-studio-sheet-list :is(.ms-sheet-preview, .ms-sheet-body-preview),
+body.is-phone .manuscript-studio-library .ms-sheet-body-preview {
   -webkit-box-orient: vertical !important;
-  overflow: hidden !important;
 }
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-preview,
-body.manuscript-light .ms-note-sheets .ms-sheet-preview {
+body.manuscript-light .ms-note-sheets .ms-sheet-preview,
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-body-preview,
+body.manuscript-light .ms-note-sheets .ms-sheet-body-preview {
+  display: -webkit-box;
+  overflow: hidden;
+}
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-preview,
+body.manuscript-light .ms-note-sheets .ms-sheet-preview,
+body.manuscript-light .manuscript-studio-sheet-list :is(.ms-sheet-preview, .ms-sheet-body-preview) {
   -webkit-line-clamp: 3 !important;
 }
 
@@ -11331,7 +11393,7 @@ body.manuscript-light .ms-note-sheets .ms-sheet-body-preview {
 body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list).is-scrolled
 .ms-library-toolbar {
   position: relative;
-  background: var(--ms-ulysses-side, #f6f6f8) !important;
+  background: var(--ms-ulysses-side, #f6f6f8);
 }
 
 body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list).is-scrolled
@@ -11364,17 +11426,13 @@ body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-li
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-group-heading,
 body.manuscript-light .ms-note-sheets .ms-sheet-group-heading {
   top: 0;
-  background: var(--ms-ulysses-list, var(--background-primary)) !important;
+  background: var(--ms-ulysses-list, var(--background-primary));
 }
 
 /* one material for every top-bar control. The editor's action buttons
    and the Inspector's collapse are the same soft glass circle; nothing behind
    them, no second surface. The paper-toned header  exposed square
    backgrounds that white-on-white used to hide. */
-body.manuscript-light .ms-writing-leaf .view-actions {
-  background: transparent !important;
-  box-shadow: none !important;
-}
 
 body.manuscript-light .ms-writing-leaf .view-actions > :is(
   .ms-sheet-share-toggle, .ms-sheet-export-toggle, .ms-sheet-find-toggle,
@@ -11390,7 +11448,6 @@ body.manuscript-light .ms-writing-leaf .view-actions > :is(
   .ms-hide-interface-toggle, .ms-dashboard-toggle, button, a
 ) {
   border: 0 !important;
-  border-radius: 999px !important;
 }
 
 body.manuscript-light .ms-writing-leaf .view-actions > :is(
@@ -11401,7 +11458,7 @@ body.manuscript-light .ms-writing-leaf .view-actions > :is(
   .ms-sheet-share-toggle, .ms-sheet-export-toggle, .ms-sheet-find-toggle,
   .ms-hide-interface-toggle, .ms-dashboard-toggle, button, a
 )::after {
-  content: none !important;
+  content: none;
 }
 
 /* the Inspector's keyword chips read exactly like the list's. */
@@ -11411,9 +11468,18 @@ body.manuscript-light .ms-dashboard-keywords {
   gap: 4px;
 }
 
+body.manuscript-light .ms-dashboard-keyword,
+body.manuscript-light .ms-dashboard-toolbar .ms-dashboard-close,
+body.manuscript-light .ms-writing-leaf .view-actions > :is(
+  .ms-sheet-share-toggle, .ms-sheet-export-toggle, .ms-sheet-find-toggle,
+  .ms-hide-interface-toggle, .ms-dashboard-toggle, button, a
+),
+body:not(.is-mobile) .ms-library-toolbar > .ms-icon-button {
+  border-radius: 999px !important;
+}
+
 body.manuscript-light .ms-dashboard-keyword {
   padding: 1px 8px;
-  border-radius: 999px !important;
   font-size: 11.5px !important;
   line-height: 1.5 !important;
   color: color-mix(in srgb, currentColor 78%, transparent) !important;
@@ -11423,19 +11489,21 @@ body.manuscript-light .ms-dashboard-keyword {
 /* the Material rule sits on the content's own top edge. Every
    header-based attempt was covered by one header repaint or another, so the
    header is no longer involved at all. */
-body.manuscript-light .ms-writing-leaf.ms-material-sheet .view-content {
-  position: relative !important;
+
+body.manuscript-light .ms-writing-leaf.ms-material-sheet .view-content::before,
+body.is-phone .manuscript-studio-library .ms-phone-bottom-bar,
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar {
+  pointer-events: none !important;
 }
 
 body.manuscript-light .ms-writing-leaf.ms-material-sheet .view-content::before {
-  content: '' !important;
+  content: '';
   position: absolute;
   z-index: 50 !important;
   right: 0 !important;
   left: 0 !important;
   height: 4px !important;
   background: color-mix(in srgb, #ff2d55 48%, var(--background-primary)) !important;
-  pointer-events: none !important;
 }
 
 /* 0.7.53 — verified live over CDP before shipping -------------------------- */
@@ -11466,7 +11534,7 @@ body.manuscript-light .ms-writing-leaf .ms-writing-tracker:is(:hover, :focus-vis
    The gutters beside it only ever show the list's own background. */
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-group-heading,
 body.manuscript-light .ms-note-sheets .ms-sheet-group-heading {
-  margin-inline: var(--ms-row-inset, 10px) !important;
+  margin-inline: var(--ms-row-inset, 10px);
   padding-inline: var(--ms-text-pad, 14px);
   width: auto !important;
 }
@@ -11546,7 +11614,7 @@ body.manuscript-light .ms-project-structure-column .ms-project-title > h2 {
   display: -webkit-box !important;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  overflow: hidden !important;
+  overflow: hidden;
 }
 
 body.manuscript-light .ms-project-structure-column .ms-library-header {
@@ -11589,7 +11657,6 @@ body.manuscript-light .ms-keyword-strip .ms-keyword-chip {
    its own editor below is untouched. */
 body.manuscript-light .ms-native-document-leaf .view-header {
   border-bottom: 0 !important;
-  box-shadow: none !important;
   background: var(--ms-ulysses-paper) !important;
 }
 
@@ -11643,7 +11710,11 @@ body.manuscript-light .ms-project-structure-column .ms-library-header {
   padding: 18px 16px 10px;
 }
 
-body.manuscript-light .ms-project-structure-column .ms-header-actions {
+body.manuscript-light .ms-project-structure-column .ms-header-actions,
+body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.workspace-split
+> .workspace-tabs.ms-library-tabs
++ .workspace-leaf-resize-handle {
   margin: 0 !important;
 }
 
@@ -11734,6 +11805,12 @@ body.manuscript-light .manuscript-studio-modal .ms-icon-group + .ms-icon-group {
    filter rail and the edit dialog's suggestions all read identically. */
 body.manuscript-light .ms-keyword-strip .ms-keyword-chip,
 body.manuscript-light .ms-keyword-suggestions .ms-keyword-chip,
+.modal .ms-keyword-suggestions .ms-keyword-chip,
+body.manuscript-light .ms-native-document-leaf .view-header {
+  box-shadow: none !important;
+}
+body.manuscript-light .ms-keyword-strip .ms-keyword-chip,
+body.manuscript-light .ms-keyword-suggestions .ms-keyword-chip,
 .modal .ms-keyword-suggestions .ms-keyword-chip {
   appearance: none !important;
   width: auto !important;
@@ -11741,7 +11818,6 @@ body.manuscript-light .ms-keyword-suggestions .ms-keyword-chip,
   padding: 1px 8px !important;
   border: 0 !important;
   border-radius: 999px !important;
-  box-shadow: none !important;
   font-size: 11.5px !important;
   line-height: 1.5 !important;
   font-weight: 400 !important;
@@ -11764,7 +11840,7 @@ body.manuscript-light .ms-keyword-strip .ms-keyword-chip.is-active {
 /* 28px faces in 32px targets give a visible 8px edge with 6px padding. */
 body:not(.is-mobile).manuscript-light .ms-sheet-list-toolbar,
 body:not(.is-mobile).manuscript-light .ms-dashboard-toolbar {
-  gap: 2px !important;
+  gap: 2px;
   padding-inline: var(--ms-bar-inset) !important;
 }
 
@@ -11840,9 +11916,6 @@ body.manuscript-light .ms-dashboard-panel .ms-dashboard-section {
    corners, and the list-toolbar pair sheds the 1px border that stretched its
    28px circle into a 30x28 oval. The back/forward capsule is intentionally a
    shared pill and keeps its shape. */
-body:not(.is-mobile) .ms-library-toolbar > .ms-icon-button {
-  border-radius: 999px !important;
-}
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
 > :is(.ms-sheet-toolbar-action, .ms-sheet-list-navigation-reveal) {
   width: 28px !important;
@@ -11860,16 +11933,15 @@ body.manuscript-light .ms-library-controls > .ms-library-filter-button,
 body.manuscript-light .ms-library-filter-button {
   border: 0 !important;
   box-shadow: none;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-  transition: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 /* Inspector: tab glyphs (not their invisible boxes) share the panel text's
    left and right edges; the window-toolbar close glyph sits on that same
    right line instead of drifting toward the pane border. */
 body.manuscript-light .ms-dashboard-tabs {
-  padding-inline: 8px !important;
+  padding-inline: 8px;
 }
 body.manuscript-light .ms-dashboard-toolbar {
   padding: 0 11px;
@@ -11901,9 +11973,13 @@ body.manuscript-light .ms-writing-leaf .view-content {
 body.manuscript-light .ms-writing-leaf .cm-scroller {
   padding-top: calc(var(--ms-editor-lift, 48px) + 32px) !important;
 }
-body.manuscript-light .ms-writing-leaf .view-header {
-  isolation: isolate !important;
+body.manuscript-light .ms-writing-leaf .view-header,
+body.manuscript-light .manuscript-studio-sheet-list
+.ms-section-heading.has-subgroup-headings {
   border-bottom: 0 !important;
+}
+body.manuscript-light .ms-writing-leaf .view-header {
+  isolation: isolate;
 }
 body.manuscript-light .ms-writing-leaf .view-header::before {
   inset: 0 0 -14px 0 !important;
@@ -11950,7 +12026,7 @@ body .modal.ms-icon-picker-modal:not(.is-catalogue) {
   width: 560px;
   max-width: 92vw;
   height: auto;
-  max-height: none !important;
+  max-height: none;
 }
 body .modal.ms-icon-picker-modal:not(.is-catalogue) > .modal-content {
   overflow: visible !important;
@@ -12005,10 +12081,6 @@ body .modal.ms-icon-picker-modal .ms-icon-choice {
   border: 0 !important;
   box-shadow: none;
 }
-body .modal.ms-icon-picker-modal .ms-eg-icon-well,
-body.manuscript-light .ms-writing-leaf .view-header {
-  position: relative !important;
-}
 body .modal.ms-icon-picker-modal .ms-eg-icon-well {
   width: 56px;
   height: 56px;
@@ -12017,8 +12089,8 @@ body .modal.ms-icon-picker-modal .ms-eg-icon-well {
   color: var(--text-normal) !important;
 }
 body .modal.ms-icon-picker-modal .ms-eg-icon-well svg {
-  width: 26px !important;
-  height: 26px !important;
+  width: 26px;
+  height: 26px;
 }
 body .modal.ms-icon-picker-modal .ms-eg-well-badge,
 body .modal.ms-icon-picker-modal .ms-eg-icon-well,
@@ -12100,7 +12172,7 @@ body .modal.ms-icon-picker-modal .ms-icon-choice::after,
 body.manuscript-light .manuscript-studio-library :is(.ms-icon-button, .ms-structure-heading-actions .clickable-icon, .ms-group-row .clickable-icon)::before,
 body.manuscript-light .manuscript-studio-library :is(.ms-icon-button, .ms-structure-heading-actions .clickable-icon, .ms-group-row .clickable-icon)::after {
   display: none !important;
-  content: none !important;
+  content: none;
 }
 body .modal.ms-icon-picker-modal :is(.ms-color-swatch, .ms-eg-icon-well):is(:hover, :focus-visible, :active) {
   border-radius: 50% !important;
@@ -12175,7 +12247,7 @@ body.manuscript-light .manuscript-studio-library .ms-group-row.is-dragging * {
    edge, on the same line the rows end on (measured off Ulysses: the gap is
    about 0.9 of a glyph, not 1.5). */
 body:not(.is-mobile).manuscript-light .ms-library-toolbar {
-  gap: 4px !important;
+  gap: 4px;
 }
 
 /* The keyword toggle does not move when pressed. */
@@ -12183,7 +12255,6 @@ body.manuscript-light .ms-library-filter-button,
 body.manuscript-light .ms-library-filter-button:active,
 body.manuscript-light .ms-library-filter-button:hover {
   transition: none !important;
-  transform: none !important;
   animation: none !important;
 }
 
@@ -12191,8 +12262,14 @@ body.manuscript-light .ms-library-filter-button:hover {
    stacking context of its own confines every embed (PDF viewers and web
    previews carry their own high z-indices) below the band, instead of letting
    them surface over the toolbar. */
-body.manuscript-light .ms-writing-leaf .view-content {
+body.manuscript-light .ms-writing-leaf .view-content,
+body.manuscript-light .ms-writing-leaf.ms-material-sheet .view-content,
+body.manuscript-light .ms-writing-leaf.ms-material-sheet .view-header,
+body .modal.ms-icon-picker-modal .ms-eg-icon-well,
+body.manuscript-light .ms-writing-leaf .view-header {
   position: relative !important;
+}
+body.manuscript-light .ms-writing-leaf .view-content {
   z-index: 1 !important;
   isolation: isolate !important;
 }
@@ -12214,7 +12291,7 @@ body:not(.is-mobile).manuscript-light :is(
   .ms-dashboard-toolbar > .ms-dashboard-close.ms-dashboard-close
 ) {
   box-sizing: border-box;
-  flex: 0 0 32px !important;
+  flex: 0 0 32px;
   width: 32px !important;
   min-width: 32px !important;
   height: 32px !important;
@@ -12291,10 +12368,6 @@ body .modal.ms-icon-picker-modal .ms-eg-well-badge {
 
 /* 409 — when a group's own captions are present, the list title stops drawing
    its own rule; the full-bleed hairline belongs under the subgroup caption. */
-body.manuscript-light .manuscript-studio-sheet-list
-.ms-section-heading.has-subgroup-headings {
-  border-bottom: 0 !important;
-}
 
 /* Later corrections ------------------------------------------------------ */
 
@@ -12302,7 +12375,7 @@ body.manuscript-light .manuscript-studio-sheet-list
 
 /* Keep Find below the same header when the content is lifted. */
 body.manuscript-light .ms-writing-leaf .document-search-container {
-  margin-top: var(--ms-editor-lift, 48px) !important;
+  margin-top: var(--ms-editor-lift, 48px);
   position: relative;
   z-index: 5 !important;
 }
@@ -12310,7 +12383,7 @@ body.manuscript-light .ms-writing-leaf .document-search-container {
 /* 412 — focus mode still needs a window handle. The document's top strip stays
    as an invisible drag region even while its controls are hidden. */
 body.manuscript-studio-focus:not(.is-mobile) .ms-writing-leaf.is-focus-target::before {
-  content: '' !important;
+  content: '';
   position: absolute;
   top: 0;
   right: 0;
@@ -12336,8 +12409,8 @@ body.manuscript-studio-focus:not(.is-mobile) .ms-writing-leaf.is-focus-target
    the window. The card keeps the frost; the inner pane no longer repeats it. */
 body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs
 .view-content.manuscript-studio-library {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 /* Later corrections ------------------------------------------------------ */
@@ -12346,7 +12419,7 @@ body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs
    manuscript passing beneath it reads as blurred, while the controls on top
    stay legible. An opaque gradient looked like nothing at all at rest. */
 body.manuscript-light .ms-writing-leaf .view-header::before {
-  -webkit-backdrop-filter: blur(18px) saturate(1.6) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
   backdrop-filter: blur(18px) saturate(1.6) !important;
 }
 
@@ -12383,13 +12456,13 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list {
 body.manuscript-light .manuscript-studio-sheet-list
 :is(.ms-section-heading, .ms-sheet-group-heading) {
   background: var(--ms-ulysses-list, #fff) !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   z-index: 7 !important;
 }
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-group-heading {
   margin-top: 0;
-  margin-bottom: 6px !important;
+  margin-bottom: 6px;
   border-top: 0;
   border-bottom: 1px solid var(--ms-ulysses-hairline);
 }
@@ -12446,9 +12519,6 @@ body .modal.ms-icon-picker-modal:not(.is-catalogue) .ms-color-swatch:first-child
 body.manuscript-light .ms-writing-leaf.ms-material-sheet .view-header::after {
   display: none !important;
 }
-body.manuscript-light .ms-writing-leaf .view-header::before {
-  content: none !important;
-}
 
 /* The list title's sort control sits on the title's own centre line, and it is
    a bare glyph — no hover plate behind it. */
@@ -12460,7 +12530,7 @@ body:not(.is-mobile).manuscript-light .manuscript-studio-sheet-list
   transform: translateY(4px) !important;
   background: transparent !important;
   box-shadow: none;
-  filter: none !important;
+  filter: none;
 }
 
 /* Controls that live inside a heading — the list title's sort control and the
@@ -12480,8 +12550,8 @@ body:not(.is-mobile).manuscript-light :is(
   background-image: none !important;
   box-shadow: none !important;
   filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 body:not(.is-mobile).manuscript-light .manuscript-studio-sheet-list
 .ms-sheet-heading-actions.ms-sheet-heading-actions {
@@ -12522,7 +12592,7 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-keywords {
   flex: 0 0 auto;
   flex-wrap: nowrap;
   align-items: center;
-  overflow: hidden !important;
+  overflow: hidden;
   max-height: 22px;
   min-height: 18px;
 }
@@ -12569,9 +12639,9 @@ body.manuscript-light .ms-writing-leaf .cm-content :is(a.external-link, a.intern
   padding: 0 3px !important;
   font-weight: 600 !important;
   text-decoration: none !important;
-  -webkit-text-decoration: none !important;
-  box-decoration-break: clone !important;
-  -webkit-box-decoration-break: clone !important;
+  -webkit-text-decoration: none;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
 /* The two popovers live inside the writing leaf, so their <strong> numbers were
@@ -12714,8 +12784,8 @@ body.manuscript-light .ms-project-archive-status .ms-project-archive-line > span
   height: 16px;
 }
 body.manuscript-light .ms-project-archive-status .ms-project-archive-line > span:first-child svg {
-  width: 15px !important;
-  height: 15px !important;
+  width: 15px;
+  height: 15px;
 }
 
 /* The Project header's actions are the same class of control as the Inspector's
@@ -12769,11 +12839,6 @@ body.manuscript-light .ms-writing-leaf .cm-content
   opacity: 0.55 !important;
   font-weight: 400;
 }
-
-body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs .view-content.manuscript-studio-library {
-  padding: 0 !important;
-  overflow: hidden !important;
-}
 /* Let the scrollbar follow the pane edge. Only the list contents are inset. */
 body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs .ms-project-structure-column > .ms-groups {
   box-sizing: border-box;
@@ -12782,14 +12847,14 @@ body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs .ms-projec
   scrollbar-width: thin;
 }
 body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs .ms-project-structure-column > .ms-notes-groups {
-  padding-top: 6px !important;
+  padding-top: 6px;
 }
 body:not(.is-mobile).manuscript-light .ms-library-toolbar:has(.ms-project-close-corner, .ms-structure-corner-add) {
   width: 100% !important;
   margin: 0 !important;
   padding-inline: 74px calc(var(--ms-bar-inset) + 1px) !important;
-  justify-content: flex-end !important;
-  gap: clamp(0px, 3%, 4px) !important;
+  justify-content: flex-end;
+  gap: clamp(0px, 3%, 4px);
 }
 body:not(.is-mobile).manuscript-light .ms-library-toolbar > .ms-icon-button svg {
   width: 19px !important;
@@ -12804,15 +12869,15 @@ body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs .ms-librar
 }
 body:not(.is-mobile).manuscript-light .ms-project-structure-column .ms-library-header {
   flex: 0 0 auto;
-  gap: 10px !important;
+  gap: 10px;
   margin-inline: 10px;
-  padding: 10px 16px 10px !important;
+  padding: 10px 16px 10px;
 }
 body:not(.is-mobile).manuscript-light .ms-project-structure-column .ms-library-header .ms-header-actions {
-  gap: 3px !important;
+  gap: 3px;
 }
 body:not(.is-mobile).manuscript-light .ms-project-structure-column .ms-library-header + .ms-groups {
-  padding-top: 9px !important;
+  padding-top: 9px;
 }
 body:not(.is-mobile).manuscript-light .ms-structure-heading + .ms-structure-section-content {
   padding-top: 0;
@@ -12828,12 +12893,12 @@ body:not(.is-mobile).manuscript-light .ms-notes-project-row.is-archived .ms-proj
   opacity: .62;
 }
 body:not(.is-mobile).manuscript-light .ms-dashboard-tabs > button.ms-dashboard-tab svg {
-  width: 16px !important;
-  height: 16px !important;
+  width: 16px;
+  height: 16px;
 }
 body:not(.is-mobile).manuscript-light .ms-dashboard-panel .ms-dashboard-outline-bullet {
-  width: 9px !important;
-  height: 9px !important;
+  width: 9px;
+  height: 9px;
   flex: 0 0 9px;
 }
 /* Desktop sidebar and inspector. Selection keeps its weight as focus moves. */
@@ -12848,7 +12913,6 @@ body.manuscript-light:not(.is-mobile) .ms-library-toolbar:has(.ms-structure-corn
 }
 body.manuscript-light:not(.is-mobile) .manuscript-studio-library .ms-structure-heading,
 body.manuscript-light:not(.is-mobile) .manuscript-studio-library .ms-structure-heading > span:first-child {
-  font-size: 11px !important;
   font-weight: 600;
   color: color-mix(in srgb, var(--ms-ink) 52%, transparent) !important;
 }
@@ -12887,7 +12951,9 @@ body.manuscript-light:not(.is-mobile) .ms-dashboard-panel .ms-dashboard-metric >
   font-size: 13px !important;
 }
 body.manuscript-light:not(.is-mobile) .ms-dashboard-panel .ms-dashboard-section-heading > h3,
-body.manuscript-light:not(.is-mobile) .ms-dashboard-panel .ms-dashboard-section > h3 {
+body.manuscript-light:not(.is-mobile) .ms-dashboard-panel .ms-dashboard-section > h3,
+body.manuscript-light:not(.is-mobile) .manuscript-studio-library .ms-structure-heading,
+body.manuscript-light:not(.is-mobile) .manuscript-studio-library .ms-structure-heading > span:first-child {
   font-size: 11px !important;
 }
 body.manuscript-light:not(.is-mobile) .ms-dashboard-panel .ms-dashboard-empty-section {
@@ -12960,7 +13026,7 @@ body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-li
 body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list)
 .ms-library-toolbar::after {
   content: none !important;
-  display: none !important;
+  display: none;
 }
 
 /* CodeMirror paints its own selection layer, and Obsidian's accent reached it
@@ -13000,7 +13066,7 @@ body .modal.ms-icon-picker-modal .ms-eg-band .ms-picker-label {
 body .modal.ms-icon-picker-modal:not(.is-catalogue) .ms-color-palette,
 body .modal.ms-icon-picker-modal .ms-eg-band > :is(.ms-appearance-colors, .ms-eg-icons),
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-group-heading {
-  padding-top: 0 !important;
+  padding-top: 0;
 }
 /* Both labels sit on the same line as each other, at the top of their own
    control — the misalignment what showed was the Colour half starting lower than the
@@ -13079,7 +13145,7 @@ body .modal.ms-icon-picker-modal:not(.is-catalogue) .ms-color-swatch.is-selected
 body.manuscript-studio-popout .ms-writing-leaf .view-header {
   -webkit-app-region: drag !important;
   app-region: drag !important;
-  -webkit-backdrop-filter: none !important;
+  -webkit-backdrop-filter: none;
   backdrop-filter: none !important;
   /* Clear of the traffic lights, which the back/forward capsule used to sit on. */
   padding-left: 84px !important;
@@ -13169,9 +13235,7 @@ body.is-phone .manuscript-studio-library .ms-sheet-title-line {
 }
 body.is-phone .manuscript-studio-library .ms-sheet-body-preview {
   display: -webkit-box;
-  -webkit-line-clamp: 3 !important;
-  -webkit-box-orient: vertical !important;
-  overflow: hidden !important;
+  overflow: hidden;
   font-size: 15px !important;
   line-height: 1.4 !important;
 }
@@ -13184,14 +13248,12 @@ body.is-phone .manuscript-studio-library .ms-sheet-created-stamp {
 body.is-phone .manuscript-studio-library .ms-sheet-row,
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list {
   min-height: 0 !important;
-  max-height: none !important;
+  max-height: none;
 }
 body.is-phone .manuscript-studio-library .ms-sheet-row {
   height: auto;
   padding: 12px 4px;
   width: 100% !important;
-  border-radius: 0 !important;
-  margin: 0 !important;
   touch-action: pan-y !important;
 }
 body.is-phone .manuscript-studio-library .ms-sheet-row.is-active,
@@ -13208,8 +13270,8 @@ body.is-phone .manuscript-studio-library .ms-sheet-row + .ms-sheet-row {
 /* A subgroup caption is a quiet label above its rows, not a second band. */
 body.is-phone .manuscript-studio-library .ms-sheet-group-heading,
 body.is-phone .manuscript-studio-library .ms-sheets .ms-sheet-subgroup-caption {
-  background: transparent !important;
-  -webkit-backdrop-filter: none !important;
+  background: transparent;
+  -webkit-backdrop-filter: none;
   backdrop-filter: none;
   border: 0;
   padding: 14px 4px 4px;
@@ -13220,8 +13282,8 @@ body.is-phone .manuscript-studio-library .ms-sheets .ms-sheet-subgroup-caption {
 body.is-phone .manuscript-studio-library .ms-phone-screen,
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheets {
   display: flex;
-  min-height: 0 !important;
-  overflow: hidden !important;
+  min-height: 0;
+  overflow: hidden;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen {
   flex-direction: column;
@@ -13229,13 +13291,13 @@ body.is-phone .manuscript-studio-library .ms-phone-screen {
   height: 100%;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheets {
-  flex-direction: column !important;
+  flex-direction: column;
   flex: 1 1 auto;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list {
   flex: 1 1 auto;
   overflow-y: auto;
-  -webkit-overflow-scrolling: touch !important;
+  -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
 }
 
@@ -13368,16 +13430,21 @@ body.is-phone.manuscript-studio-library-mounted .manuscript-studio-library {
    indicator and the bar belongs INSIDE it. Left on the pane, it cut the list
    short and the reader scrolled against dead space. */
 body.is-phone.manuscript-studio-library-mounted
-  .manuscript-studio-library:has(.ms-phone-screen) {
-  padding-top: calc(var(--safe-area-inset-top, 0px) + 4px) !important;
+  .manuscript-studio-library:has(.ms-phone-screen),
+body.is-phone.manuscript-studio-library-mounted.manuscript-studio-notes-mode
+  .manuscript-studio-library:not(:has(.ms-phone-screen)) {
   padding-bottom: 0 !important;
+}
+body.is-phone.manuscript-studio-library-mounted
+  .manuscript-studio-library:has(.ms-phone-screen) {
+  padding-top: calc(var(--safe-area-inset-top, 0px) + 4px);
 }
 /* The Library screen's large title lives inside its scroller, so the pane stops
    reserving the nav row and the LIST reserves it instead — that is what lets
    the cards travel up under the blurred bar the way the reference's do. */
 body.is-phone.manuscript-studio-library-mounted.manuscript-studio-notes-mode
   .manuscript-studio-library:not(:has(.ms-phone-screen)) {
-  padding-top: max(4px, var(--safe-area-inset-top, 0px)) !important;
+  padding-top: max(4px, var(--safe-area-inset-top, 0px));
 }
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   .ms-groups.ms-notes-groups {
@@ -13387,10 +13454,6 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
      above it and the glass had only black page to blur. The reservation belongs
      inside the scroller: rows then travel UNDER the bar, which is what makes it
      read as glass, and the last row can still be scrolled clear of it. */
-}
-body.is-phone.manuscript-studio-library-mounted.manuscript-studio-notes-mode
-  .manuscript-studio-library:not(:has(.ms-phone-screen)) {
-  padding-bottom: 0 !important;
 }
 /* A tab switcher naming the one screen you are looking at is drawer furniture.
    Obsidian's own `file-explorer:open` / `global-search:open` commands still
@@ -13444,7 +13507,7 @@ body.is-phone .manuscript-studio-library .ms-library-shell.is-project
   .ms-library-toolbar {
   display: flex !important;
   align-items: center;
-  justify-content: flex-start !important;
+  justify-content: flex-start;
   margin: 0 0 2px !important;
 }
 /* Same floating disc as the sheets screen's back chevron, so "back" reads the
@@ -13507,7 +13570,7 @@ body.is-phone.manuscript-studio-library-mounted
 body.is-phone.manuscript-studio-library-mounted:is(.manuscript-studio-notes-mode,
   .manuscript-studio-project-mode)
   .manuscript-studio-library:not(.manuscript-studio-sheet-list) {
-  background: var(--ms-phone-surface) !important;
+  background: var(--ms-phone-surface);
 }
 
 /* One left datum for the title, the section names and the cards. The pane's
@@ -13520,8 +13583,8 @@ body.is-phone.manuscript-studio-library-mounted .manuscript-studio-library {
 body.is-phone .manuscript-studio-library .ms-phone-screen-title,
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   .ms-structure-heading {
-  margin-left: 0 !important;
-  margin-right: 0 !important;
+  margin-left: 0;
+  margin-right: 0;
 }
 
 /* Match the project title and keep the large/compact title handoff aligned. */
@@ -13530,9 +13593,8 @@ body.is-phone .manuscript-studio-library .ms-phone-screen-title {
   line-height: 32px;
   font-weight: 700;
   letter-spacing: -.4px;
-  color: var(--ms-phone-ink) !important;
-  margin-top: 0 !important;
-  margin-bottom: 16px !important;
+  margin-top: 0;
+  margin-bottom: 16px;
 }
 /* Settings is the nav bar's only control, top right, where Ulysses puts it. */
 body.is-phone .workspace:has(.workspace-drawer.mod-left
@@ -13553,9 +13615,16 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   .ms-structure-heading:not(.is-extras),
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading:not(.is-extras) > span:not(.ms-structure-heading-actions),
+body.is-phone .manuscript-studio-library .ms-project-card > button.ms-project-first-group,
+body.is-phone .manuscript-studio-library .ms-phone-screen-title {
+  color: var(--ms-phone-ink) !important;
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading:not(.is-extras),
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   .ms-structure-heading:not(.is-extras) > span:not(.ms-structure-heading-actions) {
   letter-spacing: 0.35px;
-  color: var(--ms-phone-ink) !important;
   font-size: 17px !important;
   font-weight: 600;
 }
@@ -13565,8 +13634,8 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
 }
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   .ms-structure-heading:not(.is-extras) {
-  padding: 0 !important;
-  margin: 26px 0 8px !important;
+  padding: 0;
+  margin: 26px 0 8px;
   text-transform: none;
   min-height: 32px;
 }
@@ -13577,7 +13646,7 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between !important;
+  justify-content: space-between;
 }
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   .ms-structure-heading.is-extras {
@@ -13589,12 +13658,12 @@ body.is-phone .manuscript-studio-library
   letter-spacing: 0.5px;
   text-transform: uppercase;
   color: var(--text-faint) !important;
-  font-size: 13px !important;
-  font-weight: 500 !important;
+  font-size: 13px;
+  font-weight: 500;
 }
 body.is-phone .manuscript-studio-library .ms-structure-heading.is-extras {
-  padding: 0 !important;
-  margin: 22px 0 6px !important;
+  padding: 0;
+  margin: 22px 0 6px;
 }
 
 /* A row can open a list or expand its children. Both glyphs sit in the
@@ -13618,11 +13687,11 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   .ms-structure-heading:not(.is-extras) .ms-structure-heading-actions,
 body.is-phone .manuscript-studio-library .ms-sheet-heading-title {
   display: flex;
-  align-items: center !important;
+  align-items: center;
 }
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   :is(.ms-group-row, .ms-notes-project-row) > .ms-group-main::after {
-  content: '' !important;
+  content: '';
   flex: 0 0 auto;
   right: 18px;
   border: 0;
@@ -13635,11 +13704,6 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   -webkit-mask-size: contain;
   mask-size: contain;
   background-color: color-mix(in srgb, var(--ms-phone-ink, #fff) 23%, transparent);
-}
-body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
-  :is(.ms-group-row, .ms-notes-project-row):has(> .ms-group-disclosure)
-  > .ms-group-main::after {
-  display: none !important;
 }
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   :is(.ms-group-row, .ms-notes-project-row):has(.ms-group-count)
@@ -13656,21 +13720,30 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   right: 0;
 }
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-group-row, .ms-notes-project-row) > .ms-group-disclosure,
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading.is-extras .ms-structure-section-toggle {
+  color: color-mix(in srgb, var(--ms-phone-ink, #fff) 60%, transparent) !important;
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   :is(.ms-group-row, .ms-notes-project-row) > .ms-group-disclosure {
   height: 44px;
   min-height: 44px;
   z-index: 1;
   max-height: 44px;
-  color: color-mix(in srgb, var(--ms-phone-ink, #fff) 60%, transparent) !important;
 }
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   :is(.ms-group-row, .ms-notes-project-row) > .ms-group-disclosure svg {
   opacity: .82;
 }
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-group-count,
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-library-search-scope {
+  color: var(--text-muted) !important;
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   .ms-group-count {
   margin-left: auto;
-  color: var(--text-muted) !important;
   flex: 0 0 auto;
   padding-right: 0;
   margin-right: 4px;
@@ -13721,7 +13794,6 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   .ms-structure-heading.is-extras .ms-structure-section-toggle {
   height: 28px;
   padding: 0 14px 0 0 !important;
-  color: color-mix(in srgb, var(--ms-phone-ink, #fff) 60%, transparent) !important;
 }
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   .ms-structure-heading:not(.is-extras) .ms-structure-section-toggle {
@@ -13733,11 +13805,7 @@ body.is-phone .manuscript-studio-library
   .ms-structure-heading .ms-structure-section-toggle,
 body.is-phone .manuscript-studio-library
   .ms-structure-heading .ms-structure-section-toggle:is(:hover, :active, .is-active,
-  .is-collapsed, [aria-expanded='false'], [aria-expanded='true']) {
-  background: transparent !important;
-  box-shadow: none !important;
-  border: 0 !important;
-}
+  .is-collapsed, [aria-expanded='false'], [aria-expanded='true']),
 body.is-phone .manuscript-studio-library
   :is(.ms-structure-section-toggle, .ms-group-disclosure):is(:focus, :focus-visible,
   :focus-within, :active, .is-active, .has-focus, .has-active-menu),
@@ -13745,6 +13813,13 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   :is(.ms-group-row, .ms-notes-project-row) > .ms-group-disclosure {
   background: transparent !important;
   box-shadow: none !important;
+}
+body.is-phone .manuscript-studio-library
+  .ms-structure-heading .ms-structure-section-toggle,
+body.is-phone .manuscript-studio-library
+  .ms-structure-heading .ms-structure-section-toggle:is(:hover, :active, .is-active,
+  .is-collapsed, [aria-expanded='false'], [aria-expanded='true']) {
+  border: 0 !important;
 }
 body.is-phone .manuscript-studio-library
   :is(.ms-structure-section-toggle, .ms-group-disclosure):is(:focus, :focus-visible,
@@ -13769,7 +13844,7 @@ body.is-phone .manuscript-studio-library
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   .ms-structure-section-content,
 body.is-phone .manuscript-studio-library .ms-utility-card {
-  overflow: hidden !important;
+  overflow: hidden;
   margin: 2px 0 18px;
 }
 body.is-phone .manuscript-studio-library .ms-utility-card {
@@ -13777,9 +13852,13 @@ body.is-phone .manuscript-studio-library .ms-utility-card {
   border-radius: 12px;
 }
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
-  :is(.ms-structure-section-content, .ms-utility-card) {
-  background: var(--ms-phone-card) !important;
+  :is(.ms-structure-section-content, .ms-utility-card),
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-library-search {
   border-radius: 10px !important;
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-structure-section-content, .ms-utility-card) {
+  background: var(--ms-phone-card);
 }
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list) .ms-groups
   :is(.ms-structure-section-content, .ms-utility-card) {
@@ -13828,12 +13907,6 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   background: var(--ms-phone-separator);
 }
 /* Collapsed children stay in the DOM with the hidden attribute. */
-body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
-  :is(.ms-utility-card, .ms-structure-section-content)
-  > :is(.ms-group-row, .ms-notes-project-row):not(:has(~ :is(.ms-group-row,
-  .ms-notes-project-row):not([hidden])))::after {
-  display: none !important;
-}
 
 /* Group labels and icons use the same columns in both views. */
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
@@ -13866,9 +13939,9 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
 }
 body.is-phone .manuscript-studio-library .ms-section-heading {
   background: transparent !important;
-  -webkit-backdrop-filter: none !important;
+  -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  box-shadow: none !important;
+  box-shadow: none;
   padding: 4px 4px 8px;
   min-height: 0;
 }
@@ -13912,22 +13985,22 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   position: relative;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-section-heading {
-  flex: 0 0 auto !important;
+  flex: 0 0 auto;
   margin-bottom: 4px;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-heading-title {
   width: 100%;
-  gap: 0 !important;
+  gap: 0;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen
   .ms-sheet-heading-title > span:last-child {
   font-size: 17px !important;
-  font-weight: 600 !important;
-  letter-spacing: -0.2px !important;
+  font-weight: 600;
+  letter-spacing: -0.2px;
   color: var(--ms-phone-ink, var(--text-normal));
   text-align: center;
   max-width: calc(100% - 120px);
-  overflow: hidden !important;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -13959,8 +14032,8 @@ body.is-phone .manuscript-studio-library .ms-phone-screen
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen
   .ms-sheet-heading-actions > button.ms-empty-trash-button svg {
-  width: 20px !important;
-  height: 20px !important;
+  width: 20px;
+  height: 20px;
   color: #ffffff;
 }
 
@@ -13992,11 +14065,12 @@ body.is-phone .ms-writing-leaf .ms-phone-editor-bar {
   display: flex;
   align-items: center;
   padding: 8px 16px var(--ms-phone-dock-inset);
-  pointer-events: none !important;
 }
 body.is-phone .manuscript-studio-library .ms-phone-bottom-bar > *,
 body.is-phone .ms-writing-leaf .ms-phone-editor-bar > *,
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-heading-actions {
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-heading-actions,
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar .ms-phone-bar-capsule > button,
+body.is-phone .manuscript-studio-library .ms-local-shortcut button.ms-smart-menu {
   pointer-events: auto !important;
 }
 body.is-phone .manuscript-studio-library .ms-phone-bottom-bar {
@@ -14010,7 +14084,7 @@ body.is-phone .ms-writing-leaf .ms-phone-editor-bar {
   justify-content: flex-end;
 }
 body.is-phone .manuscript-studio-library .ms-phone-bottom-bar.is-searching {
-  bottom: var(--ms-search-lift, 0px) !important;
+  bottom: var(--ms-search-lift, 0px);
 }
 
 /* Shared surface. The library can hide an unused trailing slot. */
@@ -14026,7 +14100,6 @@ body.is-phone .ms-writing-leaf .ms-phone-bar-slot {
   justify-content: center;
   flex: 0 0 var(--ms-dock-target);
   border-radius: 50%;
-  -webkit-backdrop-filter: var(--raised-blur) !important;
   backdrop-filter: var(--raised-blur);
 }
 body.is-phone .manuscript-studio-library .ms-phone-bottom-bar :is(.ms-phone-bar-slot,.ms-phone-bar-slot > button),
@@ -14046,11 +14119,16 @@ body.is-phone .manuscript-studio-library .ms-phone-bar-slot > button {
 /* Search keeps the same height when activated. The shorter input avoids
    scrolling the sheet on focus. */
 body.is-phone .manuscript-studio-library .ms-phone-bar-search,
+body.is-phone .manuscript-studio-library .ms-phone-bar-search.is-field,
+body.is-phone .manuscript-studio-library .ms-phone-bar-slot,
+body.is-phone .ms-writing-leaf .ms-phone-bar-slot {
+  -webkit-backdrop-filter: var(--raised-blur) !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-bar-search,
 body.is-phone .manuscript-studio-library .ms-phone-bar-search.is-field {
   align-items: center;
   justify-content: flex-start;
   gap: 8px;
-  -webkit-backdrop-filter: var(--raised-blur) !important;
   backdrop-filter: var(--raised-blur);
 }
 body.is-phone .manuscript-studio-library .ms-phone-bottom-bar .ms-phone-bar-search {
@@ -14064,9 +14142,9 @@ body.is-phone .manuscript-studio-library .ms-phone-bar-search {
   transition: background-color 120ms ease !important;
 }
 body.is-phone .manuscript-studio-library .ms-phone-bar-search.is-field {
-  padding: 0 16px !important;
+  padding: 0 16px;
   box-sizing: border-box;
-  overflow: clip !important;
+  overflow: clip;
 }
 body.is-phone .manuscript-studio-library .ms-phone-bar-search,
 body.is-phone .manuscript-studio-library .ms-phone-bar-search.is-field,
@@ -14087,7 +14165,8 @@ body.is-phone .manuscript-studio-library .ms-phone-bar-search-input {
   line-height: 20px;
 }
 body.is-phone .manuscript-studio-library .ms-phone-bar-search,
-body.is-phone .manuscript-studio-library .ms-phone-bar-search-input::placeholder {
+body.is-phone .manuscript-studio-library .ms-phone-bar-search-input::placeholder,
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project .ms-structure-heading.is-extras {
   color: var(--ms-phone-secondary, var(--text-muted)) !important;
 }
 body.is-phone .manuscript-studio-library .ms-phone-bar-search-icon,
@@ -14160,7 +14239,6 @@ body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon {
   height: 38px;
   min-width: 0;
   min-height: 0;
-  border: 0 !important;
   border-radius: 50%;
   transition: background-color 120ms ease, color 120ms ease, transform 80ms ease !important;
 }
@@ -14188,8 +14266,8 @@ body.is-phone .manuscript-studio-library .ms-library-shell.is-project {
 }
 body.is-phone .manuscript-studio-library .ms-library-shell.is-project
   :is(.ms-library-header, .ms-project-identity) {
-  padding-left: 0 !important;
-  padding-right: 0 !important;
+  padding-left: 0;
+  padding-right: 0;
   margin-left: 0;
 }
 body.is-phone .manuscript-studio-library .ms-library-shell.is-project
@@ -14212,10 +14290,10 @@ body.is-phone .manuscript-studio-library .ms-library-shell.is-project .ms-projec
   overflow-wrap: anywhere;
 }
 body.is-phone .manuscript-studio-library .ms-library-shell.is-project .ms-project-structure-column .ms-library-header {
-  padding-block: 16px 20px !important;
+  padding-block: 16px 20px;
 }
 body.is-phone .manuscript-studio-library .ms-library-shell.is-project .ms-project-structure-column .ms-groups {
-  padding-top: 18px !important;
+  padding-top: 18px;
 }
 body.is-phone .manuscript-studio-library .ms-project-card > .ms-group-row.is-active:not(.ms-phone-pressed),
 body.is-phone .manuscript-studio-library .ms-project-card > button.ms-project-first-group {
@@ -14234,7 +14312,6 @@ body.is-phone .manuscript-studio-library .ms-project-card > button.ms-project-fi
   width: 100%;
   height: 44px;
   border: 0;
-  color: var(--ms-phone-ink) !important;
   font-size: 14px !important;
   font-weight: 400 !important;
 }
@@ -14243,12 +14320,11 @@ body.is-phone .manuscript-studio-library .ms-project-card > button.ms-project-fi
 }
 body.is-phone .manuscript-studio-library .ms-library-shell.is-project
   .ms-groups > nav > .ms-structure-heading.is-extras {
-  margin-top: 24px !important;
+  margin-top: 24px;
 }
 body.is-phone .manuscript-studio-library .ms-library-shell.is-project .ms-structure-heading.is-extras {
-  margin: 18px 4px 0 !important;
-  font-weight: 400 !important;
-  color: var(--ms-phone-secondary, var(--text-muted)) !important;
+  margin: 18px 4px 0;
+  font-weight: 400;
 }
 
 /* A sticky header is the capsule's containing block, so `top: 0` landed it on
@@ -14283,26 +14359,28 @@ body.is-phone .manuscript-studio-library .ms-phone-bar-search-input {
   box-sizing: border-box;
   color: var(--ms-phone-ink, var(--text-normal)) !important;
 }
-body.is-phone .manuscript-studio-library .ms-phone-nav-title {
-  position: fixed !important;
-  top: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  z-index: 7 !important;
-  display: flex !important;
-  align-items: flex-end !important;
-  justify-content: center !important;
-  height: calc(var(--safe-area-inset-top, 0px) + 58px) !important;
-  padding-bottom: 10px !important;
-  line-height: 44px !important;
-  font-size: 17px !important;
-  font-weight: 600 !important;
-  letter-spacing: -0.2px !important;
-  background: color-mix(in srgb, var(--ms-phone-surface, #000) 72%, transparent) !important;
-  -webkit-backdrop-filter: var(--raised-blur) !important;
+body.is-phone .manuscript-studio-library .ms-phone-nav-title,
+body.is-phone .ms-writing-leaf .view-actions {
   backdrop-filter: var(--raised-blur) !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-nav-title {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 7 !important;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: calc(var(--safe-area-inset-top, 0px) + 58px);
+  padding-bottom: 10px;
+  line-height: 44px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  background: color-mix(in srgb, var(--ms-phone-surface, #000) 72%, transparent);
+  -webkit-backdrop-filter: var(--raised-blur);
   opacity: 0 !important;
-  pointer-events: none !important;
   transition: none !important;
 }
 body.is-phone .manuscript-studio-library.is-scrolled .ms-phone-nav-title {
@@ -14354,9 +14432,7 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list {
    and the keyword toggle is the trailing control rather than a second row. */
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-library-search {
   height: 40px;
-  border-radius: 10px !important;
   background: var(--raised-background);
-  border: 0 !important;
   padding: 0 4px 0 8px;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-library-search-scope {
@@ -14364,7 +14440,6 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-library-search-sco
   min-height: 0;
   padding: 0 4px 0 6px !important;
   font-size: 13px;
-  color: var(--text-muted) !important;
 }
 /* The property filter beside it keeps the desktop's own `flex: 0 0 auto` and
    28px square: it already does not shrink, and re-declaring geometry the phone
@@ -14398,7 +14473,8 @@ body.is-phone.manuscript-studio-library-mounted
   :is(.ms-group-row, .ms-notes-project-row).is-active,
 body.is-phone.manuscript-studio-library-mounted
   .manuscript-studio-library .ms-sheet-row.is-active,
-body.is-phone .manuscript-studio-library .ms-phone-bar-slot > button {
+body.is-phone .manuscript-studio-library .ms-phone-bar-slot > button,
+body.is-phone :is(.ms-icon-button, .clickable-icon):hover {
   background: transparent !important;
 }
 body.is-phone.manuscript-studio-library-mounted
@@ -14412,7 +14488,8 @@ body.is-phone.manuscript-studio-library-mounted
 }
 body.is-phone.manuscript-studio-library-mounted
   .manuscript-studio-library .ms-sheet-row.is-active,
-body.is-phone .manuscript-studio-library .ms-library-shell.is-project .ms-project-card > .ms-group-row {
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project .ms-project-card > .ms-group-row,
+body.is-phone .manuscript-studio-library .ms-sheet-row {
   border-radius: 0 !important;
 }
 /* The selected row's white ink comes off with its fill. `.ms-sheet-created-
@@ -14434,7 +14511,11 @@ body.is-phone .manuscript-studio-library
    only feedback. (The flash itself is written AFTER the hover resets — a real
    finger sets :hover as well as :active, so the reset would erase it.) */
 body.is-phone .manuscript-studio-library
-  :is(.ms-group-row, .ms-notes-project-row, .ms-sheet-row, .ms-phone-bar-search) {
+  :is(.ms-group-row, .ms-notes-project-row, .ms-sheet-row, .ms-phone-bar-search),
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row > button.ms-sheet-main:is(:active,:hover,:focus),
+body.is-phone :is(.manuscript-studio-library,.ms-writing-leaf,.ms-phone-menu-layer,.ms-phone-inspector),
+body.is-phone :is(.manuscript-studio-library,.ms-writing-leaf,.ms-phone-menu-layer,.ms-phone-inspector)
+  :is(button, a, .clickable-icon, [role='button'], .ms-group-row, .ms-notes-project-row, .ms-sheet-row, .ms-dashboard-tab) {
   -webkit-tap-highlight-color: transparent !important;
 }
 
@@ -14455,7 +14536,8 @@ body.is-phone .manuscript-studio-library
 body.is-phone .manuscript-studio-library
   :is(button.ms-group-main, button.ms-sheet-main, button.ms-home-entry):hover,
 body.is-phone :is(.ms-icon-button, .clickable-icon):hover,
-body.is-phone :is(.ms-color-swatch, .ms-icon-choice):hover {
+body.is-phone :is(.ms-color-swatch, .ms-icon-choice):hover,
+body.is-phone .modal-container .modal.ms-phone-inspector :is(.modal-close-button, .modal-header-button) {
   transform: none !important;
 }
 body.is-phone .manuscript-studio-library
@@ -14465,14 +14547,16 @@ body.is-phone .ms-writing-leaf .view-actions > .clickable-icon {
   box-shadow: none !important;
 }
 body.is-phone .manuscript-studio-library
+  :is(button.ms-group-main, button.ms-sheet-main, button.ms-home-entry):hover,
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon,
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-library-search {
+  border: 0 !important;
+}
+body.is-phone .manuscript-studio-library
   :is(button.ms-group-main, button.ms-sheet-main, button.ms-home-entry):hover {
   background: transparent !important;
   background-color: transparent !important;
   background-image: none;
-  border: 0 !important;
-}
-body.is-phone :is(.ms-icon-button, .clickable-icon):hover {
-  background: transparent !important;
 }
 /* The discs and the pill keep their own face on hover — they are painted, not
    revealed, so "no hover" means "unchanged", not "blank".
@@ -14533,14 +14617,13 @@ body.is-phone .ms-writing-leaf .ms-phone-bar-capsule {
 }
 body.is-phone .ms-writing-leaf .view-actions,
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-library-controls {
-  align-items: center !important;
+  align-items: center;
 }
 body.is-phone .ms-writing-leaf .view-actions {
   gap: 2px !important;
   padding: 0 4px;
   border-radius: 17px !important;
-  -webkit-backdrop-filter: var(--raised-blur) !important;
-  backdrop-filter: var(--raised-blur) !important;
+  -webkit-backdrop-filter: var(--raised-blur);
 }
 body.is-phone .ms-writing-leaf .view-actions > .clickable-icon {
   width: 32px;
@@ -14572,7 +14655,7 @@ body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-conta
   background: transparent !important;
 }
 body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) .workspace-drawer-inner {
-  position: fixed !important;
+  position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
@@ -14583,7 +14666,7 @@ body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-conta
   border-radius: 16px 16px 0 0 !important;
   background: var(--ms-phone-card, var(--background-primary)) !important;
   box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.45) !important;
-  overflow: hidden !important;
+  overflow: hidden;
 }
 /* The grabber every iOS sheet has. */
 /* The handle could not actually be grabbed. The bar is a pseudo-element — the host
@@ -14612,10 +14695,6 @@ body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-conta
   padding-top: 20px;
 }
 /* The drawer's own footer and tab switcher are sidebar furniture here too. */
-body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) :is(.workspace-drawer-header,
-  .workspace-drawer-tab-options) {
-  display: none !important;
-}
 /* The dimmed page behind the sheet is right this time: there IS a manuscript
    back there, and iOS dims it. */
 body.is-phone .workspace:has(.workspace-drawer.mod-right .workspace-drawer-active-tab-container .ms-dashboard-view)
@@ -14633,9 +14712,6 @@ body.is-phone .ms-dashboard-toggle {
 /* The sheet's own close button sits where the grabber is; on a phone the sheet
    is dismissed the way every iOS sheet is — the same corner control that
    raised it, or the dimmed page behind it. */
-body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) .ms-dashboard-close {
-  display: none !important;
-}
 /* An open Inspector turns its button into a solid blue disc, which is the
    desktop's "this pane is showing" state. On a phone the sheet in front of you
    already says that, and a filled accent disc is not a control the reference
@@ -14780,11 +14856,6 @@ body.is-phone .manuscript-studio-library .ms-phone-bar-search:is(:focus, :focus-
    with mouse events, which never raise it. 1.3.10 turned it off for rows and
    the search pill, which is exactly why those never showed one and the chevrons
    did. Off for the whole phone surface. */
-body.is-phone :is(.manuscript-studio-library,.ms-writing-leaf,.ms-phone-menu-layer,.ms-phone-inspector),
-body.is-phone :is(.manuscript-studio-library,.ms-writing-leaf,.ms-phone-menu-layer,.ms-phone-inspector)
-  :is(button, a, .clickable-icon, [role='button'], .ms-group-row, .ms-notes-project-row, .ms-sheet-row, .ms-dashboard-tab) {
-  -webkit-tap-highlight-color: transparent !important;
-}
 
 /* Avoid waiting for a possible double tap on toolbar controls. */
 body.is-phone :is(.ms-writing-leaf,.ms-native-document-leaf)
@@ -14824,7 +14895,19 @@ body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-conta
 /* The bar is a SIBLING of the screen, not a child of it — both are written
    into the view's content — so the `:has()` has to sit on the pane. */
 body.is-phone .manuscript-studio-library:has(.ms-phone-bottom-bar.is-searching)
-  .ms-phone-screen :is(.ms-section-heading, .ms-library-controls) {
+  .ms-phone-screen :is(.ms-section-heading, .ms-library-controls),
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-utility-card, .ms-structure-section-content)
+  > :is(.ms-group-row, .ms-notes-project-row):not(:has(~ :is(.ms-group-row,
+  .ms-notes-project-row):not([hidden])))::after,
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-group-row, .ms-notes-project-row):has(> .ms-group-disclosure)
+  > .ms-group-main::after,
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-group-row.ms-local-shortcut:has(.ms-smart-menu) > .ms-group-main::after,
+body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) .ms-dashboard-close,
+body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) :is(.workspace-drawer-header,
+  .workspace-drawer-tab-options) {
   display: none !important;
 }
 body.is-phone .manuscript-studio-library .ms-phone-search-caption {
@@ -14841,10 +14924,6 @@ body.is-phone .manuscript-studio-library .ms-phone-search-caption {
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-list-empty,
 body.is-phone .manuscript-studio-library .ms-phone-search-caption {
   padding: 0 16px;
-}
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-list-empty,
-body.is-phone .ms-writing-leaf .view-actions > .clickable-icon {
-  margin: 0 !important;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-list-empty,
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-library-search {
@@ -14873,8 +14952,8 @@ body.is-phone .manuscript-studio-library .ms-library-shell.is-project
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-group-heading {
   z-index: auto !important;
   flex: none;
-  margin: 20px 16px 0 !important;
-  padding: 10px 8px 11px !important;
+  margin: 20px 16px 0;
+  padding: 10px 8px 11px;
   border-bottom: 1px solid var(--ms-phone-separator) !important;
   font-size: 13px;
   line-height: 18px;
@@ -14924,10 +15003,16 @@ body.is-phone .ms-writing-leaf :is(.ms-phone-bar-slot:not(:empty), .ms-phone-bar
 body.is-phone .ms-writing-leaf .view-header .view-actions
   > .clickable-icon[aria-label='More options'],
 body.is-phone .ms-writing-leaf .view-header .view-actions
+  > .ms-sheet-more-toggle,
+body.is-phone .ms-writing-leaf .document-search-close-button {
+  justify-content: center !important;
+}
+body.is-phone .ms-writing-leaf .view-header .view-actions
+  > .clickable-icon[aria-label='More options'],
+body.is-phone .ms-writing-leaf .view-header .view-actions
   > .ms-sheet-more-toggle {
   display: inline-flex !important;
   align-items: center;
-  justify-content: center !important;
   opacity: 1;
 }
 /* Headings use the same editor theme rules in the phone and desktop views. */
@@ -14958,15 +15043,15 @@ body.is-phone .manuscript-studio-library .ms-library-shell.is-project
 }
 body.is-phone .manuscript-studio-library .ms-library-shell.is-project
   .ms-project-archive-line svg {
-  width: 18px !important;
-  height: 18px !important;
+  width: 18px;
+  height: 18px;
 }
 
 /* ── Phone: the Inspector sheet gets its grab handle ───────────────── */
 /* The reference's sheet is headed by the small grey pill every iOS
    sheet uses to say "this drags"; ours rose with nothing at its top edge. */
 body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) .workspace-drawer-inner::after {
-  content: '' !important;
+  content: '';
   position: absolute;
   top: 8px;
   left: 50%;
@@ -15015,7 +15100,7 @@ body.is-phone .manuscript-studio-library
   :is(.ms-phone-bar-slot:not(:empty), .ms-phone-bar-search),
 body.is-phone .ms-writing-leaf :is(.ms-phone-bar-slot:not(:empty), .ms-phone-bar-capsule) {
   position: relative;
-  overflow: hidden !important;
+  overflow: hidden;
   corner-shape: round;
   background: var(--raised-background, var(--background-primary)) !important;
   -webkit-backdrop-filter: var(--raised-blur) !important;
@@ -15049,10 +15134,10 @@ body.is-phone .ms-writing-leaf .view-header .view-actions
      they were — the editor's is 44 and every library one was 40. The capsule
      beside them is 44 too, so a 40 disc opposite a 44 pill is the same
      mismatch seen from the other end. One floating-disc size for the phone. */
-  flex: 0 0 44px !important;
-  width: 44px !important;
+  flex: 0 0 44px;
+  width: 44px;
   min-width: 44px;
-  height: 44px !important;
+  height: 44px;
   min-height: 44px !important;
   padding: 0;
   border: 0 !important;
@@ -15094,15 +15179,15 @@ body.is-phone .modal-container > .modal:where(.ms-writer-dialog,.ms-has-phone-co
 body.is-phone .ms-writing-leaf .ms-phone-editor-bar
   :is(.ms-phone-bar-slot > .clickable-icon, .ms-phone-bar-capsule > .clickable-icon),
 body.is-phone .ms-writing-leaf .document-search-close-button {
-  flex: 0 0 44px !important;
+  flex: 0 0 44px;
   border-radius: 50%;
 }
 body.is-phone .ms-writing-leaf .ms-phone-editor-bar
   :is(.ms-phone-bar-slot > .clickable-icon, .ms-phone-bar-capsule > .clickable-icon) {
   width: 44px;
-  min-width: 44px !important;
-  height: 44px !important;
-  min-height: 44px !important;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
   padding: 0;
 }
 
@@ -15137,7 +15222,10 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   .ms-structure-heading.is-extras .ms-structure-heading-actions,
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
-  .ms-structure-heading:not(.is-extras) .ms-structure-heading-actions {
+  .ms-structure-heading:not(.is-extras) .ms-structure-heading-actions,
+body.manuscript-light .ms-library-filter-button,
+body.manuscript-light .ms-library-filter-button:active,
+body.manuscript-light .ms-library-filter-button:hover {
   transform: none !important;
 }
 body.is-phone.manuscript-studio-drawer-repair .workspace-drawer.mod-left,
@@ -15193,8 +15281,12 @@ body.is-phone .modal-container .modal.ms-has-phone-commit > .modal-close-button 
    groups — which is how the phone "…" rule quietly unmasked an older
    conflict earlier in this pass. */
 body.is-phone .modal-container .modal.ms-has-phone-commit > .modal-header-button,
-body.is-phone .modal-container .modal > .ms-modal-commit {
+body.is-phone .modal-container .modal > .ms-modal-commit,
+body.is-phone .ms-writing-leaf .document-search-close-button {
   corner-shape: round !important;
+}
+body.is-phone .modal-container .modal.ms-has-phone-commit > .modal-header-button,
+body.is-phone .modal-container .modal > .ms-modal-commit {
   border-radius: 50% !important;
 }
 body.is-phone .modal-container .modal > .ms-modal-commit {
@@ -15476,8 +15568,8 @@ body.is-phone .modal .ms-create-with-appearance .ms-icon-choice-symbol svg {
    To re-land: verify on hardware that the bar rides the keyboard rather than
    vanishing behind it. */
 body.is-phone .ms-writing-leaf .document-search-container,
-body.is-phone .ms-writing-leaf .document-search-container .document-search {
-  border: 0 !important;
+body.is-phone .ms-writing-leaf .document-search-container .document-search,
+body.is-phone .manuscript-studio-library .ms-phone-bar-slot:empty:hover {
   background: transparent !important;
 }
 body.is-phone .ms-writing-leaf .document-search-container {
@@ -15488,15 +15580,22 @@ body.is-phone .ms-writing-leaf .document-search-container .document-search {
   gap: 8px;
 }
 /* ✓ first, and filled: it is the one control here that commits. */
+body.is-phone .ms-writing-leaf .document-search-close-button,
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-list-empty,
+body.is-phone .ms-writing-leaf .view-actions > .clickable-icon,
+body.manuscript-light:not(.is-mobile) .ms-sheet-editor .view-actions .ms-format-bar > button,
+body.is-phone .manuscript-studio-library .ms-sheet-row,
+body.is-phone .ms-dashboard-panel .ms-dashboard-metric > strong,
+body.is-phone .ms-dashboard-panel .ms-dashboard-metric
+  > .ms-dashboard-metric-value-action {
+  margin: 0 !important;
+}
 body.is-phone .ms-writing-leaf .document-search-close-button {
   order: -1;
   display: flex !important;
   align-items: center;
-  justify-content: center !important;
   width: 44px;
   height: 44px !important;
-  margin: 0 !important;
-  corner-shape: round !important;
   background: var(--interactive-accent) !important;
   color: var(--text-on-accent) !important;
 }
@@ -15521,31 +15620,30 @@ body.is-phone .ms-writing-leaf .document-search-buttons {
   box-shadow: var(--raised-shadow) !important;
 }
 /* The phone search bar omits Find All and Replace. */
-body.is-phone .ms-writing-leaf .document-search-buttons > .document-search-button:nth-child(3),
-body.is-phone .ms-writing-leaf .document-replace {
-  display: none !important;
-}
 
 /* Phone Inspector | counts and grouped lists also used in the drawer.
    A flex row keeps the number next to its caption without changing desktop tracks. */
 body.is-phone .ms-dashboard-panel .ms-dashboard-metric,
 body.is-phone .ms-writing-leaf .document-search-container .document-search {
-  display: flex !important;
+  display: flex;
 }
 body.is-phone .ms-dashboard-panel .ms-dashboard-metric {
   justify-content: flex-start;
-  align-items: baseline !important;
-  gap: 6px !important;
+  align-items: baseline;
+  gap: 6px;
 }
 body.is-phone .ms-dashboard-panel .ms-dashboard-metric > strong,
 body.is-phone .ms-dashboard-panel .ms-dashboard-metric
   > .ms-dashboard-metric-value-action {
   order: -1;
-  margin: 0 !important;
   text-align: left;
 }
-body.is-phone .ms-dashboard-panel .ms-dashboard-metric > span {
+body.is-phone .ms-dashboard-panel .ms-dashboard-metric > span,
+body.is-phone .ms-dashboard-panel .ms-dashboard-section > h3,
+body.is-phone .ms-dashboard-panel .ms-dashboard-section-heading {
   color: var(--text-muted) !important;
+}
+body.is-phone .ms-dashboard-panel .ms-dashboard-metric > span {
   font-weight: 400;
 }
 
@@ -15553,7 +15651,6 @@ body.is-phone .ms-dashboard-panel .ms-dashboard-metric > span {
 body.is-phone .ms-dashboard-panel .ms-dashboard-section > h3,
 body.is-phone .ms-dashboard-panel .ms-dashboard-section-heading {
   padding-left: 0;
-  color: var(--text-muted) !important;
   font-size: 12px !important;
   font-weight: 600 !important;
   letter-spacing: 0.06em !important;
@@ -15610,12 +15707,12 @@ body.is-phone .modal-container .modal.ms-has-phone-commit
    lone control as one bare disc. This row has one. */
 body.is-phone .ms-writing-leaf .view-header .view-actions,
 body.is-phone .ms-writing-leaf .document-search-container .document-search {
-  padding: 0 !important;
+  padding: 0;
 }
 body.is-phone .ms-writing-leaf .view-header .view-actions {
   border-radius: 0 !important;
   background: none !important;
-  -webkit-backdrop-filter: none !important;
+  -webkit-backdrop-filter: none;
   backdrop-filter: none !important;
 }
 
@@ -15627,7 +15724,6 @@ body.is-phone .ms-writing-leaf .view-header .view-actions {
    before. The guard goes last, and carries the hover with it so it outranks
    both without taking the last word off any rule that still needs it. */
 body.is-phone .manuscript-studio-library .ms-phone-bar-slot:empty:hover {
-  background: transparent !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
   box-shadow: none;
@@ -15699,7 +15795,7 @@ body.is-phone .ms-dashboard-panel .ms-dashboard-section-action {
   position: relative;
 }
 body.is-phone .ms-dashboard-panel .ms-dashboard-section-action::after {
-  content: '' !important;
+  content: '';
   display: block;
   position: absolute;
   top: 50%;
@@ -15722,12 +15818,6 @@ body.is-phone .ms-dashboard-panel .ms-dashboard-section-action::after {
    whatever the keyboard does to the leaf, and matches the reference besides.
    The earlier attempt anchored the bar to `--keyboard-height` and shipped on a
    measurement this emulator cannot make; this one needs no such number. */
-body.is-phone.ms-phone-keyboard-open .ms-writing-leaf .ms-phone-editor-bar,
-body.is-phone .ms-writing-leaf.ms-find-closing .ms-phone-editor-bar,
-body.is-phone .ms-writing-leaf.ms-find-open .ms-phone-editor-bar,
-body.is-phone .ms-find-open .ms-phone-editor-bar {
-  display: none !important;
-}
 
 /* 2026-08-19 — New Project on the desktop is the Edit Project dialog plus one
    field, and two stacked fields must share a label column or their inputs step
@@ -15736,7 +15826,7 @@ body.is-phone .ms-find-open .ms-phone-editor-bar {
    the dialog that grew the second field; the one-field dialogs keep their
    pixels. */
 body .modal.ms-icon-picker-modal.has-goal .ms-group-name-editor > .ms-picker-label {
-  flex: 0 0 108px !important;
+  flex: 0 0 108px;
   text-align: right;
 }
 
@@ -16105,7 +16195,6 @@ body:not(.is-mobile) .manuscript-studio-library .ms-groups .ms-group-row {
 }
 
 body.is-phone .ms-writing-leaf .ms-phone-editor-bar .ms-phone-bar-capsule > button {
-  pointer-events: auto !important;
   touch-action: manipulation;
 }
 /* The native settings control floats above Ulixes's phone library. Keep its
@@ -16115,8 +16204,8 @@ body.is-phone .workspace-drawer.mod-left:has(.workspace-drawer-active-tab-contai
   background: none !important;
   box-shadow: none;
   border: 0 !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 body.is-phone .workspace-drawer.mod-left:has(.workspace-drawer-active-tab-container .manuscript-studio-library)
   .workspace-drawer-header .workspace-drawer-header-icon.mod-settings {
@@ -16134,13 +16223,13 @@ body.is-phone .workspace-drawer.mod-left:has(.workspace-drawer-active-tab-contai
   justify-content: center;
   border-radius: 50% !important;
   corner-shape: round !important;
-  overflow: hidden !important;
+  overflow: hidden;
   background: var(--raised-background, var(--background-primary));
   box-shadow: var(--raised-shadow, none) !important;
 }
 body.is-phone .workspace-drawer.mod-left:has(.workspace-drawer-active-tab-container .manuscript-studio-library)
   .workspace-drawer-header .workspace-drawer-header-icon.mod-settings.mod-raised::after {
-  content: none !important;
+  content: none;
   display: none !important;
 }
 
@@ -16166,23 +16255,32 @@ body.is-phone .ms-project-statistics-heading strong {
    entire row. The circular controls already draw their own surfaces. */
 body.is-phone .ms-writing-leaf .view-header,
 body.is-phone .ms-writing-leaf .view-header .view-actions {
-  border: 0 !important;
   box-shadow: none !important;
+}
+body.is-phone.is-mobile .ms-writing-leaf .view-header::after,
+body.is-phone .ms-writing-leaf .view-header .mod-raised::after,
+body.is-phone.ms-phone-keyboard-open .ms-writing-leaf .ms-phone-editor-bar,
+body.is-phone .ms-writing-leaf.ms-find-closing .ms-phone-editor-bar,
+body.is-phone .ms-writing-leaf.ms-find-open .ms-phone-editor-bar,
+body.is-phone .ms-find-open .ms-phone-editor-bar,
+body.is-phone .ms-writing-leaf .document-search-buttons > .document-search-button:nth-child(3),
+body.is-phone .ms-writing-leaf .document-replace,
+body.is-phone .manuscript-studio-library .ms-groups .ms-touch-row.is-sliding::after {
+  display: none !important;
 }
 body.is-phone.is-mobile .ms-writing-leaf .view-header::after,
 body.is-phone .ms-writing-leaf .view-header .mod-raised::after {
   content: none !important;
-  display: none !important;
 }
 
 /* Phone Library: keep the scroll indicator at the screen edge. Only the
    rows are inset. The shell must not scroll behind the native scroller. */
 body.is-phone.manuscript-studio-library-mounted.manuscript-studio-notes-mode
   .manuscript-studio-library:not(.manuscript-studio-sheet-list):has(.ms-notes-groups) {
-  padding-inline: 0 !important;
+  padding-inline: 0;
   border-inline: 0;
   box-shadow: none !important;
-  overflow: hidden !important;
+  overflow: hidden;
 }
 body.is-phone .manuscript-studio-library .ms-library-shell.is-notes .ms-notes-structure-column {
   padding-bottom: 0;
@@ -16190,7 +16288,7 @@ body.is-phone .manuscript-studio-library .ms-library-shell.is-notes .ms-notes-st
 }
 body.is-phone .manuscript-studio-library .ms-library-shell.is-notes .ms-groups.ms-notes-groups {
   padding-inline: 16px;
-  overflow-x: hidden !important;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior-y: contain;
   scroll-padding-block: 52px calc(var(--safe-area-inset-bottom, 0px) + 68px);
@@ -16226,7 +16324,6 @@ body.is-phone .modal-container .modal.ms-phone-inspector :is(.modal-close-button
   width: 44px;
   height: 44px;
   line-height: 0 !important;
-  transform: none !important;
 }
 body.is-phone .modal-container .modal.ms-phone-inspector :is(.modal-close-button, .modal-header-button) svg {
   display: block;
@@ -16328,9 +16425,11 @@ body.is-phone .manuscript-studio-library .ms-local-shortcut button.ms-smart-menu
 body.is-phone .manuscript-studio-library .ms-phone-search-caption button.ms-search-location {
   display: inline-flex;
   padding: 0 !important;
-  background: transparent !important;
   color: var(--interactive-accent) !important;
-  box-shadow: none !important;
+}
+body.is-phone .manuscript-studio-library .ms-local-shortcut button.ms-smart-menu,
+body.is-phone.manuscript-light .ms-writing-leaf .document-search-container .document-search .document-search-input {
+  border: none !important;
 }
 body.is-phone .manuscript-studio-library .ms-local-shortcut button.ms-smart-menu {
   align-items: center;
@@ -16338,13 +16437,7 @@ body.is-phone .manuscript-studio-library .ms-local-shortcut button.ms-smart-menu
   flex: 0 0 44px;
   width: 44px;
   height: 44px;
-  border: none !important;
   opacity: 1;
-  pointer-events: auto !important;
-}
-body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
-  .ms-group-row.ms-local-shortcut:has(.ms-smart-menu) > .ms-group-main::after {
-  display: none !important;
 }
 body.is-phone .manuscript-studio-library .ms-local-shortcut button.ms-smart-menu {
   z-index: 2 !important;
@@ -16363,7 +16456,7 @@ body:not(.is-mobile).manuscript-light .manuscript-studio-sheet-list .ms-sheet-gr
 }
 body:not(.is-mobile).manuscript-light .manuscript-studio-sheet-list
   .ms-sheet-row + .ms-sheet-group-heading {
-  margin-top: 6px !important;
+  margin-top: 6px;
 }
 body.manuscript-light .manuscript-studio-sheet-list .ms-keyword-strip {
   align-items: center;
@@ -16384,11 +16477,10 @@ body.is-phone .manuscript-studio-library .ms-phone-search-caption:has(.ms-search
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 14px !important;
+  font-size: 14px;
 }
 body.is-phone .manuscript-studio-library .ms-phone-search-caption button.ms-search-location {
   appearance: none !important;
-  border: 0 !important;
   align-items: center;
   gap: 2px;
   flex: 0 0 auto;
@@ -16405,7 +16497,7 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
 
 /* Filter editor. The footer stays outside the scrollable conditions. */
 .ms-filter-editor { --fe-line: var(--background-modifier-border); }
-body .modal.ms-icon-picker-modal.ms-desktop-filter:not(.is-catalogue) { max-height: 90dvh !important; }
+body .modal.ms-icon-picker-modal.ms-desktop-filter:not(.is-catalogue) { max-height: 90dvh; }
 body .modal.ms-icon-picker-modal.ms-desktop-filter:not(.is-catalogue) > .ms-icon-picker {
   overflow: hidden auto !important;
 }
@@ -16489,8 +16581,8 @@ body.is-phone .manuscript-studio-library :is(.ms-groups,.ms-sheet-list) .ms-touc
 body.is-phone .manuscript-studio-library .ms-groups .ms-touch-row.is-sliding {
   /* The translated label becomes the chevron's containing block. Remove
      the desktop menu gutter so it stays at the card edge during a swipe. */
-  padding-right: 0 !important;
-  background: var(--ms-phone-surface) !important;
+  padding-right: 0;
+  background: var(--ms-phone-surface);
 }
 body.is-phone .manuscript-studio-library .ms-groups .ms-touch-row.is-sliding::before,
 body.is-phone .manuscript-studio-library .ms-groups .ms-swipe-tray > button.ms-swipe-action::before {
@@ -16498,16 +16590,13 @@ body.is-phone .manuscript-studio-library .ms-groups .ms-swipe-tray > button.ms-s
   position: absolute !important;
 }
 body.is-phone .manuscript-studio-library .ms-groups .ms-touch-row.is-sliding::before {
-  inset: 0 !important;
+  inset: 0;
   border-radius: 999px !important;
-  background: color-mix(in srgb, var(--ms-phone-card) 93%, var(--ms-phone-ink)) !important;
+  background: color-mix(in srgb, var(--ms-phone-card) 93%, var(--ms-phone-ink));
   pointer-events: none;
 }
 body.is-phone .manuscript-studio-library .ms-groups .ms-touch-row.is-sliding > .ms-group-disclosure {
   visibility: hidden;
-}
-body.is-phone .manuscript-studio-library .ms-groups .ms-touch-row.is-sliding::after {
-  display: none !important;
 }
 body.is-phone .manuscript-studio-library .ms-sheet-list .ms-touch-row.is-sliding::after,
 body.is-phone .manuscript-studio-library .ms-groups .ms-touch-row.is-sliding::before,
@@ -16518,12 +16607,12 @@ body.is-phone .manuscript-studio-library :is(.ms-groups,.ms-sheet-list) .ms-touc
 body.is-phone .manuscript-studio-library .ms-sheet-list .ms-sheet-row.is-sliding > .ms-sheet-main,
 body.is-phone .manuscript-studio-library :is(.ms-groups,.ms-sheet-list) .ms-touch-row.is-sliding
   > .ms-group-main {
-  flex: 0 0 100% !important;
+  flex: 0 0 100%;
 }
 body.is-phone .manuscript-studio-library :is(.ms-groups,.ms-sheet-list) .ms-touch-row.is-sliding
   > .ms-group-main {
-  max-width: 100% !important;
-  margin-inline: 0 !important;
+  max-width: 100%;
+  margin-inline: 0;
 }
 body.is-phone .manuscript-studio-library :is(.ms-groups,.ms-sheet-list) .ms-touch-row.is-sliding > .ms-swipe-tray {
   position: absolute;
@@ -16643,7 +16732,6 @@ body.is-phone .manuscript-studio-library .ms-phone-library-tools {
 body.is-phone .manuscript-studio-library .ms-phone-library-tools > button.ms-icon-button {
   width: 44px !important;
   height: 44px !important;
-  border: 0 !important;
 }
 body.is-phone .manuscript-studio-library .ms-phone-library-tools > button.ms-icon-button svg {
   width: 22px !important;
@@ -16722,7 +16810,7 @@ body.is-phone .modal-container .modal.ms-phone-form.ms-has-phone-commit .modal-h
   align-items: center;
   padding-block: 0;
 }
-body.is-phone .modal.ms-phone-form .modal-title:focus { outline: none !important; }
+body.is-phone .modal.ms-phone-form .modal-title:focus { outline: none; }
 body.is-phone .modal.ms-phone-form .modal-content.ms-create-with-appearance {
   flex: 1 1 auto;
   min-height: 0;
@@ -16863,7 +16951,7 @@ body.is-phone .manuscript-studio-library .ms-phone-library-tools > button.ms-ico
 }
 body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon::after,
 body.is-phone .manuscript-studio-library .ms-phone-library-tools > button.ms-icon-button::after {
-  content: none !important;
+  content: none;
 }
 
 body.is-phone .manuscript-studio-settings .ms-settings-arrival .setting-item-name {
@@ -16895,7 +16983,8 @@ body.is-phone.theme-dark .ms-phone-menu-layer .ms-pm-preview {
 }
 body.is-phone .ms-phone-menu-panel > button.ms-pm-row.is-destructive { color: var(--text-error); }
 
-body.is-phone.manuscript-light .ms-writing-leaf .view-header .view-actions > .ms-sheet-more-toggle {
+body.is-phone.manuscript-light .ms-writing-leaf .view-header .view-actions > .ms-sheet-more-toggle,
+body.is-phone.manuscript-light .manuscript-studio-library .ms-library-shell.is-project .ms-library-toolbar > .ms-project-close-corner {
   clip-path: none !important;
 }
 body.is-phone .ms-writing-leaf .view-header .mod-left-split-toggle,
@@ -16906,6 +16995,21 @@ body.is-phone .manuscript-studio-library .ms-sheet-list .ms-swipe-tray > button.
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-heading-actions > button.ms-phone-list-more {
   padding: 0 !important;
 }
+body.is-phone .ms-writing-leaf .view-header .mod-left-split-toggle,
+body.is-phone .ms-writing-leaf .view-header,
+body.is-phone .ms-writing-leaf .view-header .view-actions,
+body.is-phone.manuscript-light .ms-writing-leaf .document-search-container .document-search .document-search-input input,
+body.is-phone .ms-writing-leaf .document-search-container,
+body.is-phone .ms-writing-leaf .document-search-container .document-search,
+body.is-phone .manuscript-studio-library .ms-phone-library-tools > button.ms-icon-button,
+body.is-phone .manuscript-studio-library .ms-phone-search-caption button.ms-search-location,
+body.is-phone .setting-item.ms-native-target {
+  border: 0 !important;
+}
+body.is-phone .ms-writing-leaf .view-header .mod-left-split-toggle,
+body.manuscript-light:not(.is-mobile) .ms-sheet-editor .view-actions .ms-format-bar > button {
+  border-radius: 50% !important;
+}
 body.is-phone .ms-writing-leaf .view-header .mod-left-split-toggle {
   display: inline-flex;
   align-items: center;
@@ -16914,8 +17018,6 @@ body.is-phone .ms-writing-leaf .view-header .mod-left-split-toggle {
   min-width: 44px;
   width: 44px;
   height: 44px;
-  border: 0 !important;
-  border-radius: 50% !important;
 }
 @media (max-width: 350px) {
   body.is-phone .manuscript-studio-library .ms-phone-library-tools {
@@ -16927,7 +17029,7 @@ body.is-phone .ms-writing-leaf .view-header .mod-left-split-toggle {
 /* Keep the top controls on the safe-area line. The results heading
    retains the same inset when the navigation row disappears. */
 body.is-phone.manuscript-studio-library-mounted .manuscript-studio-library:has(.ms-phone-screen):not(:has(.ms-phone-bottom-bar.is-searching)) {
-  padding-top: max(4px, var(--safe-area-inset-top, 0px)) !important;
+  padding-top: max(4px, var(--safe-area-inset-top, 0px));
 }
 /* Phone sheet list | layout and separators
    The main button owns the vertical padding, including during a swipe.
@@ -16938,7 +17040,7 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row {
   position: relative;
   border-bottom: 0 !important;
   border-top: 0;
-  padding: 11px 16px 13px !important;
+  padding: 11px 16px 13px;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen
   .ms-sheet-row + .ms-sheet-row {
@@ -16956,7 +17058,7 @@ body.is-phone .manuscript-studio-library .ms-phone-screen
 body.is-phone .manuscript-studio-library .ms-phone-screen
   .ms-sheet-row :is(.ms-sheet-main, .ms-sheet-body) {
   padding-left: 0;
-  padding-right: 0 !important;
+  padding-right: 0;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list:not(.ms-search-results) {
   /* Extend the touch surface to the edges without moving the text column. */
@@ -16967,14 +17069,14 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list:not(.ms
   padding-top: 5px !important;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list:not(.ms-search-results) .ms-sheet-row {
-  padding-inline: 0 !important;
+  padding-inline: 0;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list:not(.ms-search-results) .ms-sheet-row > button.ms-sheet-main {
   padding-inline: 32px !important;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list:where(:not(.ms-search-results)) .ms-sheet-row:not(:last-child)::after {
-  left: 32px !important;
-  right: 32px !important;
+  left: 32px;
+  right: 32px;
 }
 body.is-phone .manuscript-studio-library .ms-sheet-list
   .ms-sheet-row:has(+ .ms-sheet-group-heading)::after {
@@ -16983,7 +17085,7 @@ body.is-phone .manuscript-studio-library .ms-sheet-list
 
 /* Phone list. One date and four lines of content fit the same 106pt grid. */
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list .ms-sheet-row {
-  padding-block: 0 !important;
+  padding-block: 0;
   align-items: stretch;
 }
 /* The action rail is absolute. Keep the same row height throughout a swipe. */
@@ -17019,8 +17121,8 @@ body.is-phone .manuscript-studio-library .ms-sheet-list .ms-swipe-tray > button.
   margin: 0 !important;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row .ms-sheet-created-stamp {
-  font-size: 11px !important;
-  line-height: 16px !important;
+  font-size: 11px;
+  line-height: 16px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -17029,14 +17131,14 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row .ms-shee
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row .ms-sheet-title,
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row .ms-sheet-preview,
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row .ms-sheet-body-preview {
-  margin: 0 !important;
+  margin: 0;
   font-size: 12px !important;
   line-height: 16px !important;
-  min-height: 0 !important;
+  min-height: 0;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-title-line {
-  display: flex !important;
-  align-items: center !important;
+  display: flex;
+  align-items: center;
   gap: 4px;
   min-width: 0;
 }
@@ -17045,7 +17147,7 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-title-line {
   font-weight: 600;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-title {
-  overflow: hidden !important;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   min-width: 0;
@@ -17063,7 +17165,7 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-title-line >
    single gap, while body-led previews keep their inline spacing. */
 body.is-phone .manuscript-studio-library .ms-phone-screen
   .ms-sheet-title-line:has(> .ms-sheet-state-icon.is-pinned) {
-  gap: 3px !important;
+  gap: 3px;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen
   .ms-sheet-title-line > .ms-sheet-state-icon {
@@ -17103,17 +17205,17 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-keywords {
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, max-content);
   padding: 2px 0 0;
-  overflow: hidden !important;
+  overflow: hidden;
   gap: 2px;
   max-width: 100%;
   margin: auto 0 0;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-keyword {
-  align-items: center !important;
+  align-items: center;
   border: 0;
   color: var(--ms-phone-ink, var(--text-normal)) !important;
   font-weight: 400;
-  white-space: nowrap !important;
+  white-space: nowrap;
   height: 16px;
   line-height: 16px;
   padding: 0 5px;
@@ -17139,7 +17241,6 @@ body.is-phone.theme-dark .manuscript-studio-library {
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row > button.ms-sheet-main:is(:active,:hover,:focus) {
   background: transparent !important;
   box-shadow: none;
-  -webkit-tap-highlight-color: transparent !important;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -17161,20 +17262,22 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row > button
     100% { opacity: 0; }
   }
 }
-body.is-phone.manuscript-light .ms-writing-leaf .document-search-container .document-search .document-search-input {
-  border: none !important;
+body.is-phone.manuscript-light .ms-writing-leaf .document-search-container .document-search .document-search-input,
+body.is-phone.manuscript-light .ms-writing-leaf .document-search-container .document-search .document-search-input input {
   border-radius: 22px !important;
+}
+body.is-phone.manuscript-light .ms-writing-leaf .document-search-container .document-search .document-search-input {
   height: 44px;
   --search-input-height: 44px;
 }
 body.is-phone.manuscript-light .ms-writing-leaf .document-search-container .document-search .document-search-input input,
-body.is-phone .ms-writing-leaf .ms-phone-editor-bar .ms-phone-bar-capsule {
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar .ms-phone-bar-capsule,
+body.is-phone .manuscript-studio-library .ms-local-shortcut button.ms-smart-menu,
+body.is-phone .manuscript-studio-library .ms-phone-search-caption button.ms-search-location {
   background: transparent !important;
   box-shadow: none !important;
 }
 body.is-phone.manuscript-light .ms-writing-leaf .document-search-container .document-search .document-search-input input {
-  border: 0 !important;
-  border-radius: 22px !important;
   height: 44px !important;
   font-size: 16px !important;
 }
@@ -17187,11 +17290,11 @@ body.is-phone .ms-writing-leaf .ms-phone-editor-bar .ms-phone-bar-capsule {
   height: var(--ms-dock-target);
 }
 body.is-phone .ms-writing-leaf .ms-phone-editor-bar .ms-phone-bar-capsule > button:is(.ms-phone-outline-toggle,.ms-dashboard-toggle) {
-  flex: 0 0 var(--ms-dock-target) !important;
+  flex: 0 0 var(--ms-dock-target);
   border-radius: 50%;
   corner-shape: round;
-  width: var(--ms-dock-target) !important;
-  height: var(--ms-dock-target) !important;
+  width: var(--ms-dock-target);
+  height: var(--ms-dock-target);
   color: var(--text-normal) !important;
 }
 
@@ -17205,14 +17308,13 @@ body.is-phone.is-mobile .manuscript-studio-library:not(.manuscript-studio-sheet-
 body.is-phone .manuscript-studio-library .ms-library-shell .ms-phone-screen,
 body.is-phone .manuscript-studio-library .ms-library-shell .ms-phone-screen .ms-sheets,
 body.is-phone .ms-writing-leaf .ms-phone-editor-bar .ms-phone-bar-capsule {
-  overflow: visible !important;
+  overflow: visible;
 }
 body.is-phone.manuscript-studio-library-mounted .manuscript-studio-library:has(.ms-library-shell.is-project .ms-library-toolbar) {
-  padding-top: max(4px, var(--safe-area-inset-top, 0px)) !important;
+  padding-top: max(4px, var(--safe-area-inset-top, 0px));
 }
 /* The desktop circular mask would also cut off the mobile button shadow. */
 body.is-phone.manuscript-light .manuscript-studio-library .ms-library-shell.is-project .ms-library-toolbar > .ms-project-close-corner {
-  clip-path: none !important;
   border-radius: 50% !important;
   corner-shape: round !important;
 }
@@ -17266,8 +17368,8 @@ body.manuscript-light:not(.is-mobile) .ms-writing-leaf .view-header .view-header
   background: transparent !important;
   box-shadow: none !important;
   -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-  filter: none !important;
+  backdrop-filter: none;
+  filter: none;
 }
 
 body.manuscript-light:not(.is-mobile) :is(
@@ -17286,7 +17388,7 @@ body.manuscript-light:not(.is-mobile) :is(
   clip-path: none !important;
   background: transparent !important;
   box-shadow: none !important;
-  filter: none !important;
+  filter: none;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
@@ -17381,7 +17483,7 @@ body.manuscript-light:not(.is-mobile) :is(
   .ms-dashboard-toolbar > button.ms-dashboard-close
 )::before {
   display: block !important;
-  content: "" !important;
+  content: "";
   position: absolute;
   pointer-events: none;
   z-index: -1;
@@ -17429,16 +17531,17 @@ body.manuscript-light:not(.is-mobile) .ms-sheet-editor .view-actions > .ms-forma
   box-shadow: var(--ms-toolbar-edge);
   -webkit-app-region: no-drag;
 }
+body.manuscript-light:not(.is-mobile) .ms-sheet-editor .view-actions .ms-format-bar > button,
+body.is-phone .ms-writing-leaf .ms-ios-sheet-nav > button {
+  padding: 0 !important;
+}
 body.manuscript-light:not(.is-mobile) .ms-sheet-editor .view-actions .ms-format-bar > button {
   display: grid !important;
   place-items: center;
-  margin: 0 !important;
-  padding: 0 !important;
   width: 28px !important;
   min-width: 0;
   height: var(--ms-toolbar-size) !important;
   min-height: 0;
-  border-radius: 50% !important;
   -webkit-app-region: no-drag;
 }
 body.manuscript-light:not(.is-mobile) .ms-sheet-editor .view-actions .ms-format-bar > button:first-child {
@@ -17779,7 +17882,7 @@ body.is-phone .modal-container .modal:is(.ms-confirm-dialog,.ms-history-dialog,.
   border-radius: 28px !important;
   background: var(--ms-panel);
   box-shadow: var(--ms-edge), 0 8px 40px #0002 !important;
-  overflow: hidden !important;
+  overflow: hidden;
 }
 body.is-phone .modal-container .modal:is(.ms-export-dialog,.ms-confirm-dialog) .modal-header .modal-title {
   white-space: normal;
@@ -17798,9 +17901,13 @@ body.is-phone .modal-container .modal.ms-phone-inspector button.ms-inspector-nav
   box-shadow: var(--ms-edge);
   color: var(--text-normal) !important;
 }
+body.is-phone .modal-container .modal :is(.ms-single-field,.ms-export-format-modal,.ms-version-panel),
+body.is-phone .modal-container .modal.ms-confirm-dialog .modal-content,
+body.is-phone .modal-container .modal :is(.ms-single-field,.ms-export-format-modal) :is(.setting-item-info,.setting-item-control) {
+  padding: 0 !important;
+}
 body.is-phone .modal-container .modal :is(.ms-single-field,.ms-export-format-modal,.ms-version-panel) {
   min-height: 0;
-  padding: 0 !important;
   overflow: hidden auto;
   overscroll-behavior: contain;
 }
@@ -17822,7 +17929,6 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-keyword {
 body.is-phone .modal-container .modal :is(.ms-single-field,.ms-export-format-modal) :is(.setting-item-info,.setting-item-control) {
   width: 100% !important;
   flex: none;
-  padding: 0 !important;
 }
 body.is-phone .modal-container .modal .ms-single-field .setting-item-info { order: 2; }
 body.is-phone .modal-container .modal .ms-single-field :is(.setting-item-name,.setting-item-info:not(:has(.setting-item-description:not(:empty)))) {
@@ -17863,17 +17969,25 @@ body.is-phone .modal-container .modal :is(.ms-confirm-actions,.ms-export-format-
   background: var(--ms-fill) !important;
   height: auto !important;
 }
+body.is-phone .modal-container .modal .ms-single-field .ms-keyword-suggestions button.ms-keyword-chip,
+body.is-phone .modal.ms-history-dialog .ms-version-panel :is(input[type="text"],select,textarea) {
+  border-radius: 18px !important;
+}
 body.is-phone .modal-container .modal .ms-single-field .ms-keyword-suggestions button.ms-keyword-chip {
   min-height: 34px !important;
   max-width: 100%;
   padding: 5px 12px !important;
-  border-radius: 18px !important;
   font-size: 14px !important;
   white-space: normal;
   overflow-wrap: anywhere;
 }
-body.is-phone .modal-container .modal :is(.ms-confirm-actions,.ms-export-format-modal,.ms-version-actions) button {
+body.is-phone .modal-container .modal :is(.ms-confirm-actions,.ms-export-format-modal,.ms-version-actions) button,
+body .ms-migration-shell.ms-doc-preview .ms-import-source button,
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel.is-outline .ms-dashboard-section,
+body.is-phone .modal.ms-icon-picker-modal.is-catalogue .ms-icon-search input[type=search] {
   border: none !important;
+}
+body.is-phone .modal-container .modal :is(.ms-confirm-actions,.ms-export-format-modal,.ms-version-actions) button {
   box-shadow: var(--ms-edge) !important;
   border-radius: 24px !important;
   min-height: 44px;
@@ -17902,7 +18016,6 @@ body.is-phone .modal-container .modal.ms-confirm-dialog .modal-content {
   overflow-wrap: anywhere;
   color: var(--ms-secondary);
   font-size: 14px;
-  padding: 0 !important;
 }
 /* Focusing Cancel must not scroll past the beginning of the warning. */
 body.is-phone .modal-container .modal.ms-confirm-dialog .modal-content:has(.ms-confirm-actions) {
@@ -17927,7 +18040,6 @@ body.is-phone .modal.ms-history-dialog .ms-version-panel > :is(.ms-version-summa
   border-radius: 18px;
 }
 body.is-phone .modal.ms-history-dialog .ms-version-panel :is(input[type="text"],select,textarea) {
-  border-radius: 18px !important;
   font-size: 16px;
   border: 0;
   background-color: var(--ms-block);
@@ -17957,14 +18069,13 @@ body.is-phone .modal-container .modal.ms-phone-inspector.ms-quick-outline {
   inset: auto 8px 8px !important;
   width: auto !important;
   height: clamp(320px,46dvh,520px) !important;
-  max-height: calc(100% - 20px) !important;
+  max-height: calc(100% - 20px);
   background: color-mix(in srgb,var(--ms-panel) 83%, transparent);
   -webkit-backdrop-filter: blur(28px) saturate(150%);
   backdrop-filter: blur(28px) saturate(150%);
   border-radius: 36px !important;
   box-shadow: var(--ms-edge);
 }
-body.is-phone .modal-container .modal.ms-phone-inspector.ms-quick-outline .modal-header { display: none !important; }
 body.is-phone .modal-container .modal.ms-phone-inspector.ms-quick-outline .modal-content {
   margin-top: 14px;
   -webkit-backdrop-filter: none !important;
@@ -17993,7 +18104,7 @@ body.is-phone .modal.ms-phone-inspector button.ms-inspector-nav { position: abso
 body.is-phone .ms-phone-inspector .modal-content.ms-dashboard-view,
 body.is-phone .ms-phone-inspector .ms-dashboard-shell,
 body.is-phone .ms-phone-inspector .ms-dashboard-panel {
-  min-height: 0 !important;
+  min-height: 0;
 }
 body.is-phone .ms-phone-inspector .modal-content.ms-dashboard-view,
 body.is-phone .ms-phone-inspector .ms-dashboard-shell {
@@ -18002,11 +18113,11 @@ body.is-phone .ms-phone-inspector .ms-dashboard-shell {
 }
 body.is-phone .ms-phone-inspector .modal-content.ms-dashboard-view,
 body.is-phone .ms-phone-inspector .ms-dashboard-panel {
-  flex: 1 1 auto !important;
+  flex: 1 1 auto;
 }
 body.is-phone .ms-phone-inspector .ms-dashboard-shell,
 body.is-phone .modal-container .modal :is(.ms-single-field,.ms-export-format-modal) > .setting-item:not(.ms-modal-footer-commit) {
-  flex-direction: column !important;
+  flex-direction: column;
 }
 body.is-phone .modal-container .modal.ms-phone-inspector :is(.ms-dashboard-view,.ms-dashboard-shell,.ms-dashboard-panel,.ms-dashboard-section) {
   background: transparent;
@@ -18020,7 +18131,7 @@ body.is-phone .modal-container .modal.ms-phone-inspector .ms-dashboard-panel {
 
 /* Outline and links */
 body.is-phone .modal.ms-phone-inspector .ms-dashboard-section :is(.ms-dashboard-outline,.ms-dashboard-links,.ms-dashboard-incoming-links) {
-  background: var(--ms-block) !important;
+  background: var(--ms-block);
   border-radius: 22px !important;
 }
 /* Align the outline, links and media on one label column. Indent both
@@ -18029,8 +18140,12 @@ body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel :is(.ms-dashboard-ou
   --ms-indent: calc(var(--ms-outline-depth, 0) * 20px);
   padding-inline: 0 !important;
 }
-body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel :is(.ms-dashboard-outline,.ms-dashboard-links) > li > button {
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel :is(.ms-dashboard-outline,.ms-dashboard-links) > li > button,
+body.manuscript-light .ms-dashboard-panel .ms-dashboard-notes-list
+> .ms-dashboard-source-note {
   box-sizing: border-box !important;
+}
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel :is(.ms-dashboard-outline,.ms-dashboard-links) > li > button {
   height: 44px !important;
   grid-template-columns: 9px minmax(0, 1fr) !important;
   padding: 0 18px 0 calc(18px + var(--ms-indent)) !important;
@@ -18041,9 +18156,8 @@ body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel :is(.ms-dashboard-ou
   pointer-events: none;
 }
 body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel.is-outline .ms-dashboard-section {
-  border: none !important;
   padding-block: 0 !important;
-  margin: 0 0 20px !important;
+  margin: 0 0 20px;
 }
 body.is-phone .modal.ms-phone-inspector .is-outline .ms-dashboard-section > h3 {
   text-indent: 10px;
@@ -18056,13 +18170,13 @@ body.is-phone .modal.ms-phone-inspector .is-outline .ms-dashboard-section :is(.m
   font-weight: 400 !important;
 }
 body.is-phone .modal.ms-phone-inspector .is-outline .ms-dashboard-section :is(.ms-dashboard-outline-bullet,.ms-dashboard-link-bullet) {
-  height: 9px !important;
-  width: 9px !important;
+  height: 9px;
+  width: 9px;
   border: 0 !important;
   background: var(--ms-fill);
 }
 body.is-phone .modal.ms-phone-inspector .is-outline .ms-dashboard-section .ms-dashboard-link-bullet {
-  background: #62bbec !important;
+  background: #62bbec;
 }
 body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel.is-overview > * { margin: 0 0 18px; }
 /* Overview cards, rows and flags use the same text and surface. */
@@ -18222,7 +18336,7 @@ body.is-phone .modal.ms-phone-inspector .ms-dashboard-section:has(.ms-media-gall
 }
 body.is-phone .modal.ms-phone-inspector .ms-dashboard-section:has(.ms-media-gallery) .ms-dashboard-section-action svg {
   width: 18px;
-  height: 18px !important;
+  height: 18px;
   color: var(--ms-secondary);
 }
 body.is-phone .ms-phone-inspector .ms-media-symbol {
@@ -18323,17 +18437,18 @@ body.is-phone .ms-search-group + .ms-search-group > span:last-child {
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-search-results .ms-search-card .ms-sheet-row {
   min-height: 74px !important;
-  padding-inline: 20px !important;
+  padding-inline: 20px;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-search-results .ms-sheet-row:not(:last-child)::after {
-  left: 20px !important;
-  right: 20px !important;
+  left: 20px;
+  right: 20px;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-search-results .ms-sheet-row .ms-sheet-preview {
   -webkit-line-clamp: 2 !important;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-search-results .ms-sheet-row .ms-sheet-body-preview,
-body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list [data-ms-keywords] > .ms-sheet-main .ms-sheet-body-preview {
+body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list [data-ms-keywords] > .ms-sheet-main .ms-sheet-body-preview,
+body.is-phone .manuscript-studio-library .ms-sheet-body-preview {
   -webkit-line-clamp: 3 !important;
 }
 body.is-phone .manuscript-studio-library .ms-search-card mark {
@@ -18356,15 +18471,15 @@ body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheet-ke
   position: relative;
   width: 100%;
   min-width: 0;
-  min-height: 16px !important;
+  min-height: 16px;
   height: 16px;
   gap: 3px;
   margin-top: auto;
-  overflow: clip !important;
+  overflow: clip;
 }
 body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list .ms-desktop-strip .ms-desktop-word {
   font-size: 11px;
-  height: 15px !important;
+  height: 15px;
   padding: 0 7px;
 }
 body:not(.is-mobile) .ms-sheet-keywords .ms-keyword-more {
@@ -18648,7 +18763,11 @@ body .modal.ms-image-preview .ms-caption-controls button {
 }
 .manuscript-studio-settings[data-ms-settings-locked],
 .manuscript-studio-settings .ms-theme-page select.ms-theme-select[hidden],
-.manuscript-studio-settings [hidden][data-ms-version-policy] {
+.manuscript-studio-settings [hidden][data-ms-version-policy],
+body.is-phone .modal-container .modal.ms-phone-inspector.ms-quick-outline .modal-header,
+body.is-phone .modal-container .modal.ms-symbol-browser > :is(.modal-close-button,.modal-header-button),
+body.is-phone .modal-container .modal.ms-icon-picker-modal.ms-symbol-browser .modal-header,
+body.is-phone .manuscript-studio-settings .ms-file-header .ms-file-back[hidden] {
   display: none !important;
 }
 
@@ -18686,12 +18805,17 @@ body.is-phone .modal.ms-move-dialog {
   position: absolute !important;
   margin: 0;
 }
+body.is-phone.is-mobile.manuscript-studio-library-mounted .manuscript-studio-library.ms-phone-departure[inert],
+body.is-phone .manuscript-studio-library .ms-phone-nav-title,
+body.is-phone .manuscript-studio-library .ms-phone-bottom-bar.ms-ios-dock,
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar.ms-ios-editor {
+  pointer-events: none !important;
+}
 body.is-phone.is-mobile.manuscript-studio-library-mounted .manuscript-studio-library.ms-phone-departure[inert] {
   inset: 0;
   z-index: 2;
   display: block;
   border: 0;
-  pointer-events: none !important;
   box-shadow: none;
   background: var(--ms-phone-surface);
 }
@@ -18702,7 +18826,7 @@ body.is-phone .ms-phone-departure .ms-section-heading { visibility: hidden; }
 /* No full-screen blur under an opaque page. Keep the dock and header above
    both pages, even when the host uses an inline-size container. */
 body.is-phone.is-mobile.manuscript-studio-library-mounted .manuscript-studio-library:not(.manuscript-studio-sheet-list) {
-  -webkit-backdrop-filter: none !important;
+  -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 body.is-phone .manuscript-studio-library .ms-library-shell .ms-section-heading,
@@ -18717,7 +18841,7 @@ body.is-phone .manuscript-studio-library .ms-library-shell.is-project .ms-projec
    outside the circle. Clip just this control, retaining its native shadow,
    hit target, pseudo-element and handler when leaving Ulixes. */
 body.is-phone:not(.has-native-chrome,.is-native-sheet) .modal-container .modal.mod-settings:has(.manuscript-studio-settings) > .modal-header-button.mod-raised:has(> svg.lucide-x) {
-  overflow:hidden !important;
+  overflow:hidden;
   isolation:isolate;
   corner-shape:round !important;
   border-radius:50% !important;
@@ -18737,7 +18861,7 @@ body.is-phone .modal-container .modal:is(.ms-phone-form,.ms-has-phone-commit,.ms
   > :is(.modal-close-button,.modal-header-button,.ms-modal-commit) {
   --raised-mask-display: none;
   isolation: isolate;
-  overflow: hidden !important;
+  overflow: hidden;
   corner-shape: round !important;
   border-radius: 50% !important;
   box-sizing: border-box;
@@ -18748,7 +18872,7 @@ body.is-phone .modal-container .modal.mod-settings:has(.manuscript-studio-settin
   > .modal-header .modal-setting-back-button::after,
 body.is-phone .modal-container .modal:is(.ms-phone-form,.ms-has-phone-commit,.ms-filter-editor,.ms-phone-inspector,.ms-writer-dialog,.ms-move-dialog,.manuscript-studio-migration-modal,.ms-icon-picker-modal,.ms-theme-import)
   > :is(.modal-close-button,.modal-header-button,.ms-modal-commit)::after {
-  content: none !important;
+  content: none;
   display: none !important;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -18790,8 +18914,8 @@ body.is-mobile .modal .ms-export-receipt .ms-saved-location {
   user-select: text;
 }
 body.is-phone .manuscript-studio-library .ms-library-shell.is-project .ms-structure-heading.is-extras > span:first-child {
-  font-size: 12px !important;
-  font-weight: 400 !important;
+  font-size: 12px;
+  font-weight: 400;
   color: var(--ms-phone-secondary, var(--text-muted)) !important;
 }
 
@@ -18806,21 +18930,19 @@ body.is-phone .modal-container .modal.ms-icon-picker-modal.is-catalogue {
   background: var(--background-primary);
   box-sizing: border-box;
 }
-body.is-phone .modal-container .modal.ms-symbol-browser > :is(.modal-close-button,.modal-header-button),
-body.is-phone .modal-container .modal.ms-icon-picker-modal.ms-symbol-browser .modal-header,
-body.is-phone .manuscript-studio-settings .ms-file-header .ms-file-back[hidden] {
-  display: none !important;
+body.is-phone .modal.ms-icon-picker-modal.is-catalogue > .ms-icon-picker,
+body.is-phone .modal.ms-symbol-browser .ms-symbol-back,
+body.is-phone .modal.ms-icon-picker-modal.is-catalogue button.ms-icon-choice {
+  padding: 0 !important;
 }
 body.is-phone .modal.ms-icon-picker-modal.is-catalogue > .ms-icon-picker {
-  padding: 0 !important;
   margin: 0;
   overflow: visible !important;
 }
 body.is-phone .modal.ms-symbol-browser .ms-symbol-back,
 body.is-phone .modal.ms-icon-picker-modal.is-catalogue button.ms-icon-choice {
   display: grid !important;
-  place-items: center !important;
-  padding: 0 !important;
+  place-items: center;
   border-radius: 50% !important;
   corner-shape: round !important;
 }
@@ -18880,8 +19002,8 @@ body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel :is(.ms-dashboard-ou
   background: var(--ms-fill) !important;
 }
 body.is-phone .modal.ms-icon-picker-modal.is-catalogue .ms-icon-choice-symbol svg {
-  width: 22px !important;
-  height: 22px !important;
+  width: 22px;
+  height: 22px;
 }
 body.is-phone .modal.ms-icon-picker-modal.is-catalogue .ms-icon-search {
   flex: 0 0 48px;
@@ -18897,7 +19019,6 @@ body.is-phone .modal.ms-icon-picker-modal.is-catalogue .ms-icon-search input[typ
   flex: 1 1 auto;
   height: 44px;
   padding-inline: 10px !important;
-  border: none !important;
   font-size: 16px !important;
 }
 
@@ -19748,7 +19869,7 @@ body .modal-container .modal.ms-version-name input {width:100%;margin-bottom:16p
 body .modal-container .modal.ms-history-dialog.ms-version-browser,
 body .modal-container .modal.ms-version-browser.ms-history-dialog > .modal-content.ms-version-panel {
   padding:0;
-  overflow:hidden!important;
+  overflow:hidden;
 }
 body .modal-container .modal.ms-history-dialog.ms-version-browser {
   --ms-dialog-width:1020px;
@@ -19980,7 +20101,7 @@ body.is-phone .modal-container .modal.ms-history-dialog.ms-version-browser {
   box-sizing:border-box;align-self:center; margin:auto;
   width:var(--ms-width)!important; min-width:0;max-width:var(--ms-width);
   height:calc(100% - 20px);max-height:calc(100% - 20px)!important;
-  padding:0!important;overflow:hidden!important;
+  padding:0;overflow:hidden;
 }
 body.is-phone .modal.ms-version-browser .ms-history-list button.ms-history-row {
   grid-template-columns:minmax(0,1fr) minmax(0,max-content) 16px;
@@ -20014,11 +20135,6 @@ body.is-phone .ms-version-browser .ms-version-header .ms-version-title > span {
 }
 
 /* Keep Ulixes dialogs private even when a phone layout forces display:flex. */
-body .modal-container .modal.ms-private-modal-covered[inert],
-body.is-phone .modal-container .modal.ms-private-modal-covered[inert],
-.ms-private-modal-covered {
-  display: none !important;
-}
 /* Import review and optional details */
 .ms-migration-section.ms-backup-preview { border-bottom: 0; padding-bottom: 0; }
 .ms-import-estimate h3 { font-size: 1.15em; margin: 0 0 6px; }
@@ -20060,11 +20176,10 @@ body.is-phone .ms-writing-leaf .ms-phone-editor-bar.ms-ios-editor {
   padding-inline: max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));
   padding-bottom: var(--ms-phone-dock-inset);
   background: transparent;
-  pointer-events: none !important;
 }
 body.is-phone .manuscript-studio-library:has(.ms-ios-dock) .ms-phone-screen .ms-sheet-list,
 body.is-phone .manuscript-studio-library .ms-library-shell:is(.is-notes,.is-project):has(.ms-ios-dock) .ms-groups {
-  padding-bottom: calc(var(--ms-phone-dock-inset) + 68px + var(--ms-search-lift,0px)) !important;
+  padding-bottom: calc(var(--ms-phone-dock-inset) + 68px + var(--ms-search-lift,0px));
   scroll-padding-bottom: calc(var(--ms-phone-dock-inset) + 60px + var(--ms-search-lift,0px));
 }
 /* Native navigation owns the lower edge. */
@@ -20110,35 +20225,38 @@ body.is-phone .ms-phone-empty > button.ms-phone-empty-action { pointer-events: a
 
 /* Do not pin a second title on top of the native vault switcher. Reserve
    a row below the drawer controls for the actual, continuously mounted field. */
-body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library:has(.ms-ios-dock) .ms-phone-nav-title { display: none !important; }
+body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library:has(.ms-ios-dock) .ms-phone-nav-title,
+body.is-phone.has-native-chrome .ms-writing-leaf:has(> .ms-ios-sheet-nav) > .view-header {
+  display: none !important;
+}
 body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library:has(.ms-ios-dock) .ms-phone-screen-title {
   transform: none !important; opacity: 1; translate: none !important;
 }
 body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library:has(.ms-ios-dock) .ms-library-shell:is(.is-notes,.is-project) .ms-phone-bottom-bar.ms-ios-dock {
   position: absolute;
   top: 52px;
-  bottom: auto !important; height: 56px;
-  padding-block: 4px !important; transform: none !important;
+  bottom: auto; height: 56px;
+  padding-block: 4px; transform: none !important;
 }
 body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library:has(.ms-ios-dock) .ms-library-shell:is(.is-notes,.is-project) .ms-groups.ms-notes-groups {
   margin-top: 112px;
-  padding-top: 0 !important;
+  padding-top: 0;
 }
 body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library:has(.ms-ios-dock) .ms-library-shell:is(.is-notes,.is-project) .ms-phone-screen .ms-sheet-list,
 body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library:has(.ms-ios-dock) .ms-library-shell.is-project .ms-project-structure-column .ms-library-header {
   margin-top: 58px;
 }
 body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library:has(.ms-ios-dock.is-searching) .ms-library-shell:is(.is-project,.is-notes) .ms-phone-bottom-bar.ms-ios-dock {
-  top: 48px !important;
+  top: 48px;
 }
 body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library:has(.ms-ios-dock.is-searching) .ms-library-shell .ms-phone-screen {
   padding-top: 106px;
 }
 body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library:has(.ms-ios-dock.is-searching) .ms-library-shell:is(.is-notes,.is-project) .ms-phone-screen .ms-sheet-list {
-  margin-top: 0 !important;
+  margin-top: 0;
 }
 body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library:has(.ms-ios-dock) .ms-library-shell:is(.is-notes,.is-project) :is(.ms-phone-screen .ms-sheet-list,.ms-groups) {
-  padding-bottom: calc(var(--ms-phone-dock-inset) + 16px + max(var(--ms-search-lift,0px), var(--keyboard-height,0px))) !important;
+  padding-bottom: calc(var(--ms-phone-dock-inset) + 16px + max(var(--ms-search-lift,0px), var(--keyboard-height,0px)));
 }
 /* In the drawer, keep the back button below the vault switcher too. */
 body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library:has(.ms-ios-dock:not(.is-searching))
@@ -20163,8 +20281,7 @@ body.is-phone.mod-toolbar-open .ms-writing-leaf .ms-phone-editor-bar,
 body.is-phone.has-native-chrome .ms-writing-leaf .ms-phone-editor-bar.ms-ios-editor {
   display: none !important;
 }
-body.is-phone .ms-writing-leaf .ms-ios-sheet-nav > button { width: 44px; height: 44px;
-  padding: 0 !important; color: var(--text-normal); pointer-events: auto;
+body.is-phone .ms-writing-leaf .ms-ios-sheet-nav > button { width: 44px; height: 44px; color: var(--text-normal); pointer-events: auto;
   --icon-size: 21px;
 }
 body.is-phone .ms-ios-sheet-nav > .ms-ios-back { margin-inline-end: auto; }
@@ -20173,9 +20290,6 @@ body.is-phone.has-native-chrome .ms-writing-leaf > .ms-ios-sheet-nav {
 }
 body.is-phone .ms-writing-leaf:has(> .ms-ios-sheet-nav):not(:has(> .view-header)) > .view-content {
   margin-top: calc(var(--safe-area-inset-top,0px) + 50px) !important;
-}
-body.is-phone.has-native-chrome .ms-writing-leaf:has(> .ms-ios-sheet-nav) > .view-header {
-  display: none !important;
 }
 body.is-phone.has-native-chrome .ms-writing-leaf:has(> .ms-ios-sheet-nav) > .view-content {
   margin-top: calc(var(--safe-area-inset-top,0px) + 96px) !important;
@@ -20367,8 +20481,7 @@ body .ms-migration-shell.ms-doc-preview .ms-import-source button,
 body .ms-migration-shell.ms-doc-preview .ms-migration-target select { background:none !important;
 }
 body .ms-migration-shell.ms-doc-preview .ms-import-source button {
-  flex:none; color:var(--ms-link-blue) !important;
-  border:none !important; padding:0 2px !important; min-height:40px;
+  flex:none; color:var(--ms-link-blue) !important; padding:0 2px !important; min-height:40px;
 }
 body .ms-migration-shell.ms-doc-preview .ms-migration-section {padding:0; gap:10px; border:none; margin-top:18px}
 body.is-mobile .ms-migration-shell.ms-doc-preview .ms-migration-section h3 {margin:0 0 6px 2px;font-size:.92em;color:var(--text-muted);font-weight:500}
@@ -20399,6 +20512,11 @@ body .ms-sheet-editor .ms-restore-origin button {
 
 /* iPhone setup. The highlighted control and its input remain entirely host-owned. */
 /* Keep the focus shape independent of the host's first / last row corners. */
+body.is-phone .setting-item.ms-native-target,
+body.is-phone .modal.ms-version-browser .ms-restore-bar button:is(.ms-restore-copy,.ms-restore-original),
+body.is-phone .modal-container .modal.ms-history-dialog.ms-version-browser {
+  border-radius:22px !important;
+}
 body.is-phone .setting-item.ms-native-target {
   --ms-tip-blue:#0765d8;
   position:relative;
@@ -20406,9 +20524,6 @@ body.is-phone .setting-item.ms-native-target {
   isolation:isolate;
   overflow:visible;
   margin-bottom:var(--ms-tip-space,88px);
-  border:0 !important;
-  border-radius:22px !important;
-  corner-shape:round !important;
   background:var(--background-primary) !important;
   box-shadow:0 0 0 1px #478ee83d, 0 0 0 200vmax rgb(12 23 39 / 18%) !important;
 }
@@ -20423,7 +20538,12 @@ body.is-phone .setting-item.ms-native-target + .setting-item {
   border-top-left-radius:22px !important;
   border-top-right-radius:22px !important;
 }
-body.is-phone .setting-item.ms-native-target + .setting-item::before { display:none !important; }
+body.is-phone .setting-item.ms-native-target + .setting-item::before,
+body .modal-container .modal.ms-private-modal-covered[inert],
+body.is-phone .modal-container .modal.ms-private-modal-covered[inert],
+.ms-private-modal-covered {
+  display:none !important;
+}
 body.is-phone .setting-item.ms-native-target .ms-native-toggle {
   outline:2px solid #0973ef;
   outline-offset:4px;
@@ -20505,9 +20625,20 @@ body.is-phone .ms-restore-origin .ms-origin-info {
 body.is-phone .ms-restore-origin .ms-origin-label {min-width:0;overflow:hidden;text-overflow:ellipsis}
 body.is-phone .ms-restore-origin .ms-origin-time {flex:none;font-variant-numeric:tabular-nums}
 body.is-phone .ms-sheet-editor .ms-restore-origin button,
+body.is-phone .modal.ms-icon-picker-modal.is-catalogue .ms-icon-search input[type=search],
+body .modal.ms-version-browser :is(.ms-version-modes,.ms-pair-modes) > button,
+body .ms-migration-shell.ms-doc-preview .ms-import-source button,
+body .ms-migration-shell.ms-doc-preview .ms-migration-target select,
+body .modal-container .modal.ms-history-export-result .ms-confirm-actions button,
+body .ms-backup-flow .ms-review-actions button,
+body .ms-migration-shell.ms-backup-flow :is(.ms-import-source button,button.ms-extra-source,details > button),
+body .ms-writing-leaf > button.ms-review-edits,
+body .ms-writing-leaf > button.ms-review-edits:hover {
+  box-shadow:none!important;
+}
+body.is-phone .ms-sheet-editor .ms-restore-origin button,
 body.is-phone .modal.ms-icon-picker-modal.is-catalogue .ms-icon-search input[type=search] {
   background:transparent!important;
-  box-shadow:none!important;
 }
 body.is-phone .ms-sheet-editor .ms-restore-origin button {
   display:grid;place-items:center;min-width:44px;width:44px;height:44px;min-height:44px;appearance:none;
@@ -20529,7 +20660,7 @@ body .ms-writing-leaf > button.ms-review-edits:hover {
   font-weight:400;
   width:100%;max-width:100%;height:auto;min-height:56px;box-sizing:border-box;
   margin:0;padding:9px 16px;border:0;border-block:1px solid #f3d587;
-  background:#fff3cc;color:#754600;border-radius:0;box-shadow:none!important;
+  background:#fff3cc;color:#754600;border-radius:0;
   text-align:start;font-size:13px;line-height:1.3;
 }
 /* This toolbar no longer overlays the scroller. Keep the statistics below
@@ -20570,10 +20701,6 @@ body.theme-light .ms-version-browser .ms-change-text ins {color:#00794a;backgrou
 body.theme-light .ms-version-browser .ms-change-text del {color:#ac3039;background:#ffe4e6}
 body .modal.ms-version-browser .ms-preview-tools .ms-version-mode,
 body .modal.ms-version-browser .ms-preview-tools .ms-version-mode[aria-pressed=true] {box-shadow:none}
-body.is-phone .modal.ms-version-browser .ms-restore-bar button:is(.ms-restore-copy,.ms-restore-original),
-body.is-phone .modal-container .modal.ms-history-dialog.ms-version-browser {
-  border-radius:22px!important;
-}
 body.is-phone .modal.ms-version-browser .ms-history-tools button {border-radius:16px!important}
 body.is-phone .ms-version-browser .ms-change-bar button.ms-copy-change {min-height:44px}
 body.is-phone .modal.ms-version-browser .ms-pair-modes button {min-height:44px}
@@ -20673,7 +20800,7 @@ body:not(.is-mobile) .ms-migration-shell.ms-doc-preview .ms-import-footer button
 
 /* Obsidian's inset drawer fade paints a white rectangle under the floating controls. */
 body.is-phone .workspace-drawer.mod-left .workspace-leaf-content:has(> .manuscript-studio-library)::after {
-  content: none !important;
+  content: none;
 }
 body.theme-dark .ms-version-browser .ms-history-match { --ms-match-green:#63d99a; }
 .ms-version-browser .ms-history-match svg {color:inherit}
@@ -20709,18 +20836,14 @@ body .ms-migration-result .ms-result-icon:not(.has-issues) {
 /* Use circular caps on the painted selection as well as the track.
    Obsidian can give buttons continuous corners even at 999px radius. */
 body .modal.ms-version-browser :is(.ms-version-modes,.ms-pair-modes),
+body .modal.ms-version-browser :is(.ms-version-modes,.ms-pair-modes) > button,
+body.is-phone .setting-item.ms-native-target {
+  corner-shape: round !important;
+}
+body .modal.ms-version-browser :is(.ms-version-modes,.ms-pair-modes),
 body .modal.ms-version-browser :is(.ms-version-modes,.ms-pair-modes) > button {
   --corner-shape: round;
-  corner-shape: round !important;
   border-radius: 999px !important;
-}
-body .modal.ms-version-browser :is(.ms-version-modes,.ms-pair-modes) > button,
-body .ms-migration-shell.ms-doc-preview .ms-import-source button,
-body .ms-migration-shell.ms-doc-preview .ms-migration-target select,
-body .modal-container .modal.ms-history-export-result .ms-confirm-actions button,
-body .ms-backup-flow .ms-review-actions button,
-body .ms-migration-shell.ms-backup-flow :is(.ms-import-source button,button.ms-extra-source,details > button) {
-  box-shadow:none !important;
 }
 body .modal.ms-version-browser :is(.ms-version-modes,.ms-pair-modes) > button {
   appearance:none;

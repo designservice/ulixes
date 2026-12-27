@@ -1,3 +1,4 @@
+import { verifyComponents } from './verify-components.mjs';
 // Rebuild each QA batch against its own baseline.
 // No source or fixture is written here. Requires the local research history.
 import { additions, priorities } from './check-style-priorities.mjs';
@@ -11,6 +12,7 @@ const cwd = new URL('../', import.meta.url);
 const read = file => readFileSync(new URL(file, cwd), 'utf8');
 const at = commit => file => execFileSync('git', ['show', commit + ':' + file],
   {cwd, encoding: 'utf8'});
+const cascade480 = at('376e54305598b5ee5fa22378034153d1ff52a638');
 const cascade49 = at('8fc4c721d350d7e6f40f829b170d4f48a6877779');
 const cascade137 = at('d07723015b8ab264782de451fe88149feb93d582');
 
@@ -67,8 +69,8 @@ function verifyBatch(base, reviewed, file, size) {
 }
 
 verifyBatch(cascade49, cascade137, 'docs/priority-passes.json', 2715);
-const {original, trial, selected} = verifyBatch(cascade137, read, 'docs/priority-extended.json', 2578);
-const inventory = JSON.parse(read('docs/priority-inventory.json'));
+const {original, trial, selected} = verifyBatch(cascade137, cascade480, 'docs/priority-extended.json', 2578);
+const inventory = JSON.parse(cascade480('docs/priority-inventory.json'));
 const originalRows = priorities(original);
 assert.equal(inventory.length, originalRows.length);
 const reasons = new Set(['sensitive', 'theme', 'contract', 'cascade', 'comparison', 'coverage']);
@@ -81,3 +83,5 @@ for (const [i, row] of originalRows.entries()) {
 assert.equal(priorities(trial).length, originalRows.length - selected.size);
 assert.deepEqual(additions(trial, inventory), []);
 console.log('Inventory reconciled:', inventory.length, 'Remaining:', priorities(trial).length);
+
+verifyComponents(cascade480, read);
