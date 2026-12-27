@@ -1,5 +1,6 @@
-// Rebuild the four priority passes from the last reviewed QA commit.
+// Rebuild each QA batch against its own baseline.
 // No source or fixture is written here. Requires the local research history.
+import { additions, priorities } from './check-style-priorities.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -8,53 +9,75 @@ import { compareToBaseline, desktopWinners } from './desktop-cascade.mjs';
 
 const cwd = new URL('../', import.meta.url);
 const read = file => readFileSync(new URL(file, cwd), 'utf8');
-const base = file => execFileSync('git', ['show', '8fc4c721d350d7e6f40f829b170d4f48a6877779:' + file],
+const at = commit => file => execFileSync('git', ['show', commit + ':' + file],
   {cwd, encoding: 'utf8'});
-const original = base('styles.css');
-const fixture = 'tests/fixtures/desktop-cascade-baseline.json';
-const expected = JSON.parse(base(fixture));
-const passes = JSON.parse(read('docs/priority-passes.json'));
-const declarations = parseStylesheet(original).rules.flatMap(rule => rule.declarations).filter(d => d.important);
-assert.equal(declarations.length, 2715);
-const prior = analyse(original);
-const known = new Set(findCascadeConflicts(prior).map(c => c.id));
-const selected = new Set();
-const locks = css => css.match(/\/\* ulixes:early-start \*\/[\s\S]*?\/\* ulixes:early-end \*\//g);
-let trial;
-for (const [name, entries] of Object.entries(passes)) {
-  assert.ok(entries.length);
-  for (const [id, line, property] of entries) {
-    assert.ok(!selected.has(id));
-    const row = declarations[id - 1];
-    assert.equal(row.line, line);
-    assert.equal(row.property, property);
-    selected.add(id);
+const cascade49 = at('8fc4c721d350d7e6f40f829b170d4f48a6877779');
+const cascade137 = at('d07723015b8ab264782de451fe88149feb93d582');
+
+function verifyBatch(base, reviewed, file, size) {
+  const original = base('styles.css');
+  const fixture = 'tests/fixtures/desktop-cascade-baseline.json';
+  const expected = JSON.parse(base(fixture));
+  const passes = JSON.parse(read(file));
+  const declarations = parseStylesheet(original).rules.flatMap(rule => rule.declarations).filter(d => d.important);
+  assert.equal(declarations.length, size);
+  const prior = analyse(original);
+  const known = new Set(findCascadeConflicts(prior).map(c => c.id));
+  const selected = new Set();
+  const locks = css => css.match(/\/\* ulixes:early-start \*\/[\s\S]*?\/\* ulixes:early-end \*\//g);
+  let trial;
+  for (const [name, entries] of Object.entries(passes)) {
+    assert.ok(entries.length);
+    for (const [id, line, property] of entries) {
+      assert.ok(!selected.has(id));
+      const row = declarations[id - 1];
+      assert.equal(row.line, line);
+      assert.equal(row.property, property);
+      selected.add(id);
+    }
+    let id = 0;
+    trial = original.replace(/\/\*[\s\S]*?\*\/|[ \t]*!important/g,
+      token => token.startsWith('/*') || !selected.has(++id) ? token : '');
+    assert.equal(id, declarations.length);
+    assert.deepEqual(locks(trial), locks(original));
+    const after = analyse(trial);
+    for (const [key, bucket] of prior.groups) {
+      const first = bucket.entries.at(-1);
+      const last = after.groups.get(key).entries.at(-1);
+      assert.equal(last.order, first.order, key);
+      assert.equal(last.selector, first.selector, key);
+    }
+    assert.deepEqual(findCascadeConflicts(after).filter(c => !known.has(c.id)), []);
+    console.log(name, entries.length);
   }
-  let id = 0;
-  trial = original.replace(/\/\*[\s\S]*?\*\/|[ \t]*!important/g,
-    token => token.startsWith('/*') || !selected.has(++id) ? token : '');
-  assert.equal(id, declarations.length);
-  assert.deepEqual(locks(trial), locks(original));
-  const after = analyse(trial);
-  for (const [key, bucket] of prior.groups) {
-    const first = bucket.entries.at(-1);
-    const last = after.groups.get(key).entries.at(-1);
-    assert.equal(last.order, first.order, key);
-    assert.equal(last.selector, first.selector, key);
+  assert.equal(trial, reviewed('styles.css'));
+  const winners = desktopWinners(trial);
+  let changes = 0;
+  for (const [key, value] of Object.entries(expected)) {
+    if (winners.get(key) === value) continue;
+    assert.equal(winners.get(key) + ' !important', value, key);
+    expected[key] = winners.get(key);
+    changes++;
   }
-  assert.deepEqual(findCascadeConflicts(after).filter(c => !known.has(c.id)), []);
-  console.log(name, entries.length);
+  assert.deepEqual(JSON.parse(reviewed(fixture)), expected);
+  assert.deepEqual(compareToBaseline(trial, expected),
+    {changed: [], removed: [], added: [], total: Object.keys(expected).length});
+  console.log('Priority markers removed:', selected.size, 'Desktop priority-only changes:', changes);
+  return {original, trial, selected};
 }
-assert.equal(trial, read('styles.css'));
-const winners = desktopWinners(trial);
-let changes = 0;
-for (const [key, value] of Object.entries(expected)) {
-  if (winners.get(key) === value) continue;
-  assert.equal(winners.get(key) + ' !important', value, key);
-  expected[key] = winners.get(key);
-  changes++;
+
+verifyBatch(cascade49, cascade137, 'docs/priority-passes.json', 2715);
+const {original, trial, selected} = verifyBatch(cascade137, read, 'docs/priority-extended.json', 2578);
+const inventory = JSON.parse(read('docs/priority-inventory.json'));
+const originalRows = priorities(original);
+assert.equal(inventory.length, originalRows.length);
+const reasons = new Set(['sensitive', 'theme', 'contract', 'cascade', 'comparison', 'coverage']);
+for (const [i, row] of originalRows.entries()) {
+  const [id, line, property, disposition, signature] = inventory[i];
+  assert.deepEqual([id, line, property, signature], [i + 1, row.line, row.property, row.signature]);
+  if (selected.has(id)) assert.equal(disposition, 'removed');
+  else assert.ok(reasons.has(disposition), 'Missing retention reason for ' + id);
 }
-assert.deepEqual(JSON.parse(read(fixture)), expected);
-assert.deepEqual(compareToBaseline(trial, expected),
-  {changed: [], removed: [], added: [], total: Object.keys(expected).length});
-console.log('Priority markers removed:', selected.size, 'Desktop priority-only changes:', changes);
+assert.equal(priorities(trial).length, originalRows.length - selected.size);
+assert.deepEqual(additions(trial, inventory), []);
+console.log('Inventory reconciled:', inventory.length, 'Remaining:', priorities(trial).length);
