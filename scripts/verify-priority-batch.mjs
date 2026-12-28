@@ -12,6 +12,7 @@ const cwd = new URL('../', import.meta.url);
 const read = file => readFileSync(new URL(file, cwd), 'utf8');
 const at = commit => file => execFileSync('git', ['show', commit + ':' + file],
   {cwd, encoding: 'utf8'});
+const hover413 = at('ec475990668c85c796a217b0931b088bc0d310d8');
 const component413 = at('d590b2f46b0c092ba26c1b1e48d795572c4892f0');
 const cascade480 = at('376e54305598b5ee5fa22378034153d1ff52a638');
 const cascade49 = at('8fc4c721d350d7e6f40f829b170d4f48a6877779');
@@ -89,7 +90,7 @@ verifyComponents(cascade480, component413);
 
 // The Mac pointer pass only adds scoped hover rules after the audited CSS.
 const baseCSS = component413('styles.css');
-const css = read('styles.css');
+const css = hover413('styles.css');
 assert.ok(css.startsWith(baseCSS));
 const hover = parseStylesheet(css.slice(baseCSS.length));
 assert.ok(hover.stats.balanced);
@@ -105,9 +106,9 @@ for (const {selector, context, declarations} of hover.rules) {
     assert.ok(selector.includes(':enabled:hover:not('));
   }
 }
-assert.equal(read('docs/component-passes.json'), component413('docs/component-passes.json'));
+assert.equal(hover413('docs/component-passes.json'), component413('docs/component-passes.json'));
 const prior = JSON.parse(component413('docs/priority-inventory.json'));
-const current = JSON.parse(read('docs/priority-inventory.json'));
+const current = JSON.parse(hover413('docs/priority-inventory.json'));
 const extra = additions(css, prior);
 assert.equal(extra.length, 1);
 const [{line, property, signature}] = extra;
@@ -119,5 +120,10 @@ const delta = compareToBaseline(css, old);
 assert.deepEqual(delta.changed, []);
 assert.deepEqual(delta.removed, []);
 assert.equal(delta.added.length, 16);
-assert.deepEqual(JSON.parse(read(fixture)), Object.fromEntries(desktopWinners(css)));
+assert.deepEqual(JSON.parse(hover413(fixture)), Object.fromEntries(desktopWinners(css)));
 console.log('Verified Mac hover additions:', delta.added.length, 'Unchanged desktop entries:', Object.keys(old).length);
+
+// The next pass keeps the Mac pointer rules and initial-paint blocks intact.
+assert.ok(read('styles.css').endsWith(css.slice(baseCSS.length)), 'Mac hover rules changed');
+assert.equal(read('docs/component-passes.json'), hover413('docs/component-passes.json'));
+verifyComponents(hover413, read, 'docs/component-sharing.json', 1686);

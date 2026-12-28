@@ -1,4 +1,4 @@
-// IDs count priorities in the unmodified Cascade480 stylesheet, starting at 1.
+// IDs count priorities in the supplied reference stylesheet, starting at 1.
 // The two operations have different invariants. A shared selector list must
 // preserve the priority for every member, even when the list crosses panes.
 import assert from 'node:assert/strict';
@@ -102,12 +102,12 @@ function verifySharing(relaxed, result, rows, removed, shared) {
   return groups;
 }
 
-export function verifyComponents(base, read) {
+export function verifyComponents(base, read, planPath = 'docs/component-passes.json', count = 2098) {
   const original = base('styles.css');
   const result = read('styles.css');
-  const plan = JSON.parse(read('docs/component-passes.json'));
+  const plan = JSON.parse(read(planPath));
   const rows = [null, ...declarations(original).filter(d => d.important)];
-  assert.equal(rows.length - 1, 2098);
+  assert.equal(rows.length - 1, count);
   const removed = new Set(plan.removed);
   assert.equal(removed.size, plan.removed.length);
   for (const id of removed) assert.ok(Number.isInteger(id) && rows[id]);
