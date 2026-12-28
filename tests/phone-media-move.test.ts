@@ -1,21 +1,24 @@
 import { expect, it, vi } from 'vitest';
-import { MockElement, TFile } from 'obsidian';
+import { MockElement, TFile, WorkspaceLeaf } from 'obsidian';
 import Plugin from '../src/main';
-import { PhoneInspector } from '../src/views/dashboard-view';
+import { PhoneInspector, WriterDashboardView } from '../src/views/dashboard-view';
 import { MoveSheetModal } from '../src/modals/move-sheet-modal';
 
 const t = (_zh: string, en: string) => en;
 
-async function inspect(tab: 'outline' | 'attachments') {
+async function inspect(tab: 'outline' | 'attachments', referencesOnly = false) {
   const source = new TFile('Notes/A.md');
   const names = ['11111111-2222-4333-8444-555555555554.abc1234.png',
     '11111111-2222-4333-8444-555555555555.png', 'field guide.pdf'];
   const files = names.map(name => new TFile('Media/' + name));
   const plugin = new Plugin({
-    vault: { cachedRead: async () => names.map(name => '![[' + name + ']]').join('\n'),
+    vault: { cachedRead: async () => referencesOnly ? '' : names.map(name => '![[' + name + ']]').join('\n'),
+      getAbstractFileByPath: (path: string) => files.find(file => file.path === path),
       getResourcePath: (file: TFile) => file.path },
     metadataCache: {
-      getFileCache: () => ({ embeds: names.map(link => ({ link })), frontmatter: {} }),
+      getFileCache: () => referencesOnly
+        ? { frontmatter: { 'odyssey-attachments': files.map(file => file.path) } }
+        : { embeds: names.map(link => ({ link })), frontmatter: {} },
       getFirstLinkpathDest: (name: string) => files.find(file => file.name === name),
       resolvedLinks: {},
     },
@@ -47,6 +50,20 @@ it('gives images thumbnail buttons and keeps the PDF readable in the inspector',
   expect(gallery.querySelector('.ms-media-name')?.textContent).toBe('field guide.pdf');
   expect(content.querySelector('.ms-dashboard-attachment-bullet')).toBeNull();
   expect(content.querySelector('.ms-dashboard-section-action')).toBeTruthy();
+});
+
+it('keeps reference status accessible without covering desktop or phone thumbnails',async()=>{
+  const {content,source,plugin}=await inspect('attachments',true);
+  const dashboard=new WriterDashboardView(new WorkspaceLeaf(),plugin);
+  dashboard.showTab('attachments');
+  await dashboard.setSource(source);
+  const desktop=dashboard.contentEl as unknown as MockElement;
+  for (const tile of [desktop.querySelector('.ms-dashboard-attachment')!,content.querySelector('.ms-media-tile')!]) {
+    expect(tile.attributes.get('aria-description')).toBe('Attached only');
+    expect(tile.attributes.get('title')).toBe('Attached only');
+    expect(tile.querySelector('.ms-reference-label')).toBeNull();
+  }
+  expect(content.querySelector('.ms-media-row')?.querySelector('.ms-reference-label')?.textContent).toBe('Attached only');
 });
 
 it('folding the current group or cancelling never chooses a destination',()=>{

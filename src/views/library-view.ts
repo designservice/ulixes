@@ -3491,24 +3491,29 @@ export class WriterLibraryView extends ItemView {
       for (const doc of visible) groupSizes.set(doc.groupPath, (groupSizes.get(doc.groupPath) ?? 0) + 1);
     }
     const phoneList = this.isPhoneLayout() && !this.phoneSearching && results === list;
+    let rowHost = results;
     this.paintDocumentRows(list, visible, (fixedRows || phoneList) && !showsSubgroupHeadings, document => {
       if (showsSubgroupHeadings && document.groupPath !== previousGroupPath) {
         previousGroupPath = document.groupPath;
         const primary = document.groupPath === primaryGroupPath;
+        rowHost = results;
         if (!primary) {
           const groupPath = document.groupPath;
-          const subheading = list.createDiv({
+          // A sticky phone caption stops at the end of its own rows. Keep
+          // the original list as the only scroller and owner of the row index.
+          if (phoneList) rowHost = list.createDiv({ cls: 'ms-phone-sheet-group' });
+          const subheading = rowHost.createDiv({
             cls: 'ms-sheet-group-heading',
             attr: { 'data-group-path': groupPath },
           });
-          syncSheetDivider(subheading.previousElementSibling);
+          syncSheetDivider((phoneList ? rowHost : subheading).previousElementSibling);
           subheading.createSpan({ text: this.noteGroupLabel(groupPath) });
           if (!this.isPhoneLayout()) {
             subheading.append(this.sheetSortButton(groupPath, true));
           }
         }
       }
-      const row = results.createDiv({
+      const row = rowHost.createDiv({
         cls: `ms-sheet-row ms-document-row is-${document.documentType}${document.documentType === 'markdown' ? '' : ' is-native-document'}${document.documentType === 'markdown' && document.sheet.hasExplicitTitle === false ? ' is-body-led' : ''}${document.file.path === this.activeSheetPath ? ' is-active' : ''}`,
         attr: {
           'data-sheet-path': document.file.path,
@@ -4171,8 +4176,11 @@ export class WriterLibraryView extends ItemView {
     const sheetContent = this.sheetContentRoot();
     const row = Array.from(sheetContent.querySelectorAll<HTMLElement>('.ms-document-row'))
       .find((candidate) => candidate.dataset.sheetPath === path);
-    const previous = row?.previousElementSibling;
-    row?.remove();
+    const group = row?.parentElement;
+    const target = group?.classList.contains('ms-phone-sheet-group') && group.childElementCount === 2
+      ? group : row;
+    const previous = target?.previousElementSibling;
+    target?.remove();
     syncSheetDivider(previous);
     const remaining = sheetContent.querySelectorAll('.ms-document-row').length;
     const countLabel = sheetContent.querySelector<HTMLElement>('[data-ms-sheet-count]');

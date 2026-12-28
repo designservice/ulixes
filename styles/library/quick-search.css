@@ -121,14 +121,6 @@ body .modal.ms-image-preview .ms-caption-controls button {
   font-weight: 500;
   color: var(--text-muted);
 }
-:is(.ms-media-tile,.ms-dashboard-attachment) > .ms-reference-label {
-  position: absolute;
-  inset: auto 3px 3px auto;
-  background: var(--background-primary);
-  padding: 1px 4px;
-  border-radius: 5px;
-  pointer-events: none;
-}
 
 .manuscript-studio-settings .setting-item-control .ms-setting-number {
   display: inline-flex;

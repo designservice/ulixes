@@ -26,6 +26,7 @@ it('tracks selection, section boundaries and the last divider on the immediately
   next.removeClass('is-active');
   check(next, 'row');
   check(row('ms-sheet-group-heading'), 'heading');
+  check(row('ms-phone-sheet-group'), 'heading');
   check(row('spacer'));
   check(next, 'row');
   check(null);

@@ -1019,7 +1019,7 @@ class DashboardPanel {
       : attachment.embedded ? this.plugin.t('正文内嵌','Embedded') : this.plugin.t('正文链接','Linked');
     open.setAttribute('title', label);
     open.setAttribute('aria-description', label);
-    if (reference) open.createSpan({cls:'ms-reference-label',text:label});
+    if (reference && open.hasClass('ms-media-row')) open.createSpan({cls:'ms-reference-label',text:label});
     const preview = () => {
       if (!source || this.closed || source !== this.snapshot.source) return;
       const {app} = this.plugin;

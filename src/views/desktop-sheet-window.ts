@@ -11,7 +11,7 @@ export function syncSheetDivider(row: Element | null | undefined): void {
   const next = row.nextElementSibling;
   if (next?.classList.contains('ms-sheet-row')) {
     row.setAttribute('data-ms-next', next.classList.contains('is-active') ? 'active' : 'row');
-  } else if (next?.classList.contains('ms-sheet-group-heading')) {
+  } else if (next?.classList.contains('ms-sheet-group-heading') || next?.classList.contains('ms-phone-sheet-group')) {
     row.setAttribute('data-ms-next', 'heading');
   } else row.removeAttribute('data-ms-next');
 }

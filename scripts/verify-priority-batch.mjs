@@ -278,8 +278,9 @@ console.log('LibraryScope:', relationCount(newRules), 'relational selectors, unc
 
 // PaneState projects membership onto the owning panes. The screen-only
 // drawer header case is included in the adjacent toolbar state.
-const paneSheet = read('styles.css');
-assert.ok(paneSheet === readStyles(), 'Compiled CSS differs from the component sources');
+const paneState = modular('686729cf5909a869405bf4a594508c3f87370ece',
+  '81fad5ab63b240a0d8e41a4506d7a6dba86464cb2c074ee8397a468c1bfb085b');
+const paneSheet = paneState('styles.css');
 const panes = parseStylesheet(paneSheet).rules;
 assert.equal(relationCount(newRules), 138);
 assert.equal(relationCount(panes), 0);
@@ -308,17 +309,46 @@ for (const [i, rule] of panes.entries()) {
 }
 assert.deepEqual(signatures(paneSheet), signatures(currentSheet));
 const paneRows = priorities(paneSheet);
-assert.deepEqual(JSON.parse(read('docs/priority-inventory.json')),
+assert.deepEqual(JSON.parse(paneState('docs/priority-inventory.json')),
   priorLedger.map(([i,,...rest]) => [i, paneRows[i-1].line, ...rest]));
 const cascadeValues = sheet => findCascadeConflicts(analyse(sheet)).map(c =>
   [c.key, c.property, c.winner.value, c.winner.important, c.lastWritten.value, c.lastWritten.important]);
 assert.deepEqual(cascadeValues(paneSheet), cascadeValues(currentSheet));
-const snapshot = JSON.parse(read('tests/fixtures/css-cascade-allowlist.json'));
+const snapshot = JSON.parse(paneState('tests/fixtures/css-cascade-allowlist.json'));
 assert.deepEqual(snapshot.conflicts.map(c => c.id).sort(), conflictIds(paneSheet).sort());
 const desktop = desktopWinners(paneSheet);
 const comparison = compareToBaseline(paneSheet, Object.fromEntries(desktopWinners(currentSheet)));
 assert.deepEqual(comparison.changed, []);
 assert.equal(comparison.removed.length, 7);
 assert.deepEqual(comparison.removed.map(x => x.was).sort(), comparison.added.map(k => desktop.get(k)).sort());
-assert.deepEqual(JSON.parse(read(fixture)), Object.fromEntries(desktop));
+assert.deepEqual(JSON.parse(paneState(fixture)), Object.fromEntries(desktop));
 console.log('PaneState: zero relational selectors, unchanged declaration values, priorities and desktop property values.');
+
+// Phone group boundaries and the attachment overlay are the only UI changes.
+const stickySheet = read('styles.css');
+assert.ok(stickySheet === readStyles(), 'Compiled CSS differs from the component sources');
+const stickyRules = parseStylesheet(stickySheet).rules;
+assert.equal(relationCount(stickyRules), 0);
+assert.deepEqual(signatures(stickySheet), signatures(paneSheet));
+const stickyRows = priorities(stickySheet);
+assert.deepEqual(JSON.parse(read('docs/priority-inventory.json')),
+  priorLedger.map(([i,,...rest]) => [i, stickyRows[i-1].line, ...rest]));
+assert.deepEqual(cascadeValues(stickySheet), cascadeValues(paneSheet));
+assert.equal(read('tests/fixtures/css-cascade-allowlist.json'), paneState('tests/fixtures/css-cascade-allowlist.json'));
+// Resolve the shared inset before checking the unchanged list padding.
+const resolvedInset = stickySheet.replace('--ms-phone-list-top: 5px;\n  padding-top: var(--ms-phone-list-top);', 'padding-top: 5px;');
+assert.notEqual(resolvedInset, stickySheet);
+const unaffected = rules => rules.flatMap(rule => splitSelectorList(rule.selector)
+  .filter(s => !s.includes('.ms-phone-sheet-group') &&
+    s !== 'body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-group-heading' &&
+    s !== ':is(.ms-media-tile,.ms-dashboard-attachment) > .ms-reference-label')
+  .map(s => [s, ...declarations(rule)]));
+assert.deepEqual(unaffected(parseStylesheet(resolvedInset).rules), unaffected(panes));
+const media = compareToBaseline(stickySheet, Object.fromEntries(desktop));
+assert.deepEqual(media.changed, []);
+assert.deepEqual(media.added, []);
+assert.deepEqual(media.removed.map(m => m.id).sort(),
+  ['position','inset','background','padding','border-radius','pointer-events']
+    .map(property => '.ms-reference-label {' + property + '}').sort());
+assert.deepEqual(JSON.parse(read(fixture)), Object.fromEntries(desktopWinners(stickySheet)));
+console.log('StickyGroups: only phone subgroup captions and the thumbnail label changed.');

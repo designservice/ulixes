@@ -556,9 +556,12 @@ describe('the phone stays out of the desktop, and out of its own way', () => {
   });
 });
 
-it('keeps phone subgroup headings in document flow and out of the desktop cascade', () => {
+it('pins phone captions only within their own subgroup under the title bar', () => {
   const phone = entriesFor('.ms-sheet-group-heading','position').filter(entry=>entry.selector.includes('body.is-phone'));
-  expect(phone.map(entry=>entry.value)).toEqual(['static']);
+  expect(phone.map(entry=>entry.value)).toEqual(['sticky']);
+  expect(phone[0]!.selector).toContain('.ms-phone-sheet-group > .ms-sheet-group-heading');
+  expectScoped(phone[0]!.selector, 'top', 'calc(0px - var(--ms-phone-list-top, 0px))');
+  expectScoped(phone[0]!.selector, 'background', 'var(--ms-phone-surface, var(--background-primary))');
   expect(librarySource).not.toContain('ms-phone-bar-lead');
   expect(librarySource.match(/this\.renderPhoneListActions\(/g)).toHaveLength(2);
 });

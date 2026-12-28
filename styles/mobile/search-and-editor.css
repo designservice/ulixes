@@ -519,20 +519,38 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-list-empty {
   text-align: center;
 }
 
-/* ── Phone: a Favorites subheading names its source ────────────────── */
-/* Subgroups scroll with their rows. Desktop sticky captions would stack
-   over one another on a phone's single, flat scrolling surface. */
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-group-heading,
 body.is-phone .manuscript-studio-library .ms-library-shell.is-project
   .ms-library-header,
 body.is-phone .manuscript-studio-library .ms-library-shell.is-project
   .ms-project-structure-column {
   position: static;
 }
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-group-heading {
-  z-index: auto;
+/* Each subgroup bounds its own sticky caption. Include the 20px gap in the
+   preceding group so the two captions meet as one pushes the other away. */
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-phone-sheet-group {
+  display: flow-root;
   flex: none;
-  margin: 20px 16px 0;
+  margin-top: 20px;
+}
+body.is-phone .manuscript-studio-library .ms-phone-sheet-group + .ms-phone-sheet-group {
+  margin-top: 0;
+}
+body.is-phone .manuscript-studio-library .ms-phone-sheet-group:not(:last-child)::after {
+  content: '';
+  display: block;
+  height: 20px;
+}
+body.is-phone .manuscript-studio-library .ms-phone-sheet-group > .ms-sheet-row {
+  /* Keep a keyboard or external reveal clear of a two-line caption. */
+  scroll-margin-top: 58px;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-phone-sheet-group > .ms-sheet-group-heading {
+  position: sticky;
+  top: calc(0px - var(--ms-phone-list-top, 0px));
+  z-index: 4;
+  background: var(--ms-phone-surface, var(--background-primary));
+  box-shadow: -16px 0 var(--ms-phone-surface), 16px 0 var(--ms-phone-surface);
+  margin: 0 16px;
   padding: 10px 8px 11px;
   border-bottom: 1px solid var(--ms-phone-separator);
   font-size: 13px;

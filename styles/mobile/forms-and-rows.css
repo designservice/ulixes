@@ -291,7 +291,8 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list:not(.ms
   align-self: stretch;
 }
 :root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list:not(.ms-search-results) {
-  padding-top: 5px;
+  --ms-phone-list-top: 5px;
+  padding-top: var(--ms-phone-list-top);
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list:not(.ms-search-results) .ms-sheet-row {
   padding-inline: 0;
