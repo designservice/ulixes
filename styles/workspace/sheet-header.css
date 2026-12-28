@@ -288,7 +288,7 @@ body.manuscript-light .ms-project-structure-column .ms-library-header {
   align-items: flex-start;
   justify-content: flex-start;
   height: auto;
-  min-height: 0 !important;
+  min-height: 0;
   padding: 18px 16px 10px;
 }
 
@@ -297,7 +297,7 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
 .workspace-split
 > .workspace-tabs.ms-library-tabs
 + .workspace-leaf-resize-handle {
-  margin: 0 !important;
+  margin: 0;
 }
 
 /* 0.7.57 — review batch ----------------------------------------------------- */
@@ -364,7 +364,7 @@ body.manuscript-light .manuscript-studio-library {
 /* the project header's action row hangs from the title's left edge. */
 body.manuscript-light .ms-project-structure-column .ms-header-actions,
 body.manuscript-light .ms-group-row > :is(.ms-group-disclosure, .ms-group-disclosure-spacer) {
-  justify-content: flex-start !important;
+  justify-content: flex-start;
 }
 body.manuscript-light .ms-project-structure-column .ms-header-actions {
   align-self: flex-start;
@@ -406,18 +406,18 @@ body.manuscript-light .ms-keyword-suggestions .ms-keyword-chip,
 .modal .ms-keyword-suggestions .ms-keyword-chip {
   width: auto;
   height: auto;
-  padding: 1px 8px !important;
-  border: 0 !important;
+  padding: 1px 8px;
+  border: 0;
   font-size: 11.5px;
   line-height: 1.5;
   font-weight: 400;
-  color: color-mix(in srgb, var(--ms-ink, #1c1c1e) 62%, transparent) !important;
-  background: color-mix(in srgb, var(--text-normal) 8%, transparent) !important;
+  color: color-mix(in srgb, var(--ms-ink, #1c1c1e) 62%, transparent);
+  background: color-mix(in srgb, var(--text-normal) 8%, transparent);
   cursor: var(--cursor, pointer);
 }
 
 body.manuscript-light .ms-keyword-strip .ms-keyword-chip.is-active {
-  background: var(--ms-ulysses-blue-selection, #007aff) !important;
+  background: var(--ms-ulysses-blue-selection, #007aff);
 }
 
 .modal .ms-keyword-suggestions {
@@ -509,17 +509,17 @@ body.manuscript-light .ms-dashboard-panel .ms-dashboard-section {
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
 > :is(.ms-sheet-toolbar-action, .ms-sheet-list-navigation-reveal) {
   width: 28px !important;
-  min-width: 28px !important;
+  min-width: 28px;
   height: 28px !important;
-  min-height: 28px !important;
-  padding: 5px !important;
+  min-height: 28px;
+  padding: 5px;
 }
 
 /* The keyword filter toggle is a bare glyph: no ring, no glass, no motion.
    Its engaged state stays a colour change only. */
 body.manuscript-light .ms-library-controls > .ms-library-filter-button,
 body.manuscript-light .ms-library-filter-button {
-  border: 0 !important;
+  border: 0;
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -588,20 +588,26 @@ body:not(.is-mobile).manuscript-light .ms-group-row.ms-group-row {
   margin-left: -5px;
   margin-right: -5px;
 }
+/* The disclosure and its spacer share a single 14px column. */
+body:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+:is(.ms-group-disclosure, .ms-group-disclosure-spacer),
 body.manuscript-light .ms-group-row > :is(.ms-group-disclosure, .ms-group-disclosure-spacer) {
+  flex: 0 0 14px !important;
   width: 14px !important;
   min-width: 14px !important;
+}
+body.manuscript-light .ms-group-row > :is(.ms-group-disclosure, .ms-group-disclosure-spacer) {
   margin-left: -14px;
-  flex: 0 0 14px !important;
   padding: 0 !important;
 }
 body.manuscript-light .ms-group-row > :is(.ms-group-disclosure, .ms-group-disclosure-spacer) svg {
   width: 10px;
   height: 10px;
 }
+body.manuscript-light .ms-group-row > button.ms-group-main,
 body.manuscript-light .ms-group-row > .ms-group-main {
   /* 301 — 5px from the chevron glyph's right edge to the row icon. */
-  padding-left: 1px !important;
+  padding-left: 1px;
 }
 
 /* Edit Group is Ulysses' compact sheet — name field, then one band

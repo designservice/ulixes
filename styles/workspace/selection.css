@@ -135,11 +135,13 @@ body .modal.ms-icon-picker-modal .ms-icon-choice :is(svg, svg *):not([data-odyss
    solid shape, and the phone band escaped it only by not being inside this modal.
    The outline glyphs take their stroke back, selected by the class Obsidian
    stamps on the rendered svg, and the hardening above is left intact. */
+.ms-icon-picker-modal .ms-icon-choice svg *,
 body .modal.ms-icon-picker-modal .ms-icon-choice
   :is(svg[class*='lucide-'], svg[class*='lucide-'] *),
 .ms-icon-grid .ms-icon-choice svg.ms-choice-fallback [fill="none"] {
   stroke: currentColor !important;
 }
+.ms-icon-picker-modal .ms-icon-choice svg,
 body .modal.ms-icon-picker-modal .ms-icon-choice
   :is(svg[class*='lucide-'], svg[class*='lucide-'] *),
 .ms-icon-grid .ms-icon-choice svg.ms-choice-fallback {
@@ -150,7 +152,7 @@ body .modal.ms-icon-picker-modal .ms-icon-choice {
 }
 body .modal.ms-icon-picker-modal .ms-icon-choice.is-selected,
 body.manuscript-light .ms-keyword-strip .ms-keyword-chip.is-active {
-  color: #fff !important;
+  color: #fff;
 }
 
 /* 404a — the "automatic" swatch is a ring, drawn with an inset shadow rather
@@ -766,7 +768,7 @@ body.manuscript-light:not(.is-mobile) .manuscript-studio-library .ms-group-row .
   opacity: .55;
 }
 body.manuscript-light:not(.is-mobile) .ms-dashboard-panel .ms-dashboard-metric {
-  min-height: 20px !important;
+  min-height: 20px;
 }
 body.manuscript-light:not(.is-mobile) .ms-dashboard-panel .ms-dashboard-section-heading > h3,
 body.manuscript-light:not(.is-mobile) .ms-dashboard-panel .ms-dashboard-section > h3,

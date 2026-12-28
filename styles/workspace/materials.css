@@ -134,10 +134,6 @@ body.manuscript-light .ms-writing-leaf .view-header-nav-buttons
   background: transparent;
 }
 
-body.manuscript-light .ms-writing-leaf .view-actions {
-  display: inline-flex;
-}
-
 body.manuscript-light .ms-writing-leaf .view-actions
 > :not(.ms-sheet-share-toggle, .ms-sheet-find-toggle, .ms-dashboard-toggle) {
   display: none !important;
@@ -268,9 +264,6 @@ body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-proje
 .manuscript-studio-sheet-list {
   border-right: 1px solid var(--ms-ulysses-divider);
   background: var(--ms-ulysses-list) !important;
-  box-shadow:
-    inset -1px 0 var(--ms-ulysses-edge),
-    inset 0 1px var(--ms-ulysses-specular);
 }
 
 body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
@@ -467,7 +460,10 @@ body.manuscript-light
 body.manuscript-light
 .ms-dashboard-panel .ms-dashboard-notes-list > button.ms-dashboard-source-note,
 body.manuscript-light
-.ms-dashboard-notes-list .ms-dashboard-source-note,
+.ms-dashboard-notes-list .ms-dashboard-source-note {
+  font-size: 12px;
+}
+
 .manuscript-studio-sheet-list .ms-sheet-preview {
   font-size: 12px !important;
 }
@@ -604,8 +600,8 @@ body.manuscript-light
   height: 32px;
   min-height: 32px;
   margin: 0 1px;
-  padding: 6px !important;
-  border-radius: 50% !important;
+  padding: 6px;
+  border-radius: 50%;
 }
 
 /* Ulysses carries the same toolbar datum through the editor and Inspector.
@@ -661,13 +657,13 @@ body.is-phone .ms-writing-leaf .ms-phone-editor-bar > *,
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-heading-actions,
 body.is-phone .ms-writing-leaf .ms-phone-editor-bar .ms-phone-bar-capsule > button,
 body.is-phone .manuscript-studio-library .ms-local-shortcut button.ms-smart-menu {
-  pointer-events: auto !important;
+  pointer-events: auto;
 }
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 .ms-library-shell > .ms-structure-corner-toggle {
   position: absolute;
   z-index: 8;
-  display: inline-flex !important;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   margin: 0;
@@ -714,7 +710,7 @@ body:has(.manuscript-studio-library:not(.manuscript-studio-sheet-list))
   border-radius: 50%;
   color: var(--text-muted);
   background: var(--ms-ulysses-control, transparent);
-  opacity: 1 !important;
+  opacity: 1;
   pointer-events: auto !important;
 }
 

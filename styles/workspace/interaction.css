@@ -136,13 +136,13 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
 body.manuscript-light .ms-writing-leaf .view-actions
 > :is(.ms-sheet-export-toggle, .ms-sheet-find-toggle, .ms-hide-interface-toggle, .ms-dashboard-toggle) {
   width: var(--ms-ulysses-control-size) !important;
-  min-width: var(--ms-ulysses-control-size) !important;
+  min-width: var(--ms-ulysses-control-size);
   height: var(--ms-ulysses-control-size) !important;
-  min-height: var(--ms-ulysses-control-size) !important;
+  min-height: var(--ms-ulysses-control-size);
   margin: 0 var(--ms-toolbar-button-margin, 3px) !important;
-  padding: 7px !important;
+  padding: 7px;
   overflow: visible;
-  border: 0 !important;
+  border: 0;
   border-radius: 50%;
   color: var(--text-muted) !important;
   background: var(--ms-control-glass) !important;
@@ -222,7 +222,7 @@ body.manuscript-light .ms-writing-leaf .view-header-nav-buttons svg {
    its content jump right at the moment of selection. */
 body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list)
 :is(.ms-group-row, .ms-notes-project-row) {
-  width: auto !important;
+  width: auto;
   margin-inline: 6px !important;
   border-radius: 8px !important;
 }
@@ -324,8 +324,8 @@ body.manuscript-light .ms-writing-tracker {
   padding: 6px 13px;
   background: color-mix(in srgb, var(--background-primary) 93%, transparent) !important;
   box-shadow: 0 0 8px color-mix(in srgb, #000 6%, transparent) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(1.05) !important;
-  backdrop-filter: blur(18px) saturate(1.05) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.05);
+  backdrop-filter: blur(18px) saturate(1.05);
 }
 
 body.manuscript-light .ms-writing-goal-indicator {
@@ -356,10 +356,10 @@ body.manuscript-light .ms-dashboard-tabs {
 }
 
 body.manuscript-light .ms-dashboard-tabs > button.ms-dashboard-tab {
-  width: 32px !important;
-  min-width: 32px !important;
-  height: 32px !important;
-  min-height: 32px !important;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
   color: var(--text-muted);
   background: transparent;
 }
@@ -394,20 +394,20 @@ body.manuscript-light .ms-dashboard-panel .ms-dashboard-section > h3 {
 body.manuscript-light .ms-dashboard-panel :is(
   .ms-dashboard-section-action, .ms-dashboard-goal-button, .ms-dashboard-keywords-edit
 ) {
-  width: 18px !important;
-  min-width: 18px !important;
-  height: 18px !important;
-  min-height: 18px !important;
-  padding: 2px !important;
+  width: 18px;
+  min-width: 18px;
+  height: 18px;
+  min-height: 18px;
+  padding: 2px;
   border-radius: 50%;
 }
 
 body.manuscript-light .ms-dashboard-panel :is(
   .ms-dashboard-section-action, .ms-dashboard-goal-button, .ms-dashboard-keywords-edit
 ) svg {
-  width: 14px !important;
-  height: 14px !important;
-  stroke-width: 1.65 !important;
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.65;
 }
 
 body.manuscript-light .ms-dashboard-goal-progress {
@@ -417,8 +417,8 @@ body.manuscript-light .ms-dashboard-goal-progress {
 body.manuscript-light .ms-dashboard-panel :is(
   .ms-dashboard-metric, .ms-dashboard-stat-row, .ms-dashboard-reading-row
 ) {
-  min-height: 24px !important;
-  font-size: 14px !important;
+  min-height: 24px;
+  font-size: 14px;
   line-height: 20px;
 }
 
@@ -462,7 +462,7 @@ body.manuscript-light .ms-dashboard-panel .ms-dashboard-notes-list
   padding: 9px 10px;
   white-space: pre-wrap !important;
   overflow-wrap: anywhere;
-  line-height: 1.35 !important;
+  line-height: 1.35;
   border: 1px solid color-mix(in srgb, var(--text-normal) 12%, transparent);
   border-radius: 9px !important;
   background: color-mix(in srgb, var(--text-normal) 3%, transparent);
@@ -646,7 +646,7 @@ body.manuscript-light .workspace-tabs.ms-sheet-list-tabs
   :is(.workspace-tab-container, .workspace-leaf, .view-content),
 body.manuscript-light .manuscript-studio-sheet-list {
   background: var(--ms-ulysses-list-material) !important;
-  box-shadow: none !important;
+  box-shadow: none;
 }
 
 body.manuscript-light .workspace-tabs.ms-sheet-list-tabs
@@ -719,7 +719,7 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button {
 body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button:is(:hover, :focus-visible),
 body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button.is-active {
   color: var(--interactive-accent);
-  background: transparent !important;
+  background: transparent;
 }
 
 
@@ -816,12 +816,12 @@ body.manuscript-light .workspace-tabs:has(.ms-dashboard-view) {
 
 body.manuscript-light .ms-dashboard-toolbar > .ms-dashboard-close,
 body.manuscript-light .ms-dashboard-tabs > button.ms-dashboard-tab {
-  padding: 8px !important;
+  padding: 8px;
 }
 
 body.manuscript-light .ms-dashboard-toolbar > .ms-dashboard-close {
   width: 38px;
-  min-width: 38px !important;
+  min-width: 38px;
   height: 38px;
   margin: 10px 0 10px auto !important;
   border-radius: 50%;
@@ -1054,8 +1054,8 @@ body.manuscript-light .ms-library-search .ms-library-search-scope {
 }
 
 body.manuscript-light .ms-library-search input[type='search'] {
-  flex: 1 1 auto !important;
-  min-width: 0 !important;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 /* an engaged filter reads as a solid blue control, as in Ulysses. */
@@ -1068,7 +1068,7 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button.is
     radial-gradient(circle closest-side at 50% 50%,
       var(--ms-ulysses-blue-selection) 0 97%,
       rgba(0, 0, 0, 0) 100%) !important;
-  border-radius: 50% !important;
+  border-radius: 50%;
 }
 
 /* Ulysses' tag is a bare tilted glyph, not a button pill. */
@@ -1109,8 +1109,8 @@ body.manuscript-light .ms-dashboard-panel {
 
 /* the collapse control keeps its circular pill. */
 body.manuscript-light .ms-dashboard-toolbar .ms-dashboard-close {
-  width: 28px !important;
-  height: 28px !important;
+  width: 28px;
+  height: 28px;
 }
 
 /* the target beside Progress/Counter/Reading Time is decoration: same
@@ -1224,7 +1224,7 @@ body.manuscript-light
 body.manuscript-light .ms-writing-leaf .view-actions,
 body.manuscript-light:not(.ms-focus-zone-sheet-list)
 .manuscript-studio-sheet-list .ms-sheet-row.is-active {
-  box-shadow: none !important;
+  box-shadow: none;
 }
 
 body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs {
@@ -1290,7 +1290,7 @@ body.manuscript-light .ms-keyword-suggestions .ms-keyword-chip,
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
 > :is(.ms-sheet-toolbar-action, .ms-sheet-list-navigation-reveal),
 body.manuscript-light .ms-sheet-heading-actions > .ms-sheet-toolbar-action {
-  border-radius: 999px !important;
+  border-radius: 999px;
 }
 body:not(.is-mobile).manuscript-light :is(
   .ms-sheet-list-toolbar > .ms-sheet-toolbar-action,

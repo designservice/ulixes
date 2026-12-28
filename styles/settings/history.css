@@ -284,7 +284,7 @@ body.is-phone .modal.ms-version-browser.ms-history-compact .ms-history-tools {
   padding:12px 14px max(14px,calc(env(safe-area-inset-bottom) - 10px));
 }
 body.is-phone .modal.ms-version-browser.ms-history-compact .ms-history-tools button {
-  padding:8px 5px;gap:5px;min-height:44px;height:100%;border-radius:14px;
+  padding:8px 5px;gap:5px;min-height:44px;height:100%;
   background:var(--ms-block,var(--background-primary));color:var(--ms-link-blue);
   font-size:14px;font-weight:550;box-shadow:none;
 }

@@ -1,3 +1,4 @@
+import { verifyComponentFit } from './verify-component-fit.mjs';
 import { verifyVisualStyles } from './verify-visual-styles.mjs';
 import { verifyComponents } from './verify-components.mjs';
 // Rebuild each QA batch against its own baseline.
@@ -143,4 +144,12 @@ assert.ok(sheet.endsWith(css.slice(baseCSS.length) + phone), 'Mac hover rules ch
 const withPhoneSettings = file => file === 'styles.css' ? component691(file) + phone : component691(file);
 verifyComponents(withPhoneSettings, themeGuide, 'docs/theme-priorities.json', 995);
 assert.equal(read('docs/theme-priorities.json'), themeGuide('docs/theme-priorities.json'));
-verifyVisualStyles(themeGuide, read);
+// The modular baseline stores the build order and its input files, not styles.css.
+const visualFiles = at('477ab0e0fa3a3f51cf1fe9b9846120b6df108d53');
+const visualSheet = Array.from(visualFiles('scripts/build-styles.mjs').matchAll(/^  '([^']+\.css)',/gm),
+  ([, name]) => visualFiles('styles/' + name)).join('\n');
+assert.equal(createHash('sha256').update(visualSheet).digest('hex'), 'b34b9260c71ca347c9e9bc5a62b1e516fbfb7ff72e554fd4a6f61c574825b480');
+const visualBase = file => file === 'styles.css' ? visualSheet : visualFiles(file);
+verifyVisualStyles(themeGuide, visualBase);
+assert.equal(read('docs/visual-priorities.json'), visualBase('docs/visual-priorities.json'));
+verifyComponentFit(visualBase, read);

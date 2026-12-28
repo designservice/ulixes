@@ -124,7 +124,7 @@ body.is-phone .ms-project-statistics-heading strong {
    entire row. The circular controls already draw their own surfaces. */
 body.is-phone .ms-writing-leaf .view-header,
 body.is-phone .ms-writing-leaf .view-header .view-actions {
-  box-shadow: none !important;
+  box-shadow: none;
 }
 body.is-phone.is-mobile .ms-writing-leaf .view-header::after,
 body.is-phone .ms-writing-leaf .view-header .mod-raised::after {

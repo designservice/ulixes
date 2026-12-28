@@ -7,7 +7,7 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
 .workspace-split.mod-left-split,
 body:not(.is-mobile)
 .workspace-tabs.ms-sheet-list-tabs {
-  max-width: none !important;
+  max-width: none;
 }
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 .workspace-split.mod-left-split {
@@ -598,7 +598,10 @@ button.ms-dashboard-tab svg {
 }
 
 .ms-dashboard-panel .ms-dashboard-metric,
-.ms-dashboard-panel .ms-dashboard-metric > strong,
+.ms-dashboard-panel .ms-dashboard-metric > strong {
+  min-height: 23px;
+}
+
 .ms-dashboard-attachment-copy > strong {
   min-height: 23px;
   font-size: 12.5px;
@@ -609,7 +612,6 @@ button.ms-dashboard-tab svg {
   min-height: 26px;
   padding-top: 3px;
   padding-bottom: 3px;
-  font-size: 12.5px;
   line-height: 20px;
 }
 
@@ -661,7 +663,7 @@ body.manuscript-studio-document-active:not(.is-mobile)
 .workspace-split.mod-root
 > .workspace-tabs:where(:not(.ms-native-front)):has(> .workspace-leaf-container .ms-writing-leaf)
 > .workspace-tab-header-container {
-  display: none !important;
+  display: none;
 }
 
 body.manuscript-studio-document-active:not(.is-mobile)
@@ -700,8 +702,6 @@ body.manuscript-studio-document-active:not(.is-mobile)
    attachments use the compact thumbnail strip shown in Ulysses rather than
    looking like another textual file list. */
 .ms-dashboard-dates {
-  margin-top: 8px;
-  padding-top: 8px;
   border-top: 1px solid var(--background-modifier-border);
 }
 
@@ -1010,6 +1010,7 @@ body.manuscript-light .ms-writing-leaf .markdown-preview-view {
   min-height: 23px;
   gap: 10px;
   font: inherit;
+  line-height: 20px;
   color: inherit;
 }
 
@@ -1077,7 +1078,7 @@ body.manuscript-light .ms-writing-leaf .view-header,
 }
 
 .manuscript-studio-sheet-list .ms-sheet-row.is-active {
-  border-bottom-color: transparent !important;
+  border-bottom-color: transparent;
   background: #0a84ff !important;
   box-shadow: none !important;
 }

@@ -296,7 +296,7 @@ body.is-phone .manuscript-studio-library .ms-library-shell.is-project
   display: flex !important;
   align-items: center;
   justify-content: flex-start;
-  margin: 0 0 2px !important;
+  margin: 0 0 2px;
 }
 /* Same floating disc as the sheets screen's back chevron, so "back" reads the
    same on every phone screen. */
@@ -465,7 +465,7 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   :is(.ms-group-row, .ms-notes-project-row) > .ms-group-main::after {
   position: absolute;
-  translate: 0 -50% !important;
+  translate: 0 -50%;
   margin: 0;
   top: 50% !important;
 }
@@ -572,7 +572,7 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   :is(.ms-group-row, .ms-notes-project-row) > .ms-group-disclosure,
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   .ms-structure-heading:not(.is-extras) .ms-structure-section-toggle {
-  justify-content: flex-end !important;
+  justify-content: flex-end;
   width: 44px !important;
   min-width: 44px !important;
 }
@@ -599,7 +599,7 @@ body.is-phone .manuscript-studio-library
   :focus-within, :active, .is-active, .has-focus, .has-active-menu),
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   :is(.ms-group-row, .ms-notes-project-row) > .ms-group-disclosure {
-  background: transparent !important;
+  background: transparent;
   box-shadow: none;
 }
 body.is-phone .manuscript-studio-library
@@ -640,7 +640,9 @@ body.is-phone .manuscript-studio-library .ms-utility-card {
   border-radius: 12px;
 }
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
-  :is(.ms-structure-section-content, .ms-utility-card),
+  :is(.ms-structure-section-content, .ms-utility-card) {
+  border-radius: 10px;
+}
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-library-search {
   border-radius: 10px !important;
 }
@@ -651,7 +653,7 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list) .ms-groups
   :is(.ms-structure-section-content, .ms-utility-card) {
   corner-shape: round;
-  border-radius: 22px !important;
+  border-radius: 22px;
 }
 
 /* Only direct utility rows need a border. Inside cards an inset line
@@ -690,8 +692,8 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   > :is(.ms-group-row, .ms-notes-project-row):not(:last-child)::after,
 body.is-phone .manuscript-studio-library .ms-phone-screen
   .ms-sheet-row:not(:last-child)::after {
-  content: '' !important;
-  pointer-events: none !important;
+  content: '';
+  pointer-events: none;
 }
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   :is(.ms-utility-card, .ms-structure-section-content)
@@ -710,7 +712,7 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   :is(.ms-group-row, .ms-notes-project-row) > .ms-group-main,
 body.is-phone .manuscript-studio-library .ms-library-shell.is-project
   .ms-project-card > .ms-group-row > .ms-group-main {
-  padding-left: calc(16px + var(--ms-depth, 0) * 22px) !important;
+  padding-left: calc(16px + var(--ms-depth, 0) * 22px);
   padding-right: 20px;
   gap: 13px;
 }
@@ -810,7 +812,7 @@ body.is-phone .manuscript-studio-library .ms-phone-screen
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-heading-actions {
   right: 0;
-  opacity: 1 !important;
+  opacity: 1;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen
   .ms-sheet-heading-actions > button.ms-empty-trash-button {
@@ -1013,7 +1015,9 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
 body.is-phone .manuscript-studio-library .ms-phone-bar-slot > button,
 body.is-phone .manuscript-studio-library .ms-phone-screen
   .ms-sheet-heading-title > .ms-mobile-structure-button,
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-heading-actions {
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-heading-actions,
+body.is-phone .manuscript-studio-library
+  :is(.ms-group-row, .ms-notes-project-row, .ms-sheet-row):hover {
   margin: 0 !important;
 }
 body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon {

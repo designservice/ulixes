@@ -189,7 +189,7 @@ body.theme-light .ms-version-browser .ms-change-text ins {color:#00794a;backgrou
 body.theme-light .ms-version-browser .ms-change-text del {color:#ac3039;background:#ffe4e6}
 body .modal.ms-version-browser .ms-preview-tools .ms-version-mode,
 body .modal.ms-version-browser .ms-preview-tools .ms-version-mode[aria-pressed=true] {box-shadow:none}
-body.is-phone .modal.ms-version-browser .ms-history-tools button {border-radius:16px!important}
+body.is-phone .modal.ms-version-browser .ms-history-tools button {border-radius:16px}
 body.is-phone .ms-version-browser .ms-change-bar button.ms-copy-change {min-height:44px}
 body.is-phone .modal.ms-version-browser .ms-pair-modes button {min-height:44px}
 
@@ -267,8 +267,8 @@ body .ms-backup-flow .ms-review-actions button { border: 0; background: var(--ba
 }
 body .ms-backup-flow .ms-review-actions button.ms-confirm-backup,
 body .modal-container .modal.ms-history-dialog.ms-version-browser.ms-deciding .ms-pair-footer button.mod-cta {
-  color: white !important;
-  background: var(--ms-action-blue) !important;
+  color: white;
+  background: var(--ms-action-blue);
 }
 body:not(.is-mobile) .ms-backup-flow .ms-review-actions button { min-height: 36px; flex: none; width: auto; border-radius: 9px; }
 body.is-mobile .ms-backup-flow .ms-review-actions button { padding: 10px; min-height: 46px; border-radius: 23px; }

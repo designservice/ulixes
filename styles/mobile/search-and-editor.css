@@ -117,7 +117,6 @@ body.is-phone .manuscript-studio-library
   :is(.ms-group-row, .ms-notes-project-row, .ms-sheet-row):hover {
   background: transparent;
   width: auto;
-  margin: 0 !important;
 }
 body.is-phone .manuscript-studio-library
   :is(button.ms-group-main, button.ms-sheet-main, button.ms-home-entry):hover,
@@ -362,7 +361,7 @@ body.is-phone.theme-dark .manuscript-studio-library {
 }
 body.is-phone.manuscript-studio-library-mounted .manuscript-studio-library
   .ms-group-row.ms-phone-pressed > button.ms-group-main {
-  background: transparent !important;
+  background: transparent;
 }
 
 /* ── Phone: no control keeps a mark after the finger leaves ────────────── */

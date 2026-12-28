@@ -353,11 +353,11 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar,
 body.manuscript-light .ms-writing-leaf .view-header,
 body.manuscript-light .ms-dashboard-toolbar,
 body.manuscript-light .ms-dashboard-tabs {
-  box-sizing: border-box !important;
+  box-sizing: border-box;
 }
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-main,
 .ms-visually-hidden {
-  overflow: hidden !important;
+  overflow: hidden;
 }
 
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-body-preview {
@@ -517,9 +517,9 @@ body.manuscript-light :is(
   height: 32px;
   min-height: 32px;
   margin: 0;
-  padding: 7px !important;
-  border: 1px solid var(--ms-control-glass-border) !important;
-  border-radius: 50% !important;
+  padding: 7px;
+  border: 1px solid var(--ms-control-glass-border);
+  border-radius: 50%;
   background: var(--ms-control-glass);
   background-image: none;
   box-shadow: inset 0 1px 0 color-mix(in srgb, white 16%, transparent);
@@ -627,13 +627,13 @@ body:not(.is-mobile) .workspace-tabs.ms-library-tabs .ms-library-toolbar {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  flex: 0 0 var(--ms-ulysses-toolbar-height) !important;
+  flex: 0 0 var(--ms-ulysses-toolbar-height);
   width: 100% !important;
-  height: var(--ms-ulysses-toolbar-height) !important;
+  height: var(--ms-ulysses-toolbar-height);
   min-height: var(--ms-ulysses-toolbar-height);
-  padding: 0 7px 0 70px !important;
-  border: 0 !important;
-  border-bottom: 0 !important;
+  padding: 0 7px 0 70px;
+  border: 0;
+  border-bottom: 0;
   background: transparent;
   box-shadow: none;
 }
@@ -699,7 +699,7 @@ body.manuscript-light .ms-dashboard-panel :is(
   .ms-dashboard-goal-button
 ),
 body.manuscript-light .ms-dashboard-link {
-  padding: 2px !important;
+  padding: 2px;
 }
 
 body.manuscript-light .ms-dashboard-panel :is(
@@ -710,11 +710,11 @@ body.manuscript-light .ms-dashboard-panel :is(
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: 18px !important;
-  min-width: 18px !important;
-  height: 18px !important;
-  min-height: 18px !important;
-  margin: 0 0 0 auto !important;
+  width: 18px;
+  min-width: 18px;
+  height: 18px;
+  min-height: 18px;
+  margin: 0 0 0 auto;
   line-height: 14px;
 }
 
@@ -749,7 +749,7 @@ body.manuscript-light .ms-dashboard-panel :is(
   .ms-dashboard-incoming-link
 ),
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-metric {
-  font-size: 11.5px !important;
+  font-size: 11.5px;
 }
 
 body.manuscript-light .ms-dashboard-panel button.ms-dashboard-outline-jump,
@@ -806,7 +806,7 @@ body.manuscript-light .ms-writing-leaf .ms-writing-goal-indicator {
   height: 22px !important;
   min-height: 22px;
   max-height: 22px;
-  margin: 0 !important;
+  margin: 0;
   padding: 2px;
   border: 0;
   background: transparent;
@@ -885,7 +885,7 @@ body.manuscript-light .ms-dashboard-panel .ms-dashboard-metric {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto !important;
   width: 100%;
-  height: 20px !important;
+  height: 20px;
   min-height: 20px;
   max-height: 20px;
   gap: 6px;
@@ -913,7 +913,7 @@ body.manuscript-light .ms-dashboard-panel :is(
 
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-metric > :is(span, strong, button),
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-metric-value-action > strong {
-  min-width: 0 !important;
+  min-width: 0;
   font-size: 11.5px;
   line-height: 20px;
 }
@@ -966,7 +966,7 @@ body.manuscript-light .ms-dashboard-panel :is(.ms-dashboard-link, .ms-dashboard-
   height: 20px !important;
   padding: 1px 2px 1px calc(1px + var(--ms-outline-depth, 0) * 11px) !important;
   gap: 6px !important;
-  font-size: 11.5px !important;
+  font-size: 11.5px;
   line-height: 18px;
 }
 
@@ -977,7 +977,7 @@ body.manuscript-light .ms-dashboard-panel :is(
   overflow: hidden;
   font-size: 11.5px;
   font-weight: 450;
-  line-height: 18px !important;
+  line-height: 18px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1000,10 +1000,10 @@ body.manuscript-light .ms-dashboard-panel .ms-dashboard-source-note {
   max-height: none;
   padding: 6px 8px;
   overflow: visible;
-  font-size: 11.5px !important;
-  font-weight: 400 !important;
+  font-size: 11.5px;
+  font-weight: 400;
   line-height: 16px;
-  text-align: left !important;
+  text-align: left;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -1061,7 +1061,6 @@ body:not(.is-mobile) .ms-library-toolbar > .ms-icon-button {
 
 body:not(.is-mobile) .ms-library-toolbar > .ms-icon-button:is(:hover, :focus-visible),
 body.manuscript-light .ms-dashboard-tabs > button.ms-dashboard-tab:is(:hover, :focus-visible) {
-  background: var(--ms-ulysses-control-hover) !important;
   color: var(--text-normal) !important;
 }
 
@@ -1398,21 +1397,29 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: 30px !important;
-  min-width: 30px !important;
-  height: 30px !important;
-  min-height: 30px !important;
+  min-height: 30px;
   margin-block: 0 !important;
-  padding: 6px !important;
+  padding: 6px;
   border: 0 !important;
   border-radius: 7px;
   background: transparent !important;
   background-image: none;
   box-shadow: none !important;
   color: var(--text-muted) !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   -webkit-app-region: no-drag;
+}
+
+/* Tabs and the Inspector close button have their own dimensions. */
+body:not(.is-mobile) .ms-library-toolbar > .ms-icon-button,
+body.manuscript-light .ms-writing-leaf .view-actions
+> :is(.ms-sheet-share-toggle, .ms-sheet-find-toggle, .ms-dashboard-toggle),
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
+> :is(.ms-sheet-toolbar-action, .ms-sheet-list-navigation-reveal) {
+  width: 30px !important;
+  min-width: 30px;
+  height: 30px !important;
 }
 
 body.manuscript-light :is(

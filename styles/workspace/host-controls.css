@@ -272,9 +272,6 @@ body:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 
 body:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 :is(.ms-group-disclosure, .ms-group-disclosure-spacer) {
-  flex: 0 0 14px !important;
-  width: 14px !important;
-  min-width: 14px !important;
   height: 32px;
   min-height: 32px;
 }
@@ -350,13 +347,13 @@ body.manuscript-studio-project-mode
   body:not(.is-phone)
   .ms-library-workspace.is-structure-collapsed
   .ms-structure-expand-button {
-    display: inline-flex !important;
+    display: inline-flex;
   }
 
   body:not(.is-phone)
   .ms-library-workspace.is-structure-collapsed
   .ms-mobile-structure-button {
-    display: none !important;
+    display: none;
   }
 }
 
@@ -379,7 +376,7 @@ body.manuscript-studio-project-mode
     min-height: 28px;
     opacity: 1;
     pointer-events: auto;
-    transform: none !important;
+    transform: none;
     translate: 0 -50%;
   }
 
@@ -548,21 +545,21 @@ body:not(.is-phone):is(.manuscript-studio-notes-mode, .manuscript-studio-project
 
   body:not(.is-mobile)
   .ms-library-workspace > :is(.ms-project-structure-column, .ms-project-sheets-column) {
-    display: flex !important;
+    display: flex;
     min-width: 0;
   }
 
   body:not(.is-mobile)
   .ms-library-workspace > .ms-project-structure-column {
-    padding-right: 6px !important;
-    padding-left: 6px !important;
+    padding-right: 6px;
+    padding-left: 6px;
     border-right: 1px solid var(--ms-shell-divider) !important;
   }
 
   body:not(.is-mobile)
   .ms-library-workspace > .ms-project-sheets-column {
-    padding-right: 8px !important;
-    padding-left: 8px !important;
+    padding-right: 8px;
+    padding-left: 8px;
   }
 
   body:not(.is-mobile)
@@ -634,8 +631,6 @@ body.theme-light.manuscript-light .ms-writing-leaf .ms-writing-tracker,
 body.theme-light.manuscript-light .ms-writing-leaf .ms-writing-tracker:is(:hover, :focus-visible) {
   border-color: color-mix(in srgb, #000 7%, transparent);
   background: #fff;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 
 .ms-dashboard-panel .ms-dashboard-metric > strong {
@@ -762,7 +757,7 @@ body.manuscript-studio-project-mode
 .manuscript-studio-library
 .ms-project-sheets-column
 button.ms-sheet-main {
-  height: 100% !important;
+  height: 100%;
   min-height: 0;
   box-sizing: border-box;
   overflow: hidden;
@@ -816,7 +811,7 @@ body.manuscript-light .ms-writing-leaf .document-search-container
     var(--ms-shell-divider, var(--background-modifier-border))
   ) !important;
   outline: none;
-  box-shadow: none !important;
+  box-shadow: none;
 }
 
 /* 0.7.12 — editable Inspector and final Ulysses density pass --------------- */

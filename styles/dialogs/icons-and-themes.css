@@ -11,7 +11,7 @@ body.is-phone .modal-container .modal.ms-icon-picker-modal.is-catalogue {
 }
 body.is-phone .modal.ms-icon-picker-modal.is-catalogue > .ms-icon-picker {
   margin: 0;
-  overflow: visible !important;
+  overflow: visible;
 }
 body.is-phone .modal.ms-symbol-browser .ms-symbol-back,
 body.is-phone .modal.ms-icon-picker-modal.is-catalogue button.ms-icon-choice {

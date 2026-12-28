@@ -9,7 +9,7 @@ body.is-phone .ms-find-open .ms-phone-editor-bar,
 body.is-phone .ms-writing-leaf .document-search-buttons > .document-search-button:nth-child(3),
 body.is-phone .ms-writing-leaf .document-replace,
 body.is-phone .manuscript-studio-library .ms-groups .ms-touch-row.is-sliding::after {
-  display: none !important;
+  display: none;
 }
 /* One continuous 60×26 face inside the existing 66×32 grid. */
 body.manuscript-light:not(.is-mobile) .ms-writing-leaf .view-header .view-header-nav-buttons,

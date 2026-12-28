@@ -42,7 +42,7 @@ body:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 
 body:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 .ms-group-main {
-  padding-block: 0 !important;
+  padding-block: 0;
 }
 
 body.manuscript-studio-notes-mode .ms-utility-row .ms-group-disclosure-spacer {
@@ -126,9 +126,9 @@ body.manuscript-light .ms-writing-leaf .view-actions
 }
 
 body.manuscript-light .ms-writing-leaf .view-actions .clickable-icon {
-  border: 0 !important;
+  border: 0;
   background: transparent;
-  background-image: none !important;
+  background-image: none;
   box-shadow: none;
 }
 
@@ -313,16 +313,20 @@ body.is-phone.manuscript-studio-notes-mode
     box-shadow: none;
   }
 
-  .ms-library-workspace:not(.is-showing-sheets) > .ms-project-sheets-column,
-  .ms-library-workspace.is-showing-sheets > .ms-project-structure-column,
+  body .ms-library-workspace:not(.is-showing-sheets) > .ms-project-sheets-column,
+  body .ms-library-workspace.is-showing-sheets > .ms-project-structure-column,
   :is(.ms-structure-collapse-button, .ms-structure-expand-button) {
-    display: none !important;
+    display: none;
+  }
+
+  body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) :is(.ms-project-structure-column, .ms-project-sheets-column),
+  .ms-project-structure-column, .ms-project-sheets-column {
+    padding-right: 0;
+  padding-left: 0;
   }
 
   .ms-project-structure-column,
   .ms-project-sheets-column {
-    padding-right: 0 !important;
-    padding-left: 0 !important;
     border-right: 0 !important;
   }
 
@@ -483,12 +487,6 @@ body.manuscript-light
   flex: 0 0 20px;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  min-width: 20px;
-  height: 20px;
-  min-height: 20px;
-  margin: 0;
-  padding: 3px;
   border: 0;
   border-radius: 50%;
   background: transparent;
@@ -496,15 +494,17 @@ body.manuscript-light
   color: var(--text-faint);
 }
 
-body.manuscript-light
-.ms-dashboard-panel :is(
-  button.ms-dashboard-section-action,
-  button.ms-dashboard-goal-button
-) svg {
-  width: 14px;
-  height: 14px;
-  stroke-width: 1.65;
+/* The Inspector sets compact sizes on individual actions below. */
+body:where(.manuscript-light) .ms-dashboard-panel
+:is(button.ms-dashboard-section-action, button.ms-dashboard-goal-button) {
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  min-height: 20px;
+  margin: 0;
+  padding: 3px;
 }
+
 
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-metric {
   color: var(--text-normal);
@@ -518,8 +518,8 @@ body.manuscript-light
 
 body.manuscript-light .ms-dashboard-dates,
 .ms-dashboard-dates {
-  margin-top: 7px !important;
-  padding-top: 7px !important;
+  margin-top: 7px;
+  padding-top: 7px;
 }
 
 body.manuscript-light

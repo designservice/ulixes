@@ -224,7 +224,7 @@ body.is-phone .manuscript-studio-library .ms-phone-bar-slot:empty:hover {
   background: transparent !important;
 }
 body.is-phone .ms-writing-leaf .document-search-container {
-  box-shadow: none !important;
+  box-shadow: none;
 }
 body.is-phone .ms-writing-leaf .document-search-container .document-search {
   align-items: center;

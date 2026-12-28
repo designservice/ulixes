@@ -201,14 +201,12 @@
   visibility: visible !important;
   color: inherit;
   stroke: currentColor !important;
-  fill: none !important;
   stroke-width: 1.8 !important;
 }
 
 .ms-icon-picker-modal .ms-icon-choice svg * {
   opacity: 1;
   visibility: visible !important;
-  stroke: currentColor !important;
 }
 
 .ms-icon-picker-footer {

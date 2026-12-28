@@ -396,9 +396,15 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-search-results .ms
   left: 20px;
   right: 20px;
 }
+/* Reserve room for tags in both the library and search results. */
+body.is-phone .manuscript-studio-library .ms-phone-screen
+  .ms-sheet-row[data-ms-keywords] :is(.ms-sheet-preview, .ms-sheet-body-preview),
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-search-results .ms-sheet-row .ms-sheet-preview {
   -webkit-line-clamp: 2 !important;
 }
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row[data-ms-keywords] .ms-sheet-body-preview,
+body.is-phone .manuscript-studio-library .ms-phone-screen
+  :is(.ms-sheet-preview, .ms-sheet-body-preview),
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-search-results .ms-sheet-row .ms-sheet-body-preview,
 body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list [data-ms-keywords] > .ms-sheet-main .ms-sheet-body-preview,
 body.is-phone .manuscript-studio-library .ms-sheet-body-preview {

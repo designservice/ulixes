@@ -105,9 +105,9 @@ body.manuscript-light
 .ms-dashboard-notes-list .ms-dashboard-source-note {
   display: block;
   -webkit-appearance: none;
-  max-height: none !important;
+  max-height: none;
   border-bottom: 1px solid var(--ms-ulysses-divider, var(--background-modifier-border));
-  color: var(--text-normal) !important;
+  color: var(--text-normal);
   text-align: left;
   text-overflow: clip;
   -webkit-box-orient: initial;
@@ -154,7 +154,7 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-library-search {
 body.manuscript-light
 .manuscript-studio-sheet-list .ms-library-search:focus-within {
   border-color: #0a84ff;
-  box-shadow: 0 0 0 2px color-mix(in srgb, #0a84ff 28%, transparent) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, #0a84ff 28%, transparent);
 }
 
 body.manuscript-light
@@ -274,7 +274,6 @@ body:not(.is-mobile)
 body.manuscript-light.manuscript-studio-project-mode
 .ms-project-structure-column .ms-library-header {
   grid-template-columns: minmax(0, 1fr);
-  min-height: 106px;
   padding: 10px 2px 8px;
 }
 
@@ -288,12 +287,11 @@ body.manuscript-light.manuscript-studio-project-mode
   grid-column: 1;
   justify-content: flex-start;
   min-height: 28px;
-  margin: 2px 0 0 34px;
   padding: 0;
   gap: 5px;
 }
 
-body.manuscript-light.manuscript-studio-project-mode
+body:where(.manuscript-light.manuscript-studio-project-mode)
 .ms-project-structure-column .ms-header-actions > .ms-icon-button {
   width: 28px;
   min-width: 28px;
@@ -431,12 +429,12 @@ body.manuscript-light:not(.is-mobile) .ms-dashboard-panel button.ms-dashboard-ou
 }
 
 body.manuscript-light .ms-dashboard-panel button.ms-dashboard-section-action {
-  width: 22px !important;
-  min-width: 22px !important;
-  height: 22px !important;
-  min-height: 22px !important;
+  width: 22px;
+  min-width: 22px;
+  height: 22px;
+  min-height: 22px;
   margin: -2px -4px -2px auto !important;
-  padding: 4px !important;
+  padding: 4px;
 }
 
 body.manuscript-light .ms-dashboard-panel button.ms-dashboard-section-action svg {
@@ -489,16 +487,16 @@ body.manuscript-light
 .ms-dashboard-notes-list .ms-dashboard-source-note {
   box-sizing: border-box;
   width: 100%;
-  margin: 0 !important;
+  margin: 0;
   padding: 7px 8px;
-  overflow: visible !important;
+  overflow: visible;
   border: 1px solid color-mix(in srgb, var(--text-normal) 8%, transparent);
   border-radius: 6px !important;
   background: color-mix(in srgb, var(--text-normal) 3%, transparent);
   box-shadow: none;
-  font-weight: 400 !important;
-  line-height: 1.45 !important;
-  white-space: pre-wrap !important;
+  font-weight: 400;
+  line-height: 1.45;
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
@@ -611,13 +609,13 @@ body.manuscript-light .ms-writing-leaf .view-actions
   min-width: 28px;
   height: 28px;
   min-height: 28px;
-  padding: 5px !important;
-  border: 0 !important;
+  padding: 5px;
+  border: 0;
   border-radius: 7px;
   background-image: none;
   box-shadow: none;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 /* Inspector is a narrow translucent utility pane. The host split remains
@@ -651,8 +649,8 @@ body.manuscript-light .ms-dashboard-outline-bullet {
 
 body.manuscript-light .ms-dashboard-outline-label,
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-source-note {
-  font-size: 11.5px !important;
-  line-height: 16px !important;
+  font-size: 11.5px;
+  line-height: 16px;
 }
 
 /* Current-sheet links and backlinks are distinct. Ulysses renders both as
@@ -667,18 +665,17 @@ body.manuscript-light .ms-dashboard-links {
 
 body.manuscript-light .ms-dashboard-link {
   display: grid;
-  grid-template-columns: 12px minmax(0, 1fr);
-  align-items: start;
   width: 100%;
   min-width: 0;
-  min-height: 20px;
   gap: 5px;
+  column-gap: 7px;
   padding: 2px;
   border: 0;
   border-radius: 4px;
   background: transparent;
   color: var(--text-normal);
   font: inherit;
+  line-height: 17px;
   text-align: left;
   text-decoration: none;
 }
@@ -691,8 +688,6 @@ body.manuscript-light .ms-dashboard-link:is(:hover, :focus-visible) {
 body.manuscript-light .ms-dashboard-link-label {
   min-width: 0;
   overflow: hidden;
-  font-size: 11.5px;
-  line-height: 16px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -787,7 +782,6 @@ body:not(.is-mobile)
 
 body:not(.is-mobile) .workspace-tabs.ms-sheet-list-tabs {
   min-width: 180px;
-  max-width: none;
 }
 
 body:not(.is-mobile)
@@ -861,6 +855,8 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
 }
 
 /* Toolbar controls share one hover and keyboard focus background. */
+body:not(.is-mobile) .ms-library-toolbar > .ms-icon-button:is(:hover, :focus-visible),
+body.manuscript-light .ms-dashboard-tabs > button.ms-dashboard-tab:is(:hover, :focus-visible),
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 .ms-library-shell > :is(.ms-structure-corner-add, .ms-structure-corner-toggle)
 :is(:hover, :focus-visible),
@@ -909,15 +905,15 @@ body.manuscript-light .ms-dashboard-panel .ms-dashboard-outline > li,
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-links > li,
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-incoming-links > li {
   box-sizing: border-box;
-  min-height: 20px !important;
+  min-height: 20px;
   margin: 0;
 }
 
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-metric,
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-metric > strong {
   padding: 0;
-  font-size: 11.5px !important;
-  line-height: 20px !important;
+  font-size: 11.5px;
+  line-height: 20px;
 }
 
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-outline > li,
@@ -930,5 +926,5 @@ body.manuscript-light .ms-dashboard-panel .ms-dashboard-incoming-links > li {
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-link,
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-incoming-link {
   padding-block: 1px;
-  line-height: 18px !important;
+  line-height: 18px;
 }

@@ -121,7 +121,7 @@
   margin: 0;
   padding: 0;
   font-size: 12px;
-  line-height: 20px !important;
+  line-height: 20px;
 }
 
 .ms-dashboard-dates .ms-dashboard-metric > :first-child {
@@ -139,7 +139,7 @@
 .ms-dashboard-notes-list .ms-dashboard-source-note,
 body.manuscript-light
 .ms-dashboard-panel .ms-dashboard-outline li {
-  font-size: 12px !important;
+  font-size: 12px;
 }
 
 .ms-dashboard-dates .ms-dashboard-metric > :last-child {
@@ -180,7 +180,7 @@ body.manuscript-light
 /* The Inspector is supporting UI, not a second document. Metrics, keywords,
    outline rows and notes stay below the manuscript's visual scale. */
 .ms-dashboard-panel .ms-dashboard-metric {
-  line-height: 20px !important;
+  line-height: 20px;
 }
 
 .ms-dashboard-outline {
@@ -267,7 +267,7 @@ body.manuscript-light .ms-writing-leaf .view-header-nav-buttons
 }
 
 body.manuscript-light .ms-writing-leaf .view-actions {
-  display: flex !important;
+  display: flex;
 }
 
 body.manuscript-light .ms-writing-leaf .view-actions
@@ -326,7 +326,7 @@ body.manuscript-light .ms-writing-leaf .view-actions
   [aria-current="page"],
   [aria-selected="true"]
 ) {
-  border-bottom-color: transparent !important;
+  border-bottom-color: transparent;
   border-radius: 8px;
   background: #0a84ff;
   box-shadow: none;
@@ -340,18 +340,17 @@ body.manuscript-light .ms-writing-leaf .view-actions
 
 body.manuscript-light .ms-dashboard-outline-label,
 body.manuscript-light .ms-dashboard-link-label {
-  font-size: 11.5px !important;
+  font-size: 11.5px;
   font-weight: 450;
 }
 
-body.manuscript-light .ms-dashboard-link,
 body.manuscript-light .ms-dashboard-outline-label,
 body.manuscript-light .ms-dashboard-link-label {
-  line-height: 17px !important;
+  line-height: 17px;
 }
 
 body.manuscript-light .ms-dashboard-link {
-  min-height: 21px !important;
+  min-height: 21px;
   margin: 0;
 }
 
@@ -370,8 +369,8 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 .ms-structure-heading-actions {
   position: absolute;
-  inset: auto 0 auto auto !important;
-  top: 50% !important;
+  inset: auto 0 auto auto;
+  top: 50%;
   z-index: 5;
   display: flex;
   align-items: center;
@@ -420,7 +419,7 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
   min-width: 22px;
   height: 22px;
   min-height: 22px;
-  padding: 3px !important;
+  padding: 3px;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -471,9 +470,8 @@ body.manuscript-light .ms-dashboard-outline-bullet {
 }
 
 body.manuscript-light .ms-dashboard-link {
-  grid-template-columns: 8px minmax(0, 1fr) !important;
-  column-gap: 7px !important;
-  align-items: center !important;
+  grid-template-columns: 8px minmax(0, 1fr);
+  align-items: center;
 }
 
 body.manuscript-light .ms-dashboard-link-bullet,
@@ -573,10 +571,13 @@ body.manuscript-studio-project-mode
 .manuscript-studio-sheet-list .ms-sheet-row button.ms-sheet-main {
   box-sizing: border-box;
   width: 100%;
-  height: 100% !important;
   min-height: 0;
   padding: 10px 8px 9px;
   overflow: hidden;
+}
+
+body .manuscript-studio-sheet-list .ms-sheet-row button.ms-sheet-main {
+  height: 100%;
 }
 
 .manuscript-studio-sheet-list .ms-sheet-date {
@@ -801,11 +802,6 @@ body.manuscript-light
   padding: 4px;
 }
 
-body.manuscript-light .ms-dashboard-dates {
-  margin-top: 8px;
-  padding-top: 8px;
-}
-
 body.manuscript-light
 .ms-dashboard-dates
 .ms-dashboard-metric {
@@ -816,6 +812,7 @@ body.manuscript-light
   min-height: 22px;
   padding: 0;
   font: inherit;
+  line-height: 20px;
 }
 
 body.manuscript-light
