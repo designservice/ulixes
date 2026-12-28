@@ -314,7 +314,7 @@ class GoalPromptModal extends PromiseModal<number> {
   onOpen(): void {
     this.titleEl.setText(this.heading);
     this.contentEl.addClass('manuscript-studio-modal');
-    if (Platform.isPhone) this.contentEl.addClass('ms-goal-prompt');
+    if (Platform.isPhone) this.contentEl.addClass('ms-standalone-input');
     new Setting(this.contentEl)
       .setName(this.t('字数目标', 'Word Goal'))
       .setDesc(this.t('设为 0 可清除目标。', 'Set to 0 to clear the goal.'))
@@ -395,6 +395,7 @@ class KeywordsPromptModal extends PromiseModal<string[]> {
   onOpen(): void {
     this.titleEl.setText(this.t('关键字', 'Keywords'));
     this.contentEl.addClass('manuscript-studio-modal');
+    if (Platform.isPhone) this.contentEl.addClass('ms-standalone-input');
     new Setting(this.contentEl)
       .setName(this.t('文稿关键字', 'Sheet keywords'))
       .setDesc(this.t('使用逗号或换行分隔；留空可清除。', 'Separate keywords with commas or new lines; leave empty to clear.'))

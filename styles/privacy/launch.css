@@ -5,10 +5,10 @@ body.ms-private-preview[inert] > :is(.app-container, .titlebar) {
   display: none !important;
 }
 body.ms-private-preview[inert] {
-  background: #e5e3e4 !important;
+  background: var(--ms-private-preview-bg, #e5e3e4) !important;
 }
 body.theme-dark.ms-private-preview[inert] {
-  background: #242426 !important;
+  --ms-private-preview-bg: #242426;
 }
 /* Match the position of the lock in the interactive dialog. */
 body.ms-private-preview[inert]::before,

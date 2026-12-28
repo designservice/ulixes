@@ -49,10 +49,19 @@ body.is-phone .manuscript-studio-settings .ms-writing-choice > .setting-item-con
   }
 }
 
-/* A single numeric field already has a fill. Leave room for its focus outline. */
-body.is-phone .modal-container .modal.ms-phone-form .ms-single-field.ms-goal-prompt > .setting-item:not(.ms-modal-footer-commit) {
+/* Goals and keywords already have a filled control. Leave room for its focus outline. */
+body.is-phone .modal-container .modal.ms-phone-form .ms-single-field.ms-standalone-input > .setting-item:not(.ms-modal-footer-commit) {
   padding: 3px;
   margin: 0;
   border-radius: 0;
   background: transparent;
+}
+
+/* The dark phone theme can use black for both the page and the active segment. */
+body.is-phone.theme-dark .modal.ms-version-browser :is(.ms-version-modes,.ms-pair-modes) {
+  background: #202022;
+}
+body.is-phone.theme-dark .modal.ms-version-browser .ms-version-panel :is(.ms-version-modes,.ms-pair-modes) > button[aria-pressed=true] {
+  background: #6e6e73;
+  color: #fff;
 }

@@ -58,16 +58,54 @@ it('isolates the phone dock timing from the reduced-motion editor override', () 
   ]);
   const common = rules.find(rule => rule.selector === editor + ', ' + dock);
   expect(common?.declarations).toMatchObject([{
-    property: 'transition', important: true,
+    property: 'transition', important: false,
     value: 'var(--ms-toolbar-motion, background-color 120ms ease, color 120ms ease, transform 80ms ease)',
   }]);
 });
 
-it('removes the extra phone goal background without flattening other forms', () => {
-  const rules = parseStylesheet(generated).rules.filter(rule => rule.selector.includes('.ms-goal-prompt'));
+it('removes the extra phone goal and keyword background without flattening other forms', () => {
+  const rules = parseStylesheet(generated).rules.filter(rule => rule.selector.includes('.ms-standalone-input'));
   expect(rules).toHaveLength(1);
-  expect(rules[0].selector).toMatch(/^body\.is-phone .*\.ms-single-field\.ms-goal-prompt > \.setting-item/);
+  expect(rules[0].selector).toMatch(/^body\.is-phone .*\.ms-single-field\.ms-standalone-input > \.setting-item/);
   expect(rules[0].declarations).toContainEqual(expect.objectContaining({
     property: 'background', value: 'transparent', important: false,
   }));
+});
+
+it('shares a single opaque startup background and keeps both lock colors', () => {
+  const rules = parseStylesheet(generated).rules;
+  const preview = rules.find(r => r.selector === 'body.ms-private-preview[inert]');
+  const dark = rules.find(r => r.selector === 'body.theme-dark.ms-private-preview[inert]');
+  expect(preview?.declarations).toMatchObject([{
+    property: 'background', value: 'var(--ms-private-preview-bg, #e5e3e4)', important: true,
+  }]);
+  expect(dark?.declarations).toMatchObject([{
+    property: '--ms-private-preview-bg', value: '#242426', important: false,
+  }]);
+});
+
+it('keeps the swipe return animation when the host suspends button transitions', () => {
+  const motion = parseStylesheet(generated).rules.filter(r => r.declarations.some(
+    d => d.important && d.property.startsWith('transition')));
+  expect(motion).toHaveLength(1);
+  expect(motion[0].context).toEqual(['@media (prefers-reduced-motion: no-preference)']);
+  expect(motion[0].selector).toContain('.ms-sheet-list');
+  expect(motion[0].selector).toContain('.ms-groups');
+  expect(motion[0].declarations).toMatchObject([{
+    property: 'transition', value: 'transform 180ms cubic-bezier(.18,.85,.25,1)', important: true,
+  }]);
+});
+
+it('keeps both version pickers legible on dark phones without recoloring other hosts', () => {
+  const modes = ':is(.ms-version-modes,.ms-pair-modes)';
+  const panel = 'body.is-phone.theme-dark .modal.ms-version-browser ';
+  const rules = parseStylesheet(generated).rules.filter(rule => rule.selector.startsWith(panel));
+  expect(rules.find(r => r.selector === panel + modes)?.declarations).toMatchObject([
+    { property: 'background', value: '#202022', important: false },
+  ]);
+  const active = panel + '.ms-version-panel ' + modes + ' > button[aria-pressed=true]';
+  expect(rules.find(r => r.selector === active)?.declarations).toMatchObject([
+    { property: 'background', value: '#6e6e73', important: false },
+    { property: 'color', value: '#fff', important: false },
+  ]);
 });

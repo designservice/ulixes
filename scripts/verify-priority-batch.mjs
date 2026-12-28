@@ -171,23 +171,58 @@ const componentScopes = modular('3a226d13a74650bdd8a55aed6c45b15e0803aa12',
   'e8991c28ad6a7371ebc0144961ce68eae06924459e1cc6e26a209924a93e920e');
 verifyComponentScopes(componentDefaults, componentScopes);
 
-// Only the final mobile settings module may differ from the reviewed build.
+// Replay the phone settings change independently of the priority reduction.
+const phoneWriting = modular('a975ae942da310fa423f92d4e548ddd223d86053',
+  'a024d6182fef0b53c1b1f449ad5139210c93d274018a34eb4374a0af358b4675');
 const controls = 'styles/settings/phone-controls.css';
 const previousSheet = componentScopes('styles.css');
 const previousControls = componentScopes(controls);
-const currentSheet = read('styles.css');
-assert.ok(currentSheet === readStyles(), 'Compiled CSS differs from the component sources');
+const phoneSheet = phoneWriting('styles.css');
 assert.ok(previousSheet.endsWith(previousControls));
-assert.ok(currentSheet === previousSheet.slice(0, -previousControls.length) + read(controls));
-for (const rule of parseStylesheet(read(controls)).rules) {
+assert.ok(phoneSheet === previousSheet.slice(0, -previousControls.length) + phoneWriting(controls));
+for (const rule of parseStylesheet(phoneWriting(controls)).rules) {
   for (const selector of splitSelectorList(rule.selector)) assert.match(selector, /^body\.is-(phone|mobile) /);
 }
 for (const file of ['docs/component-scopes.json', 'docs/priority-inventory.json',
   'tests/fixtures/desktop-cascade-baseline.json', 'tests/fixtures/css-cascade-allowlist.json']) {
-  assert.ok(read(file) === componentScopes(file), 'Modified baseline ' + file);
+  assert.ok(phoneWriting(file) === componentScopes(file), 'Modified baseline ' + file);
 }
-assert.deepEqual(priorities(currentSheet), priorities(previousSheet));
-assert.deepEqual(desktopWinners(currentSheet), desktopWinners(previousSheet));
+assert.deepEqual(priorities(phoneSheet), priorities(previousSheet));
+assert.deepEqual(desktopWinners(phoneSheet), desktopWinners(previousSheet));
 const conflictIds = sheet => findCascadeConflicts(analyse(sheet)).map(c => c.id);
-assert.deepEqual(conflictIds(currentSheet), conflictIds(previousSheet));
+assert.deepEqual(conflictIds(phoneSheet), conflictIds(previousSheet));
 console.log('Mobile settings: unchanged priority rules, desktop winners and cascade conflicts.');
+
+// Replay just the four button priority removals and the two startup colors.
+// Keep every other declaration byte-identical outside the phone controls module.
+const currentSheet = read('styles.css');
+assert.ok(currentSheet === readStyles(), 'Compiled CSS differs from the component sources');
+const approved = new Set([1, 3, 8, 9]);
+const lines = phoneSheet.split('\n');
+const phonePriorities = priorities(phoneSheet);
+for (const [i, row] of phonePriorities.entries()) {
+  if (approved.has(i + 1)) {
+    assert.match(row.property, /^transition(-duration)?$/);
+    lines[row.line - 1] = lines[row.line - 1].replace(' !important;', ';');
+  }
+}
+const expected = lines.join('\n')
+  .replace('  background: #e5e3e4 !important;', '  background: var(--ms-private-preview-bg, #e5e3e4) !important;')
+  .replace('  background: #242426 !important;', '  --ms-private-preview-bg: #242426;');
+assert.ok(expected.endsWith(phoneWriting(controls)));
+assert.ok(currentSheet === expected.slice(0, -phoneWriting(controls).length) + read(controls));
+for (const rule of parseStylesheet(read(controls)).rules) {
+  for (const selector of splitSelectorList(rule.selector)) assert.match(selector, /^body\.is-(phone|mobile)\b/);
+}
+const keep = [2, 4, 5, 7, 10];
+const ledger = JSON.parse(phoneWriting('docs/priority-inventory.json'));
+assert.deepEqual(JSON.parse(read('docs/priority-inventory.json')),
+  keep.map((n, i) => [i + 1, ...ledger[n - 1].slice(1)]));
+assert.deepEqual(priorities(currentSheet), keep.map(n => phonePriorities[n - 1]));
+assert.deepEqual(desktopWinners(currentSheet), desktopWinners(expected));
+assert.deepEqual(JSON.parse(read(fixture)), Object.fromEntries(desktopWinners(currentSheet)));
+assert.deepEqual(conflictIds(currentSheet), conflictIds(phoneSheet));
+for (const file of ['docs/component-scopes.json', 'tests/fixtures/css-cascade-allowlist.json']) {
+  assert.ok(read(file) === phoneWriting(file), 'Modified baseline ' + file);
+}
+console.log('Five priorities: direct embeds, hidden workspace, startup background, swipe and hidden dialog.');

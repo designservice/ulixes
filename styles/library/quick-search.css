@@ -270,14 +270,14 @@ body.is-phone .modal-container .modal:is(.ms-phone-form,.ms-has-phone-commit,.ms
   body.is-phone :is(.ms-phone-library-tools > button,.ms-mobile-structure-button,.ms-phone-list-more,
       .ms-project-close-corner,.ms-modal-commit,.ms-inspector-nav,.ms-sheet-more-toggle,
       [data-ms-phone-back],.ms-phone-bar-slot > button,button.ms-phone-bar-search) {
-    transition: scale 150ms ease-out, opacity 140ms ease-out, background-color 120ms ease !important;
+    transition: scale 150ms ease-out, opacity 140ms ease-out, background-color 120ms ease;
   }
   body.is-phone :is(.ms-phone-library-tools > button,.ms-mobile-structure-button,.ms-phone-list-more,
       .ms-project-close-corner,.ms-modal-commit,.ms-inspector-nav,.ms-sheet-more-toggle,
       [data-ms-phone-back],.ms-phone-bar-slot > button,button.ms-phone-bar-search):active {
     scale: .96;
     opacity: .76;
-    transition-duration: 65ms !important;
+    transition-duration: 65ms;
   }
 }
 

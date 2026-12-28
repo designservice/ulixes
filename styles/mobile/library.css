@@ -953,7 +953,7 @@ body.is-phone .manuscript-studio-library .ms-phone-bottom-bar .ms-phone-bar-sear
    Keep timing local to each control, including reduced motion. */
 body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon,
 body.is-phone .manuscript-studio-library .ms-phone-bar-search {
-  transition: var(--ms-toolbar-motion, background-color 120ms ease, color 120ms ease, transform 80ms ease) !important;
+  transition: var(--ms-toolbar-motion, background-color 120ms ease, color 120ms ease, transform 80ms ease);
 }
 body.is-phone .manuscript-studio-library .ms-phone-bar-search {
   padding: 4px 16px;

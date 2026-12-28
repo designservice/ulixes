@@ -37,10 +37,11 @@ it('keeps normal document and host specificity within each component budget', ()
   }
 });
 
-it('reserves priority for motion, direct CodeMirror embeds and privacy covers', () => {
+it('reserves priority for swipe settling, direct CodeMirror embeds and privacy covers', () => {
   const ledger = JSON.parse(read('docs/priority-inventory.json'));
   const active = priorities(read('styles.css'));
-  expect(active.length).toBeLessThanOrEqual(10);
+  expect(active.length).toBeLessThanOrEqual(5);
+  expect(active.map(p=>p.signature)).toEqual(ledger.map((row: unknown[])=>row[4]));
   for (const item of active) {
     const category = ledger.find((row: unknown[]) => row[4] === item.signature)?.[3];
     if (category === 'privacy') {
@@ -51,7 +52,8 @@ it('reserves priority for motion, direct CodeMirror embeds and privacy covers', 
       expect(item.property).toBe('margin-block');
     } else {
       expect(category).toBe('motion');
-      expect(item.property).toMatch(/^transition(-duration)?$/);
+      expect(item.property).toBe('transition');
+      expect(splitSelectorList(item.selector).every(part => part.includes('.ms-touch-row.is-sliding.is-settled'))).toBe(true);
     }
   }
 });
