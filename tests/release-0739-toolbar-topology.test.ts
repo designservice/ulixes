@@ -2,11 +2,14 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { analyse } from '../scripts/css-cascade.mjs';
+import { scopedStyles } from './scoped-styles';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dashboard = readFileSync(path.join(root, 'src/views/dashboard-view.ts'), 'utf8');
 const library = readFileSync(path.join(root, 'src/views/library-view.ts'), 'utf8');
 const styles = readFileSync(path.join(root, 'styles.css'), 'utf8');
+const expectScoped = scopedStyles(analyse(styles));
 const release = styles.slice(styles.lastIndexOf('0.7.39 — authoritative toolbar topology lock'));
 
 describe('0.7.39 Ulysses toolbar topology', () => {
@@ -26,7 +29,8 @@ describe('0.7.39 Ulysses toolbar topology', () => {
     expect(library).toContain("'odyssey-exit'");
     expect(library).toContain("closeProject.addClass('ms-project-close-corner')");
     expect(library).not.toContain("back.addClass('ms-project-back-button')");
-    expect(release).toMatch(/\.ms-library-shell::before\s*\{[^}]*display:\s*none\s*!important/s);
+    expect(release).toMatch(/\.ms-library-shell::before\s*\{[^}]*display:\s*none;/s);
+    expectScoped('body:not(.is-mobile) .workspace-tabs.ms-library-tabs .manuscript-studio-library:not(.manuscript-studio-sheet-list) > .ms-library-shell::before', 'display', 'none');
     expect(release).toMatch(/\.ms-library-toolbar,[\s\S]*?\.ms-dashboard-toolbar\s*\{[^}]*-webkit-app-region:\s*drag/s);
   });
 
@@ -49,7 +53,11 @@ describe('0.7.39 Ulysses toolbar topology', () => {
       '.view-actions >', '.ms-dashboard-toolbar']) expect(rule?.[1]).toContain(host);
     for (const declaration of ['width: var(--ms-toolbar-size)', 'height: var(--ms-toolbar-size)', 'border-radius: 50%', 'corner-shape: round',
       'pointer-events: none', 'display: block;']) expect(rule?.[2]).toContain(declaration);
-    expect(release).toMatch(/\.view-header \.view-header-nav-buttons\s*\{[^}]*border: 1px solid transparent !important;[^}]*background: transparent !important;/u);
+    const inRelease = scopedStyles(analyse(release));
+    inRelease('body.manuscript-light:not(.is-mobile) .ms-writing-leaf .view-header .view-header-nav-buttons', 'border', '1px solid transparent');
+    inRelease('body.manuscript-light:not(.is-mobile) .ms-writing-leaf .view-header .view-header-nav-buttons', 'background', 'transparent');
+    expectScoped('body.manuscript-light:not(.is-mobile) .ms-writing-leaf .view-header .view-header-nav-buttons', 'border', '1px solid transparent');
+    expectScoped('body.manuscript-light:not(.is-mobile) .ms-writing-leaf .view-header .view-header-nav-buttons', 'background', 'transparent');
     expect(release).toContain('> .ms-dashboard-toggle.is-active');
     expect(styles.trimEnd().endsWith('}')).toBe(true);
   });

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { expectWinner } from './scoped-styles';
 import { analyse, winningDeclaration, winningValue } from '../scripts/css-cascade.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -90,7 +91,7 @@ describe('Project header and Inspector note polish', () => {
        catalogue open — the state this test is about — clipping still wins. */
     const catalogueOverflow = winnerWhere('.modal-content', 'overflow', (s) => !/:not\(\.is-catalogue\)/.test(s));
     expect(catalogueOverflow?.value).toBe('hidden');
-    expect(catalogueOverflow?.important).toBe(true);
+    expectWinner(catalogueOverflow, 'body .modal.ms-icon-picker-modal > .modal-content', 'hidden');
 
     /* .modal-content is a host class, so pin the owner of the winning rules:
        a global Obsidian rule taking over would be the regression. */

@@ -2,9 +2,12 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { analyse } from '../scripts/css-cascade.mjs';
+import { scopedStyles } from './scoped-styles';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const styles = readFileSync(path.join(root, 'styles.css'), 'utf8');
+const expectScoped = scopedStyles(analyse(styles));
 /* Anchored on the section heading. It is prose, which makes this brittle —
    renaming the heading once sliced an empty string and failed three
    assertions with no hint as to why — so if it moves again, move it here. */
@@ -40,16 +43,19 @@ describe('Ulixes native Ulysses materials', () => {
     // invisible blue-on-blue label in the navigator.
     const contract = styles.slice(styles.lastIndexOf('/* Ulysses selection contract.'));
     expect(contract).toMatch(
-      /\.ms-sheet-row\.is-active \{[\s\S]*?background:\s*var\(--ms-ulysses-blue-selection\)\s*!important/,
+      /\.ms-sheet-row\.is-active \{[\s\S]*?background:\s*var\(--ms-ulysses-blue-selection\);/,
     );
+    expectScoped('body.manuscript-light.ms-focus-zone-sheet-list .manuscript-studio-sheet-list .ms-sheet-row.is-active', 'background', 'var(--ms-ulysses-blue-selection)');
     expect(contract).toMatch(
-      /\.ms-sheet-row\.is-active \{[\s\S]*?color:\s*#fff\s*!important/,
+      /\.ms-sheet-row\.is-active \{[\s\S]*?color:\s*#fff;/,
     );
+    expectScoped('body.manuscript-light.ms-focus-zone-sheet-list .manuscript-studio-sheet-list .ms-sheet-row.is-active', 'color', '#fff');
     expect(styles).toContain('--ms-ulysses-blue-selection: var(--ms-system-blue, #007aff)');
   });
 
   it('honours the macOS reduced-transparency accessibility preference', () => {
     expect(nativeMaterials).toContain('@media (prefers-reduced-transparency: reduce)');
-    expect(nativeMaterials).toContain('backdrop-filter: none !important');
+    expectScoped('body.manuscript-light :is( .manuscript-studio-library, .ms-writing-leaf, .ms-dashboard-view, .ms-library-header, .ms-section-heading, .ms-writing-leaf .view-header, .ms-inspector-header, .ms-inspector-tabs, .ms-dashboard-tabs, .ms-writing-tracker, .ms-dashboard-toggle )', '-webkit-backdrop-filter', 'none', ['@media (prefers-reduced-transparency: reduce)']);
+    expectScoped('body.manuscript-light :is( .manuscript-studio-library, .ms-writing-leaf, .ms-dashboard-view, .ms-library-header, .ms-section-heading, .ms-writing-leaf .view-header, .ms-inspector-header, .ms-inspector-tabs, .ms-dashboard-tabs, .ms-writing-tracker, .ms-dashboard-toggle )', 'backdrop-filter', 'none', ['@media (prefers-reduced-transparency: reduce)']);
   });
 });

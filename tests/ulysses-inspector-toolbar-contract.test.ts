@@ -3,10 +3,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { analyse, compareSpecificity, winningDeclaration, winningValue } from '../scripts/css-cascade.mjs';
+import { componentSelector, expectWinner, scopedStyles } from './scoped-styles';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const styles = readFileSync(path.join(root, 'styles.css'), 'utf8');
 const cascade = analyse(styles);
+const expectScoped = scopedStyles(cascade);
 
 const dashboardSource = readFileSync(path.join(root, 'src/views/dashboard-view.ts'), 'utf8');
 const mainSource = readFileSync(path.join(root, 'src/main.ts'), 'utf8');
@@ -131,12 +133,14 @@ describe('Ulysses Inspector and toolbar contract', () => {
     expect(winningValue(styles, '.ms-dashboard-outline-bullet', 'width')).toBe('9px');
     expect(winningValue(styles, '.ms-dashboard-outline-bullet', 'height')).toBe('9px');
     // Mixed shorthand/longhand again: the group writes both `margin` and
-    // `margin-top`, and the winning rule is the !important shorthand, so the
-    // bullet's own offset is zero and the row does the aligning.
+    // `margin-top`. The more specific shorthand sets the offset to zero.
+    // The layout grid handles the vertical alignment.
     const bulletMargin = winningDeclaration(styles, '.ms-dashboard-outline-bullet', 'margin');
     expect(bulletMargin?.value).toBe('0');
-    expect(bulletMargin?.important).toBe(true);
+    expectWinner(bulletMargin, 'body.manuscript-light .ms-dashboard-outline-bullet', '0');
     expect(winningDeclaration(styles, '.ms-dashboard-outline-bullet', 'margin-top')?.important).toBe(false);
+    const bulletOffset = winningDeclaration(cascade, '.ms-dashboard-outline-bullet', 'margin-top');
+    expect(compareSpecificity(bulletMargin?.specificity, bulletOffset?.specificity)).toBeGreaterThan(0);
     // Notes are never clamped: no height cap, no hidden overflow, no line clamp.
     const note: Array<[string, string]> = [
       ['max-height', 'none'],
@@ -147,18 +151,20 @@ describe('Ulysses Inspector and toolbar contract', () => {
     for (const [property, value] of note) {
       const decl = winningDeclaration(styles, '.ms-dashboard-source-note', property);
       expect(decl?.value).toBe(value);
-      expect(decl?.important).toBe(property === 'overflow');
-      expect(decl?.selector).toBe(property === 'overflow'
-        ? 'body.manuscript-light .ms-dashboard-panel .ms-dashboard-notes-list > .ms-dashboard-source-note'
-        : 'body.manuscript-light .ms-dashboard-panel .ms-dashboard-notes-list > button.ms-dashboard-source-note');
+      expect(decl).toMatchObject({ important: false, context: [] });
+      expect(componentSelector(decl!.selector)).toBe(
+        'body.manuscript-light .ms-dashboard-panel .ms-dashboard-notes-list > button.ms-dashboard-source-note',
+      );
     }
+    expectScoped('body.manuscript-light .ms-dashboard-panel .ms-dashboard-notes-list > .ms-dashboard-source-note', 'overflow', 'visible');
   });
 
   it('anchors Material to the 52px document bar and exports from its toolbar', () => {
     const finalPass = styles.slice(styles.lastIndexOf('0.7.28 — export and Inspector alignment pass'));
     expect(finalPass).toMatch(
-      /\.ms-writing-leaf\.ms-material-sheet::before\s*\{[^}]*display:\s*none\s*!important/s,
+      /\.ms-writing-leaf\.ms-material-sheet::before\s*\{[^}]*display:\s*none;/s,
     );
+    expectScoped('body.manuscript-light .ms-writing-leaf.ms-material-sheet::before', 'display', 'none');
     expect(finalPass).toMatch(
       /\.ms-writing-leaf\.ms-material-sheet \.view-header::after\s*\{[^}]*bottom:\s*-5px;[^}]*height:\s*5px/s,
     );

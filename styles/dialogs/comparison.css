@@ -114,19 +114,22 @@ body.is-phone .ms-writing-leaf:has(> .ms-ios-sheet-nav):not(:has(> .view-header)
 body.is-phone.has-native-chrome .ms-writing-leaf:has(> .ms-ios-sheet-nav) > button.ms-review-edits {
   margin-top:calc(var(--safe-area-inset-top,0px) + 96px)
 }
-body.is-phone .ms-writing-leaf:has(> .ms-ios-sheet-nav):not(:has(> .view-header)) > button.ms-review-edits + .view-content,
-body.is-phone.has-native-chrome .ms-writing-leaf:has(> .ms-ios-sheet-nav) > button.ms-review-edits + .view-content {
-  margin-top:0 !important;
+:root body.is-phone .ms-writing-leaf:has(> .ms-ios-sheet-nav):not(:has(> .view-header)) > button.ms-review-edits + .view-content,
+:root body.is-phone.has-native-chrome .ms-writing-leaf:has(> .ms-ios-sheet-nav) > button.ms-review-edits + .view-content {
+  margin-top:0;
 }
 
 /* Keep phone forms opaque without changing Obsidian's own sheets and buttons. */
 body.is-mobile.is-phone .modal-container .modal:is(.ms-confirm-dialog,.ms-writer-dialog,.ms-phone-form,.ms-phone-inspector,.ms-history-dialog,.ms-export-dialog,.ms-move-dialog,.ms-version-browser,.ms-filter-editor,.ms-icon-picker-modal,.manuscript-studio-migration-modal,.ms-theme-import),
 body.is-phone .ms-ios-menu-layer .ms-phone-menu-panel.ms-ios-plain-menu {
-  background: var(--ms-panel,var(--background-primary)) !important;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   --input-shadow: none;
   --input-shadow-hover: none;
+}
+:root body.is-mobile.is-phone .modal-container .modal:is(.ms-confirm-dialog,.ms-writer-dialog,.ms-phone-form,.ms-phone-inspector,.ms-history-dialog,.ms-export-dialog,.ms-move-dialog,.ms-version-browser,.ms-filter-editor,.ms-icon-picker-modal,.manuscript-studio-migration-modal,.ms-theme-import),
+:root body.is-phone .ms-ios-menu-layer .ms-phone-menu-panel.ms-ios-plain-menu {
+  background: var(--ms-panel,var(--background-primary));
 }
 body.is-mobile.is-phone .modal-container .modal:is(.ms-confirm-dialog,.ms-writer-dialog,.ms-phone-form,.ms-phone-inspector,.ms-history-dialog,.ms-export-dialog,.ms-move-dialog,.ms-version-browser,.ms-filter-editor,.ms-icon-picker-modal,.manuscript-studio-migration-modal,.ms-theme-import)
 :is(button,.modal-close-button,.modal-header-button),

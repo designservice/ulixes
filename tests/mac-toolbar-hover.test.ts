@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { componentSelector } from './scoped-styles';
 import { parseStylesheet, splitSelectorList } from '../scripts/css-cascade.mjs';
 
 const styles = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
@@ -15,7 +16,7 @@ describe('Mac toolbar pointer feedback', () => {
     for (const { context, selector, declarations } of hover) {
       expect(context).toEqual(['@media (hover: hover) and (pointer: fine)']);
       for (const part of splitSelectorList(selector)) {
-        expect(part).toMatch(/^body\.mod-macos\.manuscript-light(?:\.theme-dark)?:not\(\.is-mobile\)/);
+        expect(componentSelector(part)).toMatch(/^body\.mod-macos\.manuscript-light(?:\.theme-dark)?:not\(\.is-mobile\)/);
         if (declarations.every(d => d.property === '--ms-toolbar-hover')) continue;
         expect(part).toContain(':enabled:hover');
         for (const state of [':active', ':focus-visible', '.is-disabled', '.is-active', '[aria-disabled=true]', '[aria-pressed=true]']) {
@@ -34,7 +35,7 @@ describe('Mac toolbar pointer feedback', () => {
     const [face, key] = splitSelectorList(round.selector);
     expect(face).toMatch(/::before$/);
     expect(key).toContain('.ms-format-bar > button');
-    expect(round.declarations.find(d => d.property === 'background').value).toContain('var(--ms-toolbar-face)');
+    expect(round.declarations).toContainEqual(expect.objectContaining({property: 'background', value: 'linear-gradient(var(--ms-toolbar-hover) 0 0), var(--ms-toolbar-face)', important: false}));
     const history = hover.find(r => r.selector.includes('.ms-visit-nav > button'));
     expect(history.selector).toMatch(/::before$/);
     expect(history.declarations).toContainEqual(expect.objectContaining({property: 'pointer-events', value: 'none'}));

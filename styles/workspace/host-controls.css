@@ -266,7 +266,7 @@ body:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
   right: 3px;
   width: 26px;
   height: 26px;
-  transform: none !important;
+  transform: none;
   translate: 0 -50%;
 }
 
@@ -396,20 +396,20 @@ body.manuscript-studio-project-mode
 /* 0.7.5 Ulysses interaction polish ---------------------------------------
    Keep the visual footprint compact while preserving usable pointer targets,
    and make Ulixes's blue selection independent from host theme accents. */
-body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) {
-  --ms-nav-selection: #0a84ff !important;
-  --ms-selection-foreground: #fff !important;
+:root body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) {
+  --ms-nav-selection: #0a84ff;
+  --ms-selection-foreground: #fff;
 }
 
 /* The fill belongs to .ms-group-main, not the row: the row spans the full pane
    width, so filling it produced the square-ended block in #104. Colour is owned
    by the single selection contract near the end of this file. */
-body:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+:root body:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 .ms-group-row.is-active,
-button.ms-dashboard-tab:is(.is-active, [aria-selected='true']),
-body.manuscript-light .ms-writing-leaf .view-actions
+:root button.ms-dashboard-tab:is(.is-active, [aria-selected='true']),
+:root body.manuscript-light .ms-writing-leaf .view-actions
 :is(.view-action, .clickable-icon, button) {
-  background: transparent !important;
+  background: transparent;
 }
 
 body.manuscript-studio-project-mode
@@ -424,7 +424,7 @@ body .modal.ms-icon-picker-modal .ms-icon-choice {
 }
 
 body .modal.ms-icon-picker-modal .ms-icon-choice :is(svg, svg *) {
-  visibility: visible !important;
+  visibility: visible;
 }
 
 body .modal.ms-icon-picker-modal .ms-icon-choice-symbol {
@@ -553,7 +553,11 @@ body:not(.is-phone):is(.manuscript-studio-notes-mode, .manuscript-studio-project
   .ms-library-workspace > .ms-project-structure-column {
     padding-right: 6px;
     padding-left: 6px;
-    border-right: 1px solid var(--ms-shell-divider) !important;
+  }
+
+  :root body:is(.obsidian-app,.theme-light,.theme-dark):not(.is-mobile)
+  .ms-library-workspace > .ms-project-structure-column {
+    border-right: 1px solid var(--ms-shell-divider);
   }
 
   body:not(.is-mobile)
@@ -975,9 +979,11 @@ button.ms-dashboard-outline-jump:is(:hover, :focus-visible) {
    budget in code, so title and excerpt cannot collide. */
 .ms-sheet-row.is-body-led .ms-sheet-title {
   color: var(--text-muted);
-  font-size: 12.5px !important;
   font-weight: 450;
   line-height: 1.45;
+}
+:root body:is(.obsidian-app,.theme-light,.theme-dark) .ms-sheet-row.is-body-led .ms-sheet-title {
+  font-size: 12.5px;
 }
 
 body.manuscript-studio-notes-mode .ms-note-sheets .ms-sheet-title,

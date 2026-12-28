@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TFolder, WorkspaceLeaf } from 'obsidian';
 import { analyse, winningDeclaration, winningValue } from '../scripts/css-cascade.mjs';
-import { scopedStyles } from './scoped-styles';
+import { componentSelector, expectWinner, scopedStyles } from './scoped-styles';
 
 import { WriterLibraryView } from '../src/views/library-view';
 import type { LibraryDocumentRecord } from '../src/types';
@@ -139,8 +139,9 @@ describe('final library interaction regressions', () => {
 
   it('gives hidden group rows an author-level display override stronger than display:flex', () => {
     expect(styles).toMatch(
-      /\.ms-group-row\[hidden\][^{]*\{[^}]*display:\s*none\s*!important/s,
+      /\.ms-group-row\[hidden\][^{]*\{[^}]*display:\s*none;/s,
     );
+    expectScoped('.manuscript-studio-library .ms-group-row[hidden]', 'display', 'none');
   });
 
   it('uses the mounted library toggle to collapse and then restore the structure column', () => {
@@ -321,7 +322,7 @@ describe('final Ulixes Inspector regressions', () => {
       selector: 'body.manuscript-light .ms-dashboard-panel > .ms-dashboard-section:first-child',
       context: [], important: false,
     });
-    expect(winningDeclaration(styles, '.ms-dashboard-empty', 'margin-top')?.important).toBe(true);
+    expectWinner(winningDeclaration(cascade, '.ms-dashboard-empty', 'margin-top'), 'body.manuscript-light .ms-dashboard-panel > .ms-dashboard-empty:first-child', '12px');
   });
 
   it('keeps word statistics and word-goal progress as separate controls', () => {
@@ -344,13 +345,13 @@ describe('final Ulixes writing chrome regressions', () => {
     expectScoped('.manuscript-studio-sheet-list .ms-sheet-row.is-active', 'box-shadow', 'none');
     // Focus selects the blue token, while an inactive list keeps the softer tint.
     const rows = cascade.groups.get('.is-active.ms-sheet-row {background}').entries;
-    for (const [state, value] of [
-      ['.ms-focus-zone-sheet-list', 'var(--ms-ulysses-blue-selection)'],
-      [':not(.ms-focus-zone-sheet-list)', 'var(--ms-ulysses-soft-selection)'],
+    for (const [state, value, important] of [
+      ['.ms-focus-zone-sheet-list', 'var(--ms-ulysses-blue-selection)', false],
+      [':not(.ms-focus-zone-sheet-list)', 'var(--ms-ulysses-soft-selection)', false],
     ] as const) {
       const selector = `body.manuscript-light${state} .manuscript-studio-sheet-list .ms-sheet-row.is-active`;
-      expect(rows.filter((d: { selector: string }) => d.selector === selector).at(-1))
-        .toMatchObject({ value, important: true, context: [] });
+      expect(rows.filter((d: { selector: string }) => componentSelector(d.selector) === selector).at(-1))
+        .toMatchObject({ value, important, context: [] });
     }
     expect(acceptanceStyles).not.toMatch(
       /body:is\(\.manuscript-studio-notes-mode,\s*\.manuscript-studio-project-mode\)\s*\.manuscript-studio-sheet-list\s+\.ms-sheet-row\.is-active/s,
@@ -390,7 +391,7 @@ describe('final Ulixes writing chrome regressions', () => {
 
     // Hide the file label and retain the manuscript's own H1 styling.
     expect(winningValue(styles, '.inline-title', 'display')).toBe('none');
-    expect(winningDeclaration(styles, '.inline-title', 'display')?.important).toBe(true);
+    expectWinner(winningDeclaration(cascade, '.inline-title', 'display'), '.ms-sheet-editor .inline-title', 'none');
     expect(winningValue(styles, '.HyperMD-header-1', 'font-size')).toBe('18px');
     expect(winningDeclaration(cascade, '.HyperMD-header-1', 'font-size')).toMatchObject({
       selector: 'body.manuscript-light .ms-writing-leaf .markdown-source-view.mod-cm6 .HyperMD-header-1',
@@ -412,23 +413,24 @@ describe('final Ulixes writing chrome regressions', () => {
     expect(mainSource).toContain("cls: 'view-action clickable-icon ms-sheet-find-toggle'");
     expect(mainSource).toContain("cls: 'view-action clickable-icon ms-dashboard-toggle'");
     expect(acceptanceStyles).toMatch(
-      /\.view-actions[\s\S]*?>\s*:not\(\.ms-sheet-share-toggle,\s*\.ms-sheet-find-toggle,\s*\.ms-dashboard-toggle\)\s*\{[^}]*display:\s*none\s*!important/s,
+      /\.view-actions[\s\S]*?>\s*:not\(\.ms-sheet-share-toggle,\s*\.ms-sheet-find-toggle,\s*\.ms-dashboard-toggle\)\s*\{[^}]*display:\s*none;/s,
     );
+    expectScoped('body.manuscript-light .ms-writing-leaf .view-actions > :not(.ms-sheet-share-toggle, .ms-sheet-find-toggle, .ms-dashboard-toggle)', 'display', 'none');
   });
 
   it('does not resurrect the old mobile back arrow inside the desktop sheet list', () => {
     const acceptanceStyles = styles.slice(styles.lastIndexOf('0.7.21 — persistent identity'));
-    expect(acceptanceStyles).toMatch(
-      /body:not\(\.is-mobile\)[\s\S]*?\.manuscript-studio-sheet-list[\s\S]*?\.ms-mobile-structure-button\s*\{[^}]*display:\s*none\s*!important/s,
-    );
+    scopedStyles(analyse(acceptanceStyles))('body:not(.is-mobile) .manuscript-studio-sheet-list .ms-mobile-structure-button', 'display', 'none');
+    expectScoped('body:not(.is-mobile) .manuscript-studio-sheet-list .ms-mobile-structure-button', 'display', 'none');
   });
 
   it('keeps Ulysses filter and compose actions visible under Cupertino', () => {
     const acceptanceStyles = styles.slice(styles.lastIndexOf('0.7.21 — persistent identity'));
     expect(librarySource).toContain("this.iconButton('f7-square-pen'");
     expect(acceptanceStyles).toMatch(
-      /\.ms-sheet-list-toolbar[\s\S]*?>\s*\.ms-sheet-toolbar-action\s*\{[^}]*display:\s*inline-flex;[^}]*visibility:\s*visible\s*!important;[^}]*opacity:\s*1;/s,
+      /\.ms-sheet-list-toolbar[\s\S]*?>\s*\.ms-sheet-toolbar-action\s*\{[^}]*display:\s*inline-flex;[^}]*visibility:\s*visible;[^}]*opacity:\s*1;/s,
     );
+    expectScoped('.manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-toolbar-action', 'visibility', 'visible');
     expect(winningDeclaration(cascade, '.ms-sheet-toolbar-action', 'display')).toMatchObject({
       selector: '.manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-toolbar-action',
       value: 'inline-flex', important: false, context: [],
@@ -449,7 +451,8 @@ describe('final Ulixes writing chrome regressions', () => {
     expect(mainSource).toContain('writingTabsByPath');
     expect(mainSource).toContain("toggleClass('manuscript-studio-document-tabs'");
     expect(styles).toMatch(
-      /\.workspace-tabs\.manuscript-studio-document-tabs[\s\S]*?>\s*\.workspace-tab-header-container\s*\{[^}]*display:\s*none\s*!important/s,
+      /\.workspace-tabs\.manuscript-studio-document-tabs\s*>\s*\.workspace-tab-header-container[^{]*\{\s*display:\s*none;/s,
     );
+    expectScoped('body:not(.is-mobile) .workspace-tabs.manuscript-studio-document-tabs > .workspace-tab-header-container', 'display', 'none');
   });
 });

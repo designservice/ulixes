@@ -3,24 +3,18 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { analyse, groupKey, winningDeclaration, winningValue } from '../scripts/css-cascade.mjs';
+import { expectWinner, scopedStyles } from './scoped-styles';
 import { desktopWinners, reachesDesktop } from '../scripts/desktop-cascade.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const styles = readFileSync(path.join(root, 'styles.css'), 'utf8');
 const cascade = analyse(styles);
+const expectScoped = scopedStyles(cascade);
 
 const sheetListView = readFileSync(path.join(root, 'src/views/sheet-list-view.ts'), 'utf8');
 const libraryView = readFileSync(path.join(root, 'src/views/library-view.ts'), 'utf8');
 const main = readFileSync(path.join(root, 'src/main.ts'), 'utf8');
 const acceptance = styles.slice(styles.lastIndexOf('0.7.23 — live Ulysses four-pane acceptance'));
-
-/* These are cascade assertions, not text assertions. "The file mentions 52px
-   somewhere after this comment" stays true when the rule is dead and goes false
-   when a duplicate is deleted — exactly backwards. winningValue() answers what
-   the browser actually resolves for (element, property), so removing a shadowed
-   declaration cannot move it. */
-const importantWin = (key: string, property: string): boolean =>
-  Boolean(winningDeclaration(styles, key, property)?.important);
 
 describe('live Ulysses four-pane acceptance', () => {
   it('always mounts the independent middle toolbar before the group title', () => {
@@ -143,8 +137,9 @@ describe('live Ulysses four-pane acceptance', () => {
     expect(sheetListView).toContain("host.querySelector<HTMLElement>('.ms-sheet-list-toolbar') ?? host");
     expect(sheetListView).toContain('toolbar.insertBefore(button, toolbar.firstChild)');
     expect(styles).toMatch(
-      /\.ms-sheet-list-toolbar[\s\S]*?> \.ms-sheet-list-navigation-reveal\s*\{[^}]*position:\s*static;[^}]*margin:\s*0 1px 0 auto;[^}]*pointer-events:\s*auto\s*!important;/s,
+      /\.ms-sheet-list-toolbar[\s\S]*?> \.ms-sheet-list-navigation-reveal\s*\{[^}]*position:\s*static;[^}]*margin:\s*0 1px 0 auto;[^}]*pointer-events:\s*auto;/s,
     );
+    expectScoped('.manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-list-navigation-reveal', 'pointer-events', 'auto');
     expect(winningDeclaration(cascade, '.ms-sheet-list-navigation-reveal', 'position')).toMatchObject({
       selector: '.manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-list-navigation-reveal',
       value: 'static', important: false, context: [],
@@ -164,7 +159,7 @@ describe('live Ulysses four-pane acceptance', () => {
     expect(sheetListView).toContain("?.addClass('ms-sheet-list-tabs')");
 
     // Both marked tab containers may be dragged narrow and have no upper bound.
-    // The winning min-width is 176px !important, written over the 180px the
+    // The winning min-width is 176px, written over the 180px the
     // 0.7.23 block asked for; the rule that wins covers both marked containers.
     expect(winningValue(styles, '.workspace-tabs', 'min-width')).toBe('176px');
     expect(winningValue(styles, '.workspace-tabs', 'max-width')).toBe('none');
@@ -180,8 +175,8 @@ describe('live Ulysses four-pane acceptance', () => {
     expect(winningValue(styles, '.workspace-leaf-resize-handle', 'display')).toBe('block');
     expect(winningValue(styles, '.workspace-leaf-resize-handle', 'pointer-events')).toBe('auto');
     expect(winningValue(styles, '.workspace-leaf-resize-handle', 'cursor')).toBe('col-resize');
-    expect(importantWin('.workspace-leaf-resize-handle', 'pointer-events')).toBe(true);
-    expect(importantWin('.workspace-leaf-resize-handle', 'cursor')).toBe(true);
+    expectWinner(winningDeclaration(cascade, '.workspace-leaf-resize-handle', 'pointer-events'), 'body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .workspace-split > .workspace-leaf-resize-handle:has( + .workspace-tabs:is(.ms-library-tabs, .ms-sheet-list-tabs) )', 'auto');
+    expectWinner(winningDeclaration(cascade, '.workspace-leaf-resize-handle', 'cursor'), 'body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .workspace-split > .workspace-leaf-resize-handle:has( + .workspace-tabs:is(.ms-library-tabs, .ms-sheet-list-tabs) )', 'col-resize');
     const seam = winningDeclaration(styles, '.workspace-leaf-resize-handle', 'pointer-events');
     expect(seam?.selector).toContain('.ms-library-tabs');
     expect(seam?.selector).toContain('.ms-sheet-list-tabs');
@@ -265,7 +260,7 @@ describe('live Ulysses four-pane acceptance', () => {
     );
     expect(winningValue(styles, toggles, 'width')).toBe('30px');
     expect(winningValue(styles, toggles, 'height')).toBe('30px');
-    expect(importantWin(toggles, 'width')).toBe(true);
+    expectWinner(winningDeclaration(cascade, toggles, 'width'), 'body.manuscript-light .ms-writing-leaf .view-actions > :is(.ms-sheet-share-toggle, .ms-sheet-find-toggle, .ms-dashboard-toggle)', '30px');
     expect(winningDeclaration(cascade, toggles, 'height')).toMatchObject({
       selector: 'body.manuscript-light .ms-writing-leaf .view-actions > :is(.ms-sheet-share-toggle, .ms-sheet-find-toggle, .ms-dashboard-toggle)',
       context: [], important: false,
@@ -282,17 +277,17 @@ describe('live Ulysses four-pane acceptance', () => {
        Desktop contract: a phone has no pressed toggle to paint — its rows drop
        the selected state entirely and its Inspector button stops going blue
        when the sheet is up — so the winner is read off the desktop cascade. */
-    expect(desktopWinners(styles).get('.is-active {color}')).toBe('#ffffff !important');
-    const pressed = winningDeclaration(styles, '.is-active', 'color');
-    expect(pressed?.important).toBe(true);
+    expect(desktopWinners(styles).get('.is-active {color}')).toBe('#ffffff');
+    const pressed = cascade.groups.get('.is-active {color}').entries.filter(reachesDesktop).at(-1);
+    expectWinner(pressed, 'body.manuscript-light .ms-writing-leaf .view-actions > :is(.ms-sheet-find-toggle, .ms-dashboard-toggle).is-active', '#ffffff');
   });
 
   it('removes the host ribbon and purple tab pill from the mounted library toolbar', () => {
+    expectScoped('body:has(.manuscript-studio-library:not(.manuscript-studio-sheet-list)):where(:not(.ms-native-workspace)) .workspace-ribbon', 'display', 'none');
+    expectScoped('body:not(.is-mobile).manuscript-light .workspace-tabs:is(.ms-library-tabs, .ms-sheet-list-tabs):where(:not(.ms-native-front)) > .workspace-tab-header-container', 'display', 'none');
     expect(acceptance).toMatch(
-      /body:has\(\.manuscript-studio-library:not\(\.manuscript-studio-sheet-list\)\)[\s\S]*?\.workspace-ribbon,[\s\S]*?> \.workspace-tab-header-container\s*\{[\s\S]*?display:\s*none\s*!important;/,
+      /> \.workspace-tab-container\s*\{\s*height:\s*100%;/,
     );
-    expect(acceptance).toMatch(
-      /> \.workspace-tab-container\s*\{[\s\S]*?height:\s*100%\s*!important;/,
-    );
+    expectScoped('body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .workspace-tabs:has(> .workspace-leaf-container .ms-writing-leaf) > .workspace-tab-container', 'height', '100%');
   });
 });

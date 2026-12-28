@@ -2,10 +2,12 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { winningDeclaration } from '../scripts/css-cascade.mjs';
+import { analyse, winningDeclaration } from '../scripts/css-cascade.mjs';
+import { scopedStyles } from './scoped-styles';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const styles = readFileSync(path.join(root, 'styles.css'), 'utf8');
+const expectScoped = scopedStyles(analyse(styles));
 const library = readFileSync(path.join(root, 'src/views/library-view.ts'), 'utf8');
 const sheetList = readFileSync(path.join(root, 'src/views/sheet-list-view.ts'), 'utf8');
 const main = readFileSync(path.join(root, 'src/main.ts'), 'utf8');
@@ -48,8 +50,10 @@ describe('0.7.40 project appearance and geometry regressions', () => {
     const tabsScope = { selector: 'body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs', context: [], important: false };
     expect(declaration(libraryTabs, 'margin')).toMatchObject({ value: '0', ...tabsScope });
     expect(declaration(libraryTabs, 'margin-right')).toMatchObject({ value: '0', ...tabsScope });
-    expect(wins(libraryTabs, 'height')).toBe('100% !important');
-    expect(wins(leftSplit, 'background')).toBe('var(--ms-ulysses-list) !important');
+    expect(wins(libraryTabs, 'height')).toBe('100%');
+    expectScoped('body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs', 'height', '100%');
+    expect(wins(leftSplit, 'background')).toBe('var(--ms-ulysses-list)');
+    expectScoped('body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .workspace-split.mod-left-split:has(> .workspace-tabs.ms-library-tabs)', 'background', 'var(--ms-ulysses-list)');
 
     // 37 — direct h3 headings and wrapped headings share one header geometry.
     for (const key of sectionHeadings) {

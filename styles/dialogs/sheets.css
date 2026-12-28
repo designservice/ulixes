@@ -309,12 +309,14 @@ body.is-phone .modal-container .modal:is(.ms-confirm-dialog,.ms-history-dialog,.
   display: flex;
   flex-direction: column;
   width: min(540px,calc(100vw - 24px));
-  max-height: min(88dvh,calc(100% - 20px)) !important;
   padding: 0 16px 16px;
   border-radius: 28px;
   background: var(--ms-panel);
   box-shadow: var(--ms-edge), 0 8px 40px #0002;
   overflow: hidden;
+}
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .modal-container .modal:is(.ms-confirm-dialog,.ms-history-dialog,.ms-export-dialog,.ms-phone-form:has(.ms-single-field)) {
+  max-height: min(88dvh,calc(100% - 20px));
 }
 body.is-phone .modal-container .modal:is(.ms-export-dialog,.ms-confirm-dialog) .modal-header .modal-title {
   white-space: normal;

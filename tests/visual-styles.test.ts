@@ -33,3 +33,32 @@ it('keeps even a covered picker outside the usual modal container hidden', () =>
   const cover = winningDeclaration(generated, '.ms-private-modal-covered', 'display');
   expect(cover).toMatchObject({selector: '.ms-private-modal-covered', value: 'none', important: true});
 });
+
+it('keeps preview and nested embeds at the same spacing without overriding them globally', () => {
+  const rules = parseStylesheet(generated).rules.filter(rule =>
+    rule.selector.includes('.internal-embed') && rule.declarations.some(d => d.property === 'margin-block'));
+  expect(rules.map(rule => rule.declarations.find(d => d.property === 'margin-block'))).toMatchObject([
+    { value: '12px', important: false },
+    { value: '12px', important: true },
+  ]);
+  expect(rules[0].selector).toContain('.markdown-preview-view');
+  expect(rules[1].selector).toContain('.markdown-source-view.mod-cm6 .cm-content >');
+});
+
+it('isolates the phone dock timing from the reduced-motion editor override', () => {
+  const rules = parseStylesheet(generated).rules;
+  const editor = 'body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon';
+  const dock = 'body.is-phone .manuscript-studio-library .ms-phone-bar-search';
+  const timing = rules.flatMap(rule => rule.declarations
+    .filter(d => d.property === '--ms-toolbar-motion')
+    .map(d => [rule.selector, rule.context, d.value, d.important]));
+  expect(timing).toEqual([
+    [dock, [], 'background-color 120ms ease', false],
+    [editor, ['@media (prefers-reduced-motion: reduce)'], 'none', false],
+  ]);
+  const common = rules.find(rule => rule.selector === editor + ', ' + dock);
+  expect(common?.declarations).toMatchObject([{
+    property: 'transition', important: true,
+    value: 'var(--ms-toolbar-motion, background-color 120ms ease, color 120ms ease, transform 80ms ease)',
+  }]);
+});

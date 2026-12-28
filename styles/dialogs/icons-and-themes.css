@@ -136,7 +136,9 @@ body .ms-sheet-row.is-native-document .ms-sheet-main .ms-sheet-title-line > .ms-
 body.manuscript-light:not(.is-mobile) .ms-native-document-leaf > .view-header:has(.ms-quick-search-button) {
   min-height: var(--ms-ulysses-toolbar-height);
   padding-inline: var(--ms-bar-inset);
-  background: var(--background-primary) !important;
+}
+:root body.manuscript-light:not(.is-mobile) .ms-native-document-leaf > .view-header:has(.ms-quick-search-button) {
+  background: var(--background-primary);
 }
 body.manuscript-light:not(.is-mobile) .ms-native-document-leaf.ms-native-info-visible > .view-header:has(.ms-quick-search-button) .view-header-title-container {
   visibility: hidden;

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { Menu, TFile, WorkspaceLeaf } from 'obsidian';
 import { analyse, groupKey, winningDeclaration, winningValue } from '../scripts/css-cascade.mjs';
-import { scopedStyles } from './scoped-styles';
+import { expectWinner, scopedStyles } from './scoped-styles';
 
 import type { LibraryDocumentRecord, NotesSortPreference } from '../src/types';
 import { WriterLibraryView } from '../src/views/library-view';
@@ -205,13 +205,10 @@ describe('final visual polish contracts', () => {
     expect(styles).toContain('svg.ms-choice-fallback [fill="none"]');
 
     // The stylesheet half of the same contract, asked of the cascade instead of
-    // the file: visibility remains protected. Opacity and fill take
+    // the file: visibility, opacity and fill take
     // their values from normal-priority picker rules.
     const glyphs = groupKey('body .modal.ms-icon-picker-modal .ms-icon-choice :is(svg, svg *)');
-    expect(winningDeclaration(styles, glyphs, 'visibility')).toMatchObject({
-      value: 'visible',
-      important: true,
-    });
+    expectWinner(winningDeclaration(styles, glyphs, 'visibility'), 'body .modal.ms-icon-picker-modal .ms-icon-choice :is(svg, svg *)', 'visible');
     expect(winningDeclaration(styles, glyphs, 'opacity')).toMatchObject({
       value: '1',
       selector: 'body .modal.ms-icon-picker-modal .ms-icon-choice :is(svg, svg *)', context: [], important: false,
@@ -228,10 +225,8 @@ describe('final visual polish contracts', () => {
     expect(winningValue(styles, filled, 'stroke')).toBe('none');
     // The older, less specific `.ms-icon-choice svg` rules land in their own
     // group; they must not weaken the visibility guarantee for the same element.
-    expect(winningDeclaration(styles, groupKey('.ms-icon-picker-modal .ms-icon-choice svg'), 'visibility'))
-      .toMatchObject({ value: 'visible', important: true });
-    expect(winningDeclaration(styles, groupKey('.ms-icon-picker-modal .ms-icon-choice svg *'), 'visibility'))
-      .toMatchObject({ value: 'visible', important: true });
+    expectWinner(winningDeclaration(styles, groupKey('.ms-icon-picker-modal .ms-icon-choice svg'), 'visibility'), '.ms-icon-picker-modal .ms-icon-choice svg', 'visible');
+    expectWinner(winningDeclaration(styles, groupKey('.ms-icon-picker-modal .ms-icon-choice svg *'), 'visibility'), '.ms-icon-picker-modal .ms-icon-choice svg *', 'visible');
   });
 
   it('keeps both library columns visible in a common resized desktop split', () => {

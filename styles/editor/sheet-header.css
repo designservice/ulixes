@@ -12,19 +12,23 @@ body.is-phone .manuscript-studio-library .ms-groups .ms-touch-row.is-sliding::af
   display: none;
 }
 /* One continuous 60×26 face inside the existing 66×32 grid. */
-body.manuscript-light:not(.is-mobile) .ms-writing-leaf .view-header .view-header-nav-buttons,
-body.is-phone .modal-container .modal.ms-phone-inspector.ms-quick-outline .modal-content {
-  -webkit-backdrop-filter: none !important;
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light:not(.is-mobile) .ms-writing-leaf .view-header .view-header-nav-buttons,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .modal-container .modal.ms-phone-inspector.ms-quick-outline .modal-content {
+  -webkit-backdrop-filter: none;
 }
 body.manuscript-light:not(.is-mobile) .ms-writing-leaf .view-header .view-header-nav-buttons {
   position: relative;
   isolation: isolate;
   grid-template-rows: 30px;
-  border: 1px solid transparent !important;
-  background: transparent !important;
-  box-shadow: none !important;
   backdrop-filter: none;
   filter: none;
+}
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light:not(.is-mobile) .ms-writing-leaf .view-header .view-header-nav-buttons {
+  border: 1px solid transparent;
+}
+:root body.manuscript-light:not(.is-mobile) .ms-writing-leaf .view-header .view-header-nav-buttons {
+  background: transparent;
+  box-shadow: none;
 }
 
 body.manuscript-light:not(.is-mobile) :is(
@@ -36,8 +40,18 @@ body.manuscript-light:not(.is-mobile) :is(
 ),
 body.manuscript-light:not(.is-mobile) .ms-writing-leaf .view-header .view-header-nav-buttons > :is(.clickable-icon,.view-header-nav-button,button) {
   corner-shape: round;
-  background: transparent !important;
-  box-shadow: none !important;
+}
+
+:root body.manuscript-light:not(.is-mobile) :is(
+  .ms-library-toolbar > button.ms-icon-button,
+  .manuscript-studio-sheet-list .ms-sheet-list-toolbar > :is(.ms-sheet-toolbar-action,.ms-sheet-list-navigation-reveal),
+  .ms-writing-leaf .view-header .view-actions > button,
+  .ms-writing-leaf .view-header button.ms-quick-search-button,
+  .ms-dashboard-toolbar > button.ms-dashboard-close
+),
+:root body.manuscript-light:not(.is-mobile) .ms-writing-leaf .view-header .view-header-nav-buttons > :is(.clickable-icon,.view-header-nav-button,button) {
+  background: transparent;
+  box-shadow: none;
 }
 
 body.manuscript-light:not(.is-mobile) :is(
@@ -51,10 +65,19 @@ body.manuscript-light:not(.is-mobile) :is(
   isolation: isolate;
   --corner-shape: round;
   border-radius: 50%;
-  border-color: transparent !important;
   filter: none;
   -webkit-backdrop-filter: none;
-  backdrop-filter: none !important;
+}
+
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light:not(.is-mobile) :is(
+  .ms-library-toolbar > button.ms-icon-button,
+  .manuscript-studio-sheet-list .ms-sheet-list-toolbar > :is(.ms-sheet-toolbar-action,.ms-sheet-list-navigation-reveal),
+  .ms-writing-leaf .view-header .view-actions > button,
+  .ms-writing-leaf .view-header button.ms-quick-search-button,
+  .ms-dashboard-toolbar > button.ms-dashboard-close
+) {
+  border-color: transparent;
+  backdrop-filter: none;
 }
 body.manuscript-light:not(.is-mobile) .ms-writing-leaf .view-header .view-header-nav-buttons > :is(.clickable-icon,.view-header-nav-button,button) {
   border: 0;
@@ -101,10 +124,20 @@ body.manuscript-light:not(.is-mobile) :is(
   .ms-writing-leaf .view-header .view-header-nav-buttons > .clickable-icon,
   .ms-dashboard-toolbar > button.ms-dashboard-close
 ):not(:disabled,.is-disabled,[aria-disabled=true],.is-active) {
-  color: var(--ms-ink) !important;
   --icon-color: var(--ms-ink);
   --icon-opacity: 1;
   opacity: 1;
+}
+:root body.manuscript-light:not(.is-mobile) :is(
+  .ms-library-toolbar > button.ms-icon-button,
+  .manuscript-studio-sheet-list .ms-sheet-list-toolbar > :is(.ms-sheet-toolbar-action,.ms-sheet-list-navigation-reveal),
+  .ms-writing-leaf .view-header .view-actions > button,
+  .ms-writing-leaf .view-header .ms-format-bar > button,
+  .ms-writing-leaf .view-header button.ms-quick-search-button,
+  .ms-writing-leaf .view-header .view-header-nav-buttons > .clickable-icon,
+  .ms-dashboard-toolbar > button.ms-dashboard-close
+):not(:disabled,.is-disabled,[aria-disabled=true],.is-active) {
+  color: var(--ms-ink);
 }
 body.manuscript-light:not(.is-mobile) :is(
   .ms-library-toolbar > button.ms-icon-button,
@@ -115,8 +148,18 @@ body.manuscript-light:not(.is-mobile) :is(
   .ms-writing-leaf .view-header .view-header-nav-buttons > .clickable-icon,
   .ms-dashboard-toolbar > button.ms-dashboard-close
 ):not(:disabled,.is-disabled,[aria-disabled=true],.is-active) > svg {
-  color: inherit !important;
   opacity: 1;
+}
+:root body.manuscript-light:not(.is-mobile) :is(
+  .ms-library-toolbar > button.ms-icon-button,
+  .manuscript-studio-sheet-list .ms-sheet-list-toolbar > :is(.ms-sheet-toolbar-action,.ms-sheet-list-navigation-reveal),
+  .ms-writing-leaf .view-header .view-actions > button,
+  .ms-writing-leaf .view-header .ms-format-bar > button,
+  .ms-writing-leaf .view-header button.ms-quick-search-button,
+  .ms-writing-leaf .view-header .view-header-nav-buttons > .clickable-icon,
+  .ms-dashboard-toolbar > button.ms-dashboard-close
+):not(:disabled,.is-disabled,[aria-disabled=true],.is-active) > svg {
+  color: inherit;
 }
 
 /* Both sidebar icons share the same viewBox and mirrored artwork. */
@@ -180,7 +223,7 @@ body.manuscript-light:not(.is-mobile) .ms-sheet-editor .view-actions .ms-format-
   corner-shape: round;
 }
 body.manuscript-light:not(.is-mobile) .ms-sheet-editor .view-actions > .ms-format-bar {
-  display: flex !important;
+  display: flex;
   order: -1;
   flex: none;
   margin-inline-end: 6px;
@@ -223,6 +266,6 @@ body.manuscript-light:not(.is-mobile) .ms-sheet-editor .view-actions .ms-format-
 }
 @container ms-editor-header (max-width: 266px) {
   body.manuscript-light:not(.is-mobile) .ms-sheet-editor .view-header .view-actions > .ms-format-bar {
-    display: none !important;
+    display: none;
   }
 }

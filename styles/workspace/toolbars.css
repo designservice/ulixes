@@ -233,11 +233,11 @@ body.manuscript-light
 /* Ulixes supplies its own settings affordance and document statistics.
    Remove the redundant host footer/profile and global status bar only while
    the Writer library is actually mounted; normal Obsidian remains intact. */
-body:has(.manuscript-studio-library:not(.manuscript-studio-sheet-list)):where(:not(.ms-native-workspace))
+:root body:has(.manuscript-studio-library:not(.manuscript-studio-sheet-list)):where(:not(.ms-native-workspace))
 .workspace-sidedock-vault-profile,
-body:has(.manuscript-studio-library:not(.manuscript-studio-sheet-list)):where(:not(.ms-native-workspace))
+:root body:has(.manuscript-studio-library:not(.manuscript-studio-sheet-list)):where(:not(.ms-native-workspace))
 .status-bar {
-  display: none !important;
+  display: none;
 }
 
 /* Electron honors -webkit-app-region on macOS. The empty parts of Ulixes's
@@ -312,7 +312,7 @@ body.manuscript-light.manuscript-studio-project-mode
 body .modal.ms-icon-picker-modal,
 body .modal.ms-icon-picker-modal > .modal-content {
   display: flex;
-  overflow: hidden !important;
+  overflow: hidden;
 }
 body .modal.ms-icon-picker-modal {
   flex-direction: column;
@@ -349,15 +349,20 @@ body.manuscript-light .ms-writing-leaf .ms-writing-tracker {
   margin: 0;
   padding: 0 13px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--ms-ulysses-control) 94%, transparent) !important;
   font-size: 12px;
   line-height: 28px;
   white-space: nowrap;
 }
+:root body.manuscript-light .ms-writing-leaf .ms-writing-tracker {
+  background: color-mix(in srgb, var(--ms-ulysses-control) 94%, transparent);
+}
 
-body.manuscript-light .ms-writing-leaf .ms-writing-tracker:is(:hover, :focus-visible) {
-  border-color: color-mix(in srgb, var(--text-normal) 14%, transparent) !important;
-  background: color-mix(in srgb, var(--ms-ulysses-control) 88%, var(--text-normal) 4%) !important;
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .ms-writing-leaf .ms-writing-tracker:is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--text-normal) 14%, transparent);
+}
+
+:root body.manuscript-light .ms-writing-leaf .ms-writing-tracker:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--ms-ulysses-control) 88%, var(--text-normal) 4%);
 }
 
 /* A Project identity is part of the source pane, not a floating glass card.
@@ -529,19 +534,19 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
   backdrop-filter: blur(34px) saturate(125%);
 }
 
-body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+:root body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 .workspace-tabs.ms-library-tabs
 :is(.workspace-tab-container, .workspace-leaf, .workspace-leaf-content,
   .manuscript-studio-library, .ms-library-shell),
-body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+:root body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 .ms-library-shell > .ms-structure-corner-toggle,
-body.manuscript-light .ms-writing-leaf .view-actions
+:root body.manuscript-light .ms-writing-leaf .view-actions
 > :is(.ms-sheet-share-toggle, .ms-sheet-find-toggle, .ms-dashboard-toggle),
-.manuscript-studio-sheet-list .ms-sheet-list-toolbar
+:root .manuscript-studio-sheet-list .ms-sheet-list-toolbar
 > .ms-sheet-toolbar-action,
-.manuscript-studio-sheet-list .ms-sheet-list-toolbar
+:root .manuscript-studio-sheet-list .ms-sheet-list-toolbar
 > .ms-sheet-list-navigation-reveal {
-  background: transparent !important;
+  background: transparent;
 }
 
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
@@ -560,12 +565,17 @@ body:not(.is-mobile)
 
 /* A source-list visibility icon is a plain toolbar item in Ulysses, not a
    persistent glass pill. Its 28px hit target remains accessible. */
-body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+:root body:is(.obsidian-app,.theme-light,.theme-dark):not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 .ms-library-shell > .ms-structure-corner-toggle,
-body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+:root body:is(.obsidian-app,.theme-light,.theme-dark):not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 .ms-library-shell > :is(.ms-structure-corner-add, .ms-structure-corner-toggle) {
-  border: 0 !important;
-  box-shadow: none !important;
+  border: 0;
+}
+:root body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-library-shell > .ms-structure-corner-toggle,
+:root body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-library-shell > :is(.ms-structure-corner-add, .ms-structure-corner-toggle) {
+  box-shadow: none;
 }
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 .ms-library-shell > .ms-structure-corner-toggle {
@@ -580,15 +590,15 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
   backdrop-filter: none;
 }
 
-body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+:root body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 .ms-library-shell > .ms-structure-corner-toggle:is(:hover, :focus-visible),
-body.manuscript-light .ms-writing-leaf .view-actions
+:root body.manuscript-light .ms-writing-leaf .view-actions
 > :is(.ms-sheet-share-toggle, .ms-sheet-find-toggle, .ms-dashboard-toggle)
 :is(:hover, :focus-visible, .is-active),
-.manuscript-studio-sheet-list .ms-sheet-list-toolbar
+:root .manuscript-studio-sheet-list .ms-sheet-list-toolbar
 > :is(.ms-sheet-toolbar-action, .ms-sheet-list-navigation-reveal)
 :is(:hover, :focus-visible, .is-active) {
-  background: color-mix(in srgb, var(--text-normal) 8%, transparent) !important;
+  background: color-mix(in srgb, var(--text-normal) 8%, transparent);
 }
 
 /* Keep only Ulysses' back/forward capsule. Export, find and Inspector are
@@ -622,9 +632,12 @@ body.manuscript-light .ms-writing-leaf .view-actions
    draggable but cannot balloon beyond Ulysses' information density. */
 body:not(.is-mobile)
 .workspace-split.mod-right-split:has(.ms-dashboard-view) {
-  background: var(--ms-ulysses-inspector) !important;
   -webkit-backdrop-filter: blur(38px) saturate(125%);
   backdrop-filter: blur(38px) saturate(125%);
+}
+:root body:not(.is-mobile)
+.workspace-split.mod-right-split:has(.ms-dashboard-view) {
+  background: var(--ms-ulysses-inspector);
 }
 
 body.manuscript-light :is(.ms-dashboard-view, .ms-dashboard-shell, .ms-dashboard-panel) {
@@ -806,16 +819,16 @@ body.manuscript-light .ms-dashboard-tabs {
 
 /* Source titlebar actions are native glyph buttons. The Notes library gets
    Ulysses' Add Group action; the collapse affordance remains beside it. */
-body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+:root body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 .ms-library-shell > :is(.ms-structure-corner-add, .ms-structure-corner-toggle),
-body:not(.is-mobile)
+:root body:not(.is-mobile)
 .workspace-tabs.ms-sheet-list-tabs
 :is(.workspace-tab-container, .workspace-leaf, .workspace-leaf-content,
   .manuscript-studio-sheet-list, .ms-sheet-list-host, .ms-project-sheets-column),
-body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button:is(.is-active, :hover, :focus-visible),
-body.manuscript-light
+:root body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button:is(.is-active, :hover, :focus-visible),
+:root body.manuscript-light
 .manuscript-studio-sheet-list .ms-library-controls input[type='search'] {
-  background: transparent !important;
+  background: transparent;
 }
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 .ms-library-shell > :is(.ms-structure-corner-add, .ms-structure-corner-toggle),
@@ -855,18 +868,18 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
 }
 
 /* Toolbar controls share one hover and keyboard focus background. */
-body:not(.is-mobile) .ms-library-toolbar > .ms-icon-button:is(:hover, :focus-visible),
-body.manuscript-light .ms-dashboard-tabs > button.ms-dashboard-tab:is(:hover, :focus-visible),
-body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+:root body:not(.is-mobile) .ms-library-toolbar > .ms-icon-button:is(:hover, :focus-visible),
+:root body.manuscript-light .ms-dashboard-tabs > button.ms-dashboard-tab:is(:hover, :focus-visible),
+:root body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 .ms-library-shell > :is(.ms-structure-corner-add, .ms-structure-corner-toggle)
 :is(:hover, :focus-visible),
-body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
+:root body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
 > :is(.ms-sheet-toolbar-action, .ms-sheet-list-navigation-reveal)
 :is(:hover, :focus-visible, .is-active),
-body.manuscript-light .ms-writing-leaf .view-actions
+:root body.manuscript-light .ms-writing-leaf .view-actions
 > :is(.ms-sheet-share-toggle, .ms-sheet-find-toggle, .ms-dashboard-toggle)
 :is(:hover, :focus-visible, .is-active) {
-  background: var(--ms-ulysses-control-hover) !important;
+  background: var(--ms-ulysses-control-hover);
 }
 
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)

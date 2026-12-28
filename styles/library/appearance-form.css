@@ -218,10 +218,10 @@ body.is-phone .modal .ms-create-with-appearance .ms-icon-choice-symbol svg {
    Find all and Replace) are independent of position and stay.
    To re-land: verify on hardware that the bar rides the keyboard rather than
    vanishing behind it. */
-body.is-phone .ms-writing-leaf .document-search-container,
-body.is-phone .ms-writing-leaf .document-search-container .document-search,
-body.is-phone .manuscript-studio-library .ms-phone-bar-slot:empty:hover {
-  background: transparent !important;
+:root body.is-phone .ms-writing-leaf .document-search-container,
+:root body.is-phone .ms-writing-leaf .document-search-container .document-search,
+:root body.is-phone .manuscript-studio-library .ms-phone-bar-slot:empty:hover {
+  background: transparent;
 }
 body.is-phone .ms-writing-leaf .document-search-container {
   box-shadow: none;
@@ -231,15 +231,15 @@ body.is-phone .ms-writing-leaf .document-search-container .document-search {
   gap: 8px;
 }
 /* ✓ first, and filled: it is the one control here that commits. */
-body.is-phone .ms-writing-leaf .document-search-close-button,
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-list-empty,
-body.is-phone .ms-writing-leaf .view-actions > .clickable-icon,
-body.manuscript-light:not(.is-mobile) .ms-sheet-editor .view-actions .ms-format-bar > button,
-body.is-phone .manuscript-studio-library .ms-sheet-row,
-body.is-phone .ms-dashboard-panel .ms-dashboard-metric > strong,
-body.is-phone .ms-dashboard-panel .ms-dashboard-metric
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .ms-writing-leaf .document-search-close-button,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .manuscript-studio-library .ms-phone-screen .ms-list-empty,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .ms-writing-leaf .view-actions > .clickable-icon,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light:not(.is-mobile) .ms-sheet-editor .view-actions .ms-format-bar > button,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .manuscript-studio-library .ms-sheet-row,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .ms-dashboard-panel .ms-dashboard-metric > strong,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .ms-dashboard-panel .ms-dashboard-metric
   > .ms-dashboard-metric-value-action {
-  margin: 0 !important;
+  margin: 0;
 }
 body.is-phone .ms-writing-leaf .document-search-close-button {
   order: -1;
@@ -361,9 +361,11 @@ body.is-phone .ms-writing-leaf .document-search-container .document-search {
 }
 body.is-phone .ms-writing-leaf .view-header .view-actions {
   border-radius: 0;
-  background: none !important;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+:root body.is-phone .ms-writing-leaf .view-header .view-actions {
+  background: none;
 }
 
 /* A pill was left behind on hover at the bottom left of this page. An empty
@@ -411,7 +413,7 @@ body.is-phone .manuscript-studio-library .ms-sheet-heading-actions > button {
    The remaining four are 32×32 icon buttons whose own row IS 32 — raising those
    moves layout, so they are recorded rather than changed here. */
 /* Padding, not min-height: a committed contract pins
-   `.ms-dashboard-outline-jump { min-height: 20px !important }` as the Inspector's
+   `.ms-dashboard-outline-jump { min-height: 20px }` as the Inspector's
    row datum, and writing another one here took that away from the desktop that
    needs it. Padding grows the hit box and leaves the datum alone. */
 body.is-phone .ms-dashboard-panel .ms-dashboard-outline > li > .ms-dashboard-outline-jump,
@@ -434,12 +436,12 @@ body.is-phone .ms-dashboard-panel .ms-dashboard-links > li {
   padding-bottom: 0;
 }
 /* Already centred by a more specific rule above; only the height was short. */
-body.is-phone .manuscript-studio-library .ms-structure-section-toggle,
-body.is-phone .modal-container .modal.ms-has-phone-commit
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .manuscript-studio-library .ms-structure-section-toggle,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .modal-container .modal.ms-has-phone-commit
   .modal-content .setting-item-control input,
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-section-heading,
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-heading-title {
-  min-height: 44px !important;
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .manuscript-studio-library .ms-phone-screen .ms-section-heading,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-heading-title {
+  min-height: 44px;
 }
 
 /* Enlarge the keyword action without stretching the Inspector row. */

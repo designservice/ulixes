@@ -64,9 +64,21 @@ body.manuscript-light .manuscript-studio-library {
   .ms-sheet-pagination > button
 ) {
   border: 0;
-  background-image: none !important;
   text-shadow: none;
   transform: none;
+}
+:root .manuscript-studio-library :is(
+  button.ms-icon-button,
+  button.ms-sheet-action-button,
+  button.ms-group-disclosure,
+  button.ms-collection-row,
+  button.ms-home-entry,
+  button.ms-group-main,
+  button.ms-sheet-main,
+  .ms-filter-row button,
+  .ms-sheet-pagination > button
+) {
+  background-image: none;
 }
 
 .manuscript-studio-library button.ms-group-main,
@@ -385,12 +397,12 @@ body.manuscript-studio-project-mode
 
 /* Author-level flex rules otherwise override the browser's [hidden] rule,
    leaving collapsed descendants visible even though their state changed. */
-.manuscript-studio-library .ms-group-row[hidden],
-body.manuscript-light .ms-writing-leaf .ms-attachment-shell.is-collapsed
+:root .manuscript-studio-library .ms-group-row[hidden],
+:root body.manuscript-light .ms-writing-leaf .ms-attachment-shell.is-collapsed
 > :not(.ms-attachment-summary, summary),
-.ms-sheet-editor:not(.ms-show-properties) .metadata-container:not(.markdown-embed *),
-.ms-sheet-editor .inline-title {
-  display: none !important;
+:root .ms-sheet-editor:not(.ms-show-properties) .metadata-container:not(.markdown-embed *),
+:root .ms-sheet-editor .inline-title {
+  display: none;
 }
 
 .manuscript-studio-library .ms-group-row.ms-reorderable-row > .ms-group-main {
@@ -423,13 +435,13 @@ body.manuscript-light .ms-writing-leaf .ms-attachment-shell.is-collapsed
   padding: 0;
 }
 
-.ms-group-disclosure,
-body.manuscript-light .ms-writing-leaf :is(
+:root .ms-group-disclosure,
+:root body.manuscript-light .ms-writing-leaf :is(
   .view-header-title-container,
   .view-header-left,
   .view-actions
 ) {
-  background: transparent !important;
+  background: transparent;
 }
 
 .ms-group-disclosure {

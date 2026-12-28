@@ -2,11 +2,13 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { winningValue } from '../scripts/css-cascade.mjs';
+import { analyse, winningValue } from '../scripts/css-cascade.mjs';
+import { scopedStyles } from './scoped-styles';
 import { desktopWinners } from '../scripts/desktop-cascade.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const styles = readFileSync(path.join(root, 'styles.css'), 'utf8');
+const expectScoped = scopedStyles(analyse(styles));
 const library = readFileSync(path.join(root, 'src/views/library-view.ts'), 'utf8');
 const release = styles.slice(styles.lastIndexOf('0.7.29 — native search row'));
 
@@ -36,8 +38,9 @@ describe('0.7.29 Ulysses search and host chrome', () => {
        border and a 10px radius, so both are read off the desktop cascade. */
     expect(winningValue(styles, '.ms-library-search', 'display')).toBe('flex');
     expect(desktopWinners(styles).get('.ms-library-search {border}')).toBe(
-      '1px solid color-mix(in srgb, var(--text-normal) 22%, transparent) !important',
+      '1px solid color-mix(in srgb, var(--text-normal) 22%, transparent)',
     );
+    expectScoped('body.manuscript-light .manuscript-studio-sheet-list .ms-library-search', 'border', '1px solid color-mix(in srgb, var(--text-normal) 22%, transparent)');
     expect(desktopWinners(styles).get('.ms-library-search {border-radius}')).toBe('7px');
     expect(winningValue(styles, '.ms-library-search', 'overflow')).toBe('hidden');
 
@@ -59,9 +62,11 @@ describe('0.7.29 Ulysses search and host chrome', () => {
   });
 
   it('hides redundant Obsidian footer chrome only while Ulixes is mounted', () => {
-    expect(release).toMatch(
-      /body:has\(\.manuscript-studio-library:not\(\.manuscript-studio-sheet-list\)\)[\s\S]*?\.workspace-sidedock-vault-profile,[\s\S]*?\.status-bar\s*\{[^}]*display:\s*none\s*!important/s,
-    );
+    const inRelease = scopedStyles(analyse(release));
+    inRelease('body:has(.manuscript-studio-library:not(.manuscript-studio-sheet-list)):where(:not(.ms-native-workspace)) .workspace-sidedock-vault-profile', 'display', 'none');
+    inRelease('body:has(.manuscript-studio-library:not(.manuscript-studio-sheet-list)):where(:not(.ms-native-workspace)) .status-bar', 'display', 'none');
+    expectScoped('body:has(.manuscript-studio-library:not(.manuscript-studio-sheet-list)):where(:not(.ms-native-workspace)) .workspace-sidedock-vault-profile', 'display', 'none');
+    expectScoped('body:has(.manuscript-studio-library:not(.manuscript-studio-sheet-list)):where(:not(.ms-native-workspace)) .status-bar', 'display', 'none');
   });
 
   it('makes empty toolbar areas draggable without swallowing control clicks', () => {

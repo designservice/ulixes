@@ -1,11 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { analyse, winningDeclaration, winningValue } from '../scripts/css-cascade.mjs';
+import { expectWinner, scopedStyles } from './scoped-styles';
 
 const source = readFileSync(new URL('../src/views/library-view.ts', import.meta.url), 'utf8');
 const styles = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
 // Parse once; every winning*() call below accepts the analysed model.
 const sheet = analyse(styles);
+const expectScoped = scopedStyles(sheet);
 
 describe('0.7.34 quieter Ulysses source list', () => {
   it('keeps trailing sheet menus on touch devices only', () => {
@@ -19,7 +21,7 @@ describe('0.7.34 quieter Ulysses source list', () => {
     // meant is that the trailing menu is hidden, and hidden by a desktop-only rule.
     const hidden = winningDeclaration(sheet, '.ms-sheet-actions', 'display');
     expect(hidden?.value).toBe('none');
-    expect(hidden?.important).toBe(true);
+    expectWinner(hidden, 'body:not(.is-mobile).manuscript-light .manuscript-studio-sheet-list .ms-sheet-actions', 'none');
     expect(hidden?.selector).toContain('body:not(.is-mobile)');
     expect(hidden?.selector).toContain('.manuscript-studio-sheet-list .ms-sheet-actions');
   });
@@ -40,11 +42,15 @@ describe('0.7.34 quieter Ulysses source list', () => {
     // is about, and it is not expressible as a single winning declaration.
     const contract = styles.slice(styles.lastIndexOf('/* Ulysses selection contract.'));
     expect(contract).toMatch(
-      /\.manuscript-studio-sheet-list \.ms-sheet-row\.is-active \{[\s\S]*?color:\s*#fff\s*!important;[\s\S]*?background:\s*var\(--ms-ulysses-blue-selection\)\s*!important;/,
+      /\.manuscript-studio-sheet-list \.ms-sheet-row\.is-active \{[\s\S]*?color:\s*#fff;[\s\S]*?background:\s*var\(--ms-ulysses-blue-selection\);/,
     );
+    expectScoped('body.manuscript-light.ms-focus-zone-sheet-list .manuscript-studio-sheet-list .ms-sheet-row.is-active', 'color', '#fff');
+    expectScoped('body.manuscript-light.ms-focus-zone-sheet-list .manuscript-studio-sheet-list .ms-sheet-row.is-active', 'background', 'var(--ms-ulysses-blue-selection)');
     expect(contract).toMatch(
-      /:is\(\.ms-group-row\.is-active, \.ms-notes-project-row\.is-active\) \{[\s\S]*?color:\s*var\(--ms-ink, #1c1c1e\)\s*!important;[\s\S]*?background:\s*var\(--ms-ulysses-soft-selection\)\s*!important;/,
+      /:is\(\.ms-group-row\.is-active, \.ms-notes-project-row\.is-active\) \{[\s\S]*?color:\s*var\(--ms-ink, #1c1c1e\);[\s\S]*?background:\s*var\(--ms-ulysses-soft-selection\);/,
     );
+    expectScoped('body.manuscript-light:not(.ms-focus-zone-library) .manuscript-studio-library:not(.manuscript-studio-sheet-list) :is(.ms-group-row.is-active, .ms-notes-project-row.is-active)', 'color', 'var(--ms-ink, #1c1c1e)');
+    expectScoped('body.manuscript-light:not(.ms-focus-zone-library) .manuscript-studio-library:not(.manuscript-studio-sheet-list) :is(.ms-group-row.is-active, .ms-notes-project-row.is-active)', 'background', 'var(--ms-ulysses-soft-selection)');
   });
 
   it('aligns the full-height sidebar with the sheet column', () => {

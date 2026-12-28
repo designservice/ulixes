@@ -2,10 +2,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { winningValue } from '../scripts/css-cascade.mjs';
+import { analyse, winningValue } from '../scripts/css-cascade.mjs';
+import { scopedStyles } from './scoped-styles';
 import { desktopWinners } from '../scripts/desktop-cascade.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const expectScoped = scopedStyles(analyse(readFileSync(path.join(root, 'styles.css'), 'utf8')));
 
 function json(file: string): Record<string, unknown> {
   return JSON.parse(readFileSync(path.join(root, file), 'utf8')) as Record<string, unknown>;
@@ -86,7 +88,8 @@ describe('Ulixes release contract', () => {
   it('hides the filename on every Ulixes Markdown pane independent of import metadata', () => {
     const styles = readFileSync(path.join(root, 'styles.css'), 'utf8');
     const source = readFileSync(path.join(root, 'src/main.ts'), 'utf8');
-    expect(styles).toMatch(/\.ms-sheet-editor\s+\.inline-title\s*\{[^}]*display:\s*none !important/s);
+    expect(styles).toMatch(/\.ms-sheet-editor\s+\.inline-title\s*\{[^}]*display:\s*none;/s);
+    expectScoped('.ms-sheet-editor .inline-title', 'display', 'none');
     expect(source).toContain("toggleClass('ms-sheet-editor', isWritingLeaf)");
     expect(source).toContain("removeClass('ms-writing-leaf', 'ms-sheet-editor'");
     expect(styles).not.toContain('.ms-ulysses-import-leaf');
@@ -129,7 +132,7 @@ describe('Ulixes release contract', () => {
     );
     expect(styles).toContain('width: 9px;');
     expect(styles).toContain('cursor: col-resize;');
-    expect(styles).toContain('pointer-events: auto !important;');
+    expectScoped('body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .workspace-split > .workspace-leaf-resize-handle:has( + .workspace-tabs:is(.ms-library-tabs, .ms-sheet-list-tabs) )', 'pointer-events', 'auto');
     expect(styles).toContain('max-width: none;');
   });
 
@@ -177,8 +180,10 @@ describe('Ulixes release contract', () => {
     /* Desktop contract: the phone gives this heading its own geometry, and a
        flat cascade query cannot tell the two platforms apart. */
     const desktop = desktopWinners(styles);
-    expect(desktop.get('.ms-section-heading {height}')).toBe('var(--ms-list-heading, 48px) !important');
-    expect(desktop.get('.ms-section-heading {min-height}')).toBe('var(--ms-list-heading, 48px) !important');
+    expect(desktop.get('.ms-section-heading {height}')).toBe('var(--ms-list-heading, 48px)');
+    expectScoped('body.manuscript-light .manuscript-studio-sheet-list .ms-section-heading', 'height', 'var(--ms-list-heading, 48px)');
+    expect(desktop.get('.ms-section-heading {min-height}')).toBe('var(--ms-list-heading, 48px)');
+    expectScoped('body.manuscript-light .manuscript-studio-sheet-list .ms-section-heading', 'min-height', 'var(--ms-list-heading, 48px)');
     // The winning rule writes the `padding` shorthand, then a later rule on the
     // same selector re-writes only the bottom longhand — assert both, or the
     // measured 9px gap under the title can drift unnoticed.

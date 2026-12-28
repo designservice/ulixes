@@ -13,7 +13,8 @@ describe('phone library navigation', () => {
       const toggle = heading + ' .ms-structure-section-toggle';
       expect(values(heading, 'min-height')).toEqual([height]);
       expect(values(actions, 'top')).toEqual(['50%']);
-      expect(values(actions, 'translate')).toEqual(['0 -50%']);
+      const offset = folders + ':where(.ms-structure-heading' + suffix + ') .ms-structure-heading-actions';
+      expect(values(offset, 'translate')).toEqual(['0 -50%']);
       expect(values(toggle, 'width')).toEqual(['44px']);
       expect(values(toggle + ' svg', 'width')).toEqual(['17px']);
     }

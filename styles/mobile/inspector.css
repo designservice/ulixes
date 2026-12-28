@@ -316,12 +316,12 @@ body.is-phone .ms-phone-inspector .ms-media-row + .ms-media-row .ms-media-name {
 body.is-phone .ms-phone-inspector :is(.ms-media-row,.ms-media-tile):active { opacity: .65; }
 
 @media (prefers-reduced-transparency: reduce) {
-  body.is-phone .modal-container .modal:is(.ms-confirm-dialog,.ms-phone-inspector.ms-quick-outline) { background: var(--ms-panel) !important; }
+  :root body.is-phone .modal-container .modal:is(.ms-confirm-dialog,.ms-phone-inspector.ms-quick-outline) { background: var(--ms-panel); }
 }
 
 /* Results scroll together. Typing replaces only the cards, keeping the field mounted. */
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list.ms-search-results {
-  padding: 0 0 calc(var(--ms-phone-dock-inset) + 64px);
+  padding: var(--ms-list-heading, 0px) 0 calc(var(--ms-phone-dock-inset) + 64px);
   gap: 0;
 }
 body.is-phone .manuscript-studio-library .ms-search-heading {
@@ -397,18 +397,18 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-search-results .ms
   right: 20px;
 }
 /* Reserve room for tags in both the library and search results. */
-body.is-phone .manuscript-studio-library .ms-phone-screen
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .manuscript-studio-library .ms-phone-screen
   .ms-sheet-row[data-ms-keywords] :is(.ms-sheet-preview, .ms-sheet-body-preview),
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-search-results .ms-sheet-row .ms-sheet-preview {
-  -webkit-line-clamp: 2 !important;
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .manuscript-studio-library .ms-phone-screen .ms-search-results .ms-sheet-row .ms-sheet-preview {
+  -webkit-line-clamp: 2;
 }
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row[data-ms-keywords] .ms-sheet-body-preview,
-body.is-phone .manuscript-studio-library .ms-phone-screen
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row[data-ms-keywords] .ms-sheet-body-preview,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .manuscript-studio-library .ms-phone-screen
   :is(.ms-sheet-preview, .ms-sheet-body-preview),
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-search-results .ms-sheet-row .ms-sheet-body-preview,
-body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list [data-ms-keywords] > .ms-sheet-main .ms-sheet-body-preview,
-body.is-phone .manuscript-studio-library .ms-sheet-body-preview {
-  -webkit-line-clamp: 3 !important;
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .manuscript-studio-library .ms-phone-screen .ms-search-results .ms-sheet-row .ms-sheet-body-preview,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list [data-ms-keywords] > .ms-sheet-main .ms-sheet-body-preview,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .manuscript-studio-library .ms-sheet-body-preview {
+  -webkit-line-clamp: 3;
 }
 body.is-phone .manuscript-studio-library .ms-search-card mark {
   background: rgba(46,145,255,.23);
@@ -456,6 +456,8 @@ body:not(.is-mobile) .ms-dashboard-keywords .ms-dashboard-keyword {
 }
 body:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheet-row.ms-editing-words:not(.is-active) {
   background: color-mix(in srgb,var(--text-normal) 12%,transparent);
+}
+body:where(:not(.is-mobile)) .manuscript-studio-sheet-list .ms-sheet-row.ms-editing-words:not(.is-active) {
   border-radius: 10px;
 }
 body .modal-container:is(.ms-kw-overlay,.ms-quick-overlay) .modal-bg {

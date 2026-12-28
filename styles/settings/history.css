@@ -265,8 +265,10 @@ body.is-phone .modal-container .modal.ms-history-dialog.ms-version-browser {
   --ms-width:calc(100% - 2 * var(--ms-edge));
   box-sizing:border-box;align-self:center; margin:auto;
   width:var(--ms-width); min-width:0;max-width:var(--ms-width);
-  height:calc(100% - 20px);max-height:calc(100% - 20px)!important;
+  height:calc(100% - 20px);
   padding:0;overflow:hidden;
+}
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .modal-container .modal.ms-history-dialog.ms-version-browser {max-height:calc(100% - 20px);
 }
 body.is-phone .modal.ms-version-browser .ms-history-list button.ms-history-row {
   grid-template-columns:minmax(0,1fr) minmax(0,max-content) 16px;

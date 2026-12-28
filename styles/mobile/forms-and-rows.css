@@ -10,8 +10,10 @@ body.is-phone .modal-container .modal.ms-phone-form.ms-has-phone-commit {
   box-sizing: border-box;
   width: min(540px, calc(100vw - 24px));
   max-width: calc(100vw - 24px);
-  max-height: min(88dvh, calc(100% - 16px)) !important;
   padding: 0 16px 16px;
+}
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .modal-container .modal.ms-phone-form.ms-has-phone-commit {
+  max-height: min(88dvh, calc(100% - 16px));
 }
 body.is-phone .modal-container .modal.ms-phone-form.ms-has-phone-commit .modal-header {
   flex: 0 0 68px;
@@ -145,18 +147,21 @@ body.is-phone .ms-pm-separator { height: 1px; margin: 6px 14px; background: var(
 }
 
 /* A leading icon sits inside the raised slot. */
-body.is-phone.is-mobile .ms-writing-leaf .ms-phone-editor-bar .ms-phone-bar-slot > .clickable-icon,
-body.is-phone .manuscript-studio-library .ms-phone-library-tools > button.ms-icon-button,
-body.is-phone .manuscript-studio-library .ms-groups .ms-swipe-tray > button.ms-swipe-action,
-body.is-phone .manuscript-studio-library .ms-sheet-list .ms-swipe-tray > button.ms-swipe-action {
-  background: transparent !important;
-  box-shadow: none !important;
+:root body.is-phone.is-mobile .ms-writing-leaf .ms-phone-editor-bar .ms-phone-bar-slot > .clickable-icon,
+:root body.is-phone .manuscript-studio-library .ms-phone-library-tools > button.ms-icon-button,
+:root body.is-phone .manuscript-studio-library .ms-groups .ms-swipe-tray > button.ms-swipe-action,
+:root body.is-phone .manuscript-studio-library .ms-sheet-list .ms-swipe-tray > button.ms-swipe-action {
+  background: transparent;
+  box-shadow: none;
 }
 body.is-phone.is-mobile .ms-writing-leaf .ms-phone-editor-bar .ms-phone-bar-slot > .clickable-icon,
 body.is-phone .manuscript-studio-library .ms-phone-library-tools > button.ms-icon-button {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  color: var(--ms-phone-ink,var(--text-normal)) !important;
+}
+:root body.is-phone.is-mobile .ms-writing-leaf .ms-phone-editor-bar .ms-phone-bar-slot > .clickable-icon,
+:root body.is-phone .manuscript-studio-library .ms-phone-library-tools > button.ms-icon-button {
+  color: var(--ms-phone-ink,var(--text-normal));
 }
 body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon::after,
 body.is-phone .manuscript-studio-library .ms-phone-library-tools > button.ms-icon-button::after {
@@ -246,7 +251,7 @@ body.is-phone .ms-writing-leaf .view-header .mod-left-split-toggle {
 
 /* Keep the top controls on the safe-area line. The results heading
    retains the same inset when the navigation row disappears. */
-body.is-phone.manuscript-studio-library-mounted .manuscript-studio-library:has(.ms-phone-screen):not(:has(.ms-phone-bottom-bar.is-searching)) {
+body.is-phone.manuscript-studio-library-mounted .manuscript-studio-library:where(:not(.manuscript-studio-sheet-list)):has(.ms-phone-screen):not(:has(.ms-phone-bottom-bar.is-searching)) {
   padding-top: max(4px, var(--safe-area-inset-top, 0px));
 }
 /* Phone sheet list | layout and separators
@@ -284,13 +289,15 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list:not(.ms
   width: auto;
   max-width: none;
   align-self: stretch;
-  padding-top: 5px !important;
+}
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list:not(.ms-search-results) {
+  padding-top: 5px;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list:not(.ms-search-results) .ms-sheet-row {
   padding-inline: 0;
 }
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list:not(.ms-search-results) .ms-sheet-row > button.ms-sheet-main {
-  padding-inline: 32px !important;
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list:not(.ms-search-results) .ms-sheet-row > button.ms-sheet-main {
+  padding-inline: 32px;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list:where(:not(.ms-search-results)) .ms-sheet-row:not(:last-child)::after {
   left: 32px;
@@ -309,10 +316,12 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list .ms-she
 /* The action rail is absolute. Keep the same row height throughout a swipe. */
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row .ms-sheet-main {
   gap: 0;
-  padding-block: 13px !important;
   justify-content: flex-start;
   align-self: stretch;
   min-height: inherit;
+}
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row .ms-sheet-main {
+  padding-block: 13px;
 }
 
 /* Date, title and preview share a 16px line. A title or keyword strip
@@ -350,9 +359,14 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row .ms-shee
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row .ms-sheet-preview,
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row .ms-sheet-body-preview {
   margin: 0;
-  font-size: 12px !important;
-  line-height: 16px !important;
   min-height: 0;
+}
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row .ms-sheet-title-line,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row .ms-sheet-title,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row .ms-sheet-preview,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row .ms-sheet-body-preview {
+  font-size: 12px;
+  line-height: 16px;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-title-line {
   display: flex;
@@ -436,7 +450,7 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-keyword {
 
 /* Sheet presses are lighter than folder selections and never persist as
    an active editor selection. The gesture owner handles scroll and hold. */
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list
+body.is-phone .manuscript-studio-library :where(.ms-phone-screen .ms-sheet-list)
   .ms-sheet-row.ms-phone-pressed:not(.is-sliding) {
   background: var(--ms-sheet-press, #e5e5ea);
   border-radius: 0;
@@ -481,8 +495,13 @@ body.is-phone.manuscript-light .ms-writing-leaf .document-search-container .docu
 body.is-phone .ms-writing-leaf .ms-phone-editor-bar .ms-phone-bar-capsule,
 body.is-phone .manuscript-studio-library .ms-local-shortcut button.ms-smart-menu,
 body.is-phone .manuscript-studio-library .ms-phone-search-caption button.ms-search-location {
-  background: transparent !important;
   box-shadow: none;
+}
+:root body.is-phone.manuscript-light .ms-writing-leaf .document-search-container .document-search .document-search-input input,
+:root body.is-phone .ms-writing-leaf .ms-phone-editor-bar .ms-phone-bar-capsule,
+:root body.is-phone .manuscript-studio-library .ms-local-shortcut button.ms-smart-menu,
+:root body.is-phone .manuscript-studio-library .ms-phone-search-caption button.ms-search-location {
+  background: transparent;
 }
 body.is-phone.manuscript-light .ms-writing-leaf .document-search-container .document-search .document-search-input input {
   height: 44px;
@@ -517,7 +536,7 @@ body.is-phone .manuscript-studio-library .ms-library-shell .ms-phone-screen .ms-
 body.is-phone .ms-writing-leaf .ms-phone-editor-bar .ms-phone-bar-capsule {
   overflow: visible;
 }
-body.is-phone.manuscript-studio-library-mounted .manuscript-studio-library:has(.ms-library-shell.is-project .ms-library-toolbar) {
+body.is-phone.manuscript-studio-library-mounted .manuscript-studio-library:where(:not(.manuscript-studio-sheet-list)):has(.ms-library-shell.is-project .ms-library-toolbar) {
   padding-top: max(4px, var(--safe-area-inset-top, 0px));
 }
 /* The desktop circular mask would also cut off the mobile button shadow. */

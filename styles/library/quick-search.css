@@ -175,16 +175,16 @@ body.is-phone .manuscript-studio-settings .ms-file-header .ms-file-back[hidden] 
 
 /* The outgoing list lives beside the current view only while crossing the
    viewport. Its toolbar and bottom bar stay out of the transition. */
-body.is-phone.is-mobile.manuscript-studio-library-mounted .manuscript-studio-library.ms-phone-departure[inert],
-body.is-phone .ms-phone-inspector .modal-content.ms-dashboard-view,
-body.is-phone .modal.ms-icon-picker-modal.is-catalogue > .ms-icon-picker,
-body.is-phone .modal.ms-symbol-browser .ms-symbol-back,
-body.is-phone .modal.ms-icon-picker-modal.is-catalogue button.ms-icon-choice,
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-section-heading,
-body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone.is-mobile.manuscript-studio-library-mounted .manuscript-studio-library.ms-phone-departure[inert],
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .ms-phone-inspector .modal-content.ms-dashboard-view,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .modal.ms-icon-picker-modal.is-catalogue > .ms-icon-picker,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .modal.ms-symbol-browser .ms-symbol-back,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .modal.ms-icon-picker-modal.is-catalogue button.ms-icon-choice,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .manuscript-studio-library .ms-phone-screen .ms-section-heading,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   .ms-structure-section-content,
-.manuscript-studio-sheet-list {
-  padding: 0 !important;
+:root body:is(.obsidian-app,.theme-light,.theme-dark) .manuscript-studio-sheet-list {
+  padding: 0;
 }
 body.is-phone.is-mobile.manuscript-studio-library-mounted .manuscript-studio-library.ms-phone-departure[inert],
 body.is-phone .ms-phone-inspector .modal-content.ms-dashboard-view {
@@ -200,7 +200,7 @@ body.is-phone.is-mobile.manuscript-studio-library-mounted .manuscript-studio-lib
 body.is-phone .manuscript-studio-library .ms-phone-nav-title,
 body.is-phone .manuscript-studio-library .ms-phone-bottom-bar.ms-ios-dock,
 body.is-phone .ms-writing-leaf .ms-phone-editor-bar.ms-ios-editor {
-  pointer-events: none !important;
+  pointer-events: none;
 }
 body.is-phone.is-mobile.manuscript-studio-library-mounted .manuscript-studio-library.ms-phone-departure[inert] {
   inset: 0;

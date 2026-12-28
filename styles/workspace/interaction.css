@@ -50,7 +50,10 @@ body:not(.is-mobile).manuscript-light
 body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs {
   position: relative;
   z-index: 2;
-  height: 100% !important;
+}
+
+:root body:is(.obsidian-app,.theme-light,.theme-dark):not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs {
+  height: 100%;
 }
 
 body:not(.is-mobile).manuscript-light
@@ -96,14 +99,18 @@ body.manuscript-light .ms-dashboard-tabs {
 
 body:not(.is-mobile) .ms-library-toolbar,
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar {
-  border: 0 !important;
   box-shadow: none;
 }
 
-body:not(.is-mobile) .ms-library-toolbar,
-body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs
+:root body:is(.obsidian-app,.theme-light,.theme-dark):not(.is-mobile) .ms-library-toolbar,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar {
+  border: 0;
+}
+
+:root body:is(.obsidian-app,.theme-light,.theme-dark):not(.is-mobile) .ms-library-toolbar,
+:root body:is(.obsidian-app,.theme-light,.theme-dark):not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs
   .workspace-tab-header-container {
-  -webkit-app-region: drag !important;
+  -webkit-app-region: drag;
 }
 
 body:not(.is-mobile) .ms-library-toolbar {
@@ -111,12 +118,18 @@ body:not(.is-mobile) .ms-library-toolbar {
   margin: 0 -7px;
   padding: 0 12px 0 70px;
   background: transparent;
-  app-region: drag !important;
+}
+
+:root body:is(.obsidian-app,.theme-light,.theme-dark):not(.is-mobile) .ms-library-toolbar {
+  app-region: drag;
 }
 
 body:not(.is-mobile) .ms-library-toolbar :is(button, a, input, .clickable-icon, .ms-icon-button) {
-  -webkit-app-region: no-drag !important;
   app-region: no-drag;
+}
+
+:root body:is(.obsidian-app,.theme-light,.theme-dark):not(.is-mobile) .ms-library-toolbar :is(button, a, input, .clickable-icon, .ms-icon-button) {
+  -webkit-app-region: no-drag;
 }
 
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar {
@@ -135,7 +148,6 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
 > :is(.ms-sheet-toolbar-action, .ms-sheet-list-navigation-reveal),
 body.manuscript-light .ms-writing-leaf .view-actions
 > :is(.ms-sheet-export-toggle, .ms-sheet-find-toggle, .ms-hide-interface-toggle, .ms-dashboard-toggle) {
-  width: var(--ms-ulysses-control-size) !important;
   min-width: var(--ms-ulysses-control-size);
   height: var(--ms-ulysses-control-size);
   min-height: var(--ms-ulysses-control-size);
@@ -144,21 +156,32 @@ body.manuscript-light .ms-writing-leaf .view-actions
   overflow: visible;
   border: 0;
   border-radius: 50%;
-  color: var(--text-muted) !important;
-  background: var(--ms-control-glass) !important;
   background-image: none;
-  box-shadow: var(--ms-ulysses-control-shadow) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(1.08) !important;
-  backdrop-filter: blur(20px) saturate(1.08) !important;
+}
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
+> :is(.ms-sheet-toolbar-action, .ms-sheet-list-navigation-reveal),
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .ms-writing-leaf .view-actions
+> :is(.ms-sheet-export-toggle, .ms-sheet-find-toggle, .ms-hide-interface-toggle, .ms-dashboard-toggle) {
+  width: var(--ms-ulysses-control-size);
+  -webkit-backdrop-filter: blur(20px) saturate(1.08);
+  backdrop-filter: blur(20px) saturate(1.08);
+}
+:root body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
+> :is(.ms-sheet-toolbar-action, .ms-sheet-list-navigation-reveal),
+:root body.manuscript-light .ms-writing-leaf .view-actions
+> :is(.ms-sheet-export-toggle, .ms-sheet-find-toggle, .ms-hide-interface-toggle, .ms-dashboard-toggle) {
+  color: var(--text-muted);
+  background: var(--ms-control-glass);
+  box-shadow: var(--ms-ulysses-control-shadow);
 }
 
-body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
+:root body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
 > :is(.ms-sheet-toolbar-action, .ms-sheet-list-navigation-reveal):is(:hover, :focus-visible),
-body.manuscript-light .ms-writing-leaf .view-actions
+:root body.manuscript-light .ms-writing-leaf .view-actions
 > :is(.ms-sheet-export-toggle, .ms-sheet-find-toggle, .ms-hide-interface-toggle, .ms-dashboard-toggle)
 :is(:hover, :focus-visible) {
-  background: var(--ms-control-glass-hover) !important;
-  box-shadow: var(--ms-ulysses-control-shadow-hover) !important;
+  background: var(--ms-control-glass-hover);
+  box-shadow: var(--ms-ulysses-control-shadow-hover);
 }
 
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
@@ -177,8 +200,11 @@ body.manuscript-light .ms-writing-leaf .view-header-nav-buttons {
   border: 0;
   background: var(--ms-control-glass);
   box-shadow: var(--ms-ulysses-control-shadow);
-  -webkit-backdrop-filter: blur(20px) saturate(1.08) !important;
   backdrop-filter: blur(20px) saturate(1.08);
+}
+
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .ms-writing-leaf .view-header-nav-buttons {
+  -webkit-backdrop-filter: blur(20px) saturate(1.08);
 }
 
 body.manuscript-light .ms-writing-leaf .view-header-nav-buttons
@@ -228,20 +254,20 @@ body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-li
 }
 
 /* --- navigator (left pane) ------------------------------------------------ */
-body.manuscript-light.ms-focus-zone-library
+:root body.manuscript-light.ms-focus-zone-library
 .manuscript-studio-library:not(.manuscript-studio-sheet-list)
 :is(.ms-group-row.is-active, .ms-notes-project-row.is-active),
-body.manuscript-light.ms-focus-zone-sheet-list
+:root body.manuscript-light.ms-focus-zone-sheet-list
 .manuscript-studio-sheet-list .ms-sheet-row.is-active {
-  color: #fff !important;
-  background: var(--ms-ulysses-blue-selection) !important;
+  color: #fff;
+  background: var(--ms-ulysses-blue-selection);
 }
 
-body.manuscript-light:not(.ms-focus-zone-library)
+:root body.manuscript-light:not(.ms-focus-zone-library)
 .manuscript-studio-library:not(.manuscript-studio-sheet-list)
 :is(.ms-group-row.is-active, .ms-notes-project-row.is-active) {
-  color: var(--ms-ink, #1c1c1e) !important;
-  background: var(--ms-ulysses-soft-selection) !important;
+  color: var(--ms-ink, #1c1c1e);
+  background: var(--ms-ulysses-soft-selection);
 }
 
 body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list)
@@ -257,10 +283,10 @@ body.manuscript-light.ms-focus-zone-sheet-list
   box-shadow: none;
 }
 
-body.manuscript-light:not(.ms-focus-zone-sheet-list)
+:root body.manuscript-light:not(.ms-focus-zone-sheet-list)
 .manuscript-studio-sheet-list .ms-sheet-row.is-active {
-  color: var(--ms-ink, #1c1c1e) !important;
-  background: var(--ms-ulysses-soft-selection) !important;
+  color: var(--ms-ink, #1c1c1e);
+  background: var(--ms-ulysses-soft-selection);
 }
 
 /* Children follow the row in every state. The row itself is deliberately not in
@@ -273,13 +299,13 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row.is-active :is(
 }
 
 body:not(.is-mobile).manuscript-light .manuscript-studio-sheet-list .ms-sheet-actions {
-  display: none !important;
+  display: none;
   width: 0;
 }
 
 /* Project title is identity, not a dashboard. */
 body.manuscript-light .ms-project-structure-column .ms-project-meta {
-  display: none !important;
+  display: none;
 }
 
 body.manuscript-light .ms-project-structure-column .ms-header-actions
@@ -322,10 +348,13 @@ body.manuscript-light .ms-writing-leaf .view-header-nav-buttons {
 
 body.manuscript-light .ms-writing-tracker {
   padding: 6px 13px;
-  background: color-mix(in srgb, var(--background-primary) 93%, transparent) !important;
-  box-shadow: 0 0 8px color-mix(in srgb, #000 6%, transparent) !important;
   -webkit-backdrop-filter: blur(18px) saturate(1.05);
   backdrop-filter: blur(18px) saturate(1.05);
+}
+
+:root body.manuscript-light .ms-writing-tracker {
+  background: color-mix(in srgb, var(--background-primary) 93%, transparent);
+  box-shadow: 0 0 8px color-mix(in srgb, #000 6%, transparent);
 }
 
 body.manuscript-light .ms-writing-goal-indicator {
@@ -339,7 +368,7 @@ body.manuscript-light .ms-writing-leaf.ms-has-goal .ms-writing-tracker {
 
 body.manuscript-light .ms-writing-leaf:has(.document-search-container:not(.is-hidden))
 .ms-writing-goal-indicator {
-  display: none !important;
+  display: none;
 }
 
 /* Inspector: one material and one vertical rhythm across every tab. */
@@ -370,9 +399,9 @@ body.manuscript-light .ms-dashboard-tabs > button.ms-dashboard-tab svg {
   stroke-width: 1.7;
 }
 
-body.manuscript-light .ms-dashboard-tabs
+:root body.manuscript-light .ms-dashboard-tabs
 > button.ms-dashboard-tab:is(.is-active, [aria-selected='true']) {
-  color: var(--ms-system-blue, #007aff) !important;
+  color: var(--ms-system-blue, #007aff);
 }
 
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-section {
@@ -411,7 +440,7 @@ body.manuscript-light .ms-dashboard-panel :is(
 }
 
 body.manuscript-light .ms-dashboard-goal-progress {
-  display: none !important;
+  display: none;
 }
 
 body.manuscript-light .ms-dashboard-panel :is(
@@ -445,13 +474,13 @@ body.manuscript-light .ms-writing-leaf .view-header,
 body.manuscript-light .ms-writing-leaf .view-header
 :is(.view-header-nav-buttons, .view-actions),
 body .modal.ms-icon-picker-modal:not(.is-catalogue) > .modal-content {
-  overflow: visible !important;
+  overflow: visible;
 }
 
-body.manuscript-light .ms-dashboard-panel .ms-dashboard-notes-list
+:root body.manuscript-light .ms-dashboard-panel .ms-dashboard-notes-list
 > .ms-dashboard-source-note,
-body.manuscript-light .ms-dashboard-toolbar > .ms-dashboard-close:is(:hover, :focus-visible) {
-  color: var(--text-normal) !important;
+:root body.manuscript-light .ms-dashboard-toolbar > .ms-dashboard-close:is(:hover, :focus-visible) {
+  color: var(--text-normal);
 }
 
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-notes-list
@@ -497,7 +526,7 @@ body.manuscript-light .ms-dashboard-panel .ms-dashboard-notes-list
 
 /* Escape is the intentionally invisible focus-mode exit. */
 .ms-focus-exit-button {
-  display: none !important;
+  display: none;
 }
 
 body.manuscript-studio-focus:not(.is-mobile) :is(
@@ -522,14 +551,14 @@ body.manuscript-studio-focus:not(.is-mobile) .ms-writing-leaf.is-focus-target {
 }
 
 body.manuscript-studio-focus:not(.is-mobile) .ms-writing-leaf.is-focus-target .ms-writing-tracker {
-  position: fixed !important;
+  position: fixed;
   z-index: 21;
   top: 18px;
   right: 56px;
 }
 
 body.manuscript-studio-focus:not(.is-mobile) .ms-writing-leaf.is-focus-target .ms-writing-goal-indicator {
-  position: fixed !important;
+  position: fixed;
   z-index: 21;
   top: 22px;
   right: 20px;
@@ -645,8 +674,13 @@ body.manuscript-light .workspace-tabs.ms-sheet-list-tabs,
 body.manuscript-light .workspace-tabs.ms-sheet-list-tabs
   :is(.workspace-tab-container, .workspace-leaf, .view-content),
 body.manuscript-light .manuscript-studio-sheet-list {
-  background: var(--ms-ulysses-list-material) !important;
   box-shadow: none;
+}
+:root body.manuscript-light .workspace-tabs.ms-sheet-list-tabs,
+:root body.manuscript-light .workspace-tabs.ms-sheet-list-tabs
+  :is(.workspace-tab-container, .workspace-leaf, .view-content),
+:root body.manuscript-light .manuscript-studio-sheet-list {
+  background: var(--ms-ulysses-list-material);
 }
 
 body.manuscript-light .workspace-tabs.ms-sheet-list-tabs
@@ -666,18 +700,18 @@ body.manuscript-light .workspace-tabs.ms-sheet-list-tabs
    so the chrome has to read that token too: --ms-ulysses-editor-material is the
    white --background-primary, which left a white slab above a grey page. The
    two controls are excluded — they carry their own material further down. */
-body.manuscript-light .ms-writing-leaf,
-body.manuscript-light .ms-writing-leaf .view-content,
-body.manuscript-light .ms-writing-leaf .view-header,
-body.manuscript-light .ms-writing-leaf .view-header-title-container {
-  background: var(--ms-ulysses-paper, var(--ms-paper)) !important;
+:root body.manuscript-light .ms-writing-leaf,
+:root body.manuscript-light .ms-writing-leaf .view-content,
+:root body.manuscript-light .ms-writing-leaf .view-header,
+:root body.manuscript-light .ms-writing-leaf .view-header-title-container {
+  background: var(--ms-ulysses-paper, var(--ms-paper));
 }
 
-body.manuscript-light .ms-writing-leaf .view-header,
-body.manuscript-light .ms-writing-leaf .view-header::before,
-body.manuscript-light .ms-writing-leaf .view-header::after,
-body.manuscript-light .ms-writing-tracker {
-  border: 0 !important;
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .ms-writing-leaf .view-header,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .ms-writing-leaf .view-header::before,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .ms-writing-leaf .view-header::after,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .ms-writing-tracker {
+  border: 0;
 }
 
 body.manuscript-light .ms-writing-leaf .view-header::before,
@@ -690,13 +724,13 @@ body.manuscript-light .ms-writing-leaf.ms-has-goal::after {
 
 /* Search/filter is a transient toolbar above the title, like Ulysses. */
 
-body.manuscript-light .manuscript-studio-sheet-list .ms-section-heading {
-  background: var(--ms-ulysses-list-material) !important;
+:root body.manuscript-light .manuscript-studio-sheet-list .ms-section-heading {
+  background: var(--ms-ulysses-list-material);
 }
 
-body.manuscript-light .manuscript-studio-sheet-list .ms-section-heading,
-body.manuscript-light .ms-library-header {
-  border-top: 0 !important;
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-sheet-list .ms-section-heading,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .ms-library-header {
+  border-top: 0;
 }
 
 body.manuscript-light .manuscript-studio-sheet-list .ms-section-heading {
@@ -725,19 +759,22 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button.is
 
 /* Ulysses sheet excerpts use one compact typographic scale. Titles are bold;
    body is the same size and colour, never a smaller grey secondary label. */
-body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row {
-  margin: 0 12px !important;
-  border-radius: 0 !important;
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-sheet-list .ms-sheet-row {
+  margin: 0 12px;
+  border-radius: 0;
 }
 
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-main {
   display: flex;
   min-height: 104px;
   max-height: 104px;
-  padding: 13px 14px !important;
   flex-direction: column;
   gap: 2px;
   border-radius: 0;
+}
+
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-sheet-list .ms-sheet-main {
+  padding: 13px 14px;
 }
 
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-title-line {
@@ -775,13 +812,13 @@ body.manuscript-light .manuscript-studio-sheet-list :is(.ms-sheet-preview, .ms-s
 
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-meta,
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-date {
-  display: none !important;
+  display: none;
 }
 
-body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row:is(.is-active, [aria-current='page']),
-body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row:is(.is-active, [aria-current='page'])
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-sheet-list .ms-sheet-row:is(.is-active, [aria-current='page']),
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-sheet-list .ms-sheet-row:is(.is-active, [aria-current='page'])
   .ms-sheet-main {
-  border-radius: 10px !important;
+  border-radius: 10px;
 }
 
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-state-icon.is-favorite {
@@ -802,11 +839,11 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-state-icon.is-mate
 }
 
 /* Inspector uses the same translucent material as the Library card. */
-body.manuscript-light .workspace-tabs:has(.ms-dashboard-view),
-body.manuscript-light .workspace-tabs:has(.ms-dashboard-view)
+:root body.manuscript-light .workspace-tabs:has(.ms-dashboard-view),
+:root body.manuscript-light .workspace-tabs:has(.ms-dashboard-view)
   :is(.workspace-tab-container, .workspace-leaf, .view-content),
-body.manuscript-light :is(.ms-dashboard-view, .ms-dashboard-shell, .ms-dashboard-toolbar, .ms-dashboard-tabs, .ms-dashboard-panel) {
-  background: var(--ms-ulysses-side-material) !important;
+:root body.manuscript-light :is(.ms-dashboard-view, .ms-dashboard-shell, .ms-dashboard-toolbar, .ms-dashboard-tabs, .ms-dashboard-panel) {
+  background: var(--ms-ulysses-side-material);
 }
 
 body.manuscript-light .workspace-tabs:has(.ms-dashboard-view) {
@@ -831,8 +868,8 @@ body.manuscript-light .ms-dashboard-toolbar > .ms-dashboard-close {
     0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
-body.manuscript-light .ms-dashboard-toolbar > .ms-dashboard-close:is(:hover, :focus-visible) {
-  background: color-mix(in srgb, var(--background-primary) 92%, transparent) !important;
+:root body.manuscript-light .ms-dashboard-toolbar > .ms-dashboard-close:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--background-primary) 92%, transparent);
 }
 
 
@@ -847,8 +884,12 @@ body.manuscript-light .ms-dashboard-toolbar > .ms-dashboard-close:is(:hover, :fo
 body.manuscript-light .manuscript-studio-sheet-list :is(
   .ms-sheet-title, .ms-sheet-body-preview, .ms-sheet-preview
 ) {
-  font-size: var(--ms-sheet-row-size, 13.5px) !important;
   opacity: 1;
+}
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-sheet-list :is(
+  .ms-sheet-title, .ms-sheet-body-preview, .ms-sheet-preview
+) {
+  font-size: var(--ms-sheet-row-size, 13.5px);
 }
 
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-title {
@@ -881,16 +922,16 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-keyword {
 }
 
 /* Ulysses rows do not react to hover; only selection reads as a state. */
-body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row:hover:not(.is-active),
-body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button,
-body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-group-sort,
-body.manuscript-light .ms-writing-leaf .view-actions,
-body.manuscript-light .ms-dashboard-tabs
+:root body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row:hover:not(.is-active),
+:root body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button,
+:root body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-group-sort,
+:root body.manuscript-light .ms-writing-leaf .view-actions,
+:root body.manuscript-light .ms-dashboard-tabs
 > button.ms-dashboard-tab:is(.is-active, [aria-selected='true']),
-body.manuscript-light .ms-project-structure-column .ms-header-actions > .ms-more-button,
-body.manuscript-light .ms-project-structure-column .ms-header-actions > .ms-more-button:last-child,
-body.manuscript-light .manuscript-studio-library .ms-group-row .ms-more-button {
-  background: transparent !important;
+:root body.manuscript-light .ms-project-structure-column .ms-header-actions > .ms-more-button,
+:root body.manuscript-light .ms-project-structure-column .ms-header-actions > .ms-more-button:last-child,
+:root body.manuscript-light .manuscript-studio-library .ms-group-row .ms-more-button {
+  background: transparent;
 }
 
 /* one inset owns the column ---------------------------------------
@@ -915,17 +956,23 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list.has-group-hea
      have one owner: a lower-specificity copy of this padding lost to this very
      selector once before, hiding the first rows under the title. */
   margin-top: calc(-1 * var(--ms-list-heading, 48px));
-  padding-top: var(--ms-list-heading, 48px) !important;
   padding-bottom: 0;
+}
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-sheet-list .ms-sheet-list,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-sheet-list .ms-sheet-list.has-group-headings {
+  padding-top: var(--ms-list-heading, 48px);
 }
 
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row {
-  width: auto !important;
   margin-inline: var(--ms-row-inset);
 }
 
-body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row button.ms-sheet-main {
-  padding-inline: var(--ms-text-pad) !important;
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-sheet-list .ms-sheet-row {
+  width: auto;
+}
+
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-sheet-list .ms-sheet-row button.ms-sheet-main {
+  padding-inline: var(--ms-text-pad);
 }
 
 body.manuscript-light .manuscript-studio-sheet-list :is(.ms-section-heading, .ms-sheet-list-toolbar) {
@@ -1063,12 +1110,17 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-toolbar-action.is-active,
 body.manuscript-light .ms-sheet-heading-actions .ms-sheet-toolbar-action.is-active,
 body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button.is-active {
-  color: #fff !important;
+  border-radius: 50%;
+}
+:root body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-toolbar-action.is-active,
+:root body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-toolbar-action.is-active,
+:root body.manuscript-light .ms-sheet-heading-actions .ms-sheet-toolbar-action.is-active,
+:root body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button.is-active {
+  color: #fff;
   background:
     radial-gradient(circle closest-side at 50% 50%,
       var(--ms-ulysses-blue-selection) 0 97%,
-      rgba(0, 0, 0, 0) 100%) !important;
-  border-radius: 50%;
+      rgba(0, 0, 0, 0) 100%);
 }
 
 /* Ulysses' tag is a bare tilted glyph, not a button pill. */
@@ -1092,9 +1144,9 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button {
   border-radius: 999px;
 }
 
-body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button.is-active {
-  color: var(--ms-ulysses-blue-selection, #007aff) !important;
-  background: transparent !important;
+:root body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button.is-active {
+  color: var(--ms-ulysses-blue-selection, #007aff);
+  background: transparent;
 }
 
 /* the Inspector is the same material as the navigator, including its
@@ -1236,10 +1288,10 @@ body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs {
   margin-right: 0;
 }
 
-body:not(.is-mobile).manuscript-light .workspace-tabs:where(:not(.ms-native-front)).ms-library-tabs
+:root body:is(.obsidian-app,.theme-light,.theme-dark):not(.is-mobile).manuscript-light .workspace-tabs:where(:not(.ms-native-front)).ms-library-tabs
 > .workspace-tab-header-container,
-body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheet-row {
-  border-bottom: 0 !important;
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheet-row {
+  border-bottom: 0;
 }
 
 body:not(.is-mobile).manuscript-light .workspace-tabs:where(:not(.ms-native-front)).ms-library-tabs
@@ -1292,19 +1344,19 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
 body.manuscript-light .ms-sheet-heading-actions > .ms-sheet-toolbar-action {
   border-radius: 999px;
 }
-body:not(.is-mobile).manuscript-light :is(
+:root body:is(.obsidian-app,.theme-light,.theme-dark):not(.is-mobile).manuscript-light :is(
   .ms-sheet-list-toolbar > .ms-sheet-toolbar-action,
   .ms-sheet-heading-actions > .ms-sheet-toolbar-action,
   .ms-dashboard-toolbar > .ms-dashboard-close,
   .ms-writing-leaf .view-actions > button
 ),
-body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button,
-body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs .view-content.manuscript-studio-library,
-body:not(.is-mobile)
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button,
+:root body:is(.obsidian-app,.theme-light,.theme-dark):not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs .view-content.manuscript-studio-library,
+:root body:is(.obsidian-app,.theme-light,.theme-dark):not(.is-mobile)
 .workspace-tabs.ms-library-tabs
 .manuscript-studio-library:not(.manuscript-studio-sheet-list)
 > .ms-library-shell {
-  padding: 0 !important;
+  padding: 0;
 }
 body:not(.is-mobile).manuscript-light :is(
   .ms-sheet-list-toolbar > .ms-sheet-toolbar-action,
@@ -1415,14 +1467,14 @@ body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheet-pr
   overflow: hidden;
 }
 @container ms-excerpt (height < 3.6em) {
-  body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-preview-space > .ms-sheet-preview {
-    -webkit-line-clamp: 2 !important;
+  :root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-sheet-list .ms-sheet-preview-space > .ms-sheet-preview {
+    -webkit-line-clamp: 2;
   }
   .ms-preview-break { display: none; }
 }
 @container ms-excerpt (height < 2.15em) {
-  body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-preview-space > .ms-sheet-preview {
-    -webkit-line-clamp: 1 !important;
+  :root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-sheet-list .ms-sheet-preview-space > .ms-sheet-preview {
+    -webkit-line-clamp: 1;
   }
 }
 
@@ -1437,14 +1489,17 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row {
 }
 
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row button.ms-sheet-main {
-  padding-block: var(--ms-row-padding-block) !important;
   gap: var(--ms-row-gap);
 }
 
-body.manuscript-light .manuscript-studio-sheet-list :is(
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-sheet-list .ms-sheet-row button.ms-sheet-main {
+  padding-block: var(--ms-row-padding-block);
+}
+
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-sheet-list :is(
   .ms-sheet-title, .ms-sheet-body-preview, .ms-sheet-preview
 ) {
-  line-height: var(--ms-row-line-height) !important;
+  line-height: var(--ms-row-line-height);
 }
 
 body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheet-preview strong {
@@ -1473,16 +1528,16 @@ body.manuscript-light .ms-note-sheets .ms-sheet-body-preview {
   display: -webkit-box;
   overflow: hidden;
 }
-body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-preview,
-body.manuscript-light .ms-note-sheets .ms-sheet-preview,
-body.manuscript-light .manuscript-studio-sheet-list :is(.ms-sheet-preview, .ms-sheet-body-preview) {
-  -webkit-line-clamp: 3 !important;
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-sheet-list .ms-sheet-preview,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .ms-note-sheets .ms-sheet-preview,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-sheet-list :is(.ms-sheet-preview, .ms-sheet-body-preview) {
+  -webkit-line-clamp: 3;
 }
 
-body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-body-preview,
-body.manuscript-light .ms-note-sheets .ms-sheet-body-preview,
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row .ms-sheet-body-preview {
-  -webkit-line-clamp: 4 !important;
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-sheet-list .ms-sheet-body-preview,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .ms-note-sheets .ms-sheet-body-preview,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row .ms-sheet-body-preview {
+  -webkit-line-clamp: 4;
 }
 
 /* Only the navigator toolbar changes material when scrolled. */
@@ -1508,7 +1563,10 @@ body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-li
   body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list).is-scrolled
   .ms-library-toolbar {
     background: var(--background-primary);
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+  }
+  :root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list).is-scrolled
+  .ms-library-toolbar {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }

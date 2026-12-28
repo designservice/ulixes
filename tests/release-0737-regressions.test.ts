@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { analyse, explain, winningDeclaration } from '../scripts/css-cascade.mjs';
+import { scopedStyles } from './scoped-styles';
 import { extractExternalLinks } from '../src/views/dashboard-view';
 
 const styles = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
@@ -12,6 +13,7 @@ const finalStyles = styles.slice(styles.lastIndexOf(finalMarker));
    about the text, and de-duplicating dead declarations changes that without
    changing a single pixel. */
 const cascade = analyse(styles);
+const expectScoped = scopedStyles(cascade);
 
 type Decl = {
   value: string;
@@ -70,7 +72,8 @@ describe('0.7.37 authoritative Ulysses workbench', () => {
       // A 100%-relative width keeps the pane resizable; only fixed tracks lock it.
       .filter(([, , declarations]) => /(?:^|\n)\s*(?:width|flex-basis)\s*:(?!\s*calc\(100%)/u.test(declarations));
     expect(lockedPaneBlocks).toEqual([]);
-    expect(finalStyles).toMatch(/workspace-leaf-resize-handle[\s\S]*?cursor:\s*col-resize\s*!important;/u);
+    expect(finalStyles).toMatch(/workspace-leaf-resize-handle[\s\S]*?cursor:\s*col-resize;/u);
+    expectScoped('body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .workspace-split > .workspace-leaf-resize-handle:has( + .workspace-tabs:is(.ms-library-tabs, .ms-sheet-list-tabs) )', 'cursor', 'col-resize');
   });
 
   it('uses one aligned sheet-list surface and no hover menu gutter', () => {
@@ -116,7 +119,9 @@ describe('0.7.37 authoritative Ulysses workbench', () => {
   });
 
   it('keeps toolbar controls deterministic instead of painting active pills', () => {
-    expect(finalStyles).toMatch(/\.ms-dashboard-toggle\)\.is-active,[\s\S]*?background:\s*transparent\s*!important;/u);
+    // Check the actual active control. The old pattern crossed into an unrelated backdrop.
+    expectScoped('body.manuscript-light .ms-writing-leaf .view-actions > :is(.ms-sheet-find-toggle, .ms-dashboard-toggle).is-active', 'background', 'radial-gradient(circle closest-side at 50% 50%, var(--ms-ulysses-blue-selection, #007aff) 0 97%, rgba(0, 0, 0, 0) 100%)');
+    expectScoped('body.manuscript-light .ms-writing-leaf .view-actions > :is(.ms-sheet-find-toggle, .ms-dashboard-toggle).is-active', 'border-radius', '50%');
     expect(finalStyles).toContain('back/forward is the only paired');
   });
 

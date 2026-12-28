@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { additions, priorities } from '../scripts/check-style-priorities.mjs';
+import { scopeUsage } from '../scripts/verify-component-scopes.mjs';
+import { splitSelectorList } from '../scripts/css-cascade.mjs';
 
 const read = (file: string) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const sample = '.card { color: red !important; }';
@@ -24,4 +26,32 @@ it('ignores comments, whitespace and value-only changes but catches missed synta
   expect(additions('/* !important */\n' + sample.replace('red', 'blue'), inventory)).toEqual([]);
   expect(additions('.card { color: red !important }', inventory)).toEqual([]);
   expect(() => priorities('.card { color: red !important;')).toThrow(/unparsed/);
+});
+
+it('keeps normal document and host specificity within each component budget', () => {
+  const { limits } = JSON.parse(read('docs/component-scopes.json'));
+  for (const [file, counts] of Object.entries(scopeUsage())) {
+    const cap = limits[file] ?? { scoped: 0, host: 0 };
+    expect(counts.scoped, file).toBeLessThanOrEqual(cap.scoped);
+    expect(counts.host, file).toBeLessThanOrEqual(cap.host);
+  }
+});
+
+it('reserves priority for motion, direct CodeMirror embeds and privacy covers', () => {
+  const ledger = JSON.parse(read('docs/priority-inventory.json'));
+  const active = priorities(read('styles.css'));
+  expect(active.length).toBeLessThanOrEqual(10);
+  for (const item of active) {
+    const category = ledger.find((row: unknown[]) => row[4] === item.signature)?.[3];
+    if (category === 'privacy') {
+      expect(splitSelectorList(item.selector).every(part => part.includes('ms-private-'))).toBe(true);
+      expect(item.property).toMatch(/^(display|background)$/);
+    } else if (category === 'cm6') {
+      expect(item.selector).toContain('.markdown-source-view.mod-cm6 .cm-content > :is(.internal-embed, .cm-embed-block)');
+      expect(item.property).toBe('margin-block');
+    } else {
+      expect(category).toBe('motion');
+      expect(item.property).toMatch(/^transition(-duration)?$/);
+    }
+  }
 });

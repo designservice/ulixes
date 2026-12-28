@@ -21,11 +21,11 @@ body .modal.ms-icon-picker-modal :is(.ms-eg-icon-well, .ms-icon-choice) {
    appears once a row is actually being dragged. */
 body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list)
 :is(.ms-group-row, .ms-group-row *) {
-  cursor: default !important;
+  cursor: default;
 }
 body.manuscript-light .manuscript-studio-library .ms-group-row.is-dragging,
 body.manuscript-light .manuscript-studio-library .ms-group-row.is-dragging * {
-  cursor: grabbing !important;
+  cursor: grabbing;
 }
 
 /* The navigator's two top controls sit as a tight pair against the right
@@ -85,13 +85,21 @@ body:not(.is-mobile).manuscript-light :is(
 ) {
   box-sizing: border-box;
   flex: 0 0 32px;
-  width: 32px !important;
   min-width: 32px;
   height: 32px;
   min-height: 32px;
   padding: 0;
-  border: 0 !important;
   /* Material and shape live in one place: the disc rule further down. */
+}
+:root body:is(.obsidian-app,.theme-light,.theme-dark):not(.is-mobile).manuscript-light :is(
+  .manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-toolbar-action.ms-sheet-toolbar-action,
+  .manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-list-navigation-reveal,
+  .ms-writing-leaf .view-actions > button,
+  .ms-writing-leaf .view-header button.ms-quick-search-button,
+  .ms-dashboard-toolbar > .ms-dashboard-close.ms-dashboard-close
+) {
+  width: 32px;
+  border: 0;
 }
 body:not(.is-mobile).manuscript-light :is(
   .manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-toolbar-action.ms-sheet-toolbar-action,
@@ -116,8 +124,7 @@ body.manuscript-light .manuscript-studio-sheet-list
 /* 405 — the catalogue's glyphs are Framework7 FILLED paths. An old rule
    painted a stroke over them as well, which fattened every line and left the
    edges ragged; the ink also went pure black. Fill only, at reading weight.
-   This stays blanket: a committed contract holds it at inline-important
-   priority because a host theme fights the picker for these two properties. */
+   Keep the picker rules local to filled paths. */
 body .modal.ms-icon-picker-modal .ms-icon-choice :is(svg, svg *):not([data-odyssey-line], [data-odyssey-line] *),
 .ms-icon-grid .ms-icon-choice svg [stroke="none"] {
   stroke: none;
@@ -231,7 +238,9 @@ body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs
    stay legible. An opaque gradient looked like nothing at all at rest. */
 body.manuscript-light .ms-writing-leaf .view-header::before {
   -webkit-backdrop-filter: blur(18px) saturate(1.6);
-  backdrop-filter: blur(18px) saturate(1.6) !important;
+}
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .ms-writing-leaf .view-header::before {
+  backdrop-filter: blur(18px) saturate(1.6);
 }
 
 /* Later corrections ------------------------------------------------------ */
@@ -260,10 +269,13 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list {
 }
 body.manuscript-light .manuscript-studio-sheet-list
 :is(.ms-section-heading, .ms-sheet-group-heading) {
-  background: var(--ms-ulysses-list, #fff) !important;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   z-index: 7;
+}
+:root body.manuscript-light .manuscript-studio-sheet-list
+:is(.ms-section-heading, .ms-sheet-group-heading) {
+  background: var(--ms-ulysses-list, #fff);
 }
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-group-heading {
   margin-top: 0;
@@ -305,9 +317,9 @@ body.manuscript-light .ms-writing-leaf .view-header::before {
     rgba(255, 255, 255, 0) 100%
   );
 }
-body:not(.is-mobile).manuscript-light .workspace-split
+:root body:not(.is-mobile).manuscript-light .workspace-split
 .workspace-tabs.ms-library-tabs.ms-library-tabs {
-  background: var(--ms-sidebar-surface, #ececec) !important;
+  background: var(--ms-sidebar-surface, #ececec);
 }
 
 /* The document band masks with its OWN background. The previous version put the
@@ -322,28 +334,28 @@ body.manuscript-light .ms-writing-leaf .view-header::before,
 body.manuscript-light .workspace-leaf-content.ms-writing-leaf[data-type='empty'] :is(.empty-state-title, .empty-state-action-list, .empty-state-action),
 body .modal.ms-icon-picker-modal:not(.is-catalogue) .ms-color-swatch:first-child svg,
 body.manuscript-light .ms-writing-leaf.ms-material-sheet .view-header::after {
-  display: none !important;
+  display: none;
 }
 
 /* The list title's sort control sits on the title's own centre line, and it is
    a bare glyph — no hover plate behind it. */
-body:not(.is-mobile).manuscript-light .manuscript-studio-sheet-list
+:root body:not(.is-mobile).manuscript-light .manuscript-studio-sheet-list
 .ms-sheet-heading-actions > .ms-sheet-toolbar-action,
-body:not(.is-mobile).manuscript-light .manuscript-studio-sheet-list
+:root body:not(.is-mobile).manuscript-light .manuscript-studio-sheet-list
 .ms-sheet-heading-actions > .ms-sheet-toolbar-action:is(:hover, :focus-visible, :active),
-body:not(.is-mobile).manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar,
-body.manuscript-studio-focus:not(.is-mobile) .ms-writing-leaf.is-focus-target::before,
-body.is-phone .manuscript-studio-library .ms-section-heading,
-body.manuscript-light .ms-dashboard-view,
-body.manuscript-light .ms-dashboard-shell,
-body.manuscript-light .ms-dashboard-toolbar,
-body.manuscript-light .ms-dashboard-tabs,
-body.manuscript-light .ms-dashboard-panel,
-body:not(.is-mobile).manuscript-light .ms-writing-leaf .view-header-nav-buttons
+:root body:not(.is-mobile).manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar,
+:root body.manuscript-studio-focus:not(.is-mobile) .ms-writing-leaf.is-focus-target::before,
+:root body.is-phone .manuscript-studio-library .ms-section-heading,
+:root body.manuscript-light .ms-dashboard-view,
+:root body.manuscript-light .ms-dashboard-shell,
+:root body.manuscript-light .ms-dashboard-toolbar,
+:root body.manuscript-light .ms-dashboard-tabs,
+:root body.manuscript-light .ms-dashboard-panel,
+:root body:not(.is-mobile).manuscript-light .ms-writing-leaf .view-header-nav-buttons
 > :is(.clickable-icon, button, .view-header-nav-button):is(:hover, :focus-visible, :active),
-body:not(.is-mobile).manuscript-light .manuscript-studio-sheet-list
+:root body:not(.is-mobile).manuscript-light .manuscript-studio-sheet-list
 .ms-mobile-structure-button:is(:hover, :focus-visible, :active) {
-  background: transparent !important;
+  background: transparent;
 }
 body:not(.is-mobile).manuscript-light .manuscript-studio-sheet-list
 .ms-sheet-heading-actions > .ms-sheet-toolbar-action,
@@ -478,14 +490,14 @@ body.manuscript-light .ms-writing-leaf :is(
 /* ── Round 13 ──────────────────────────────────────────────────────────── */
 
 /* Active glyphs sit above the selected face. */
-body:not(.is-mobile).manuscript-light :is(
+:root body:not(.is-mobile).manuscript-light :is(
   .manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-toolbar-action.is-active,
   .manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-list-navigation-reveal.is-active,
   .ms-writing-leaf .view-actions > button.is-active
 ),
-body.is-phone .manuscript-studio-library .ms-phone-screen
+:root body.is-phone .manuscript-studio-library .ms-phone-screen
   .ms-sheet-heading-actions > button.ms-empty-trash-button {
-  color: #ffffff !important;
+  color: #ffffff;
 }
 body:not(.is-mobile).manuscript-light :is(
   .manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-toolbar-action.is-active,
@@ -527,8 +539,11 @@ body:not(.is-mobile).manuscript-light .manuscript-studio-library:not(.manuscript
 /* No scrim behind the section actions, whichever earlier rule painted one. */
 body:not(.is-mobile).manuscript-light .manuscript-studio-library
 .ms-structure-heading-actions {
-  background: none !important;
   background-image: none;
+}
+:root body:not(.is-mobile).manuscript-light .manuscript-studio-library
+.ms-structure-heading-actions {
+  background: none;
 }
 
 /* No scrollbar rule here on purpose: macOS overlay scrollbars ignore the
@@ -649,6 +664,10 @@ body:not(.is-mobile).manuscript-light :is(
    that followed it. */
 body.manuscript-light .ms-writing-leaf .cm-content :is(.internal-embed, .cm-embed-block),
 body.manuscript-light .ms-writing-leaf .markdown-preview-view :is(.internal-embed, .pdf-embed) {
+  margin-block: 12px;
+}
+body.manuscript-light .ms-writing-leaf .markdown-source-view.mod-cm6 .cm-content > :is(.internal-embed, .cm-embed-block) {
+  /* Obsidian resets the margins of direct CodeMirror children. */
   margin-block: 12px !important;
 }
 
@@ -680,12 +699,16 @@ body:not(.is-mobile).manuscript-light .ms-library-toolbar:has(.ms-project-close-
   gap: clamp(0px, 3%, 4px);
 }
 body:not(.is-mobile).manuscript-light .ms-library-toolbar > .ms-icon-button svg {
-  width: 19px !important;
   height: 19px;
+}
+:root body:is(.obsidian-app,.theme-light,.theme-dark):not(.is-mobile).manuscript-light .ms-library-toolbar > .ms-icon-button svg {
+  width: 19px;
 }
 body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs .ms-library-toolbar > :is(.ms-project-close-corner, .ms-structure-corner-add, .ms-structure-corner-toggle) {
   padding: 4px;
-  color: var(--ms-ink) !important;
+}
+:root body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs .ms-library-toolbar > :is(.ms-project-close-corner, .ms-structure-corner-add, .ms-structure-corner-toggle) {
+  color: var(--ms-ink);
 }
 body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs .ms-library-toolbar > :is(.ms-project-close-corner, .ms-structure-corner-add, .ms-structure-corner-toggle):hover {
   --ms-toolbar-face: var(--background-primary);
@@ -731,8 +754,8 @@ body.theme-dark.manuscript-light:not(.is-mobile) {
 body.manuscript-light:not(.is-mobile) .manuscript-studio-library:not(.manuscript-studio-sheet-list) {
   --ms-ulysses-soft-selection: color-mix(in srgb, var(--ms-ink) 10%, transparent);
 }
-body.manuscript-light:not(.is-mobile) .ms-library-toolbar:has(.ms-structure-corner-add) > .ms-project-close-corner {
-  margin-right: 0 !important;
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light:not(.is-mobile) .ms-library-toolbar:has(.ms-structure-corner-add) > .ms-project-close-corner {
+  margin-right: 0;
 }
 body.manuscript-light:not(.is-mobile) .manuscript-studio-library .ms-structure-heading,
 body.manuscript-light:not(.is-mobile) .manuscript-studio-library .ms-structure-heading > span:first-child {

@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { winningDeclaration } from '../scripts/css-cascade.mjs';
+import { analyse, winningDeclaration } from '../scripts/css-cascade.mjs';
+import { scopedStyles } from './scoped-styles';
 import { desktopWinners } from '../scripts/desktop-cascade.mjs';
 
 const styles = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+const expectScoped = scopedStyles(analyse(styles));
 const finalStyles = styles.slice(styles.lastIndexOf('0.7.36 — stable source controls and semantic Inspector dots'));
 const appearance = readFileSync(
   new URL('../src/modals/folder-appearance-modal.ts', import.meta.url),
@@ -38,7 +40,8 @@ describe('0.7.36 source controls and Inspector semantics', () => {
       important: false,
     });
     const desktop = desktopWinners(styles);
-    expect(desktop.get('.ms-structure-heading-actions {translate}')).toBe('none !important');
+    expect(desktop.get('.ms-structure-heading-actions {translate}')).toBe('none');
+    expectScoped('body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .ms-structure-heading-actions', 'translate', 'none');
     expect(desktop.get('.ms-structure-heading-actions {transform}')).toBe('translateY(-50%)');
   });
 });

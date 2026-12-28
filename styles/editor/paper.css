@@ -289,10 +289,14 @@ body.manuscript-light .ms-writing-leaf :is(video, audio) {
 body.manuscript-light .ms-writing-leaf .markdown-source-view.mod-cm6 .cm-sizer,
 body.manuscript-light .ms-writing-leaf .markdown-preview-view .markdown-preview-sizer {
   width: 100%;
-  max-width: var(--ms-editor-measure) !important;
   margin-right: auto;
   margin-left: auto;
   padding-bottom: 18vh;
+}
+
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .ms-writing-leaf .markdown-source-view.mod-cm6 .cm-sizer,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .ms-writing-leaf .markdown-preview-view .markdown-preview-sizer {
+  max-width: var(--ms-editor-measure);
 }
 
 /* Keep Obsidian Live Preview's native show-on-caret behavior. Ulysses editor

@@ -1,3 +1,4 @@
+import { verifyComponentScopes } from './verify-component-scopes.mjs';
 import { verifyComponentDefaults } from './verify-component-defaults.mjs';
 import { verifyComponentFit } from './verify-component-fit.mjs';
 import { verifyVisualStyles } from './verify-visual-styles.mjs';
@@ -161,4 +162,8 @@ const componentFit = modular('3f0a9f6a9551c52649f4b327c65de96874bf6372',
   '006c4c0cb2569187fa57e38523b31f76ab69f73266f6377adfa344be90a691fe');
 verifyComponentFit(visualBase, componentFit);
 assert.equal(read('docs/component-fit.json'), componentFit('docs/component-fit.json'));
-verifyComponentDefaults(componentFit, read);
+const componentDefaults = modular('e4f8314eca718a155a63e94fcd5af9e703016a85',
+  '1ecec8b01ba11b855c61aeb7e91da3ac281e64caf085112d934938c88193039a');
+verifyComponentDefaults(componentFit, componentDefaults);
+assert.equal(read('docs/component-defaults.json'), componentDefaults('docs/component-defaults.json'));
+verifyComponentScopes(componentDefaults, read);

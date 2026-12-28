@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { analyse, groupKey, winningDeclaration, winningValue } from '../scripts/css-cascade.mjs';
-import { scopedStyles } from './scoped-styles';
+import { expectWinner, scopedStyles } from './scoped-styles';
 
 const styles = readFileSync('styles.css', 'utf8');
 const cascade = analyse(styles);
@@ -54,10 +54,7 @@ describe('the cascade fixes stay fixed', () => {
     // Navigator band — one rule, and it is the one that wins.
     const navigator = winningDeclaration(styles, '.ms-library-toolbar::before', 'backdrop-filter');
     expect(navigator).not.toBeNull();
-    expect(navigator?.selector).toBe(
-      'body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list) .ms-library-toolbar::before',
-    );
-    expect(navigator?.important).toBe(true);
+    expectWinner(navigator, 'body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list) .ms-library-toolbar::before', 'blur(14px) saturate(1.15)');
     expect(winningValue(styles, '.ms-library-toolbar::before', 'backdrop-filter')).toBe('blur(14px) saturate(1.15)');
     // Safari needs the prefixed spelling; both must agree or the frost differs by engine.
     expect(winningValue(styles, '.ms-library-toolbar::before', '-webkit-backdrop-filter')).toBe(
@@ -73,8 +70,7 @@ describe('the cascade fixes stay fixed', () => {
     // the same selector and importance and has never once reached the screen.
     const editor = winningDeclaration(styles, '.view-header::before', 'backdrop-filter');
     expect(editor).not.toBeNull();
-    expect(editor?.selector).toBe('body.manuscript-light .ms-writing-leaf .view-header::before');
-    expect(editor?.important).toBe(true);
+    expectWinner(editor, 'body.manuscript-light .ms-writing-leaf .view-header::before', 'blur(18px) saturate(1.6)');
     expect(winningValue(styles, '.view-header::before', 'backdrop-filter')).toBe('blur(18px) saturate(1.6)');
     expect(winningValue(styles, '.view-header::before', '-webkit-backdrop-filter')).toBe('blur(18px) saturate(1.6)');
     // The winning gradient is a third, later rule than the winning blur — one
@@ -86,7 +82,8 @@ describe('the cascade fixes stay fixed', () => {
   });
 
   it('offsets the material bar by the same lift the editor frost applies', () => {
-    expect(styles).toMatch(/\.ms-writing-leaf \.view-content \{\s*margin-top: calc\(-1 \* var\(--ms-editor-lift, 48px\)\) !important;\s*\}/u);
+    expect(styles).toMatch(/\.ms-writing-leaf \.view-content \{\s*margin-top: calc\(-1 \* var\(--ms-editor-lift, 48px\)\);\s*\}/u);
+    expectScoped('body.manuscript-light .ms-writing-leaf .view-content', 'margin-top', 'calc(-1 * var(--ms-editor-lift, 48px))');
     expect(styles).toMatch(
       /\.ms-writing-leaf\.ms-material-sheet \.view-content::before \{\s*top: var\(--ms-editor-lift, 48px\);\s*\}/u,
     );
@@ -95,8 +92,9 @@ describe('the cascade fixes stay fixed', () => {
       value: 'var(--ms-editor-lift, 48px)', important: false, context: [],
     });
     expect(styles).toMatch(
-      /\.ms-writing-leaf\.ms-material-sheet \.view-header::after \{\s*display: none !important;/u,
+      /\.ms-writing-leaf\.ms-material-sheet \.view-header::after \{\s*display: none;/u,
     );
+    expectScoped('body.manuscript-light .ms-writing-leaf.ms-material-sheet .view-header::after', 'display', 'none');
   });
 
   it('answers Obsidian\'s button:not(.clickable-icon) rule for the icon catalogue', () => {
@@ -125,7 +123,7 @@ describe('the cascade fixes stay fixed', () => {
   it('gives the navigator rows the pill that reaches past the chevron', () => {
     // The pill fills its scroller exactly (overflowing it clipped the rounded
     // corners); padding belongs to the scroller so the scrollbar stays at the edge.
-    expect(styles).toMatch(/width: 100% !important;[\s\S]{0,120}margin-inline: 0;/u);
+    expectScoped('body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .manuscript-studio-library:not(.manuscript-studio-sheet-list) .ms-group-row', 'width', '100%');
     expect(winningDeclaration(cascade, '.ms-group-row', 'margin-inline')).toMatchObject({
       selector: 'body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .manuscript-studio-library:not(.manuscript-studio-sheet-list) .ms-group-row',
       value: '0', important: false, context: [],
@@ -177,8 +175,11 @@ describe('round 5 — shape, cursor and scope', () => {
   });
 
   it('shows the arrow over the navigator, and the grab hand only while dragging', () => {
-    expect(styles).toMatch(/:is\(\.ms-group-row, \.ms-group-row \*\) \{\s*cursor: default !important;/u);
-    expect(styles).toMatch(/\.ms-group-row\.is-dragging \*? ?\{?[\s\S]{0,120}cursor: grabbing !important;/u);
+    expect(styles).toMatch(/:is\(\.ms-group-row, \.ms-group-row \*\) \{\s*cursor: default;/u);
+    expectScoped('body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list) :is(.ms-group-row, .ms-group-row *)', 'cursor', 'default');
+    expect(styles).toMatch(/\.ms-group-row\.is-dragging \*? ?\{?[\s\S]{0,120}cursor: grabbing;/u);
+    expectScoped('body.manuscript-light .manuscript-studio-library .ms-group-row.is-dragging', 'cursor', 'grabbing');
+    expectScoped('body.manuscript-light .manuscript-studio-library .ms-group-row.is-dragging *', 'cursor', 'grabbing');
   });
 
   it('renders All as one flat list, with no group captions', () => {
@@ -192,7 +193,7 @@ describe('round 5 — shape, cursor and scope', () => {
   });
 
   it('lets the phone Library receive a first tap without hovering over the header', () => {
-    expect(styles).toMatch(/body\.is-phone \.manuscript-studio-library:not\(\.manuscript-studio-sheet-list\)\s+\.ms-structure-heading \.ms-structure-section-toggle \{[^}]*pointer-events: auto !important;/u);
+    expectScoped('body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list) .ms-structure-heading .ms-structure-section-toggle', 'pointer-events', 'auto');
   });
 
   it('confines editor content beneath the document top band', () => {

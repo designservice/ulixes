@@ -26,10 +26,11 @@ describe('Cupertino layout regression contract', () => {
     expect(sheetView).toContain('manuscript-studio-sheet-list');
     expect(styles).toMatch(/\.manuscript-studio-sheet-list\s*\{[^}]*overflow:\s*hidden/s);
     expect(styles).toMatch(
-      /\.workspace-leaf-content:has\(>\s*\.view-content\.manuscript-studio-sheet-list\)[\s\S]*>\s*\.view-header\s*\{[^}]*display:\s*none\s*!important/s,
+      /\.workspace-leaf-content:has\(>\s*\.view-content\.manuscript-studio-sheet-list\)\s*>\s*\.view-header\s*\{[^}]*display:\s*none;/s,
     );
-    // Pin the actual leaf header too. A later iOS header also matches the broad pattern.
+    // The native iOS header belongs to a different leaf.
     expectScoped('.workspace-leaf-content:has(> .view-content.manuscript-studio-sheet-list) > .view-header', 'display', 'none');
+    expectScoped('body.is-phone.has-native-chrome .ms-writing-leaf:has(> .ms-ios-sheet-nav) > .view-header', 'display', 'none');
     expect(styles).toMatch(
       /\.manuscript-studio-library:not\(\.manuscript-studio-sheet-list\)[\s\S]*>\s*\.ms-library-shell/s,
     );
@@ -37,11 +38,13 @@ describe('Cupertino layout regression contract', () => {
 
   it('disables competing sidedock entrance animation for Ulixes', () => {
     expect(styles).toMatch(
-      /workspace-split\.mod-left-split\s*\{[^}]*animation:\s*none\s*!important/s,
+      /workspace-split\.mod-left-split\s*\{[^}]*animation:\s*none;/s,
     );
+    expectScoped('body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .workspace-split.mod-left-split', 'animation', 'none');
     expect(styles).toMatch(
-      /workspace-leaf:has\([^)]*manuscript-studio-library\)\s*\{[^}]*animation:\s*none\s*!important/s,
+      /workspace-leaf:has\([^)]*manuscript-studio-library\)\s*\{[^}]*animation:\s*none;/s,
     );
+    expectScoped('body.manuscript-light .workspace-leaf:has(.workspace-leaf-content > .view-content.manuscript-studio-library)', 'animation', 'none');
   });
 
   it('removes the redundant Notes identity block and starts directly with the compact navigation tree', () => {
@@ -65,8 +68,10 @@ describe('Cupertino layout regression contract', () => {
 
   it('centers the floating ellipsis without inheriting Cupertino transforms', () => {
     expect(canonicalStyles).toMatch(
-      /\.ms-group-row\s*>\s*\.ms-more-button\s*\{[^}]*position:\s*absolute;[^}]*top:\s*50%;[^}]*right:\s*3px;[^}]*transform:\s*none\s*!important;[^}]*translate:\s*0 -50%/s,
+      /\.ms-group-row\s*>\s*\.ms-more-button\s*\{[^}]*position:\s*absolute;[^}]*top:\s*50%;[^}]*right:\s*3px;[^}]*transform:\s*none;[^}]*translate:\s*0 -50%/s,
     );
+    expectScoped('body:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .ms-group-row > .ms-more-button', 'transform', 'none');
+    expectScoped('body:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .ms-group-row > .ms-more-button', 'transform', 'none', ['@media (hover: none), (pointer: coarse)']);
   });
 
   it('keeps the compact touch ellipsis visually small with a 44px hit region', () => {
@@ -99,8 +104,9 @@ describe('Cupertino layout regression contract', () => {
 
   it('forces Lucide icons to remain visible inside the picker under Cupertino', () => {
     expect(styles).toMatch(
-      /\.ms-icon-picker-modal\s+\.ms-icon-choice svg\s*\{[^}]*display:\s*block;[^}]*opacity:\s*1;[^}]*visibility:\s*visible\s*!important;[^}]*stroke:\s*currentColor;/s,
+      /\.ms-icon-picker-modal\s+\.ms-icon-choice svg\s*\{[^}]*display:\s*block;[^}]*opacity:\s*1;[^}]*visibility:\s*visible;[^}]*stroke:\s*currentColor;/s,
     );
+    expectScoped('.ms-icon-picker-modal .ms-icon-choice svg', 'visibility', 'visible');
     expect(winningDeclaration(cascade, '.ms-icon-choice svg', 'display')).toMatchObject({
       selector: '.ms-icon-picker-modal .ms-icon-choice svg',
       value: 'block', important: false, context: [],
@@ -120,8 +126,9 @@ describe('Cupertino layout regression contract', () => {
       /body:not\(\.is-mobile\)[^{}]*\.workspace-split\.mod-root[^{}]*>\s*\.workspace-tabs\.manuscript-studio-document-tabs[^{}]*>\s*\.workspace-tab-header-container\s*\{[^}]*display:\s*none/s,
     );
     expect(styles).toMatch(
-      /body\.manuscript-studio-document-active:not\(\.is-mobile\)[\s\S]*>\s*\.workspace-tabs:has\(>\s*\.workspace-leaf-container\s+\.ms-writing-leaf\)[\s\S]*>\s*\.workspace-tab-header-container\s*\{[^}]*display:\s*none\s*!important/s,
+      /body\.manuscript-studio-document-active:not\(\.is-mobile\)\s+\.workspace-split\.mod-root\s*>\s*\.workspace-tabs:where\(:not\(\.ms-native-front\)\):has\(>\s*\.workspace-leaf-container\s+\.ms-writing-leaf\)\s*>\s*\.workspace-tab-header-container\s*\{\s*display:\s*none;/s,
     );
+    expectScoped('body.manuscript-studio-document-active:not(.is-mobile) .workspace-split.mod-root > .workspace-tabs:where(:not(.ms-native-front)):has(> .workspace-leaf-container .ms-writing-leaf) > .workspace-tab-header-container', 'display', 'none');
   });
 
   it('uses one continuous sheet stream without database-style pagination', () => {

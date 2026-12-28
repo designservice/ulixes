@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { expectWinner } from './scoped-styles';
 import { winningDeclaration, winningValue } from '../scripts/css-cascade.mjs';
 import {
   canonicalExternalLinkKey,
@@ -57,7 +58,7 @@ describe('0.7.38 exact Favorites colour and Inspector rhythm', () => {
     expect(winningValue(styles, '.ms-dashboard-outline-jump', 'min-height')).toBe('20px');
     expect(winningDeclaration(styles, '.ms-dashboard-outline-jump', 'min-height')?.important).toBe(false);
     expect(winningValue(styles, '.ms-dashboard-outline-jump', 'margin')).toBe('0');
-    expect(winningDeclaration(styles, '.ms-dashboard-outline-jump', 'margin')?.important).toBe(true);
+    expectWinner(winningDeclaration(styles, '.ms-dashboard-outline-jump', 'margin'), 'body.manuscript-light .ms-dashboard-panel button.ms-dashboard-outline-jump', '0');
 
     /* The structure token the light Inspector paints with.
        NOTE: the 0.7.42 "ABSOLUTE FINAL" block declares

@@ -405,7 +405,13 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 .ms-structure-heading-actions {
   margin: 0;
-  translate: none !important;
+}
+
+:root body:is(.obsidian-app,.theme-light,.theme-dark):not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-structure-heading-actions > :is(.ms-more-button, .ms-structure-section-toggle),
+:root body:is(.obsidian-app,.theme-light,.theme-dark):not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-structure-heading-actions {
+  translate: none;
 }
 
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
@@ -654,12 +660,12 @@ body .manuscript-studio-sheet-list .ms-sheet-row button.ms-sheet-main {
   pointer-events: auto;
 }
 
-.manuscript-studio-library:not(.manuscript-studio-sheet-list)
+:root body:is(.obsidian-app,.theme-light,.theme-dark) .manuscript-studio-library:not(.manuscript-studio-sheet-list)
 .ms-structure-heading-actions
 :is(.ms-more-button, .ms-structure-section-toggle),
-.manuscript-studio-library:not(.manuscript-studio-sheet-list)
+:root body:is(.obsidian-app,.theme-light,.theme-dark) .manuscript-studio-library:not(.manuscript-studio-sheet-list)
 .ms-group-row > .ms-more-button {
-  padding: 3px !important;
+  padding: 3px;
 }
 
 .manuscript-studio-library:not(.manuscript-studio-sheet-list)
@@ -758,9 +764,9 @@ body.manuscript-light .ms-dashboard-panel > .ms-dashboard-section {
   padding: 11px 0 12px;
 }
 
-body.manuscript-light
+:root body.manuscript-light
 .ms-dashboard-panel > .ms-dashboard-empty:first-child {
-  margin-top: 12px !important;
+  margin-top: 12px;
 }
 
 body.manuscript-light

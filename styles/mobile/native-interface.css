@@ -59,10 +59,15 @@ body.is-phone .manuscript-studio-library .ms-library-shell:is(.is-notes,.is-proj
 body.is-phone .manuscript-studio-library .ms-library-shell:is(.is-notes,.is-project):has(.ms-ios-dock)
   :is(.ms-phone-library-tools,.ms-project-close-corner,.ms-sheet-heading-title > button.ms-mobile-structure-button,.ms-sheet-heading-actions > button.ms-phone-list-more) {
   --raised-mask-display: none;
-  background: var(--background-secondary) !important;
-  box-shadow: none !important;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+:root body.is-phone .ms-ios-menu-layer .ms-phone-menu-panel.ms-ios-plain-menu,
+:root body.is-phone .manuscript-studio-library .ms-library-shell:is(.is-notes,.is-project) .ms-phone-bottom-bar.ms-ios-dock :is(.ms-phone-bar-search,.ms-phone-bar-slot:not(:empty),.ms-phone-bar-slot > button),
+:root body.is-phone .manuscript-studio-library .ms-library-shell:is(.is-notes,.is-project):has(.ms-ios-dock)
+  :is(.ms-phone-library-tools,.ms-project-close-corner,.ms-sheet-heading-title > button.ms-mobile-structure-button,.ms-sheet-heading-actions > button.ms-phone-list-more) {
+  background: var(--background-secondary);
+  box-shadow: none;
 }
 
 /* Independent of the host's replaceable empty-state subtree. */
@@ -90,7 +95,7 @@ body.is-phone .ms-phone-empty > button.ms-phone-empty-action { pointer-events: a
    a row below the drawer controls for the actual, continuously mounted field. */
 body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library:has(.ms-ios-dock) .ms-phone-nav-title,
 body.is-phone.has-native-chrome .ms-writing-leaf:has(> .ms-ios-sheet-nav) > .view-header {
-  display: none !important;
+  display: none;
 }
 body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library:has(.ms-ios-dock) .ms-phone-screen-title {
   transform: none; opacity: 1; translate: none;
@@ -137,12 +142,12 @@ body.is-phone .ms-writing-leaf > .ms-ios-sheet-nav {
   align-items: center;
   justify-content: flex-end;
 }
-body.is-phone .ms-writing-leaf .ms-ios-sheet-nav > button,
-body.is-phone .ms-writing-leaf:is(.ms-find-open,.ms-find-closing) > .ms-ios-sheet-nav,
-body.is-phone .workspace-leaf-content:not([data-type='empty']) > .ms-phone-empty,
-body.is-phone.mod-toolbar-open .ms-writing-leaf .ms-phone-editor-bar,
-body.is-phone.has-native-chrome .ms-writing-leaf .ms-phone-editor-bar.ms-ios-editor {
-  display: none !important;
+:root body.is-phone .ms-writing-leaf .ms-ios-sheet-nav > button,
+:root body.is-phone .ms-writing-leaf:is(.ms-find-open,.ms-find-closing) > .ms-ios-sheet-nav,
+:root body.is-phone .workspace-leaf-content:not([data-type='empty']) > .ms-phone-empty,
+:root body.is-phone.mod-toolbar-open .ms-writing-leaf .ms-phone-editor-bar,
+:root body.is-phone.has-native-chrome .ms-writing-leaf .ms-phone-editor-bar.ms-ios-editor {
+  display: none;
 }
 body.is-phone .ms-writing-leaf .ms-ios-sheet-nav > button { width: 44px; height: 44px; color: var(--text-normal); pointer-events: auto;
   --icon-size: 21px;
@@ -151,14 +156,15 @@ body.is-phone .ms-ios-sheet-nav > .ms-ios-back { margin-inline-end: auto; }
 body.is-phone.has-native-chrome .ms-writing-leaf > .ms-ios-sheet-nav {
   top: calc(var(--safe-area-inset-top,0px) + 50px);
 }
-body.is-phone .ms-writing-leaf:has(> .ms-ios-sheet-nav):not(:has(> .view-header)) > .view-content {
-  margin-top: calc(var(--safe-area-inset-top,0px) + 50px) !important;
+:root body.is-phone .ms-writing-leaf:has(> .ms-ios-sheet-nav):not(:has(> .view-header)) > .view-content {
+  margin-top: calc(var(--safe-area-inset-top,0px) + 50px);
 }
-body.is-phone.has-native-chrome .ms-writing-leaf:has(> .ms-ios-sheet-nav) > .view-content {
-  margin-top: calc(var(--safe-area-inset-top,0px) + 96px) !important;
+:root body.is-phone.has-native-chrome .ms-writing-leaf:has(> .ms-ios-sheet-nav) > .view-content {
+  margin-top: calc(var(--safe-area-inset-top,0px) + 96px);
 }
-body.is-phone.has-native-chrome .ms-writing-leaf:has(> .ms-ios-sheet-nav) .cm-scroller {
-  padding-top: 0 !important;
+body.is-phone.has-native-chrome .ms-writing-leaf:has(> .ms-ios-sheet-nav) .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone.has-native-chrome .ms-writing-leaf:has(> .ms-ios-sheet-nav) .cm-scroller {
+  padding-top: 0;
 }
 body.is-phone.has-native-chrome .ms-writing-leaf:has(> .ms-ios-sheet-nav) .markdown-source-view.mod-cm6 .cm-sizer {
   padding-top: 12px;
@@ -166,5 +172,5 @@ body.is-phone.has-native-chrome .ms-writing-leaf:has(> .ms-ios-sheet-nav) .markd
 body.is-phone.has-native-chrome .ms-writing-leaf .ms-ios-sheet-nav > button,
 body.is-phone .ms-writing-leaf:not(:has(.view-header [data-ms-phone-back])) .ms-ios-sheet-nav > .ms-ios-back,
 body.is-phone .ms-writing-leaf:not(:has(.view-header .ms-sheet-more-toggle)) .ms-ios-sheet-nav > .ms-ios-more {
-  display: inline-flex !important;
+  display: inline-flex;
 }

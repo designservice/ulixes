@@ -15,13 +15,13 @@ body.manuscript-light .ms-note-sheets .ms-sheet-group-heading {
    them, no second surface. The paper-toned header  exposed square
    backgrounds that white-on-white used to hide. */
 
-body.manuscript-light .ms-writing-leaf .view-actions > :is(
+:root body.manuscript-light .ms-writing-leaf .view-actions > :is(
   .ms-sheet-share-toggle, .ms-sheet-export-toggle, .ms-sheet-find-toggle,
   .ms-hide-interface-toggle, .ms-dashboard-toggle, button, a
 ),
-body.manuscript-light .ms-dashboard-toolbar .ms-dashboard-close {
-  background: var(--ms-control-glass, rgba(255, 255, 255, 0.92)) !important;
-  box-shadow: var(--ms-control-shadow, 0 1px 3px rgba(0, 0, 0, 0.07)) !important;
+:root body.manuscript-light .ms-dashboard-toolbar .ms-dashboard-close {
+  background: var(--ms-control-glass, rgba(255, 255, 255, 0.92));
+  box-shadow: var(--ms-control-shadow, 0 1px 3px rgba(0, 0, 0, 0.07));
 }
 
 body.manuscript-light .ms-writing-leaf .view-actions > :is(
@@ -80,36 +80,40 @@ body.manuscript-light .ms-writing-leaf.ms-material-sheet .view-content::before {
 body.manuscript-light .manuscript-studio-library .ms-note-sheets button.ms-sheet-main,
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row button.ms-sheet-main,
 body.manuscript-light .ms-project-sheets-column .ms-sheet-row button.ms-sheet-main {
-  display: flex !important;
   flex-direction: column;
   align-items: flex-start;
   justify-content: flex-start;
 }
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-library .ms-note-sheets button.ms-sheet-main,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-sheet-list .ms-sheet-row button.ms-sheet-main,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .ms-project-sheets-column .ms-sheet-row button.ms-sheet-main {
+  display: flex;
+}
 
 /* the pill is a whisper: no stroke, and a shadow one step lighter. */
-body.manuscript-light .ms-writing-leaf .ms-writing-tracker,
-body.manuscript-light .ms-writing-leaf .ms-writing-tracker:is(:hover, :focus-visible),
-body.manuscript-light .ms-writing-leaf.ms-material-sheet .view-header::after,
-body.manuscript-light .ms-writing-leaf .view-actions > :is(
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .ms-writing-leaf .ms-writing-tracker,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .ms-writing-leaf .ms-writing-tracker:is(:hover, :focus-visible),
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .ms-writing-leaf.ms-material-sheet .view-header::after,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .ms-writing-leaf .view-actions > :is(
   .ms-sheet-share-toggle, .ms-sheet-export-toggle, .ms-sheet-find-toggle,
   .ms-hide-interface-toggle, .ms-dashboard-toggle, button, a
 ),
-body.manuscript-light .ms-dashboard-toolbar > .ms-dashboard-close,
-body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-main,
-body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button,
-body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .ms-dashboard-toolbar > .ms-dashboard-close,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-sheet-list .ms-sheet-main,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
 > :is(.ms-sheet-toolbar-action, .ms-sheet-list-navigation-reveal),
-body:not(.is-mobile).manuscript-light :is(
+:root body:is(.obsidian-app,.theme-light,.theme-dark):not(.is-mobile).manuscript-light :is(
   .ms-sheet-list-toolbar > .ms-sheet-toolbar-action,
   .ms-sheet-heading-actions > .ms-sheet-toolbar-action,
   .ms-dashboard-toolbar > .ms-dashboard-close,
   .ms-writing-leaf .view-actions > button
 ) {
-  border: 0 !important;
+  border: 0;
 }
-body.manuscript-light .ms-writing-leaf .ms-writing-tracker,
-body.manuscript-light .ms-writing-leaf .ms-writing-tracker:is(:hover, :focus-visible) {
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+:root body.manuscript-light .ms-writing-leaf .ms-writing-tracker,
+:root body.manuscript-light .ms-writing-leaf .ms-writing-tracker:is(:hover, :focus-visible) {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
 /* the subgroup heading occupies exactly the rows' box, so its sort
@@ -253,15 +257,17 @@ body.is-phone.manuscript-light .ms-native-document-leaf > .view-header {
 
 /* The title, scroller padding and sticky subgroups share one edge. */
 body.manuscript-light .manuscript-studio-sheet-list .ms-section-heading {
-  height: var(--ms-list-heading, 48px) !important;
-  min-height: var(--ms-list-heading, 48px) !important;
   align-items: flex-end;
   padding-bottom: 9px;
-  border-bottom: 1px solid color-mix(in srgb, var(--text-normal) 10%, transparent) !important;
+}
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-sheet-list .ms-section-heading {
+  height: var(--ms-list-heading, 48px);
+  min-height: var(--ms-list-heading, 48px);
+  border-bottom: 1px solid color-mix(in srgb, var(--text-normal) 10%, transparent);
 }
 
-body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list > :first-child:not(.ms-sheet-group-heading) {
-  margin-top: 10px !important;
+:root body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list > :first-child:not(.ms-sheet-group-heading) {
+  margin-top: 10px;
 }
 
 /* every control in the list's top row is a true circle. */
@@ -307,14 +313,16 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
 body.manuscript-light .workspace-tabs:not(.ms-native-front):has(> .workspace-tab-container > .workspace-leaf > .ms-native-document-leaf)
 > .workspace-tab-header-container,
 body.manuscript-light .workspace-tabs:not(.ms-native-front):has(.ms-native-document-leaf) > .workspace-tab-header-container {
-  display: none !important;
+  display: none;
 }
 
 /* an engaged Find control keeps its glass pill and reads blue; the
    accent-coloured, pill-less state is retired. */
 body.manuscript-light .ms-writing-leaf .view-actions > .ms-sheet-find-toggle.is-active {
   color: var(--ms-ulysses-blue-selection, #007aff);
-  background: var(--ms-control-glass, rgba(255, 255, 255, 0.92)) !important;
+}
+:root body.manuscript-light .ms-writing-leaf .view-actions > .ms-sheet-find-toggle.is-active {
+  background: var(--ms-control-glass, rgba(255, 255, 255, 0.92));
 }
 
 /* one text line for the whole navigator: the utility rows, project
@@ -355,10 +363,10 @@ body.manuscript-light .manuscript-studio-modal {
 }
 
 /* the navigator scrolls to the very bottom edge of its card. */
-body.manuscript-light .manuscript-studio-library .ms-library-shell,
-body.manuscript-light .manuscript-studio-library .ms-structure-section-content:last-child,
-body.manuscript-light .manuscript-studio-library {
-  padding-bottom: 0 !important;
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-library .ms-library-shell,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-library .ms-structure-section-content:last-child,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-library {
+  padding-bottom: 0;
 }
 
 /* the project header's action row hangs from the title's left edge. */
@@ -449,7 +457,10 @@ body:not(.is-mobile).manuscript-light .ms-writing-leaf .view-actions {
   gap: 2px;
   /* margin: 0 here once swallowed margin-left: auto and sent the cluster to
      the left end of the header. The auto margin IS the right-alignment. */
-  margin: 0 0 0 auto !important;
+}
+
+:root body:is(.obsidian-app,.theme-light,.theme-dark):not(.is-mobile).manuscript-light .ms-writing-leaf .view-actions {
+  margin: 0 0 0 auto;
 }
 
 body:not(.is-mobile).manuscript-light .ms-writing-leaf .view-header-nav-buttons {
@@ -467,18 +478,18 @@ body:not(.is-mobile).manuscript-light .ms-sheet-heading-actions {
 
 /* hover stays silent in the navigator and on the Inspector's tabs,
    as it does in Ulysses; selection is the only state that reads. */
-body.manuscript-light .manuscript-studio-library .ms-group-row:hover:not(.is-active),
-body.manuscript-light .manuscript-studio-library .ms-group-row:hover:not(.is-active) .ms-group-main,
-body.manuscript-light .manuscript-studio-library .ms-notes-project-row:hover:not(.is-active),
-body.manuscript-light .ms-dashboard-tabs > .ms-dashboard-tab:hover:not(.is-active):not([aria-selected='true']),
-body.manuscript-light .ms-library-controls > .ms-library-filter-button,
-body.manuscript-light .ms-library-filter-button,
-body.manuscript-light .ms-library-filter-button:active {
-  background: transparent !important;
+:root body.manuscript-light .manuscript-studio-library .ms-group-row:hover:not(.is-active),
+:root body.manuscript-light .manuscript-studio-library .ms-group-row:hover:not(.is-active) .ms-group-main,
+:root body.manuscript-light .manuscript-studio-library .ms-notes-project-row:hover:not(.is-active),
+:root body.manuscript-light .ms-dashboard-tabs > .ms-dashboard-tab:hover:not(.is-active):not([aria-selected='true']),
+:root body.manuscript-light .ms-library-controls > .ms-library-filter-button,
+:root body.manuscript-light .ms-library-filter-button,
+:root body.manuscript-light .ms-library-filter-button:active {
+  background: transparent;
 }
 
-body.manuscript-light .ms-dashboard-tabs > .ms-dashboard-tab:hover:not(.is-active):not([aria-selected='true']) {
-  color: inherit !important;
+:root body.manuscript-light .ms-dashboard-tabs > .ms-dashboard-tab:hover:not(.is-active):not([aria-selected='true']) {
+  color: inherit;
 }
 
 /* the Inspector's tab row hangs from the same left and right edges as
@@ -508,11 +519,14 @@ body.manuscript-light .ms-dashboard-panel .ms-dashboard-section {
    shared pill and keeps its shape. */
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
 > :is(.ms-sheet-toolbar-action, .ms-sheet-list-navigation-reveal) {
-  width: 28px !important;
   min-width: 28px;
   height: 28px;
   min-height: 28px;
   padding: 5px;
+}
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
+> :is(.ms-sheet-toolbar-action, .ms-sheet-list-navigation-reveal) {
+  width: 28px;
 }
 
 /* The keyword filter toggle is a bare glyph: no ring, no glass, no motion.
@@ -554,16 +568,20 @@ body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-li
 .ms-library-toolbar::before {
   inset: 0 0 -12px 0;
   -webkit-backdrop-filter: blur(14px) saturate(1.15);
-  backdrop-filter: blur(14px) saturate(1.15) !important;
   background: linear-gradient(to bottom, rgba(247, 247, 247, 0.96) 0%, rgba(247, 247, 247, 0.88) 58%, rgba(247, 247, 247, 0.30) 88%, rgba(247, 247, 247, 0) 100%);
   mask-image: linear-gradient(to bottom, #000 58%, rgba(0, 0, 0, 0.4) 85%, transparent 100%);
 }
-
-body.manuscript-light .ms-writing-leaf .view-content {
-  margin-top: calc(-1 * var(--ms-editor-lift, 48px)) !important;
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+.ms-library-toolbar::before {
+  backdrop-filter: blur(14px) saturate(1.15);
 }
-body.manuscript-light .ms-writing-leaf .cm-scroller {
-  padding-top: calc(var(--ms-editor-lift, 48px) + 32px) !important;
+
+:root body.manuscript-light .ms-writing-leaf .view-content {
+  margin-top: calc(-1 * var(--ms-editor-lift, 48px));
+}
+body.is-phone.manuscript-light .ms-writing-leaf .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .ms-writing-leaf .cm-scroller {
+  padding-top: calc(var(--ms-editor-lift, 48px) + 32px);
 }
 body.manuscript-light .ms-writing-leaf .view-header {
   isolation: isolate;
@@ -598,7 +616,9 @@ body.manuscript-light .ms-group-row > :is(.ms-group-disclosure, .ms-group-disclo
 }
 body.manuscript-light .ms-group-row > :is(.ms-group-disclosure, .ms-group-disclosure-spacer) {
   margin-left: -14px;
-  padding: 0 !important;
+}
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .ms-group-row > :is(.ms-group-disclosure, .ms-group-disclosure-spacer) {
+  padding: 0;
 }
 body.manuscript-light .ms-group-row > :is(.ms-group-disclosure, .ms-group-disclosure-spacer) svg {
   width: 10px;
@@ -713,8 +733,8 @@ body .modal.ms-icon-picker-modal {
 
 /* Closing a Project closes its book: the editor that held the manuscript
    becomes a quiet blank page, not Obsidian's default call-to-action screen. */
-body.manuscript-light .workspace-leaf-content.ms-writing-leaf[data-type='empty'] {
-  background: var(--ms-ulysses-underlay, #fff) !important;
+:root body.manuscript-light .workspace-leaf-content.ms-writing-leaf[data-type='empty'] {
+  background: var(--ms-ulysses-underlay, #fff);
 }
 
 /* Later corrections ------------------------------------------------------ */

@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { parseStylesheet, splitSelectorList } from '../scripts/css-cascade.mjs';
+import { componentSelector } from './scoped-styles';
 
 const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
 const rules = parseStylesheet(css).rules.map(rule => ({
-  selectors: splitSelectorList(rule.selector),
+  selectors: splitSelectorList(rule.selector).map(componentSelector),
   declarations: rule.declarations,
 }));
 

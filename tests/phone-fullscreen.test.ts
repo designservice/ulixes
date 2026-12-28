@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { analyse } from '../scripts/css-cascade.mjs';
+import { scopedStyles } from './scoped-styles';
 import { reachesDesktop } from '../scripts/desktop-cascade.mjs';
 
 /**
@@ -20,6 +21,7 @@ import { reachesDesktop } from '../scripts/desktop-cascade.mjs';
 
 const root = path.resolve(__dirname, '..');
 const styles = readFileSync(path.join(root, 'styles.css'), 'utf8');
+const expectScoped = scopedStyles(analyse(styles));
 const librarySource = readFileSync(path.join(root, 'src/views/library-view.ts'), 'utf8');
 const mainSource = readFileSync(path.join(root, 'src/main.ts'), 'utf8');
 
@@ -51,7 +53,8 @@ describe('the phone library is the whole screen', () => {
     expect(rule).toContain('.workspace-drawer-tab-bar {');
     expect(rule).not.toMatch(/ms-classic-ios-bar|has-native-chrome|tab-menu|tab-options/);
     expect(librarySource).toMatch(/if \(iosPhoneInterface\(\)\) \{\s*this.contentEl.addClass\('ms-ios-library'\)/);
-    expect(rule).toContain('display: none !important');
+    expect(rule).toContain('display: none;');
+    expectScoped('body.is-phone .workspace-drawer.mod-left .workspace-drawer-active-tab-container:has(.manuscript-studio-library.ms-ios-library) .workspace-drawer-tab-bar', 'display', 'none');
   });
 
   it('keeps the host tab menu out of the phone settings shortcuts', () => {
@@ -213,12 +216,11 @@ describe('the phone gives feedback, not state', () => {
     /* The flash must be written AFTER the hover resets: a finger sets :hover as
        well as :active, so a reset that lands later erases the one piece of
        feedback a tap is supposed to give. */
-    const pressAt = styles.indexOf('button.ms-search-group).ms-phone-pressed');
-    expect(styles.slice(pressAt, pressAt + 160)).toContain('var(--ms-row-pressed, #c9c9ce)');
-    const hoverAt = styles.lastIndexOf(':is(.ms-group-row, .ms-notes-project-row, .ms-sheet-row):hover');
-    expect(pressAt).toBeGreaterThan(-1);
-    expect(hoverAt).toBeGreaterThan(-1);
-    expect(pressAt).toBeGreaterThan(hoverAt);
+    const row = 'body.is-phone.manuscript-studio-library-mounted .manuscript-studio-library .ms-library-shell :is(.ms-groups > nav .ms-group-row, button.ms-search-group).ms-phone-pressed';
+    const hover = expectScoped('body.is-phone .manuscript-studio-library :is(.ms-group-row, .ms-notes-project-row, .ms-sheet-row):hover', 'background', 'transparent');
+    const press = expectScoped(row, 'background', 'var(--ms-row-pressed, #c9c9ce)');
+    expectScoped(row, 'transition', 'none');
+    expect(press.order).toBeGreaterThan(hover.order);
   });
 
   it('turns hover off for everything a phone screen actually shows', () => {
@@ -238,12 +240,9 @@ describe('the phone gives feedback, not state', () => {
   it('leaves the editor with back, Find and the Inspector — and nothing on top of them', () => {
     /* Measured before the cut: the word pill floated at (313,66) 73×30 directly
        over Find at (315,68) and Focus mode at (359,68). */
-    for (const gone of ['.ms-writing-tracker', '.ms-writing-goal-indicator', '.ms-hide-interface-toggle']) {
-      const hidden = entriesFor(gone.replace('.', ''), 'display').length > 0
-        || styles.includes(`body.is-phone .ms-writing-leaf ${gone}`)
-        || styles.includes(`body.is-phone .ms-writing-leaf .view-actions > ${gone}`);
-      expect(hidden, gone).toBe(true);
-    }
+    expectScoped('body.is-phone .ms-writing-leaf .ms-writing-tracker', 'display', 'none');
+    expectScoped('body.is-phone .ms-writing-leaf .ms-writing-goal-indicator', 'display', 'none');
+    expectScoped('body.is-phone .ms-writing-leaf .view-actions > .ms-hide-interface-toggle', 'display', 'none');
     // The Inspector comes back off the bench 1.3.8 put it on.
     const toggle = entriesFor('.ms-dashboard-toggle', 'display')
       .filter((entry) => /\.is-phone\b/.test(entry.selector));
@@ -256,11 +255,9 @@ describe('the phone gives feedback, not state', () => {
        make that work were found by asking the browser, not by reading CSS:
        `min-width: 300px` kept the used width at 300, and `contain: content`
        made the drawer the containing block for the fixed sheet. */
-    const drawer = styles.slice(styles.indexOf('body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) {'));
-    const rule = drawer.slice(0, drawer.indexOf('}'));
-    expect(rule).toContain('width: 0 !important');
-    expect(rule).toContain('min-width: 0 !important');
-    expect(rule).toContain('contain: none !important');
+    expectScoped('body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view)', 'width', '0');
+    expectScoped('body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view)', 'min-width', '0');
+    expectScoped('body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view)', 'contain', 'none');
 
     const inner = entriesFor('.workspace-drawer-inner', 'position')
       .filter((entry) => /mod-right/.test(entry.selector));

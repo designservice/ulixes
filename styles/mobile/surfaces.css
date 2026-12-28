@@ -9,8 +9,13 @@ body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-li
 .ms-library-toolbar::before,
 body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list)
 .ms-library-toolbar::after {
-  content: none !important;
   display: none;
+}
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+.ms-library-toolbar::before,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+.ms-library-toolbar::after {
+  content: none;
 }
 
 /* CodeMirror paints its own selection layer, and Obsidian's accent reached it
@@ -23,11 +28,11 @@ body.manuscript-light .ms-writing-leaf .markdown-preview-view ::selection {
 }
 
 /* The Inspector is one surface down to the rule below its tabs. */
-body:not(.is-mobile).manuscript-light .ms-dashboard-toolbar,
-body.manuscript-light .ms-writing-leaf .view-header,
-body.manuscript-light .manuscript-studio-sheet-list
+:root body:is(.obsidian-app,.theme-light,.theme-dark):not(.is-mobile).manuscript-light .ms-dashboard-toolbar,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .ms-writing-leaf .view-header,
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light .manuscript-studio-sheet-list
 .ms-section-heading.has-subgroup-headings {
-  border-bottom: 0 !important;
+  border-bottom: 0;
 }
 body:not(.is-mobile).manuscript-light .ms-dashboard-tabs {
   --ms-ulysses-toolbar-height: var(--ms-secondary-height);
@@ -129,17 +134,19 @@ body .modal.ms-icon-picker-modal:not(.is-catalogue) .ms-color-swatch.is-selected
    header is the drag region. No backdrop-filter here and nothing painted over
    it: either one disqualifies an Electron drag region. */
 body.manuscript-studio-popout .ms-writing-leaf .view-header {
-  -webkit-app-region: drag !important;
-  app-region: drag !important;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   /* Clear of the traffic lights, which the back/forward capsule used to sit on. */
   padding-left: 84px;
 }
-body.manuscript-studio-popout .ms-writing-leaf .view-header :is(
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-studio-popout .ms-writing-leaf .view-header {
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-studio-popout .ms-writing-leaf .view-header :is(
   button, .clickable-icon, .view-actions, .view-header-nav-buttons, input
 ) {
-  app-region: no-drag !important;
+  app-region: no-drag;
 }
 /* Back and forward belong to a window that navigates; this one holds one
    manuscript, and the pair was landing on the traffic lights. */

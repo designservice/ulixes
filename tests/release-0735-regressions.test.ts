@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { expectWinner } from './scoped-styles';
 import { groupKey, winningDeclaration, winningValue } from '../scripts/css-cascade.mjs';
 
 const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
@@ -73,26 +74,14 @@ describe('0.7.35 measured Ulysses four-pane chrome', () => {
     expect(winningValue(css, SHEET_LIST_TABS, 'flex-basis')).toBeNull();
 
     // The sheet-list toolbar glyph buttons keep a measured square footprint.
-    expect(winningDeclaration(css, SHEET_TOOLBAR_ACTION, 'width')).toMatchObject({
-      value: '28px',
-      important: true,
-    });
-    expect(winningDeclaration(css, SHEET_TOOLBAR_ACTION, 'background')).toMatchObject({
-      value: 'var(--ms-control-glass)',
-      important: true,
-    });
+    expectWinner(winningDeclaration(css, SHEET_TOOLBAR_ACTION, 'width'), 'body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar > :is(.ms-sheet-toolbar-action, .ms-sheet-list-navigation-reveal)', '28px');
+    expectWinner(winningDeclaration(css, SHEET_TOOLBAR_ACTION, 'background'), 'body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar > :is(.ms-sheet-toolbar-action, .ms-sheet-list-navigation-reveal)', 'var(--ms-control-glass)');
   });
 
   it('adds the native Notes titlebar Add Group action without wrapping routine glyphs in glass pills', () => {
     expect(library).toContain("add.addClass('ms-structure-corner-add')");
     expect(library).toContain("this.plugin.t('新建', 'New')");
-    expect(winningDeclaration(css, LIBRARY_CORNER_ACTION, 'border')).toMatchObject({
-      value: '0',
-      important: true,
-    });
-    expect(winningDeclaration(css, LIBRARY_CORNER_ACTION, 'background')).toMatchObject({
-      value: 'transparent',
-      important: true,
-    });
+    expectWinner(winningDeclaration(css, LIBRARY_CORNER_ACTION, 'border'), 'body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .ms-library-shell > :is(.ms-structure-corner-add, .ms-structure-corner-toggle)', '0');
+    expectWinner(winningDeclaration(css, LIBRARY_CORNER_ACTION, 'background'), 'body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .ms-library-shell > :is(.ms-structure-corner-add, .ms-structure-corner-toggle)', 'transparent');
   });
 });

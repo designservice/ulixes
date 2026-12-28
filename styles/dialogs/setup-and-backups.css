@@ -26,7 +26,9 @@ body.is-phone .setting-item.ms-native-target + .setting-item {
   border-top-left-radius:22px;
   border-top-right-radius:22px;
 }
-body.is-phone .setting-item.ms-native-target + .setting-item::before,
+body.is-phone .setting-item.ms-native-target + .setting-item::before {
+  display: none;
+}
 body .modal-container .modal.ms-private-modal-covered[inert],
 body.is-phone .modal-container .modal.ms-private-modal-covered[inert],
 .ms-private-modal-covered {

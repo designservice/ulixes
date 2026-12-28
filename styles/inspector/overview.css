@@ -14,10 +14,10 @@
   font-family: var(--ms-font-ui, var(--font-interface));
 }
 
-.ms-dashboard-view,
-.manuscript-studio-library:not(.manuscript-studio-sheet-list)
+:root body:is(.obsidian-app,.theme-light,.theme-dark) .ms-dashboard-view,
+:root body:is(.obsidian-app,.theme-light,.theme-dark) .manuscript-studio-library:not(.manuscript-studio-sheet-list)
 :is(.ms-group-disclosure, .ms-group-disclosure-spacer) {
-  padding: 0 !important;
+  padding: 0;
 }
 
 .ms-dashboard-shell {

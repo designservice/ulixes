@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { expectWinner } from './scoped-styles';
 import { explain, winningDeclaration, winningValue } from '../scripts/css-cascade.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -62,7 +63,7 @@ describe('0.7.42 toolbar, goal, focus and source material regressions', () => {
     // where the analyser keys it.
     const legacyBar = winningDeclaration(styles, '.ms-material-sheet.ms-writing-leaf::before', 'display');
     expect(legacyBar?.value).toBe('none');
-    expect(legacyBar?.important).toBe(true);
+    expectWinner(legacyBar, 'body.manuscript-light .ms-writing-leaf.ms-material-sheet::before', 'none');
   });
 
   it('keeps goal and word controls separate and removes them during Find', () => {
@@ -71,7 +72,7 @@ describe('0.7.42 toolbar, goal, focus and source material regressions', () => {
     const hiddenGoal = strongestWhere('.ms-writing-goal-indicator', 'display', (selector) => !findState(selector));
     expect(hiddenGoal?.selector).toContain('.ms-writing-goal-indicator[hidden]');
     expect(hiddenGoal?.value).toBe('none');
-    expect(hiddenGoal?.important).toBe(true);
+    expectWinner(hiddenGoal, 'body.manuscript-light .ms-writing-leaf .ms-writing-goal-indicator[hidden]', 'none');
 
     // Word tracker steps aside for the goal ring. The winner is the
     // `:has(.ms-writing-goal-indicator:not([hidden]))` half of the 0.7.42
@@ -91,15 +92,17 @@ describe('0.7.42 toolbar, goal, focus and source material regressions', () => {
       important: false, context: [],
     });
 
-    // Find open: both controls are removed, and the rule that removes them is
-    // the one that wins display for each.
-    const trackerDuringFind = winningDeclaration(styles, '.ms-writing-tracker', 'display');
+    // The phone hides the tracker even when Find is closed. Test the
+    // desktop Find rules here. The phone has its own coverage.
+    const trackerDuringFind = strongestWhere('.ms-writing-tracker', 'display', s => !s.includes('.is-phone'));
     expect(findState(String(trackerDuringFind?.selector))).toBe(true);
     expect(trackerDuringFind?.selector).toContain(':is(.ms-find-open, :has(.document-search-container))');
+    expectWinner(trackerDuringFind, 'body.manuscript-light .ms-writing-leaf:is(.ms-find-open, :has(.document-search-container)) .ms-writing-tracker', 'none');
     expect(trackerDuringFind?.value).toBe('none');
 
     const goalDuringFind = winningDeclaration(styles, '.ms-writing-goal-indicator', 'display');
     expect(findState(String(goalDuringFind?.selector))).toBe(true);
+    expectWinner(goalDuringFind, 'body.manuscript-light .ms-writing-leaf:has(.document-search-container:not(.is-hidden)) .ms-writing-goal-indicator', 'none');
     expect(goalDuringFind?.value).toBe('none');
 
     expect(main).toContain("leaf.view.containerEl.toggleClass('ms-find-open', findOpen)");
@@ -139,6 +142,6 @@ describe('0.7.42 toolbar, goal, focus and source material regressions', () => {
     // specificity; the cascade — not the 0.7.46 slice — decides which survives.
     const exitButton = winningDeclaration(styles, '.ms-focus-exit-button', 'display');
     expect(exitButton?.value).toBe('none');
-    expect(exitButton?.important).toBe(true);
+    expectWinner(exitButton, '.ms-focus-exit-button', 'none');
   });
 });

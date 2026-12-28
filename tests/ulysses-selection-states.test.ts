@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { analyse } from '../scripts/css-cascade.mjs';
+import { scopedStyles } from './scoped-styles';
 
 /**
  * Ulysses moves the strong blue to whichever pane the user last acted in:
@@ -18,6 +20,7 @@ import { describe, expect, it } from 'vitest';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const styles = readFileSync(path.join(root, 'styles.css'), 'utf8');
+const expectScoped = scopedStyles(analyse(styles));
 const contract = styles.slice(styles.lastIndexOf('/* Ulysses selection contract.'));
 
 function ruleFor(selectorFragment: string): string {
@@ -29,22 +32,30 @@ function ruleFor(selectorFragment: string): string {
 describe('Ulysses selection states', () => {
   it('gives the focused pane the blue fill with white text', () => {
     const navigator = ruleFor('body.manuscript-light.ms-focus-zone-library');
-    expect(navigator).toContain('color: #fff !important');
-    expect(navigator).toContain('background: var(--ms-ulysses-blue-selection) !important');
+    expect(navigator).toContain('color: #fff;');
+    expectScoped('body.manuscript-light.ms-focus-zone-library .manuscript-studio-library:not(.manuscript-studio-sheet-list) :is(.ms-group-row.is-active, .ms-notes-project-row.is-active)', 'color', '#fff');
+    expect(navigator).toContain('background: var(--ms-ulysses-blue-selection);');
+    expectScoped('body.manuscript-light.ms-focus-zone-library .manuscript-studio-library:not(.manuscript-studio-sheet-list) :is(.ms-group-row.is-active, .ms-notes-project-row.is-active)', 'background', 'var(--ms-ulysses-blue-selection)');
 
     const list = ruleFor('body.manuscript-light.ms-focus-zone-sheet-list');
-    expect(list).toContain('color: #fff !important');
-    expect(list).toContain('background: var(--ms-ulysses-blue-selection) !important');
+    expect(list).toContain('color: #fff;');
+    expectScoped('body.manuscript-light.ms-focus-zone-sheet-list .manuscript-studio-sheet-list .ms-sheet-row.is-active', 'color', '#fff');
+    expect(list).toContain('background: var(--ms-ulysses-blue-selection);');
+    expectScoped('body.manuscript-light.ms-focus-zone-sheet-list .manuscript-studio-sheet-list .ms-sheet-row.is-active', 'background', 'var(--ms-ulysses-blue-selection)');
   });
 
   it('gives the unfocused panes the same quiet fill', () => {
     const navigator = ruleFor('body.manuscript-light:not(.ms-focus-zone-library)');
-    expect(navigator).toContain('color: var(--ms-ink, #1c1c1e) !important');
-    expect(navigator).toContain('background: var(--ms-ulysses-soft-selection) !important');
+    expect(navigator).toContain('color: var(--ms-ink, #1c1c1e);');
+    expectScoped('body.manuscript-light:not(.ms-focus-zone-library) .manuscript-studio-library:not(.manuscript-studio-sheet-list) :is(.ms-group-row.is-active, .ms-notes-project-row.is-active)', 'color', 'var(--ms-ink, #1c1c1e)');
+    expect(navigator).toContain('background: var(--ms-ulysses-soft-selection);');
+    expectScoped('body.manuscript-light:not(.ms-focus-zone-library) .manuscript-studio-library:not(.manuscript-studio-sheet-list) :is(.ms-group-row.is-active, .ms-notes-project-row.is-active)', 'background', 'var(--ms-ulysses-soft-selection)');
 
     const list = ruleFor('body.manuscript-light:not(.ms-focus-zone-sheet-list)');
-    expect(list).toContain('color: var(--ms-ink, #1c1c1e) !important');
-    expect(list).toContain('background: var(--ms-ulysses-soft-selection) !important');
+    expect(list).toContain('color: var(--ms-ink, #1c1c1e);');
+    expectScoped('body.manuscript-light:not(.ms-focus-zone-sheet-list) .manuscript-studio-sheet-list .ms-sheet-row.is-active', 'color', 'var(--ms-ink, #1c1c1e)');
+    expect(list).toContain('background: var(--ms-ulysses-soft-selection);');
+    expectScoped('body.manuscript-light:not(.ms-focus-zone-sheet-list) .manuscript-studio-sheet-list .ms-sheet-row.is-active', 'background', 'var(--ms-ulysses-soft-selection)');
   });
 
   it('never lets the selected row itself inherit its own text colour', () => {

@@ -1,8 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import { analyse } from '../scripts/css-cascade.mjs';
+import { scopedStyles } from './scoped-styles';
 
 const source = readFileSync('src/main.ts', 'utf8');
 const css = readFileSync('styles.css', 'utf8');
+const expectScoped = scopedStyles(analyse(css));
 
 it('keeps both original header actions on the web path and removes the duplicate lower menu', () => {
   const bar = source.slice(source.indexOf('private mountPhoneEditorBar('), source.indexOf('private readonly phoneBackControls'));
@@ -17,7 +20,8 @@ it('withdraws web controls when either native chrome or the editing toolbar owns
     const marker = 'body.is-phone.' + state + ' .ms-writing-leaf .ms-phone-editor-bar' + (state==='has-native-chrome' ? '.ms-ios-editor' : '');
     expect(css).toContain(marker);
     const rule = css.slice(css.indexOf(marker));
-    expect(rule.slice(0,rule.indexOf('}'))).toContain('display: none !important');
+    expect(rule.slice(0,rule.indexOf('}'))).toContain('display: none;');
+    expectScoped(marker, 'display', 'none');
   }
   expect(css).toContain('manuscript-studio-document-active:not(.has-native-chrome) .mobile-navbar');
 });

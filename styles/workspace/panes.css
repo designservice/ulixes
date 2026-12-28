@@ -11,7 +11,7 @@ body:not(.is-mobile)
 }
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 .workspace-split.mod-left-split {
-  animation: none !important;
+  animation: none;
 }
 
 .manuscript-studio-library:not(.manuscript-studio-sheet-list) {
@@ -153,7 +153,7 @@ body:not(.is-mobile)
 /* Keep both Ulixes column boundaries native and draggable. Obsidian owns
    their dimensions and persists them in the workspace layout; Ulixes only
    widens the otherwise one-pixel hit area and reveals a quiet divider on
-   hover. Never force a width here: an !important width prevents the native
+   hover. Never force a width here: a fixed width prevents the native
    resize controller from applying its saved inline dimension. */
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 .workspace-split.mod-left-split
