@@ -424,6 +424,7 @@ export class ManuscriptStudioSettingTab extends PluginSettingTab {
     }, ['.ultheme', '编辑器主题', 'Editor theme']);
     row(t('新文稿字数目标', 'New sheet word goal'), setting => {
       setting.settingEl.addClass('ms-choice-row');
+      if (Platform.isPhone) setting.settingEl.addClass('ms-writing-choice');
       setting
         .addDropdown(dropdown => numericMenu(dropdown, t, {
           current: this.plugin.settings.defaultGoalWords,
@@ -437,6 +438,7 @@ export class ManuscriptStudioSettingTab extends PluginSettingTab {
       choices: [NonNullable<ManuscriptStudioSettings[K]>,string][]) => {
       row(label, setting => {
         setting.settingEl.addClass('ms-choice-row');
+        if (Platform.isPhone) setting.settingEl.addClass('ms-writing-choice');
         setting.addDropdown(menu => {
           for (const [id,name] of choices) menu.addOption(id,name);
           menu.setValue(this.plugin.settings[key] ?? 'default').onChange(async value => {
@@ -761,13 +763,15 @@ export class ManuscriptStudioSettingTab extends PluginSettingTab {
     this.detailPage(label, t('返回写作设置','Back to Writing settings'), done => {
       const page = panel.createDiv({cls:'ms-theme-page'});
       const select = page.createEl('select',{cls:'dropdown ms-theme-select',attr:{'aria-label':label}});
-      if (Platform.isMobile) page.createEl('p', {cls:'setting-item-description ms-theme-customize-hint',
-        text:t('如需自定义配色，请在 Mac 上打开 Ulixes。','To customize colors, open Ulixes on your Mac.')});
       const nameArea = page.createDiv();
       const preview = page.createDiv({cls:'ms-theme-preview'});
       const hint = enabled ? undefined : page.createEl('p',{cls:'setting-item-description',
         text:t('选择主题将启用 Ulixes 排版。','Choosing a theme enables Ulixes layout styling.')});
       const actions = page.createDiv({cls:'ms-theme-actions'});
+      if (Platform.isMobile) page.createEl('p', {
+        cls:'setting-item-description ms-theme-customize-hint',
+        text:t('配色可在 Mac 版 Ulixes 中调整。','Customize colors in Ulixes on Mac.'),
+      });
       const builtin = (id:string) => id === 'simple' || id === 'freestraction';
       const options = () => {
         select.empty();

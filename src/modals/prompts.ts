@@ -314,6 +314,7 @@ class GoalPromptModal extends PromiseModal<number> {
   onOpen(): void {
     this.titleEl.setText(this.heading);
     this.contentEl.addClass('manuscript-studio-modal');
+    if (Platform.isPhone) this.contentEl.addClass('ms-goal-prompt');
     new Setting(this.contentEl)
       .setName(this.t('字数目标', 'Word Goal'))
       .setDesc(this.t('设为 0 可清除目标。', 'Set to 0 to clear the goal.'))

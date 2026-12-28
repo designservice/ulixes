@@ -518,14 +518,28 @@ it('rejects invalid, stale or locked theme changes',()=>{
   expect(plugin.settings.editorTheme).toBe('freestraction');
 });
 
-it('offers no color editor on mobile',()=>{
+it('aligns only the three writing menus on phones',()=>{
+  const previous={isPhone:obsidian.Platform.isPhone,isMobile:obsidian.Platform.isMobile};
+  try {
+    Object.assign(obsidian.Platform,{isPhone:true,isMobile:true});
+    const {rows}=settings();
+    expect(rows.filter(row=>row.settingEl.classes.has('ms-writing-choice')).map(row=>row.name))
+      .toEqual(['New sheet word goal','Text font','Line spacing']);
+  } finally {Object.assign(obsidian.Platform,previous);}
+});
+
+it('keeps the Mac color hint after the preview and actions on mobile',()=>{
   const previous=obsidian.Platform.isMobile;
   try {
     obsidian.Platform.isMobile=true;
     const {get,tab}=settings();
     get('Editor theme').click!();
-    expect(tab.containerEl.querySelector('.ms-theme-customize-hint')?.textContent)
-      .toBe('To customize colors, open Ulixes on your Mac.');
+    const page=tab.containerEl.querySelector('.ms-theme-page')!;
+    const hint=page.querySelector('.ms-theme-customize-hint');
+    expect(hint?.textContent).toBe('Customize colors in Ulixes on Mac.');
+    expect(page.children.at(-1)).toBe(hint);
+    expect(page.querySelector('.ms-theme-preview')).toBeTruthy();
+    expect(page.querySelector('.ms-theme-actions')).toBeTruthy();
     expect(tab.containerEl.querySelector('.ms-theme-edit')).toBeNull();
     expect(tab.containerEl.querySelector('.ms-theme-save')).toBeNull();
     expect(tab.containerEl.querySelector('.ms-theme-remove')).toBeNull();

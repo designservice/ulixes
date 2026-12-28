@@ -62,3 +62,12 @@ it('isolates the phone dock timing from the reduced-motion editor override', () 
     value: 'var(--ms-toolbar-motion, background-color 120ms ease, color 120ms ease, transform 80ms ease)',
   }]);
 });
+
+it('removes the extra phone goal background without flattening other forms', () => {
+  const rules = parseStylesheet(generated).rules.filter(rule => rule.selector.includes('.ms-goal-prompt'));
+  expect(rules).toHaveLength(1);
+  expect(rules[0].selector).toMatch(/^body\.is-phone .*\.ms-single-field\.ms-goal-prompt > \.setting-item/);
+  expect(rules[0].declarations).toContainEqual(expect.objectContaining({
+    property: 'background', value: 'transparent', important: false,
+  }));
+});

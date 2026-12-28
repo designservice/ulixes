@@ -1,3 +1,4 @@
+import { readStyles } from './build-styles.mjs';
 import { verifyComponentScopes } from './verify-component-scopes.mjs';
 import { verifyComponentDefaults } from './verify-component-defaults.mjs';
 import { verifyComponentFit } from './verify-component-fit.mjs';
@@ -10,7 +11,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { analyse, findCascadeConflicts, parseStylesheet } from './css-cascade.mjs';
+import { analyse, findCascadeConflicts, parseStylesheet, splitSelectorList } from './css-cascade.mjs';
 import { compareToBaseline, desktopWinners } from './desktop-cascade.mjs';
 
 const cwd = new URL('../', import.meta.url);
@@ -166,4 +167,27 @@ const componentDefaults = modular('e4f8314eca718a155a63e94fcd5af9e703016a85',
   '1ecec8b01ba11b855c61aeb7e91da3ac281e64caf085112d934938c88193039a');
 verifyComponentDefaults(componentFit, componentDefaults);
 assert.equal(read('docs/component-defaults.json'), componentDefaults('docs/component-defaults.json'));
-verifyComponentScopes(componentDefaults, read);
+const componentScopes = modular('3a226d13a74650bdd8a55aed6c45b15e0803aa12',
+  'e8991c28ad6a7371ebc0144961ce68eae06924459e1cc6e26a209924a93e920e');
+verifyComponentScopes(componentDefaults, componentScopes);
+
+// Only the final mobile settings module may differ from the reviewed build.
+const controls = 'styles/settings/phone-controls.css';
+const previousSheet = componentScopes('styles.css');
+const previousControls = componentScopes(controls);
+const currentSheet = read('styles.css');
+assert.ok(currentSheet === readStyles(), 'Compiled CSS differs from the component sources');
+assert.ok(previousSheet.endsWith(previousControls));
+assert.ok(currentSheet === previousSheet.slice(0, -previousControls.length) + read(controls));
+for (const rule of parseStylesheet(read(controls)).rules) {
+  for (const selector of splitSelectorList(rule.selector)) assert.match(selector, /^body\.is-(phone|mobile) /);
+}
+for (const file of ['docs/component-scopes.json', 'docs/priority-inventory.json',
+  'tests/fixtures/desktop-cascade-baseline.json', 'tests/fixtures/css-cascade-allowlist.json']) {
+  assert.ok(read(file) === componentScopes(file), 'Modified baseline ' + file);
+}
+assert.deepEqual(priorities(currentSheet), priorities(previousSheet));
+assert.deepEqual(desktopWinners(currentSheet), desktopWinners(previousSheet));
+const conflictIds = sheet => findCascadeConflicts(analyse(sheet)).map(c => c.id);
+assert.deepEqual(conflictIds(currentSheet), conflictIds(previousSheet));
+console.log('Mobile settings: unchanged priority rules, desktop winners and cascade conflicts.');

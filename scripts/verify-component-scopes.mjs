@@ -2,7 +2,7 @@
 // list must still own the same declaration, including media and container gates.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readStyles, styleFiles } from './build-styles.mjs';
+import { styleFiles } from './build-styles.mjs';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { relative, sep } from 'node:path';
@@ -127,7 +127,6 @@ export function componentScopeReview(previous, css) {
 export function verifyComponentScopes(base, read) {
   const previous = base('styles.css');
   const css = read('styles.css');
-  assert.ok(css === readStyles(), 'Compiled CSS differs from the component sources');
   const plan = JSON.parse(read('docs/component-scopes.json'));
   const { limits, ...review } = plan;
   assert.deepEqual(componentScopeReview(previous, css), review);
