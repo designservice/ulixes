@@ -1,16 +1,19 @@
 import {afterEach,it,expect,vi} from 'vitest';
-import {Platform,TFile} from 'obsidian';
+import {MockElement,Platform,TFile} from 'obsidian';
 import Plugin from '../src/main';
 import { nativeSwitchRow, nativeToggleOn } from '../src/views/native-interface-guide';
 
 const notices=vi.hoisted(()=>vi.fn());
+const buttons:MockElement[]=[];
 vi.mock('obsidian',async original=>({
   ...await original<typeof import('obsidian')>(),
   requireApiVersion:()=>true,
-  Notice:class { constructor(text:unknown,duration:number){notices(text,duration);} hide(){} },
+  Notice:class { messageEl=new MockElement();
+    constructor(text:unknown,duration:number){notices(text,duration);buttons.push(this.messageEl);} hide(){} },
 }));
 const defaults={...Platform};
 afterEach(()=>{
+  buttons.length=0;
   vi.clearAllMocks();
   vi.useRealTimers();
   vi.unstubAllGlobals();
@@ -265,4 +268,76 @@ it('repairs a stale stock drawer offset during iOS startup only, leaving a visib
   left=393;
   plugin.repairPhoneDrawer();
   expect(leftSplit.collapse).toHaveBeenCalledOnce();
+});
+
+function appearance(phone=false,native=false) {
+  const state=device(phone,native);
+  const adapter={exists:vi.fn(async()=>true),read:vi.fn(async()=>JSON.stringify({cssTheme:'Community'})),write:vi.fn()};
+  state.plugin.app.vault={configDir:'.custom',adapter};
+  return {...state,adapter};
+}
+
+it.each([true,false])('offers the default host theme once per device without writing settings, phone=%s',async phone=>{
+  const {start,plugin,settings,adapter,prefs}=appearance(phone);
+  await start();await plugin.themeCheck;
+  expect(adapter.read).toHaveBeenCalledExactlyOnceWith('.custom/appearance.json');
+  expect(notices).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('Default'),0);
+  expect(settings.open).not.toHaveBeenCalled();
+  const button=buttons[0]!.children.at(-1)!;
+  expect(button.textContent).toBe('Open appearance settings');
+  button.click();button.click();
+  expect(settings.openTabById).toHaveBeenCalledExactlyOnceWith('appearance');
+  expect(adapter.write).not.toHaveBeenCalled();
+  const next=appearance(phone);
+  for(const [key,value] of prefs)next.prefs.set(key,value);
+  await next.start();
+  expect(next.adapter.exists).not.toHaveBeenCalled();
+  expect(notices).toHaveBeenCalledTimes(1);
+});
+
+it.each(['{}','{"cssTheme":"","theme":"obsidian","enabledCssSnippets":["A"]}',
+  '{"cssTheme":"Default"}','{"cssTheme":42}','{','null'])('does not confuse built-in colors or invalid data with an active community theme: %s',async data=>{
+  const {start,adapter,plugin,settings}=appearance();
+  adapter.read.mockResolvedValue(data);
+  await start();await plugin.themeCheck;
+  expect(notices).not.toHaveBeenCalled();
+  expect(settings.open).not.toHaveBeenCalled();
+});
+
+it('does not prompt on unreadable appearance preferences or interrupt startup',async()=>{
+  const {start,adapter,plugin}=appearance();
+  adapter.read.mockRejectedValue(new Error('offline'));
+  await start();await plugin.themeCheck;
+  await start();
+  expect(adapter.read).toHaveBeenCalledTimes(1);
+  expect(notices).not.toHaveBeenCalled();
+});
+
+it('waits for welcome and the native switch before checking the theme',async()=>{
+  vi.useFakeTimers();vi.stubGlobal('window',globalThis);
+  const {start,plugin,settings,classes,adapter}=appearance(true,true);
+  plugin.settings.language='zh-CN';
+  plugin.offerFirstImport.mockImplementation(()=>{plugin.migrationModal={};});
+  await start(true);
+  expect(adapter.exists).not.toHaveBeenCalled();
+  plugin.onMigrationFlowClosed(plugin.migrationModal);
+  expect(settings.openTabById).toHaveBeenCalledExactlyOnceWith('interface');
+  expect(adapter.exists).not.toHaveBeenCalled();
+  classes.clear();
+  plugin.showNativeAdvice();plugin.showNativeAdvice();await plugin.themeCheck;
+  expect(notices).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('整个库'),0);
+  expect(adapter.read).toHaveBeenCalledTimes(1);
+});
+
+it('discards delayed theme reads after locking, then checks again on unlock',async()=>{
+  const {start,plugin,adapter}=appearance();
+  let release!:(value:string)=>void;
+  adapter.read.mockReturnValueOnce(new Promise<string>(done=>{release=done;}));
+  await start();
+  const check=plugin.themeCheck;
+  plugin.cancelPrivateRequests();
+  release('{"cssTheme":"Stale"}');await check;
+  expect(notices).not.toHaveBeenCalled();
+  await plugin.finishFirstEntry();await plugin.themeCheck;
+  expect(notices).toHaveBeenCalledTimes(1);
 });

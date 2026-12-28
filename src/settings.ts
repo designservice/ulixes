@@ -404,6 +404,7 @@ export class ManuscriptStudioSettingTab extends PluginSettingTab {
         setIcon(button.buttonEl.createSpan({attr:{'aria-hidden':'true'}}), 'chevron-right');
       });
       editorTheme.settingEl.addClass('ms-theme-setting', 'ms-choice-row');
+      if (Platform.isPhone) editorTheme.infoEl.addClass('ms-theme-info');
       // On macOS Settings can live in a different window from the workspace.
       if (!Platform.isMobile && containerEl.ownerDocument !== workspaceDocument(this.app?.workspace)) {
         editorTheme.settingEl.addEventListener('dragover', event => {
@@ -760,6 +761,8 @@ export class ManuscriptStudioSettingTab extends PluginSettingTab {
     this.detailPage(label, t('返回写作设置','Back to Writing settings'), done => {
       const page = panel.createDiv({cls:'ms-theme-page'});
       const select = page.createEl('select',{cls:'dropdown ms-theme-select',attr:{'aria-label':label}});
+      if (Platform.isMobile) page.createEl('p', {cls:'setting-item-description ms-theme-customize-hint',
+        text:t('如需自定义配色，请在 Mac 上打开 Ulixes。','To customize colors, open Ulixes on your Mac.')});
       const nameArea = page.createDiv();
       const preview = page.createDiv({cls:'ms-theme-preview'});
       const hint = enabled ? undefined : page.createEl('p',{cls:'setting-item-description',

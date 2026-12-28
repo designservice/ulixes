@@ -4,10 +4,10 @@ import { PrivateModal } from '../private-modal';
 
 // Keep the location out of transient notifications. Never allow an old
 // notification to reveal a path or open a file after locking or unloading.
-export function resultNotice(plugin: Plugin, message: string, label: string, run: () => Promise<void> | void): Notice | undefined {
+export function resultNotice(plugin: Plugin, message: string, label: string, run: () => Promise<void> | void, duration = 10000): Notice | undefined {
   if (plugin.lock?.isLocked()) return;
   const epoch = plugin.privacyEpoch;
-  const notice = new Notice(message, 10000);
+  const notice = new Notice(message, duration);
   const el = notice.messageEl;
   if (!el) return notice;
   el.createEl('br');

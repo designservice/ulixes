@@ -3,6 +3,7 @@ import { verifyComponents } from './verify-components.mjs';
 // No source or fixture is written here. Requires the local research history.
 import { additions, priorities } from './check-style-priorities.mjs';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { analyse, findCascadeConflicts, parseStylesheet } from './css-cascade.mjs';
@@ -123,7 +124,19 @@ assert.equal(delta.added.length, 16);
 assert.deepEqual(JSON.parse(hover413(fixture)), Object.fromEntries(desktopWinners(css)));
 console.log('Verified Mac hover additions:', delta.added.length, 'Unchanged desktop entries:', Object.keys(old).length);
 
-// The next pass keeps the Mac pointer rules and initial-paint blocks intact.
-assert.ok(read('styles.css').endsWith(css.slice(baseCSS.length)), 'Mac hover rules changed');
-assert.equal(read('docs/component-passes.json'), hover413('docs/component-passes.json'));
-verifyComponents(hover413, read, 'docs/component-sharing.json', 1686);
+// Keep each earlier batch tied to its reviewed stylesheet.
+const component691 = at('7392552300cabeded42c92e3556290b1c45bb9ea');
+assert.ok(component691('styles.css').endsWith(css.slice(baseCSS.length)), 'Mac hover rules changed');
+assert.equal(component691('docs/component-passes.json'), hover413('docs/component-passes.json'));
+verifyComponents(hover413, component691, 'docs/component-sharing.json', 1686);
+for (const file of ['docs/component-passes.json', 'docs/component-sharing.json']) {
+  assert.equal(read(file), component691(file));
+}
+
+// Only the reviewed phone settings addition is outside the priority removal plan.
+const sheet = read('styles.css');
+const phone = sheet.slice(sheet.indexOf('\n/* On phones the two theme links'));
+assert.equal(createHash('sha256').update(phone).digest('hex'), '77bec7ca6f38db1ede95031b2f5381496530ac62687adb996494d9c49386ae13');
+assert.ok(sheet.endsWith(css.slice(baseCSS.length) + phone), 'Mac hover rules changed');
+const withPhoneSettings = file => file === 'styles.css' ? component691(file) + phone : component691(file);
+verifyComponents(withPhoneSettings, read, 'docs/theme-priorities.json', 995);

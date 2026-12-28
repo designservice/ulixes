@@ -459,6 +459,7 @@ it('applies selections without a second button and keeps Writing open for compar
   const panel=tab.containerEl;
   const menu=panel.querySelector('.ms-theme-select')!;
   expect(panel.querySelector('.ms-theme-apply')).toBeNull();
+  expect(panel.querySelector('.ms-theme-customize-hint')).toBeNull();
   expect(panel.querySelector('.ms-theme-save')).toBeNull();
   expect(panel.querySelector('.ms-theme-remove')).toBeNull();
   expect(plugin.saveSettings).not.toHaveBeenCalled();
@@ -523,6 +524,8 @@ it('offers no color editor on mobile',()=>{
     obsidian.Platform.isMobile=true;
     const {get,tab}=settings();
     get('Editor theme').click!();
+    expect(tab.containerEl.querySelector('.ms-theme-customize-hint')?.textContent)
+      .toBe('To customize colors, open Ulixes on your Mac.');
     expect(tab.containerEl.querySelector('.ms-theme-edit')).toBeNull();
     expect(tab.containerEl.querySelector('.ms-theme-save')).toBeNull();
     expect(tab.containerEl.querySelector('.ms-theme-remove')).toBeNull();

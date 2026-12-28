@@ -179,6 +179,7 @@ import {
 import { ODYSSEY_F7_ICONS } from './icons';
 import { extrasTint, projectIcon } from './appearance-icons';
 import { WRITER_GLYPHS } from './writer-glyphs';
+import { guideDefaultTheme, hasCommunityTheme } from './views/default-theme-guide';
 import { guideNativeInterface } from './views/native-interface-guide';
 import { MATERIAL_ICON } from './material-icon';
 
@@ -459,6 +460,7 @@ export default class ManuscriptStudioPlugin extends Plugin {
   private watchWritingSync(): void {
     const resume = () => {
       if (this.mainDocument.hidden || this.unloading || this.lock?.isLocked()) return;
+      if (!this.themeChecked) this.showNativeAdvice();
       void this.writingSync?.sync();
       this.history.resumeSharing();
     };
@@ -4864,6 +4866,9 @@ export default class ManuscriptStudioPlugin extends Plugin {
 
   cancelPrivateRequests(): void {
     this.lockEpoch++;
+    this.themeCheck = undefined;
+    this.themeGuide?.hide();
+    this.themeGuide = undefined;
     if (Platform.isPhone) PhoneMenu.dismissAll();
     this.searchRequest++;
     this.openingSearch = false;
@@ -6672,11 +6677,34 @@ export default class ManuscriptStudioPlugin extends Plugin {
     try { this.app.saveLocalStorage(localKey(suffix), true); } catch { /* Retry next launch. */ }
   }
 
+  private themeChecked = false;
+  private themeCheck?: Promise<void>;
+  private themeGuide?: Notice;
+
+  // A one-time, device-local check. Give the lock, welcome flow and native
+  // interface guide precedence. A delayed read must never reopen a closed UI.
+  private checkEntryTheme(): void {
+    if (this.themeChecked || this.themeCheck || !this.seenHere('library-opened')) return;
+    const key = 'default-theme-checked';
+    if (this.seenHere(key)) { this.themeChecked = true; return; }
+    const epoch = this.lockEpoch;
+    this.themeCheck = hasCommunityTheme(this.app).then(custom => {
+      if (epoch !== this.lockEpoch || this.unloading) return;
+      this.themeCheck = undefined;
+      if (this.lock?.isLocked() || this.mainDocument.hidden || this.migrationModal || this.nativeAdviceShown) return;
+      this.themeChecked = true;
+      if (custom === undefined) return;
+      if (custom) this.themeGuide = guideDefaultTheme(this);
+      this.rememberHere(key);
+    });
+  }
+
   // Check the actual interface on this launch. An earlier acknowledgement
   // cannot tell us whether the user subsequently switched it back on.
   private showNativeAdvice(): void {
-    if (!this.entryReady || !Platform.isPhone || !Platform.isIosApp || this.unloading
-      || this.lock?.isLocked() || this.migrationModal || this.mainDocument.hidden) return;
+    if (!this.entryReady || this.unloading || this.lock?.isLocked()
+      || this.migrationModal || this.mainDocument.hidden) return;
+    if (!Platform.isPhone || !Platform.isIosApp) return this.checkEntryTheme();
     const chrome = (this.app as typeof this.app & {nativeChrome?: {isShown?(): boolean}}).nativeChrome;
     const native = chrome?.isShown?.() ?? (this.mainDocument.body.classList.contains('has-native-chrome')
       || nativePhoneUI(this.mainDocument)
@@ -6688,9 +6716,11 @@ export default class ManuscriptStudioPlugin extends Plugin {
       this.nativeAdviceShown = false;
       this.clearNativeGuide?.();
       this.clearNativeGuide = undefined;
-      return;
+      return this.checkEntryTheme();
     }
     if (this.nativeAdviceShown) return;
+    this.themeGuide?.hide();
+    this.themeGuide = undefined;
     this.nativeAdviceShown = true;
     this.releaseRestoredEditor?.();
     this.returnToPhoneLibrary = this.phoneRestoredPath !== undefined ||
@@ -6723,6 +6753,7 @@ export default class ManuscriptStudioPlugin extends Plugin {
         this.rememberHere('library-opened');
         notice.hide();
         if (firstLibrary) this.offerFirstImport();
+        this.showNativeAdvice();
       }).catch(()=>{ button.disabled=false;button.textContent=this.t('重试打开文库','Retry opening library'); });
     });
   }
