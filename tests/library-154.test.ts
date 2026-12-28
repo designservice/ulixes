@@ -79,6 +79,24 @@ it('waits for indexing, never picks between duplicate ids or enters a blocked fo
   expect(store.opened()[0]!.file).toBe(next);
 });
 
+it.each(['indexed','deleted','duplicate'])('rechecks a cold index blocker by path until it is %s', outcome => {
+  const { store, files, add, pending, indexed } = session();
+  const old = add('A','alpha');
+  store.remember(old);
+  files.delete(old.path);
+  store.removed(old.path);
+  const moved = add('B','alpha');
+  const cold = add('C',outcome === 'duplicate' ? 'alpha' : 'beta');
+  pending.add(cold);
+  for (let i=0; i<20; i++) expect(store.recoverIfNeeded()).toBe(false);
+  expect(indexed).toHaveBeenCalledTimes(1);
+  if (outcome === 'deleted') files.delete(cold.path);
+  else pending.clear();
+  expect(store.recoverIfNeeded()).toBe(outcome !== 'duplicate');
+  expect(indexed).toHaveBeenCalledTimes(2);
+  expect(store.opened().map(r => r.file)).toEqual(outcome === 'duplicate' ? [] : [moved]);
+});
+
 it('does not relink by title, creation date or path without the original id', () => {
   const { togglePin, store, files, add } = session();
   const a = add('Original'), b = add('Second', 'book');

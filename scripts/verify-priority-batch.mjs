@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { analyse, findCascadeConflicts, parseStylesheet, splitSelectorList } from './css-cascade.mjs';
+import { analyse, findCascadeConflicts, parseStylesheet, specificityList, splitSelectorList } from './css-cascade.mjs';
 import { compareToBaseline, desktopWinners } from './desktop-cascade.mjs';
 
 const cwd = new URL('../', import.meta.url);
@@ -193,10 +193,11 @@ const conflictIds = sheet => findCascadeConflicts(analyse(sheet)).map(c => c.id)
 assert.deepEqual(conflictIds(phoneSheet), conflictIds(previousSheet));
 console.log('Mobile settings: unchanged priority rules, desktop winners and cascade conflicts.');
 
+const phoneDetails = modular('69e51bd244e22c67fab3dc05d0f3befe652da365',
+  'e7e936ea24bcaa8e240b354c90cc8c4fd22e8bee5624ee71b626c927113dad87');
 // Replay just the four button priority removals and the two startup colors.
 // Keep every other declaration byte-identical outside the phone controls module.
-const currentSheet = read('styles.css');
-assert.ok(currentSheet === readStyles(), 'Compiled CSS differs from the component sources');
+const detailsSheet = phoneDetails('styles.css');
 const approved = new Set([1, 3, 8, 9]);
 const lines = phoneSheet.split('\n');
 const phonePriorities = priorities(phoneSheet);
@@ -210,19 +211,66 @@ const expected = lines.join('\n')
   .replace('  background: #e5e3e4 !important;', '  background: var(--ms-private-preview-bg, #e5e3e4) !important;')
   .replace('  background: #242426 !important;', '  --ms-private-preview-bg: #242426;');
 assert.ok(expected.endsWith(phoneWriting(controls)));
-assert.ok(currentSheet === expected.slice(0, -phoneWriting(controls).length) + read(controls));
-for (const rule of parseStylesheet(read(controls)).rules) {
+assert.ok(detailsSheet === expected.slice(0, -phoneWriting(controls).length) + phoneDetails(controls));
+for (const rule of parseStylesheet(phoneDetails(controls)).rules) {
   for (const selector of splitSelectorList(rule.selector)) assert.match(selector, /^body\.is-(phone|mobile)\b/);
 }
 const keep = [2, 4, 5, 7, 10];
 const ledger = JSON.parse(phoneWriting('docs/priority-inventory.json'));
-assert.deepEqual(JSON.parse(read('docs/priority-inventory.json')),
+assert.deepEqual(JSON.parse(phoneDetails('docs/priority-inventory.json')),
   keep.map((n, i) => [i + 1, ...ledger[n - 1].slice(1)]));
-assert.deepEqual(priorities(currentSheet), keep.map(n => phonePriorities[n - 1]));
-assert.deepEqual(desktopWinners(currentSheet), desktopWinners(expected));
-assert.deepEqual(JSON.parse(read(fixture)), Object.fromEntries(desktopWinners(currentSheet)));
-assert.deepEqual(conflictIds(currentSheet), conflictIds(phoneSheet));
+assert.deepEqual(priorities(detailsSheet), keep.map(n => phonePriorities[n - 1]));
+assert.deepEqual(desktopWinners(detailsSheet), desktopWinners(expected));
+assert.deepEqual(JSON.parse(phoneDetails(fixture)), Object.fromEntries(desktopWinners(detailsSheet)));
+assert.deepEqual(conflictIds(detailsSheet), conflictIds(phoneSheet));
 for (const file of ['docs/component-scopes.json', 'tests/fixtures/css-cascade-allowlist.json']) {
-  assert.ok(read(file) === phoneWriting(file), 'Modified baseline ' + file);
+  assert.ok(phoneDetails(file) === phoneWriting(file), 'Modified baseline ' + file);
 }
 console.log('Five priorities: direct embeds, hidden workspace, startup background, swipe and hidden dialog.');
+
+// LibraryScope replaces relational selectors without moving declarations.
+// Only the Mac history colors and the dark phone keyword rules may differ.
+const currentSheet = read('styles.css');
+assert.ok(currentSheet === readStyles(), 'Compiled CSS differs from the component sources');
+const rank = rule => specificityList(rule.selector).map(entry => entry.specificity);
+const declarations = rule => [rule.context, rule.declarations.map(d => [d.property, d.value, d.important])];
+const relations = rule => rule.selector.match(/:has\(/g)?.length ?? 0;
+const picker = rule => rule.selector.startsWith('body.is-phone.theme-dark .modal.ms-version-browser ');
+const oldRules = parseStylesheet(detailsSheet).rules;
+const newRules = parseStylesheet(currentSheet).rules;
+const tabs = oldRules.filter(picker);
+const darkTabs = newRules.filter(picker);
+assert.equal(tabs.length, 2);
+assert.deepEqual(darkTabs.map(declarations), tabs.map(declarations));
+for (const [index, {selector}] of tabs.entries()) {
+  assert.deepEqual(splitSelectorList(darkTabs[index].selector), [
+    selector, selector.replace('body.is-phone.theme-dark', 'body.mod-macos.theme-dark:not(.is-mobile)'),
+  ]);
+}
+const keywords = newRules.slice(-2);
+assert.match(keywords[0].selector, /^body\.is-phone\.theme-dark :is\( \.ms-sheet-keywords /);
+assert.equal(keywords[1].selector,
+  'body.is-phone.theme-dark .modal.ms-phone-form .ms-single-field.ms-standalone-input textarea::placeholder');
+const priorRules = oldRules.filter(r => !picker(r));
+const scoped = newRules.slice(0,-2).filter(r => !picker(r));
+assert.equal(scoped.length, priorRules.length);
+for (const [i, rule] of scoped.entries()) {
+  const old = priorRules[i];
+  assert.deepEqual(declarations(rule), declarations(old), old.selector);
+  if (rule.selector === old.selector) continue;
+  assert.ok(relations(rule) < relations(old), old.selector);
+  assert.deepEqual(rank(rule), rank(old), old.selector);
+}
+const relationCount = rules => rules.reduce((total, r) => total + relations(r), 0);
+assert.equal(relationCount(oldRules), 196);
+assert.ok(relationCount(newRules) <= 138);
+const signatures = sheet => priorities(sheet).map(r => r.signature);
+assert.deepEqual(signatures(currentSheet), signatures(detailsSheet));
+const priorLedger = JSON.parse(phoneDetails('docs/priority-inventory.json'));
+const rows = priorities(currentSheet);
+assert.deepEqual(JSON.parse(read('docs/priority-inventory.json')),
+  priorLedger.map(([i,,...rest]) => [i, rows[i-1].line, ...rest]));
+assert.deepEqual(conflictIds(currentSheet), conflictIds(detailsSheet));
+assert.equal(read('tests/fixtures/css-cascade-allowlist.json'), phoneDetails('tests/fixtures/css-cascade-allowlist.json'));
+assert.deepEqual(JSON.parse(read(fixture)), Object.fromEntries(desktopWinners(currentSheet)));
+console.log('LibraryScope:', relationCount(newRules), 'relational selectors, unchanged declaration order and specificity outside reviewed controls.');

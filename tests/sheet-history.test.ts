@@ -703,3 +703,87 @@ it('attributes the banner only to the unique other pending draft and never guess
   history.reviewed(snap.key,[phone.id,'third']);
   expect(await history.pendingOrigin(snap.key,data.raw)).toBeUndefined();
 });
+
+describe('history ownership scan budget', () => {
+  function mounted() {
+    vi.stubGlobal('window', {});
+    vi.stubGlobal('document', {});
+    const h = harness();
+    const events = new Map<string, () => void>();
+    const scans = vi.spyOn(h.app.vault, 'getMarkdownFiles');
+    const ids = new Map<TFile, string | null>([[h.file, 'sheet-a']]);
+    const on = (event: string, invalidate: () => void) => events.set(event, invalidate);
+    Object.assign(h.app.vault, { on });
+    Object.assign(h.app.metadataCache, { on, getFileCache: (f: TFile) => ids.get(f) === null
+      ? null : { frontmatter: { 'writer-id': ids.get(f) } } });
+    h.history.mount({ registerEvent: vi.fn(), registerDomEvent: vi.fn() } as never);
+    const duplicate = () => {
+      const copy = new TFile('Other/Copy.md');
+      ids.set(copy, 'sheet-a');
+      h.data.files.push(copy);
+    };
+    return { ...h, events, ids, duplicate, scans };
+  }
+
+  it('shares only the identity lookup across consecutive reads, never the contents', async () => {
+    const { history, app, file, scans, data } = mounted();
+    for (let i = 0; i < 10000; i++) data.files.push(new TFile('Other/' + i + '.md'));
+    expect(scans).not.toHaveBeenCalled();
+    for (let i = 0; i < 10; i++) {
+      data.raw = header + String(i);
+      expect((await history.snapshot(file)).body).toBe(String(i));
+    }
+    expect(scans).toHaveBeenCalledOnce();
+    expect(app.vault.read).toHaveBeenCalledTimes(10);
+    await history.save(file, 'manual');
+    expect(scans).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(['create', 'rename', 'delete', 'modify', 'changed', 'deleted', 'resolve', 'resolved', 'resume', 'hide'])(
+    'discards the previous owner on %s', async event => {
+      const { history, file, events, duplicate } = mounted();
+      await history.snapshot(file);
+      duplicate();
+      if (event === 'resume') history.resumeSharing();
+      else if (event === 'hide') history.flush(false);
+      else events.get(event)!();
+      await expect(history.snapshot(file)).rejects.toThrow(/Duplicate/);
+    });
+
+  it('retries missing owners and partial metadata, even before a change event', async () => {
+    const { history, file, ids, scans, data } = mounted();
+    ids.delete(file);
+    await history.snapshot(file);
+    const copy = new TFile('Other/Copy.md');
+    data.files.push(copy);
+    ids.set(copy, null);
+    ids.set(file, 'sheet-a');
+    await history.snapshot(file);
+    ids.set(copy, 'sheet-a');
+    await expect(history.snapshot(file)).rejects.toThrow(/Duplicate/);
+    data.files.pop();
+    await history.snapshot(file);
+    expect(scans).toHaveBeenCalledTimes(4);
+  });
+
+  it('rejects a duplicate arriving inside a queued write before metadata notifications', async () => {
+    const { history, file, duplicate, store, versions } = mounted();
+    const change = store.change;
+    store.change = (key, update) => { duplicate(); return change(key, update); };
+    await expect(history.save(file, 'manual')).rejects.toThrow(/Duplicate/);
+    expect(versions.size).toBe(0);
+    await expect(history.snapshot(file)).rejects.toThrow(/Duplicate/);
+  });
+
+  it('keeps the in-process check when restoring despite a delayed duplicate notification', async () => {
+    const { setup, app, data, duplicate } = mounted();
+    const { restore } = await setup();
+    const raw = data.raw;
+    app.vault.process.mockImplementationOnce(async (_file, update) => {
+      duplicate();
+      data.raw = update(data.raw);
+    });
+    await expect(restore()).rejects.toThrow(/Duplicate/);
+    expect(data.raw).toBe(raw);
+  });
+});

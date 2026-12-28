@@ -56,7 +56,7 @@ body.manuscript-light .ms-keyword-strip .ms-keyword-chip {
   white-space: normal;
   overflow-wrap: anywhere;
 }
-body.is-phone .manuscript-studio-library .ms-phone-search-caption:has(.ms-search-location) {
+body.is-phone .manuscript-studio-library .ms-phone-search-caption.ms-search-scope {
   display: flex;
   align-items: center;
   gap: 6px;

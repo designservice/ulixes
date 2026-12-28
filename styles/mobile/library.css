@@ -227,20 +227,20 @@ body.is-phone.manuscript-studio-library-mounted .manuscript-studio-library:where
    indicator and the bar belongs INSIDE it. Left on the pane, it cut the list
    short and the reader scrolled against dead space. */
 :root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone.manuscript-studio-library-mounted
-  .manuscript-studio-library:has(.ms-phone-screen),
+  .manuscript-studio-library.ms-pane-sheets,
 :root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone.manuscript-studio-library-mounted.manuscript-studio-notes-mode
-  .manuscript-studio-library:not(:has(.ms-phone-screen)) {
+  .manuscript-studio-library:not(.ms-pane-sheets) {
   padding-bottom: 0;
 }
 body.is-phone.manuscript-studio-library-mounted
-  .manuscript-studio-library:where(:not(.manuscript-studio-sheet-list)):has(.ms-phone-screen) {
+  .manuscript-studio-library:where(:not(.manuscript-studio-sheet-list)).ms-pane-sheets {
   padding-top: calc(var(--safe-area-inset-top, 0px) + 4px);
 }
 /* The Library screen's large title lives inside its scroller, so the pane stops
    reserving the nav row and the LIST reserves it instead — that is what lets
    the cards travel up under the blurred bar the way the reference's do. */
 body.is-phone.manuscript-studio-library-mounted.manuscript-studio-notes-mode
-  .manuscript-studio-library:where(:not(.manuscript-studio-sheet-list)):not(:has(.ms-phone-screen)) {
+  .manuscript-studio-library:where(:not(.manuscript-studio-sheet-list)):not(.ms-pane-sheets) {
   padding-top: max(4px, var(--safe-area-inset-top, 0px));
 }
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
@@ -520,7 +520,7 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   background-color: color-mix(in srgb, var(--ms-phone-ink, #fff) 23%, transparent);
 }
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
-  :is(.ms-group-row, .ms-notes-project-row):has(.ms-group-count)
+  :is(.ms-group-row, .ms-notes-project-row).ms-counted
   > .ms-group-main::after {
   margin-left: 8px;
 }

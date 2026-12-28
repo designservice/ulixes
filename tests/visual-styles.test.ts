@@ -64,7 +64,7 @@ it('isolates the phone dock timing from the reduced-motion editor override', () 
 });
 
 it('removes the extra phone goal and keyword background without flattening other forms', () => {
-  const rules = parseStylesheet(generated).rules.filter(rule => rule.selector.includes('.ms-standalone-input'));
+  const rules = parseStylesheet(generated).rules.filter(rule => rule.selector.includes('.ms-standalone-input > .setting-item'));
   expect(rules).toHaveLength(1);
   expect(rules[0].selector).toMatch(/^body\.is-phone .*\.ms-single-field\.ms-standalone-input > \.setting-item/);
   expect(rules[0].declarations).toContainEqual(expect.objectContaining({
@@ -96,14 +96,15 @@ it('keeps the swipe return animation when the host suspends button transitions',
   }]);
 });
 
-it('keeps both version pickers legible on dark phones without recoloring other hosts', () => {
+it('shares dark version picker colors only between phones and Mac desktops', () => {
   const modes = ':is(.ms-version-modes,.ms-pair-modes)';
-  const panel = 'body.is-phone.theme-dark .modal.ms-version-browser ';
-  const rules = parseStylesheet(generated).rules.filter(rule => rule.selector.startsWith(panel));
-  expect(rules.find(r => r.selector === panel + modes)?.declarations).toMatchObject([
+  const shared = (suffix: string) => ['body.is-phone.theme-dark', 'body.mod-macos.theme-dark:not(.is-mobile)']
+    .map(host => host + ' .modal.ms-version-browser ' + suffix).join(', ');
+  const rules = parseStylesheet(generated).rules;
+  expect(rules.find(r => r.selector === shared(modes))?.declarations).toMatchObject([
     { property: 'background', value: '#202022', important: false },
   ]);
-  const active = panel + '.ms-version-panel ' + modes + ' > button[aria-pressed=true]';
+  const active = shared('.ms-version-panel ' + modes + ' > button[aria-pressed=true]');
   expect(rules.find(r => r.selector === active)?.declarations).toMatchObject([
     { property: 'background', value: '#6e6e73', important: false },
     { property: 'color', value: '#fff', important: false },

@@ -32,8 +32,8 @@ body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheet-ti
   display:flex;align-items:center;gap:7px;color:var(--side-ink);font-size:14px;line-height:1.45;
 }
 .ms-version-browser .ms-source-line {flex-wrap:wrap;min-height:24px}
-.ms-version-browser .ms-source-line span:has(svg),.ms-version-browser .ms-pair-footer button span,.ms-version-browser .ms-pair-nav button span,
-.ms-version-browser .ms-copy-change span:has(svg) {display:flex;align-items:center}
+.ms-version-browser div.ms-source-line > span:where([aria-hidden=true]),.ms-version-browser .ms-pair-footer button span,.ms-version-browser .ms-pair-nav button span,
+.ms-version-browser button.ms-copy-change > span:where([aria-hidden=true]) {display:flex;align-items:center}
 .ms-version-browser .ms-source-line svg,.ms-version-browser .ms-pair-scroll svg,.ms-version-browser .ms-pair-nav svg,.ms-version-browser .ms-pair-footer svg {width:17px;height:17px}
 .ms-version-browser .ms-source-line small {font-size:12px;font-variant-numeric:tabular-nums;color:var(--text-muted)}
 .ms-version-browser .ms-current-badge {
@@ -108,14 +108,14 @@ body .modal.ms-version-browser.ms-history-compact .ms-pair-footer button {flex:1
 body .modal.ms-version-browser.ms-history-compact .ms-pair-footer button.mod-cta {flex-basis:100%}
 body .modal.ms-version-browser.ms-history-compact .ms-copy-change {min-height:44px}
 
-body.is-phone .ms-writing-leaf:has(> .ms-ios-sheet-nav):not(:has(> .view-header)) > button.ms-review-edits {
+body.is-phone .ms-writing-leaf.ms-sheet-navigation:not(:has(> .view-header)) > button.ms-review-edits {
   margin-top:calc(var(--safe-area-inset-top,0px) + 50px)
 }
-body.is-phone.has-native-chrome .ms-writing-leaf:has(> .ms-ios-sheet-nav) > button.ms-review-edits {
+body.is-phone.has-native-chrome .ms-writing-leaf.ms-sheet-navigation > button.ms-review-edits {
   margin-top:calc(var(--safe-area-inset-top,0px) + 96px)
 }
-:root body.is-phone .ms-writing-leaf:has(> .ms-ios-sheet-nav):not(:has(> .view-header)) > button.ms-review-edits + .view-content,
-:root body.is-phone.has-native-chrome .ms-writing-leaf:has(> .ms-ios-sheet-nav) > button.ms-review-edits + .view-content {
+:root body.is-phone .ms-writing-leaf.ms-sheet-navigation:not(:has(> .view-header)) > button.ms-review-edits + .view-content,
+:root body.is-phone.has-native-chrome .ms-writing-leaf.ms-sheet-navigation > button.ms-review-edits + .view-content {
   margin-top:0;
 }
 

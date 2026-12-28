@@ -10,10 +10,11 @@ import { localeForSorting } from '../i18n';
 import { libraryTrash, safeRoots } from '../library-paths';
 import { RemovalPlan } from '../removal-plan';
 import { trashCopy } from '../trash-destination';
+import type { TrashReview } from '../trash-review';
 import { QuickSearchModal } from '../modals/quick-search';
 import { searchOrder } from '../quick-search';
 import type { QuickSource, QuickGroup, RecentHit } from '../quick-search';
-import { observeDrawerClearance, observePhoneFind } from './phone-find';
+import { observeDrawerClearance, observePhoneFind, syncPhoneDock } from './phone-find';
 import { fitKeywordStrip } from '../desktop-keywords';
 import { compileFilter, requestsMaterial, filterScopeLabels } from '../filters';
 import { filterLocation, type FilterLocation } from '../filters';
@@ -510,6 +511,7 @@ export class WriterLibraryView extends ItemView {
     if (this.searchTimer !== null) window.clearTimeout(this.searchTimer);
     if (this.searchFocusFrame !== null) window.cancelAnimationFrame(this.searchFocusFrame);
     if (this.revealFrame !== null) window.cancelAnimationFrame(this.revealFrame);
+    this.contentEl.removeClass('ms-pane-sheets', 'ms-pane-dock', 'ms-dock-native', 'ms-dock-search', 'ms-pane-groups');
     this.contentEl.empty();
     this.plugin.getSheetListView()?.clearOwner(this);
     this.owner.body.removeClass('manuscript-studio-notes-mode', 'manuscript-studio-project-mode');
@@ -1147,6 +1149,11 @@ export class WriterLibraryView extends ItemView {
     } else {
       this.contentEl.replaceChildren(...Array.from(staging.childNodes));
     }
+    if (phone) {
+      this.contentEl.toggleClass('ms-pane-sheets', !!screen);
+      this.contentEl.toggleClass('ms-pane-groups', !!next && next.hasClass('ms-pane-groups'));
+      syncPhoneDock(this.contentEl, this.contentEl.querySelector('.ms-phone-bottom-bar'));
+    }
     // Project entry can settle over several commits. Carry on at the same
     // frame and leave the dock and connected search input stationary.
     if (phone) this.runPhoneTransition(direction, departing);
@@ -1209,7 +1216,9 @@ export class WriterLibraryView extends ItemView {
     const bounds = shell.getBoundingClientRect();
     const pane = this.contentEl.getBoundingClientRect();
     const { scroller } = this.phoneScrollTarget(shell);
-    return { page, shell, scroller, viewportWidth: pane.width, top: scroller?.scrollTop ?? 0,
+    const paneClass = page.hasClass('ms-phone-screen') ? ' ms-pane-sheets'
+      : page.hasClass('ms-notes-structure-column') ? ' ms-pane-groups' : '';
+    return { page, shell, scroller, paneClass, viewportWidth: pane.width, top: scroller?.scrollTop ?? 0,
       inset: rect.top - pane.top, left: bounds.left - pane.left, width: bounds.width, height: rect.height };
   }
 
@@ -1247,7 +1256,7 @@ export class WriterLibraryView extends ItemView {
     if (departing && this.contentEl.parentElement) {
       const { page, shell, scroller, top, inset, left, width, height } = departing;
       const layer = createDetachedEl(this.contentEl.ownerDocument, 'div');
-      layer.className = 'manuscript-studio-library ms-phone-departure';
+      layer.className = 'manuscript-studio-library ms-phone-departure' + departing.paneClass;
       layer.inert = true;
       layer.setAttribute('aria-hidden', 'true');
       // Only the foreground page travels a whole width. The page underneath
@@ -2127,6 +2136,7 @@ export class WriterLibraryView extends ItemView {
 
     if (!this.showsPhoneSheets()) {
       const structureColumn = container.createDiv({ cls: 'ms-project-structure-column ms-notes-structure-column' });
+      if (this.isPhoneLayout()) container.addClass('ms-pane-groups');
       this.renderNotesGroups(structureColumn, projects, groups, externalTrees);
       this.renderStructureCornerToggle(
         container,
@@ -2562,6 +2572,7 @@ export class WriterLibraryView extends ItemView {
       };
       this.bindRowMenu(row,openMenu,{edit:() => this.editFilter(rule,rule)});
       const more = this.menuButton(this.plugin.t('过滤器菜单','Filter menu'),openMenu);
+      row.setAttribute('data-ms-row-menu', 'filter');
       more.addClass('ms-smart-menu');
       row.append(more);
     }
@@ -2649,6 +2660,7 @@ export class WriterLibraryView extends ItemView {
           if (space === open) preview.append('\n');
           else preview.createSpan({ cls: 'ms-preview-break', text: '\n' });
         }
+        preview.addClass('ms-lead-heading');
         this.appendMatch(preview.createEl('strong'), heading ?? '');
         if (rest.length) this.appendMatch(preview.createSpan(), '\n' + rest.join(this.isPhoneLayout() ? ' ' : '\n'));
       } else this.appendMatch(preview, snippet ?? document.excerpt);
@@ -2657,6 +2669,7 @@ export class WriterLibraryView extends ItemView {
 
   private showPin(host: HTMLElement, file: TFile): void {
     if (!this.plugin.shortcuts?.isPinned(file)) return;
+    host.addClass('ms-pinned-lead');
     const icon = host.createSpan({ cls: 'ms-sheet-state-icon is-pinned',
       attr: { 'aria-label': this.plugin.t('已置顶', 'Pinned') } });
     setIcon(icon, 'odyssey-pin');
@@ -3022,6 +3035,7 @@ export class WriterLibraryView extends ItemView {
         this.plugin.openProjectEditor(project);
       });
     }
+    row.setAttribute('data-ms-row-menu', 'project');
     row.append(this.menuButton(this.plugin.t(`${project.name}菜单`, `${project.name} menu`), (button) => {
       this.showProjectMenu(button, project, true);
     }));
@@ -3155,7 +3169,10 @@ export class WriterLibraryView extends ItemView {
        reference on both surfaces. */
     const inboxPath = joinPath(this.plugin.settings.notesFolder, 'Inbox');
     const inboxCount = group.path === inboxPath ? this.noteCountsByGroup.get(group.path) ?? 0 : 0;
-    if (inboxCount > 0) open.createSpan({ cls: 'ms-group-count', text: String(inboxCount) });
+    if (inboxCount > 0) {
+      row.addClass('ms-counted');
+      open.createSpan({ cls: 'ms-group-count', text: String(inboxCount) });
+    }
     open.addEventListener('click', () => {
       this.resetShortcut();
       this.selectedGroupPath = group.path;
@@ -3170,6 +3187,7 @@ export class WriterLibraryView extends ItemView {
       });
     }
     if (allowMenu) {
+      row.setAttribute('data-ms-row-menu', 'group');
       row.append(this.menuButton(`${displayName} menu`, (button) => {
         this.showNoteGroupMenu(button, group, libraryRoot, orderKey, treeKind);
       }));
@@ -3267,7 +3285,7 @@ export class WriterLibraryView extends ItemView {
     if (trash) {
       if (!project?.archived) {
         menu.addItem(item => item.setTitle(this.plugin.t('清倒废纸篓…','Empty Trash…')).setIcon('f7-trash-2')
-          .setDisabled(project ? !this.projectTrashEntries(project).length : !this.notesTrashEntries().length)
+          .setDisabled(project ? !this.projectTrashEntries(project).length : !this.notesTrashHasFiles())
           .onClick(() => void (project ? this.emptyTrash(project) : this.emptyNotesTrash())));
       }
     } else if (!project && this.notesRecentOnly === 'opened') {
@@ -3419,7 +3437,7 @@ export class WriterLibraryView extends ItemView {
          ('Empty Trash') — so the disc was unstyled for every English reader.
          A class cannot fall out of step with a translation. */
       emptyButton.addClass('ms-sheet-toolbar-action', 'ms-empty-trash-button');
-      emptyButton.disabled = this.notesTrashEntries().length === 0;
+      emptyButton.disabled = !this.notesTrashHasFiles();
       actions.append(emptyButton);
     } else if (!isTrashList && !(this.isPhoneLayout() && (local || this.searchVisible))) {
       const createButton = this.iconButton('f7-square-pen', this.plugin.t('新建文件', 'New File'), (event) => {
@@ -3906,6 +3924,7 @@ export class WriterLibraryView extends ItemView {
   private async confirmHostRemoval(
     plan: RemovalPlan,
     action: { kind: 'empty' } | { kind: 'item'; heading: string; target: string },
+    review?: TrashReview,
   ): Promise<string | null> {
     const t = (zh: string, en: string) => this.plugin.t(zh, en);
     const epoch = this.plugin.privacyEpoch;
@@ -3914,9 +3933,22 @@ export class WriterLibraryView extends ItemView {
       new Notice(t('无法确认删除方式。请在 Obsidian 中检查删除设置。', 'Could not determine where files will go. Check deletion settings in Obsidian.'));
       return null;
     }
-    const valid = () => !this.closed && !this.plugin.lock?.isLocked() && epoch === this.plugin.privacyEpoch;
+    const valid = () => !this.closed && !this.plugin.lock?.isLocked() && epoch === this.plugin.privacyEpoch
+      && (!review || review.valid());
+    const details: string[] = [];
     try {
+      if (review) await review.verify();
       await plan.captureContents(this.app,valid);
+      if (review) {
+        details.push(review.target, plan.summary(t));
+        const message = t('请确认以下位置属于 Ulixes 废纸篓。下一步会再询问是否删除。',
+          'Check that this location belongs to Ulixes Trash. You’ll confirm deletion in the next step.');
+        if (!valid() || !await promptForConfirmation(this.app,
+          t('核对废纸篓', 'Verify Trash'), [message, ...details].join('\n'),
+          t('位置正确，继续', 'Verify and Continue'), t, 'primary') || !valid()) return null;
+        await review.verify();
+        await plan.captureContents(this.app, valid);
+      }
     } catch {
       if (valid()) new Notice(t('无法核对文件，已停止删除。请稍后重试。','Could not verify the files. Deletion stopped. Try again later.'));
       return null;
@@ -3924,11 +3956,10 @@ export class WriterLibraryView extends ItemView {
     if (!valid()) return null;
     const heading = action.kind === 'empty' ? t('清倒废纸篓？', 'Empty Trash?') : action.heading;
     const copy = trashCopy(destination, action.kind === 'empty' ? 'empty' : 'delete', t);
-    const details: string[] = [];
-    if (action.kind !== 'empty') details.push(action.target);
+    if (!review && action.kind !== 'empty') details.push(action.target);
     details.push(copy.message);
     if (!await promptForConfirmation(this.app, heading, details.join('\n'), copy.button, t)) return null;
-    if (this.closed || this.plugin.lock?.isLocked() || epoch !== this.plugin.privacyEpoch) return null;
+    if (!valid()) return null;
     if (!plan.captureDestination(this.app)) {
       new Notice(t('删除设置已更改，请重新确认。', 'Deletion settings changed. Please confirm again.'));
       return null;
@@ -3940,20 +3971,20 @@ export class WriterLibraryView extends ItemView {
     const trashPath = this.plugin.notesRepository.trashPath;
     const trash = this.app.vault.getAbstractFileByPath(trashPath);
     const epoch = this.plugin.privacyEpoch;
+    if (trash instanceof TFolder && !this.notesTrashHasFiles()) {
+      new Notice(this.plugin.t('废纸篓已空。', 'Trash is empty.'));
+      return;
+    }
+    const removal = new RemovalPlan(this.notesTrashEntries());
+    const review = this.plugin.canEmptyLibraryTrash() ? undefined : this.plugin.reviewLibraryTrash(removal);
     const safe = () => this.validTrash(trashPath) && epoch === this.plugin.privacyEpoch
       && trash instanceof TFolder && this.app.vault.getAbstractFileByPath(trashPath) === trash
-      && this.plugin.canEmptyLibraryTrash();
+      && (review ? review.valid() : this.plugin.canEmptyLibraryTrash());
     if (!safe()) {
       new Notice(this.plugin.t('无法确认废纸篓的位置。请在 Obsidian 中核对，未删除任何内容。','Ulixes could not verify this trash folder. Nothing was deleted. Check the folder in Obsidian.'));
       return;
     }
-    const entries = this.notesTrashEntries();
-    if (entries.length === 0) {
-      new Notice(this.plugin.t('废纸篓已空。', 'Trash is empty.'));
-      return;
-    }
-    const removal = new RemovalPlan(entries);
-    const confirmed = await this.confirmHostRemoval(removal, { kind: 'empty' });
+    const confirmed = await this.confirmHostRemoval(removal, { kind: 'empty' }, review);
     if (!confirmed || !safe()) return;
     await this.run(async () => {
       if (this.activeSheetPath && isWithinPath(this.activeSheetPath, trashPath)) {
@@ -3963,13 +3994,29 @@ export class WriterLibraryView extends ItemView {
       removal.checkRoots(this.app, this.notesTrashEntries());
       let countStarted = false;
       const count = await removal.removeConfirmedFiles(this.app, async () => {
-        await this.plugin.verifySettingsCurrent?.();
+        if (review) await (countStarted ? review.afterFile() : review.verify());
+        else await this.plugin.verifySettingsCurrent?.();
         if (!countStarted) removal.checkRoots(this.app, this.notesTrashEntries());
         countStarted = true;
       }, safe);
       new Notice(count ? confirmed : this.plugin.t('废纸篓已空。','Trash is empty.'));
       await this.refresh();
     });
+  }
+
+  // Empty Trash removes confirmed files only. An empty directory left
+  // behind to protect late sync arrivals must not enable another deletion.
+  private notesTrashHasFiles(): boolean {
+    const trash = this.app.vault.getAbstractFileByPath(this.plugin.notesRepository.trashPath);
+    if (!(trash instanceof TFolder)) return false;
+    const pending = [trash];
+    while (pending.length) {
+      for (const entry of pending.pop()!.children) {
+        if (entry instanceof TFile) return true;
+        if (entry instanceof TFolder) pending.push(entry);
+      }
+    }
+    return false;
   }
 
   private notesTrashEntries(): TAbstractFile[] {
@@ -4019,21 +4066,22 @@ export class WriterLibraryView extends ItemView {
     const removal = new RemovalPlan([document.file]);
     const trash = this.plugin.notesRepository.trashPath;
     const epoch = this.plugin.privacyEpoch;
-    if (!isWithinPath(document.file.path, trash)) return;
-    if (!this.validTrash(trash) || !this.plugin.canEmptyLibraryTrash()) {
+    const originalPath = document.file.path;
+    if (!isWithinPath(originalPath, trash)) return;
+    const review = this.plugin.canEmptyLibraryTrash() ? undefined : this.plugin.reviewLibraryTrash(removal, document.file);
+    const safe = () => this.validTrash(trash) && this.plugin.privacyEpoch === epoch && document.file.path === originalPath
+      && (review ? review.valid() : this.plugin.canEmptyLibraryTrash());
+    if (!safe()) {
       new Notice(this.plugin.t('无法确认废纸篓的位置。请在 Obsidian 中核对此文件。','Ulixes could not verify this trash folder. Check the file in Obsidian.'));
       return;
     }
     const confirmed = await this.confirmHostRemoval(removal, {
       kind: 'item', heading: this.plugin.t('删除此文件？', 'Delete file?'), target: document.file.name,
-    });
-    if (!confirmed) return;
-    if (this.closed || this.plugin.lock?.isLocked()
-      || !isWithinPath(document.file.path, this.plugin.notesRepository.trashPath)) return;
+    }, review);
+    if (!confirmed || !safe()) return;
     // Cancel any repository scan that started before this delete. Its TFile
     // references may be mutated in place by Obsidian's trash operation.
     this.renderToken += 1;
-    const originalPath = document.file.path;
     const visibleIndex = this.currentVisibleDocuments.findIndex((candidate) => (
       candidate.id === document.id || candidate.file.path === originalPath
     ));
@@ -4059,11 +4107,10 @@ export class WriterLibraryView extends ItemView {
       try {
         if (document.documentType !== 'markdown') await this.plugin.closeNativeForDeletion(document.file, removal);
         await removal.checkEditors(this.app);
-        await this.plugin.verifySettingsCurrent?.();
-        if (!this.validTrash(trash) || !this.plugin.canEmptyLibraryTrash() || this.plugin.privacyEpoch !== epoch || !isWithinPath(originalPath, trash)) throw new Error('删除已停止。');
-        await removal.moveToHostTrash(this.app, document.file, true, () =>
-          this.validTrash(trash) && this.plugin.canEmptyLibraryTrash() && this.plugin.privacyEpoch === epoch
-          && isWithinPath(originalPath, trash));
+        if (review) await review.verify();
+        else await this.plugin.verifySettingsCurrent?.();
+        if (!safe()) throw new Error('删除已停止。');
+        await removal.moveToHostTrash(this.app, document.file, true, safe);
       } catch (error) {
         this.locallyRemovedPaths.delete(originalPath);
         this.locallyRemovedDocumentIds.delete(document.id);
@@ -4211,6 +4258,7 @@ export class WriterLibraryView extends ItemView {
       // Fixed controls are siblings of the page, never descendants of an
       // animated containing block. A transform must not change their origin.
       const tools = frame.createDiv({cls:'ms-phone-library-tools'});
+      if (project.archived) tools.addClass('ms-single-tool');
       if (!project.archived) {
         tools.append(this.iconButton('f7-folder-plus', this.plugin.t('新建', 'New'),
           event => this.showAddMenu(event.currentTarget as HTMLElement, project)));
@@ -4758,6 +4806,7 @@ export class WriterLibraryView extends ItemView {
       });
     }
     if (!project.archived) {
+      row.setAttribute('data-ms-row-menu', 'group');
       row.append(this.menuButton(
         this.plugin.t(`${displayName}菜单`, `${displayName} menu`),
         (button) => this.showGroupMenu(button, group, project),
@@ -6829,7 +6878,7 @@ export class WriterLibraryView extends ItemView {
     list.addClass('ms-search-results');
     const t = this.plugin.t.bind(this.plugin);
     if (this.canExpandSearch()) {
-      const caption = list.createDiv({cls:'ms-phone-search-caption'});
+      const caption = list.createDiv({cls:'ms-phone-search-caption ms-search-scope'});
       const scope = this.searchingProject ? t('整个项目', 'Entire Project')
         : this.expandedSearchFrom ? t('文库', 'Library') : t('当前列表', 'Current list');
       const location = caption.createEl('button', { cls: 'ms-search-location', text: scope,
@@ -6849,6 +6898,7 @@ export class WriterLibraryView extends ItemView {
         const scope = this.phoneSearchOrigin === 'project'
           ? this.quickProjectName || this.renderedProjectRoot?.split('/').pop() || t('整个项目', 'Entire Project')
           : t('文库','Library');
+        heading.addClass('ms-search-scope');
         heading.createSpan({cls:'ms-search-scope-label',text:scope});
       }
       first = false;
@@ -6904,6 +6954,7 @@ export class WriterLibraryView extends ItemView {
     if (bar) {
       bar.replaceChildren();
       bar.addClass('is-searching');
+      syncPhoneDock(this.contentEl, bar);
       this.renderPhoneSearchField(bar);
       bar.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true });
     }

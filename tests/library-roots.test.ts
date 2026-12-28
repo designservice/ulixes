@@ -42,9 +42,12 @@ function createPlugin(files: Map<string, TFolder>) {
 describe('Notes and Projects root migration', () => {
   it('takes permanent ownership of surviving Notebook Navigator icons', () => {
     const notesFolder = new TFolder('Ulixes/Notes/SKETCHES');
+    const root = new TFolder('Ulixes/Notes');
+    root.children.push(notesFolder);
+    notesFolder.parent = root;
     const app = {
       vault: {
-        getAllLoadedFiles: vi.fn(() => [notesFolder]),
+        getAbstractFileByPath: vi.fn((path: string) => path === root.path ? root : null),
       },
     };
     const plugin = new ManuscriptStudioPlugin(app as never);
@@ -62,7 +65,8 @@ describe('Notes and Projects root migration', () => {
     Object.defineProperty(access, 'notebookNavigator', {
       configurable: true,
       value: {
-        getFolderAppearance: vi.fn(() => ({ icon: 'drama', color: '#ff375f' })),
+        getFolderAppearance: vi.fn((folder: TFolder) => folder === notesFolder
+          ? { icon: 'drama', color: '#ff375f' } : { icon: null, color: null }),
       },
     });
 

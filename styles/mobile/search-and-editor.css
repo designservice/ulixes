@@ -466,7 +466,7 @@ body.is-phone :is(.ms-writing-leaf,.ms-native-document-leaf)
 /* ── Phone: the Inspector sheet has room to rise ───────────────────────── */
 /* Keep the resting drawer untransformed so its fixed content uses the viewport. */
 body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view),
-body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library:has(.ms-ios-dock) .ms-library-shell:is(.is-notes,.is-project) .ms-phone-bottom-bar.ms-ios-dock {
+body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library.ms-dock-native .ms-library-shell:is(.is-notes,.is-project) .ms-phone-bottom-bar.ms-ios-dock {
   transform: none;
 }
 
@@ -474,19 +474,18 @@ body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-lib
 /* The reference drops the nav bar, drops both discs, turns the
    pill into the field and puts an ✕ beside it. What replaces the group's name
    is a quiet "Recently Modified" caption over the results. */
-/* The bar is a SIBLING of the screen, not a child of it — both are written
-   into the view's content — so the `:has()` has to sit on the pane. */
-body.is-phone .manuscript-studio-library:has(.ms-phone-bottom-bar.is-searching)
+/* The bar and screen are siblings. Their pane owns the search state. */
+body.is-phone .manuscript-studio-library.ms-pane-dock.ms-dock-search
   .ms-phone-screen :is(.ms-section-heading, .ms-library-controls),
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   :is(.ms-utility-card, .ms-structure-section-content)
   > :is(.ms-group-row, .ms-notes-project-row):not(:has(~ :is(.ms-group-row,
   .ms-notes-project-row):not([hidden])))::after,
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
-  :is(.ms-group-row, .ms-notes-project-row):has(> .ms-group-disclosure)
+  :is(.ms-group-row, .ms-notes-project-row)[data-has-children="true"]
   > .ms-group-main::after,
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
-  .ms-group-row.ms-local-shortcut:has(.ms-smart-menu) > .ms-group-main::after,
+  .ms-group-row.ms-local-shortcut[data-ms-row-menu="filter"] > .ms-group-main::after,
 body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) .ms-dashboard-close,
 body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) :is(.workspace-drawer-header,
   .workspace-drawer-tab-options) {

@@ -346,6 +346,18 @@ body .modal.ms-version-browser :is(.ms-version-modes,.ms-pair-modes) > button:fo
   outline:2px solid var(--ms-link-blue,#1265cf);
   outline-offset:-2px;
 }
+
+/* Keep both dark history pickers legible on phones and Mac desktops. */
+body.is-phone.theme-dark .modal.ms-version-browser :is(.ms-version-modes,.ms-pair-modes),
+body.mod-macos.theme-dark:not(.is-mobile) .modal.ms-version-browser :is(.ms-version-modes,.ms-pair-modes) {
+  background: #202022;
+}
+body.is-phone.theme-dark .modal.ms-version-browser .ms-version-panel :is(.ms-version-modes,.ms-pair-modes) > button[aria-pressed=true],
+body.mod-macos.theme-dark:not(.is-mobile) .modal.ms-version-browser .ms-version-panel :is(.ms-version-modes,.ms-pair-modes) > button[aria-pressed=true] {
+  background: #6e6e73;
+  color: #fff;
+}
+
 body .ms-migration-shell:has(.ms-cancel-preview) .ms-migration-busy {min-height:96px}
 body .ms-migration-shell button.ms-cancel-preview {
   display:block;margin:0 auto;min-height:44px;padding:0 20px;

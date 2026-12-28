@@ -19,7 +19,7 @@ function fixture() {
   const view = Object.assign(Object.create(WriterLibraryView.prototype), {
     app: { workspace: { leftSplit: { collapsed: false } } }, contentEl,
   });
-  const departing = { page: { querySelector: () => null }, shell: { className: 'ms-library-shell', style: { getPropertyValue: () => '' } },
+  const departing = { paneClass: ' ms-pane-sheets', page: { querySelector: () => null }, shell: { className: 'ms-library-shell', style: { getPropertyValue: () => '' } },
     scroller: { scrollTop: 0 }, top: 92, inset: 59, left: 0, width: 368, viewportWidth: 400, height: 750 };
   return { view, list, departing, frame, media };
 }
@@ -32,6 +32,7 @@ describe('phone page transitions', () => {
     view.runPhoneTransition('push', departing);
     const exit = view.phoneExit;
     expect(exit.layer.inert).toBe(true);
+    expect(exit.layer.className).toBe('manuscript-studio-library ms-phone-departure ms-pane-sheets');
     expect(frame.append).toHaveBeenCalledWith(departing.page);
     expect(departing.scroller.scrollTop).toBe(92);
     expect(view.phoneScreenAnimation.frames[0].translate).toBe('400px 0');

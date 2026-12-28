@@ -93,7 +93,7 @@ abstract class PromiseModal<T> extends Modal {
   }
 
   protected promptAction(label: string, commit: () => void): void {
-    this.modalEl.addClass('ms-writer-dialog');
+    this.modalEl.addClass('ms-writer-dialog', 'ms-single-prompt');
     this.contentEl.addClass('ms-single-field');
     this.footerCommit(new Setting(this.contentEl).addButton(button => button
       .setButtonText(label).setCta().onClick(commit)));
@@ -349,7 +349,7 @@ class DateTimePromptModal extends PromiseModal<number> {
     this.titleEl.setText(this.heading);
     this.contentEl.addClass('manuscript-studio-modal', 'ms-date-time-modal');
     if (!Platform.isPhone) {
-      this.modalEl.addClass('ms-writer-dialog');
+      this.modalEl.addClass('ms-writer-dialog', 'ms-single-prompt');
       this.contentEl.addClass('ms-single-field');
     }
     /* the phone's sheet is a title and the date itself — no caption,

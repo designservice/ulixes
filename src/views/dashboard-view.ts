@@ -981,7 +981,9 @@ class DashboardPanel {
   }
 
   private renderPhoneMedia(section: HTMLElement, quick: boolean): void {
+    if (!quick) section.addClass('ms-gallery-section');
     const list = section.createDiv({ cls: quick ? 'ms-media-index' : 'ms-media-gallery' });
+    let tiled = false;
     for (const {record, label} of this.labeledAttachments()) {
       const {file, kind} = record;
       const tile = !quick && kind === 'image';
@@ -990,6 +992,10 @@ class DashboardPanel {
         attr: { type: 'button', 'aria-label': label, 'data-attachment-path': file.path },
       });
       if (tile) {
+        if (!tiled) {
+          list.addClass('ms-tiled');
+          tiled = true;
+        }
         const img = open.createEl('img', { attr: { alt: '', loading: 'lazy' } });
         img.addEventListener('error', () => { open.empty(); open.createSpan({text: label}); });
         img.src = this.plugin.app.vault.getResourcePath(file);

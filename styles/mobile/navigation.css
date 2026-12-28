@@ -134,7 +134,7 @@ body.is-phone .ms-writing-leaf .view-header .mod-raised::after {
 /* Phone Library: keep the scroll indicator at the screen edge. Only the
    rows are inset. The shell must not scroll behind the native scroller. */
 body.is-phone.manuscript-studio-library-mounted.manuscript-studio-notes-mode
-  .manuscript-studio-library:not(.manuscript-studio-sheet-list):has(.ms-notes-groups) {
+  .manuscript-studio-library:not(.manuscript-studio-sheet-list).ms-pane-groups {
   padding-inline: 0;
   border-inline: 0;
   box-shadow: none;

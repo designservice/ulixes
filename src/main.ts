@@ -2,6 +2,7 @@ import {otherPlan,otherGroup,type OtherPlan} from './importer/other-folders';
 import { hostTimers } from './yield';
 import { isObjectRecord } from './record';
 import { isOtherFolderPath, pathKey, validRoot, safeRoots, reservedChoice, libraryTrash } from './library-paths';
+import { libraryEntries } from './library-index';
 import { isCompositionKey } from './ime';
 import { createDetachedEl, workspaceDocument, domType, focusedLeaf, elementTarget, watchPopouts } from './windows';
 import { clearImportValue } from './import-properties';
@@ -14,6 +15,7 @@ import { scanDetails, importIssue, localizedRow, reportCell, reportName, importR
 import { userMessage } from './user-message';
 import type { EditorState, Text as EditorText } from '@codemirror/state';
 import { noteVaultChange, RemovalPlan, stamp } from './removal-plan';
+import { reviewTrashOnce, type TrashReview } from './trash-review';
 import { readProjectCopy, createProjectCopy } from './project-import';
 import { buildProjectZip } from './project-share';
 import { MobileExportReceipt, mobileShareFile } from './modals/mobile-export';
@@ -48,6 +50,8 @@ import {
 import {
   PROP_ID,
   PROP_GOAL,
+  isInternalProjectFolder,
+  isInternalNoteFolder,
   PROJECT_FILE,
   PROJECT_ARCHIVE_FOLDER,
   EXPORTS_FOLDER,
@@ -95,7 +99,7 @@ import { LibraryShortcuts } from './library-shortcuts';
 import { SearchReveal, searchHighlight } from './search-reveal';
 import type { SearchRequest } from './sheet-search';
 import { ReadingPositions } from './reading-positions';
-import { SheetReadError } from './sheet-read-cache';
+import { SheetReadCache, SheetReadError } from './sheet-read-cache';
 import { editorOpening, SheetNamer, temporaryName } from './sheet-naming';
 import { SheetNamesModal } from './modals/sheet-names-modal';
 import { LibraryUpgradeModal } from './modals/library-upgrade-modal';
@@ -566,7 +570,7 @@ export default class ManuscriptStudioPlugin extends Plugin {
       host.querySelector('.ms-sheet-find-toggle')?.remove();
       host.querySelector('.ms-phone-empty')?.remove();
       host.querySelector('.ms-phone-editor-bar')?.remove();
-      host.querySelector('.ms-ios-sheet-nav')?.remove();
+      this.removeIosSheetNav(host);
       this.restorePhoneMenu(host);
       this.restorePhoneBackControl(host);
       leaf.view.containerEl.querySelector('.ms-visit-nav')?.remove();
@@ -935,6 +939,37 @@ export default class ManuscriptStudioPlugin extends Plugin {
     const binding = this.trashBinding;
     return !!binding && binding.path === path && binding.folder.path === path && this.libraryPathsReady()
       && this.app.vault.getAbstractFileByPath(path) === binding.folder;
+  }
+
+  // A fresh device may first see a populated bin. Never adopt it or
+  // reinterpret a binding invalidated by a replacement in this session.
+  reviewLibraryTrash(plan: RemovalPlan, item?: TFile): TrashReview | undefined {
+    const { vault } = this.app;
+    const settings = this.settings;
+    const { notesFolder, rootFolder } = settings;
+    const notes = vault.getAbstractFileByPath(notesFolder);
+    const projects = vault.getAbstractFileByPath(rootFolder);
+    const folder = vault.getAbstractFileByPath(libraryTrash(settings));
+    if (!(folder instanceof TFolder) || !folder.children.length
+      || !(notes instanceof TFolder) || !(projects instanceof TFolder)) return;
+    const epoch = this.lockEpoch;
+    const writes = this.settingsWrites;
+    const saved = this.persistedSettings;
+    const current = () => !this.trashBinding && !this.unloading && !this.lock?.isLocked() && epoch === this.lockEpoch
+      && !this.phoneSettingsPaused
+      && !this.migrationRun && !this.migrationScan && !this.upgradingSheets
+      && settings === this.settings && settings.notesFolder === notesFolder && settings.rootFolder === rootFolder
+      && notes.path === notesFolder && projects.path === rootFolder
+      && vault.getAbstractFileByPath(notesFolder) === notes && vault.getAbstractFileByPath(rootFolder) === projects
+      && this.notesRepository.trashPath === folder.path && this.libraryPathsReady(() => undefined);
+    if (!current()) return;
+    return reviewTrashOnce(this.app, folder, plan, current, async afterFile => {
+      // After a host move, a Base or Canvas origin cleanup can save settings.
+      // Wait for that write before checking the next file against disk.
+      await this.settingsWrites;
+      await this.verifySettingsCurrent();
+      if (!afterFile && (writes !== this.settingsWrites || saved !== this.persistedSettings)) throw this.settingsConflict();
+    }, item);
   }
 
   handleThemeDrop(event: DragEvent): void {
@@ -3238,7 +3273,7 @@ export default class ManuscriptStudioPlugin extends Plugin {
     const host = leaf.view.containerEl;
     if (!Platform.isPhone) {
       host.querySelector('.ms-phone-editor-bar')?.remove();
-      host.querySelector('.ms-ios-sheet-nav')?.remove();
+      this.removeIosSheetNav(host);
       this.restorePhoneMenu(host);
       this.restorePhoneBackControl(host);
       return;
@@ -3297,8 +3332,13 @@ export default class ManuscriptStudioPlugin extends Plugin {
     // A complete classic header already owns Back and More.
     if (!native && host.querySelector('.view-header [data-ms-phone-back]')
       && host.querySelector('.view-header .ms-sheet-more-toggle')) {
-      host.querySelector('.ms-ios-sheet-nav')?.remove();
+      this.removeIosSheetNav(host);
     } else this.mountIosSheetNav(leaf, native);
+  }
+
+  private removeIosSheetNav(host: HTMLElement): void {
+    host.querySelector('.ms-ios-sheet-nav')?.remove();
+    host.toggleClass('ms-sheet-navigation', false);
   }
 
   // With native navigation the host owns both edges of the screen. Keep
@@ -3306,6 +3346,7 @@ export default class ManuscriptStudioPlugin extends Plugin {
   private mountIosSheetNav(leaf: WorkspaceLeaf, native: boolean): void {
     const host = leaf.view.containerEl;
     const nav = host.querySelector<HTMLElement>('.ms-ios-sheet-nav') ?? host.createDiv({cls:'ms-ios-sheet-nav'});
+    host.toggleClass('ms-sheet-navigation', true);
     if (nav.dataset.layout !== (native ? 'native' : 'classic')) {
       nav.replaceChildren();
       nav.dataset.layout = native ? 'native' : 'classic';
@@ -4002,13 +4043,17 @@ export default class ManuscriptStudioPlugin extends Plugin {
   private async desktopKeywordIndex(): Promise<string[]> {
     const roots = new Set([this.settings.notesFolder]);
     const included = new Set(this.settings.globalExternalFolders);
-    for (const folder of this.notesRepository.listExternalRoots()) if (included.has(folder.path)) roots.add(folder.path);
+    if (included.size) {
+      for (const folder of this.notesRepository.listExternalRoots()) if (included.has(folder.path)) roots.add(folder.path);
+    }
     const projects = new Set((await this.repository.listProjects()).filter(p => !p.archived).map(p => p.rootPath));
     const words = new Set<string>();
     const paths = [...roots].map(path => path + '/');
     const trash = this.notesRepository.trashPath + '/';
     const projectPrefix = this.repository.rootPath + '/';
-    for (const file of this.app.vault.getMarkdownFiles()) {
+    const excluded = new Set([this.notesRepository.trashPath, ...Array.from(projects, path => path + '/Extras')]);
+    for (const file of libraryEntries(this.app.vault, [...roots, ...projects], folder => excluded.has(folder.path))) {
+      if (!(file instanceof TFile)) continue;
       if (file.name === PROJECT_FILE || file.path.startsWith(trash)) continue;
       if (file.path.startsWith(projectPrefix)) {
         const project = this.repository.findProjectRoot(file);
@@ -4020,22 +4065,46 @@ export default class ManuscriptStudioPlugin extends Plugin {
     return [...words].sort((a,b) => a.localeCompare(b));
   }
 
-  /** Every keyword currently used anywhere in the library, for suggestions. */
+  // The modal includes archived projects and Extras, unlike the desktop
+  // popover. Preserve that scope without loading previews or sorting sheets.
   private async collectLibraryKeywords(): Promise<string[]> {
     const collected = new Set<string>();
+    const { vault, metadataCache } = this.app;
+    const { rootFolder, notesFolder } = this.settings;
+    const epoch = this.lockEpoch;
+    const active = () => !this.unloading && this.lockEpoch === epoch && !this.lock?.isLocked()
+      && this.settings.rootFolder === rootFolder && this.settings.notesFolder === notesFolder;
+    const reader = new SheetReadCache();
+    const collect = async (root: string, notes: boolean) => {
+      const internal = notes ? isInternalNoteFolder : isInternalProjectFolder;
+      const files: TFile[] = [];
+      for (const entry of libraryEntries(vault, [root], folder => folder.path !== root && internal(folder.name))) {
+        if (entry instanceof TFile && entry.name !== PROJECT_FILE && (notes || entry.extension === 'md')) files.push(entry);
+      }
+      // Use the same keyword parser and bounded read queue as the full list.
+      // A missing frontmatter entry still needs the original Markdown fallback.
+      const present = (file: TFile) => isWithinPath(file.path, root) && vault.getAbstractFileByPath(file.path) === file;
+      const groups = await reader.list<string[]>(files, async file => {
+        if (!active() || !present(file)) return null;
+        const sheet = await (notes ? this.notesRepository.getNote(file) : this.repository.getSheet(file));
+        return present(file) ? sheet?.keywords ?? [] : null;
+      }, active, file => {
+        if (!present(file)) return [];
+        const properties = metadataCache.getFileCache(file)?.frontmatter;
+        return properties ? extractSheetKeywords(properties) : undefined;
+      });
+      for (const words of groups) for (const word of words) collected.add(word);
+    };
     try {
       for (const project of await this.repository.listProjects()) {
-        for (const sheet of await this.repository.listSheets(project.rootPath, true)) {
-          for (const keyword of sheet.keywords ?? []) collected.add(keyword);
-        }
+        if (!active()) return [];
+        await collect(project.rootPath, false);
       }
-      for (const note of await this.notesRepository.listNotes(this.settings.notesFolder, true)) {
-        for (const keyword of note.keywords ?? []) collected.add(keyword);
-      }
+      if (active()) await collect(notesFolder, true);
     } catch {
       // Suggestions are a convenience; the modal works without them.
     }
-    return [...collected].sort((left, right) => left.localeCompare(right));
+    return active() ? [...collected].sort((left, right) => left.localeCompare(right)) : [];
   }
 
   async updateInspectorFlag(file: TFile, patch: {favorite: boolean} | {kind: 'draft' | 'material'}): Promise<void> {
@@ -4069,7 +4138,11 @@ export default class ManuscriptStudioPlugin extends Plugin {
       keywords = result.words;
       manage = result.manage;
     } else {
-      keywords = await promptForKeywords(this.app,current,t,await library());
+      const epoch = this.lockEpoch;
+      const choices = await library();
+      if (epoch !== this.lockEpoch || this.lock?.isLocked() || this.unloading
+        || file.path !== path || this.app.vault.getAbstractFileByPath(path) !== file) return;
+      keywords = await promptForKeywords(this.app,current,t,choices);
     }
     if (!keywords || this.lock?.isLocked() || this.unloading) return;
     const same = (other: string[]) => other.length === current.length && current.every((word,i) => word === other[i]);
@@ -6173,7 +6246,7 @@ export default class ManuscriptStudioPlugin extends Plugin {
          must not grow the writing bar. Only the back control is shared. */
       else {
         leaf.view.containerEl.querySelector('.ms-phone-editor-bar')?.remove();
-        leaf.view.containerEl.querySelector('.ms-ios-sheet-nav')?.remove();
+        this.removeIosSheetNav(leaf.view.containerEl);
         this.restorePhoneMenu(leaf.view.containerEl);
         if (isNativeDocumentLeaf) this.dressPhoneBackControl(leaf);
         else this.restorePhoneBackControl(leaf.view.containerEl);
@@ -6862,10 +6935,11 @@ export default class ManuscriptStudioPlugin extends Plugin {
   }
 
   private restoreMovedFolderAppearances(): boolean {
-    if (typeof this.app.vault.getAllLoadedFiles !== 'function') return false;
+    if (!Object.keys(this.settings.folderAppearanceArchive ?? {}).length) return false;
+    // A recovered icon is added to the archive immediately. Keep the host's
+    // folder order for ambiguous suffixes, without enumerating every file.
     let changed = false;
-    for (const file of this.app.vault.getAllLoadedFiles()) {
-      if (!(file instanceof TFolder)) continue;
+    for (const file of this.app.vault.getAllFolders()) {
       if (!isWithinPath(file.path, this.settings.rootFolder)
         && !isWithinPath(file.path, this.settings.notesFolder)) continue;
       if (Object.prototype.hasOwnProperty.call(this.settings.folderAppearances, file.path)) continue;
@@ -6960,10 +7034,9 @@ export default class ManuscriptStudioPlugin extends Plugin {
   private absorbNotebookNavigatorAppearances(): boolean {
     const vault = this.app?.vault;
     if (!vault) return false;
-    if (typeof vault.getAllLoadedFiles !== 'function') return false;
 
     let changed = false;
-    for (const file of vault.getAllLoadedFiles()) {
+    for (const file of libraryEntries(vault, [this.settings.rootFolder, this.settings.notesFolder])) {
       if (!(file instanceof TFolder)) continue;
       if (!isWithinPath(file.path, this.settings.rootFolder)
         && !isWithinPath(file.path, this.settings.notesFolder)) continue;

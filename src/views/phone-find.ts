@@ -14,6 +14,14 @@ export function drawerClearance(height: number, bottom: number, lift: number): n
   return Math.max(0, Math.round(height - (bottom + lift)));
 }
 
+// The search bar is kept alive across renders. Read the connected bar, not
+// the discarded staging copy, when its WebView or its search mode changes.
+export function syncPhoneDock(pane: HTMLElement, bar: HTMLElement | null): void {
+  pane.toggleClass('ms-pane-dock', !!bar);
+  pane.toggleClass('ms-dock-native', !!bar?.hasClass('ms-ios-dock'));
+  pane.toggleClass('ms-dock-search', !!bar?.hasClass('is-searching'));
+}
+
 export function observeDrawerClearance(container: HTMLElement): () => void {
   const win = container.ownerDocument.defaultView!;
   const measure = () => {
@@ -21,6 +29,7 @@ export function observeDrawerClearance(container: HTMLElement): () => void {
     const bar = container.querySelector<HTMLElement>('.ms-phone-bottom-bar');
     bar?.classList.toggle('ms-ios-dock', native);
     bar?.classList.toggle('ms-classic-ios-bar', !native);
+    syncPhoneDock(container, bar);
     if (!native) {
       container.style.removeProperty('--ms-ios-reserved');
       return;

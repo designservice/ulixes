@@ -720,7 +720,7 @@ body .manuscript-studio-sheet-list .ms-sheet-row button.ms-sheet-main {
 }
 
 .manuscript-studio-library:not(.manuscript-studio-sheet-list)
-.ms-group-row:has(> .ms-more-button) {
+.ms-group-row[data-ms-row-menu] {
   padding-inline-end: 24px;
 }
 

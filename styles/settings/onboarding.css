@@ -268,7 +268,7 @@ body.is-mobile .manuscript-studio-settings button.ms-file-back {
   width: 44px;
   min-height: 44px;
 }
-.manuscript-studio-settings :is(.ms-file-link,.ms-file-back) > span:has(svg) {
+.manuscript-studio-settings button:is(.ms-file-link,.ms-file-back) > span:where([aria-hidden=true]) {
   flex: none;
 }
 .manuscript-studio-settings :is(.ms-file-link,.ms-file-back) svg {

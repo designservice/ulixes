@@ -254,7 +254,7 @@ body:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 }
 
 body:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
-.ms-group-row:has(> .ms-more-button) {
+.ms-group-row[data-ms-row-menu] {
   padding-right: 28px;
 }
 

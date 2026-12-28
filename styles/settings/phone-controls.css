@@ -57,11 +57,19 @@ body.is-phone .modal-container .modal.ms-phone-form .ms-single-field.ms-standalo
   background: transparent;
 }
 
-/* The dark phone theme can use black for both the page and the active segment. */
-body.is-phone.theme-dark .modal.ms-version-browser :is(.ms-version-modes,.ms-pair-modes) {
-  background: #202022;
+/* Give keyword pills one surface across the list, inspector and suggestions.
+   The overflow dots use currentColor. Keep their radial gradient intact. */
+body.is-phone.theme-dark :is(
+  .ms-sheet-keywords .ms-sheet-keyword,
+  .ms-dashboard-keywords .ms-dashboard-keyword,
+  .ms-keyword-strip button.ms-keyword-chip,
+  .modal .ms-single-field .ms-keyword-suggestions button.ms-keyword-chip
+):not(.is-active,.is-selected,:disabled,[aria-disabled=true],[aria-pressed=true]) {
+  background-color: #48484a;
+  color: #f2f2f7;
+  border-radius: 999px;
 }
-body.is-phone.theme-dark .modal.ms-version-browser .ms-version-panel :is(.ms-version-modes,.ms-pair-modes) > button[aria-pressed=true] {
-  background: #6e6e73;
-  color: #fff;
+body.is-phone.theme-dark .modal.ms-phone-form .ms-single-field.ms-standalone-input textarea::placeholder {
+  color: #b6b6bc;
+  opacity: 1;
 }

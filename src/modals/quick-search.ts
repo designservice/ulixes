@@ -78,6 +78,7 @@ export class QuickSearchModal extends Modal {
     this.lastQuery = query;
     const ticket = ++this.revision;
     this.hits = [];
+    this.list.removeClass('ms-showing-hits');
     this.list.empty();
     if (!query && this.recent.length) this.list.setAttribute('data-recents',this.t('最近打开','Recently Opened'));
     else this.list.removeAttribute?.('data-recents');
@@ -117,6 +118,7 @@ export class QuickSearchModal extends Modal {
       this.list.setText(query ? this.t('未找到匹配项','No Matches Found') : this.t('还没有最近打开的文稿', 'No recently opened sheets'));
       return;
     }
+    this.list.addClass('ms-showing-hits');
     this.list.scrollTop = 0;
     this.index = 0;
     this.appendRows();

@@ -45,6 +45,7 @@ export class LibraryShortcuts {
   private warned = false;
   private missingIds = new Set<string>();
   private needsRecovery = true;
+  private waitingForIndex?: string;
 
   constructor(private app: App, private eligible: (file: TFile) => boolean, private warn: () => void) {
     try {
@@ -93,13 +94,21 @@ export class LibraryShortcuts {
 
   recoverIfNeeded(): boolean {
     if (!this.needsRecovery) return false;
-    try { return this.recoverMoved(); }
+    try {
+      // One unresolved file is enough to veto a relink. Recheck that path
+      // before scanning again, never reuse a previous ID match.
+      const pending = this.waitingForIndex && this.app.vault.getAbstractFileByPath(this.waitingForIndex);
+      if (pending instanceof TFile && pending.extension === 'md'
+        && !this.app.metadataCache.getFileCache(pending)) return false;
+      return this.recoverMoved();
+    }
     catch { this.needsRecovery = true; return false; }
   }
 
   // Never scan from a row render. Most refreshes need only path lookups.
   // Rebind solely when a writer-id resolves to exactly one available sheet.
   recoverMoved(): boolean {
+    this.waitingForIndex = undefined;
     const missing = new Set<string>();
     for (const ref of this.state.recent) {
       if (!ref.id) continue;
@@ -114,6 +123,7 @@ export class LibraryShortcuts {
       const cached = this.app.metadataCache.getFileCache(file);
       if (!cached) {
         this.needsRecovery = true;
+        this.waitingForIndex = file.path;
         return false; // An unindexed copy may share this id.
       }
       const id = sheetId(cached.frontmatter?.[PROP_ID]);

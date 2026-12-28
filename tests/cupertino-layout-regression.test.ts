@@ -30,7 +30,7 @@ describe('Cupertino layout regression contract', () => {
     );
     // The native iOS header belongs to a different leaf.
     expectScoped('.workspace-leaf-content:has(> .view-content.manuscript-studio-sheet-list) > .view-header', 'display', 'none');
-    expectScoped('body.is-phone.has-native-chrome .ms-writing-leaf:has(> .ms-ios-sheet-nav) > .view-header', 'display', 'none');
+    expectScoped('body.is-phone.has-native-chrome .ms-writing-leaf.ms-sheet-navigation > .view-header', 'display', 'none');
     expect(styles).toMatch(
       /\.manuscript-studio-library:not\(\.manuscript-studio-sheet-list\)[\s\S]*>\s*\.ms-library-shell/s,
     );

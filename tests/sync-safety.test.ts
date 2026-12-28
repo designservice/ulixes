@@ -7,6 +7,25 @@ import { dateSnapshot, applyDatesIfCurrent } from '../src/metadata';
 const mobile = Platform.isMobile;
 afterEach(() => { Platform.isMobile = mobile; vi.restoreAllMocks(); });
 
+it.each(['lock','replacement'])('does not open a keyword prompt after %s during suggestion loading', async change => {
+  Platform.isMobile = true;
+  let file = new TFile('Notes/One.md');
+  const plugin = new Plugin({
+    vault: {getAbstractFileByPath: () => file}, metadataCache: {getFileCache: () => ({})},
+  } as never);
+  Object.assign(plugin, {
+    settings:{}, isOdysseyWritingFile: () => true, repository:{findProjectRoot: () => null},
+    collectLibraryKeywords: async () => {
+      if (change === 'lock') Object.assign(plugin,{lockEpoch: plugin.privacyEpoch + 1});
+      else file = new TFile(file.path);
+      return ['first'];
+    },
+  });
+  const prompt = vi.spyOn(prompts,'promptForKeywords').mockResolvedValue(null);
+  await plugin.editWritingFileKeywords(file);
+  expect(prompt).not.toHaveBeenCalled();
+});
+
 it.each(['new keywords', 'replacement', 'move', 'lock', 'unchanged'])('mobile keyword edit with %s during sync', async change => {
   Platform.isMobile = true;
   const file = new TFile('Notes/A.md');

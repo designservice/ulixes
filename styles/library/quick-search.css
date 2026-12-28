@@ -29,7 +29,7 @@ body .modal.ms-quick .ms-quick-bar input {
 .ms-quick-list { overflow: auto; flex: 1; padding: 10px; font-size: 13px; color: var(--text-muted); }
 /* Search messages are plain text. Keep option rows and keyboard indexing
    untouched when matches or recent sheets replace the message. */
-.ms-quick-list:not(:has(> .ms-quick-hit)) {
+.ms-quick-list:not(.ms-showing-hits) {
   display: grid;
   place-items: center;
   text-align: center;
@@ -211,7 +211,7 @@ body.is-phone.is-mobile.manuscript-studio-library-mounted .manuscript-studio-lib
   background: var(--ms-phone-surface);
 }
 body.is-phone .ms-phone-departure { --ms-phone-surface: #f2f2f7; }
-body.is-phone .ms-phone-departure:has(.ms-phone-screen) { --ms-phone-surface: white; }
+body.is-phone .ms-phone-departure.ms-pane-sheets { --ms-phone-surface: white; }
 body.is-phone.theme-dark .ms-phone-departure[inert] { --ms-phone-surface: black; }
 body.is-phone .ms-phone-departure .ms-section-heading { visibility: hidden; }
 /* No full-screen blur under an opaque page. Keep the dock and header above

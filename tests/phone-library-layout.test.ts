@@ -22,7 +22,7 @@ describe('phone library navigation', () => {
 
   it('keeps a full touch target for folders with children and hides the plain arrow', () => {
     const button = folders + rows + ' > .ms-group-disclosure';
-    const arrow = folders + rows + ':has(> .ms-group-disclosure) > .ms-group-main::after';
+    const arrow = folders + rows + '[data-has-children="true"] > .ms-group-main::after';
     expect(values(button, 'min-width')).toEqual(['44px']);
     expect(values(button, 'min-height')).toEqual(['44px']);
     expect(values(arrow, 'display')).toEqual(['none']);

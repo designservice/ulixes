@@ -1,5 +1,6 @@
 import { isObjectRecord } from './record';
-import { type App, TFile } from 'obsidian';
+import { type App, TFile, TFolder } from 'obsidian';
+import { libraryEntries } from './library-index';
 import { PROJECT_FILE } from './constants';
 import type { UpgradeResult, UpgradeScope } from './importer/library-upgrade';
 import type { WritingRepository } from './repository';
@@ -32,16 +33,23 @@ function inLibrary(path: string, scope: UpgradeScope): boolean {
 }
 
 export function nameBackups(app: App, scope: UpgradeScope): TFile[] {
-  return app.vault.getFiles().filter(file => dirname(file.path) === backupDir(scope) && backupName.test(file.name))
+  const directory = backupDir(scope);
+  const folder = app.vault.getAbstractFileByPath(directory);
+  if (!(folder instanceof TFolder)) return [];
+  return folder.children.filter((file): file is TFile =>
+    file instanceof TFile && dirname(file.path) === directory && backupName.test(file.name))
     .sort((a, b) => b.name.localeCompare(a.name));
 }
 
 export async function previewNames(app: App, scope: UpgradeScope): Promise<NamePlan> {
   const plan: NamePlan = { scope, changes: [], skipped: [] };
   const reserved = new Set<string>();
-  const files = app.vault.getMarkdownFiles()
-    .filter(f => legacyName.test(f.name) && inLibrary(f.path, scope))
-    .sort((a, b) => a.path.localeCompare(b.path, 'en', { numeric: true }));
+  const files: TFile[] = [];
+  const skip = (folder: TFolder) => !inLibrary(folder.path, scope);
+  for (const file of libraryEntries(app.vault, [scope.notes, scope.projects], skip)) {
+    if (file instanceof TFile && legacyName.test(file.name) && inLibrary(file.path, scope)) files.push(file);
+  }
+  files.sort((a, b) => a.path.localeCompare(b.path, 'en', { numeric: true }));
   for (const file of files) {
     const from = file.path;
     try {

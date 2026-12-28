@@ -305,7 +305,7 @@ body.is-phone.theme-dark .modal-container .modal:is(.ms-history-dialog,.ms-expor
   --ms-rim: rgba(255,255,255,.23);
   --ms-fill: rgba(152,152,160,.18);
 }
-body.is-phone .modal-container .modal:is(.ms-confirm-dialog,.ms-history-dialog,.ms-export-dialog,.ms-phone-form:has(.ms-single-field)) {
+body.is-phone .modal-container .modal:is(.ms-confirm-dialog,.ms-history-dialog,.ms-export-dialog,.ms-phone-form.ms-single-prompt) {
   display: flex;
   flex-direction: column;
   width: min(540px,calc(100vw - 24px));
@@ -315,7 +315,7 @@ body.is-phone .modal-container .modal:is(.ms-confirm-dialog,.ms-history-dialog,.
   box-shadow: var(--ms-edge), 0 8px 40px #0002;
   overflow: hidden;
 }
-:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .modal-container .modal:is(.ms-confirm-dialog,.ms-history-dialog,.ms-export-dialog,.ms-phone-form:has(.ms-single-field)) {
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .modal-container .modal:is(.ms-confirm-dialog,.ms-history-dialog,.ms-export-dialog,.ms-phone-form.ms-single-prompt) {
   max-height: min(88dvh,calc(100% - 20px));
 }
 body.is-phone .modal-container .modal:is(.ms-export-dialog,.ms-confirm-dialog) .modal-header .modal-title {
@@ -439,7 +439,7 @@ body.is-phone .modal-container .modal :is(.ms-confirm-actions,.ms-version-action
   background: color-mix(in srgb,var(--text-error) 13%,transparent);
   color: var(--text-error);
 }
-body.is-phone .modal-container .modal.ms-confirm-dialog:has(.ms-confirm-actions) {
+body.is-phone .modal-container .modal.ms-confirm-dialog.ms-writer-dialog {
   width: min(340px,calc(100vw - 40px));
   background: var(--ms-panel);
   -webkit-backdrop-filter: none;
@@ -452,7 +452,7 @@ body.is-phone .modal-container .modal.ms-confirm-dialog .modal-content {
   font-size: 14px;
 }
 /* Focusing Cancel must not scroll past the beginning of the warning. */
-body.is-phone .modal-container .modal.ms-confirm-dialog .modal-content:has(.ms-confirm-actions) {
+body.is-phone .modal-container .modal.ms-confirm-dialog.ms-writer-dialog .modal-content {
   display: flex;
   flex-direction: column;
   min-height: 0;

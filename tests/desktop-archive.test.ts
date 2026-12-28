@@ -54,7 +54,7 @@ it('drops a cleared search, ignores its late failure, and reuses the new result 
   const source={groups:[],documents:[]};
   const modal=new QuickSearchModal({} as never,'Library',[],load,()=>'',vi.fn(),(_,en)=>en) as any;
   const input={value:'',removeAttribute:vi.fn()};
-  const list={empty:vi.fn(),setText:vi.fn()};
+  const list={empty:vi.fn(),setText:vi.fn(),removeClass:vi.fn(),addClass:vi.fn()};
   Object.assign(modal,{input,list});
   const run=(query:string)=>{input.value=query;return modal.search();};
   const old=run('2');
@@ -70,6 +70,8 @@ it('drops a cleared search, ignores its late failure, and reuses the new result 
   scans[1]!.resolve(source);
   await fresh;
   expect(list.setText).toHaveBeenLastCalledWith('No Matches Found');
+  expect(list.removeClass).toHaveBeenCalledWith('ms-showing-hits');
+  expect(list.addClass).not.toHaveBeenCalled();
   await run('202');
   expect(load).toHaveBeenCalledTimes(2);
   modal.onClose();

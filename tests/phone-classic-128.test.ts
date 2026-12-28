@@ -93,13 +93,16 @@ it('updates both bar classes in place on repeated native interface changes',asyn
   vi.stubGlobal('ResizeObserver',Observer);
   try {
     Object.assign(anchor.ownerDocument.defaultView!,{addEventListener:vi.fn(),removeEventListener:vi.fn()});
+    const pane = new Set<string>();
     const container={ownerDocument:anchor.ownerDocument,style:{removeProperty:vi.fn()},
-      querySelector:()=>({offsetWidth:0,classList:{toggle:(key:string,on:boolean)=>on?bar.add(key):bar.delete(key)}})};
+      toggleClass:(key:string,on:boolean)=>on?pane.add(key):pane.delete(key),
+      querySelector:()=>({offsetWidth:0,hasClass:(key:string)=>bar.has(key),classList:{toggle:(key:string,on:boolean)=>on?bar.add(key):bar.delete(key)}})};
     const stop=observeDrawerClearance(container as unknown as HTMLElement);
     expect([...bar]).toEqual(['ms-ios-dock']);
     for(const enabled of [false,true,false]){
       if(enabled)names.add('has-native-chrome');else names.delete('has-native-chrome');
       draw();
+      expect(pane.has('ms-dock-native')).toBe(enabled);
       expect([...bar]).toEqual([enabled?'ms-ios-dock':'ms-classic-ios-bar']);
     }
     stop();

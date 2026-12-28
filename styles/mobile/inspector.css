@@ -241,7 +241,7 @@ body.is-phone .modal.ms-phone-inspector :is(.ms-media-index,.ms-media-gallery) {
   border-radius: 22px;
   background: var(--ms-block);
 }
-body.is-phone .modal.ms-phone-inspector .ms-media-gallery:has(.ms-media-tile) {
+body.is-phone .modal.ms-phone-inspector .ms-media-gallery.ms-tiled {
   display: grid;
   grid-template-columns: repeat(3,minmax(0,1fr));
   gap: 7px;
@@ -284,10 +284,10 @@ body.is-phone .ms-phone-inspector .ms-media-tile img {
   height: 100%;
   object-fit: contain;
 }
-body.is-phone .modal.ms-phone-inspector .ms-dashboard-section:has(.ms-media-gallery) .ms-dashboard-section-heading > h3 {
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-section.ms-gallery-section .ms-dashboard-section-heading > h3 {
   color: var(--ms-secondary);
 }
-body.is-phone .modal.ms-phone-inspector .ms-dashboard-section:has(.ms-media-gallery) .ms-dashboard-section-action svg {
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-section.ms-gallery-section .ms-dashboard-section-action svg {
   width: 18px;
   height: 18px;
   color: var(--ms-secondary);
@@ -331,7 +331,7 @@ body.is-phone .manuscript-studio-library .ms-search-heading {
   line-height: 18px;
   font-weight: 600;
 }
-body.is-phone .manuscript-studio-library .ms-search-heading:has(.ms-search-scope-label) {
+body.is-phone .manuscript-studio-library .ms-search-heading.ms-search-scope {
   display: flex;
   justify-content: space-between;
   gap: 12px;

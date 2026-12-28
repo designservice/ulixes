@@ -251,7 +251,7 @@ body.is-phone .ms-writing-leaf .view-header .mod-left-split-toggle {
 
 /* Keep the top controls on the safe-area line. The results heading
    retains the same inset when the navigation row disappears. */
-body.is-phone.manuscript-studio-library-mounted .manuscript-studio-library:where(:not(.manuscript-studio-sheet-list)):has(.ms-phone-screen):not(:has(.ms-phone-bottom-bar.is-searching)) {
+body.is-phone.manuscript-studio-library-mounted .manuscript-studio-library:where(:not(.manuscript-studio-sheet-list)).ms-pane-sheets:not(.ms-pane-dock.ms-dock-search) {
   padding-top: max(4px, var(--safe-area-inset-top, 0px));
 }
 /* Phone sheet list | layout and separators
@@ -396,7 +396,7 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-title-line >
 /* 1.5.5 — keep the phone pin in the text line. Titled rows use a
    single gap, while body-led previews keep their inline spacing. */
 body.is-phone .manuscript-studio-library .ms-phone-screen
-  .ms-sheet-title-line:has(> .ms-sheet-state-icon.is-pinned) {
+  .ms-sheet-title-line.ms-pinned-lead:not(.is-body-led) {
   gap: 3px;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen
@@ -412,7 +412,7 @@ body.is-phone .manuscript-studio-library .ms-phone-screen
   font-weight: 400;
   color: var(--ms-phone-secondary, rgba(235, 235, 245, 0.6));
 }
-body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-preview:has(strong) {
+body.is-phone .manuscript-studio-library .ms-phone-screen div.ms-sheet-preview:where(.ms-lead-heading) {
   white-space: pre-line;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-preview strong {
@@ -547,7 +547,7 @@ body.is-phone.manuscript-light .manuscript-studio-library .ms-library-shell.is-p
 body.is-phone .manuscript-studio-library .ms-library-shell.is-project .ms-phone-library-tools {
   right: 0;
 }
-body.is-phone .manuscript-studio-library .ms-phone-library-tools:has(> button:only-child) {
+body.is-phone .manuscript-studio-library div.ms-phone-library-tools.ms-single-tool {
   padding-inline: 0;
   width: 44px;
 }
