@@ -1,0 +1,409 @@
+/* iPhone setup. The highlighted control and its input remain entirely host-owned. */
+/* Keep the focus shape independent of the host's first / last row corners. */
+body.is-phone .setting-item.ms-native-target,
+body.is-phone .modal.ms-version-browser .ms-restore-bar button:is(.ms-restore-copy,.ms-restore-original),
+body.is-phone .modal-container .modal.ms-history-dialog.ms-version-browser {
+  border-radius:22px;
+}
+body.is-phone .setting-item.ms-native-target {
+  --ms-tip-blue:#0765d8;
+  position:relative;
+  z-index:2;
+  isolation:isolate;
+  overflow:visible;
+  margin-bottom:var(--ms-tip-space,88px);
+  background:var(--background-primary);
+  box-shadow:0 0 0 1px #478ee83d, 0 0 0 200vmax rgb(12 23 39 / 18%);
+}
+body.is-phone .setting-items:has(> .ms-native-target.mod-first) {
+  background:transparent;
+}
+body.is-phone .setting-items > .ms-native-target.mod-first ~ .setting-item {
+  background-color:var(--background-primary);
+}
+body.is-phone .setting-item.ms-native-target + .setting-item {
+  border-block-start:none;
+  border-top-left-radius:22px;
+  border-top-right-radius:22px;
+}
+body.is-phone .setting-item.ms-native-target + .setting-item::before,
+body .modal-container .modal.ms-private-modal-covered[inert],
+body.is-phone .modal-container .modal.ms-private-modal-covered[inert],
+.ms-private-modal-covered {
+  display:none !important;
+}
+body.is-phone .setting-item.ms-native-target .ms-native-toggle {
+  outline:2px solid #0973ef;
+  outline-offset:4px;
+}
+body.is-phone .setting-item.ms-native-target > .ms-native-tip {
+  position:absolute;
+  top:calc(100% + 9px);
+  left:var(--ms-tip-left,0);
+  width:max-content;
+  max-width:100%;
+  box-sizing:border-box;
+  padding:12px 16px;
+  font-size:max(14px, var(--font-ui-small,14px));
+  font-weight:400;
+  line-height:1.4;
+  text-align:start;
+  white-space:normal;
+  color:white;
+  background:var(--ms-tip-blue);
+  border-radius:15px;
+  box-shadow:0 5px 16px #13396820;
+  pointer-events:none;
+}
+body.is-phone .ms-native-tip.is-entering { visibility:hidden; }
+body.is-phone .ms-native-tip > strong {display:block;font-size:1.14em;font-weight:600;color:inherit;margin-top:3px;line-height:1.35}
+body.is-phone .ms-native-tip::before,body.is-phone .ms-native-tip::after {
+  content:""; position:absolute; left:var(--ms-tip-anchor);
+  background:var(--ms-tip-blue); pointer-events:none;
+}
+body.is-phone .ms-native-tip::before {bottom:100%;width:2px;margin-left:-1px;height:var(--ms-tip-stem)}
+body.is-phone .ms-native-tip::after {top:-7px;width:16px;height:16px;margin-left:-8px;border-top-left-radius:4px;transform:rotate(45deg)}
+
+/* The preview is replaced on completion. Share the same palette across
+   every Ulixes settings subpage, dialogs and the standalone result screen. */
+body :is(.manuscript-studio-settings,.ms-migration-shell,.ms-migration-result,.modal.ms-writer-dialog,.modal.ms-confirm-dialog,.modal.ms-version-browser,.modal.ms-version-name,.modal.ms-history-export-result) {
+  --ms-action-blue: #0068d9;
+  --ms-link-blue: #0064cd;
+  --interactive-accent: var(--ms-action-blue);
+  --interactive-accent-hover: #005cbc;
+  --text-accent: var(--ms-link-blue);
+  --text-accent-hover: var(--ms-link-blue);
+  --link-color: var(--ms-link-blue);
+  --link-external-color: var(--ms-link-blue);
+  --link-external-color-hover: var(--ms-link-blue);
+  --checkbox-color: var(--ms-action-blue);
+  --checkbox-color-hover: var(--interactive-accent-hover);
+  --toggle-thumb-color: white;
+  --background-modifier-border-focus: var(--ms-link-blue);
+  --slider-track-background-active: var(--ms-action-blue);
+  accent-color: var(--ms-action-blue);
+}
+body.theme-dark :is(.manuscript-studio-settings,.ms-migration-shell,.ms-migration-result,.modal.ms-writer-dialog,.modal.ms-confirm-dialog,.modal.ms-version-browser,.modal.ms-version-name,.modal.ms-history-export-result) {
+  --ms-link-blue: #65b1ff;
+  --ms-action-blue: #086bce;
+}
+body .manuscript-studio-settings .checkbox-container.is-enabled {
+  background-color: var(--ms-action-blue);
+}
+body .manuscript-studio-settings :is(.ms-theme-pick,.ms-theme-links a),
+body .ms-migration-result .ms-result-icon {color: var(--ms-link-blue)}
+body .ms-migration-result button:is(.ms-import-done,.ms-view-report) {
+  min-height:44px;height:auto;max-width:100%;white-space:normal;
+  margin:4px;padding:10px 18px;line-height:1.35;border-radius:22px;
+  background:color-mix(in srgb,var(--ms-link-blue) 10%,transparent);
+  color:var(--ms-link-blue);box-shadow:none;border:none;font-weight:550;
+}
+body .ms-migration-result button.ms-import-primary:is(.ms-import-done,.ms-view-report) {
+  background:var(--ms-action-blue);color:white;
+}
+body .ms-migration-result button:is(.ms-import-done,.ms-view-report):active {filter:brightness(.9)}
+
+body.is-phone .ms-sheet-editor .ms-restore-origin {
+  width:100%;max-width:100%;min-width:0;box-sizing:border-box;
+  padding:4px 0;margin:16px 0;gap:4px;font-size:13px;line-height:1.4;
+}
+body.is-phone .ms-restore-origin .ms-origin-info {
+  display:flex;align-items:baseline;min-width:0;gap:5px;white-space:nowrap;
+}
+body.is-phone .ms-restore-origin .ms-origin-label {min-width:0;overflow:hidden;text-overflow:ellipsis}
+body.is-phone .ms-restore-origin .ms-origin-time {flex:none;font-variant-numeric:tabular-nums}
+body.is-phone .ms-sheet-editor .ms-restore-origin button,
+body.is-phone .modal.ms-icon-picker-modal.is-catalogue .ms-icon-search input[type=search],
+body .modal.ms-version-browser :is(.ms-version-modes,.ms-pair-modes) > button,
+body .ms-migration-shell.ms-doc-preview .ms-import-source button,
+body .ms-migration-shell.ms-doc-preview .ms-migration-target select,
+body .modal-container .modal.ms-history-export-result .ms-confirm-actions button,
+body .ms-backup-flow .ms-review-actions button,
+body .ms-migration-shell.ms-backup-flow :is(.ms-import-source button,button.ms-extra-source,details > button),
+body .ms-writing-leaf > button.ms-review-edits,
+body .ms-writing-leaf > button.ms-review-edits:hover {
+  box-shadow:none;
+}
+body.is-phone .ms-sheet-editor .ms-restore-origin button,
+body.is-phone .modal.ms-icon-picker-modal.is-catalogue .ms-icon-search input[type=search] {
+  background:transparent;
+}
+body.is-phone .ms-sheet-editor .ms-restore-origin button {
+  display:grid;place-items:center;min-width:44px;width:44px;height:44px;min-height:44px;appearance:none;
+  border:0;border-radius:50%; margin-inline-end:-9px;
+}
+body.is-phone .ms-sheet-editor .ms-restore-origin button svg {
+  display:block;width:22px;height:22px;padding:4px;box-sizing:border-box;
+  background:var(--background-modifier-hover);border-radius:50%;color:var(--text-muted);stroke-width:2.35;
+}
+body.is-phone .ms-sheet-editor .ms-restore-origin button:active svg {background:var(--background-modifier-border)}
+body.is-phone .ms-sheet-editor .cm-sizer:has(> .ms-restore-origin) .cm-content {
+  padding-bottom:16px;
+}
+/* Entry into a pending decision. Keep the action readable beside wrapped text. */
+body .ms-writing-leaf > button.ms-review-edits,
+body .ms-writing-leaf > button.ms-review-edits:hover {
+  display:flex;flex:none;align-items:center;gap:10px;white-space:normal;
+  position:relative;z-index:5;pointer-events:auto;opacity:1;
+  font-weight:400;
+  width:100%;max-width:100%;height:auto;min-height:56px;box-sizing:border-box;
+  margin:0;padding:9px 16px;border:0;border-block:1px solid #f3d587;
+  background:#fff3cc;color:#754600;border-radius:0;
+  text-align:start;font-size:13px;line-height:1.3;
+}
+/* This toolbar no longer overlays the scroller. Keep the statistics below
+   the banner, even if the device name or the explanation wraps. */
+body.manuscript-light .ms-writing-leaf > button.ms-review-edits + .view-content {
+  --ms-editor-lift: 0px;
+}
+@supports (anchor-scope: --ms-review) {
+  .ms-writing-leaf:has(> button.ms-review-edits) { anchor-scope: --ms-review }
+  .ms-writing-leaf > button.ms-review-edits { anchor-name: --ms-review }
+  body.manuscript-light:not(.is-mobile) .ms-writing-leaf:has(> button.ms-review-edits) :is(.ms-writing-tracker,.ms-writing-goal-indicator) {
+    --ms-editor-lift: anchor(--ms-review bottom, 100%);
+  }
+}
+body.manuscript-studio-focus:not(.is-mobile) .ms-writing-leaf.is-focus-target:has(> button.ms-review-edits) :is(.ms-writing-tracker,.ms-writing-goal-indicator) {
+  visibility:hidden;
+}
+@supports not (anchor-scope: --ms-review) {
+  .ms-writing-leaf:has(> button.ms-review-edits) :is(.ms-writing-tracker,.ms-writing-goal-indicator) {
+    visibility:hidden;
+  }
+}
+body .ms-review-icon {display:flex;color:#bf7600}
+body .ms-review-message {display:grid;gap:2px;min-width:0}
+body .ms-review-title {font-weight:600;overflow-wrap:anywhere}
+body .ms-review-message small {font-size:12px;color:inherit}
+body .ms-review-action {
+  margin-inline-start:auto;flex:none;font-size:12px;font-weight:600;border-radius:18px;
+  background:#ffdf88;border:1px solid #f3ca67;padding:7px 13px;
+}
+body.theme-dark .ms-writing-leaf > button.ms-review-edits {background:#463716;color:#ffdf96;border-color:#64512b}
+body.theme-dark .ms-review-action {background:#654907;border-color:#886919}
+body.theme-dark .ms-review-icon {color:#ffcb60}
+body .ms-review-edits:active .ms-review-action {filter:brightness(.92)}
+.ms-version-browser .ms-merge-title {display:block;margin-bottom:16px;font-size:1.2em}
+.ms-version-browser .ms-common-fragment {margin:16px 0}
+body.theme-light .ms-version-browser .ms-change-text ins {color:#00794a;background:#d9f5e7}
+body.theme-light .ms-version-browser .ms-change-text del {color:#ac3039;background:#ffe4e6}
+body .modal.ms-version-browser .ms-preview-tools .ms-version-mode,
+body .modal.ms-version-browser .ms-preview-tools .ms-version-mode[aria-pressed=true] {box-shadow:none}
+body.is-phone .modal.ms-version-browser .ms-history-tools button {border-radius:16px!important}
+body.is-phone .ms-version-browser .ms-change-bar button.ms-copy-change {min-height:44px}
+body.is-phone .modal.ms-version-browser .ms-pair-modes button {min-height:44px}
+
+/* Library backups. Use one source and an expandable row per destination. */
+body .ms-migration-shell.ms-backup-flow {
+  --ms-review-rule: color-mix(in srgb, var(--text-normal) 12%, transparent);
+  --ms-review-surface: var(--background-primary);
+  --ms-review-radius: 12px;
+  padding: 4px 0 12px;
+}
+body.is-mobile .ms-migration-shell.ms-backup-flow {
+  --ms-review-surface: var(--background-primary);
+  --ms-review-radius: 16px;
+}
+body.is-mobile.theme-light .ms-migration-shell.ms-backup-flow { --ms-review-surface: #fff; }
+body.is-mobile.theme-dark .ms-migration-shell.ms-backup-flow { --ms-review-surface: #27282c; }
+.ms-migration-shell.ms-backup-flow :is(.ms-import-source,.ms-destination-list) {
+  background: var(--ms-review-surface);
+  border: 1px solid var(--ms-review-rule);
+  border-radius: var(--ms-review-radius);
+}
+body .ms-migration-shell.ms-backup-flow .ms-backup-source { padding: 12px 14px; }
+body .ms-backup-flow .ms-import-source .ms-backup-icon {
+  display: grid; place-items: center; flex: none; color: var(--ms-link-blue);
+  width: 38px; height: 42px; border-radius: 9px;
+  background: color-mix(in srgb, var(--ms-link-blue) 9%, transparent);
+}
+.ms-backup-flow .ms-source-icon svg { width: 22px; height: 22px; }
+.ms-backup-flow .ms-source-name { flex: 1; min-width: 0; line-height: 1.32; }
+.ms-backup-flow .ms-source-name span { display: block; color: var(--text-normal); font-weight: 600; }
+.ms-backup-flow .ms-source-name small { color: var(--text-muted); display: block; margin-top: 2px; font-size: .84em; }
+body .ms-migration-shell.ms-backup-flow :is(.ms-import-source button,button.ms-extra-source,details > button) {
+  background: transparent; color: var(--ms-link-blue);
+  padding: 0; display: flex; align-items: center; gap: 7px; flex: none; width: fit-content;
+  min-height: 40px; border: none; font-size: .94em; font-weight: 500;
+}
+body.is-mobile .ms-migration-shell.ms-backup-flow :is(.ms-import-source button,button.ms-extra-source) { min-height: 44px; }
+body .ms-migration-shell.ms-backup-flow .ms-backup-preview { padding: 0; display: block; }
+.ms-backup-flow .ms-backup-destinations[hidden] { display: none; }
+.ms-backup-flow button.ms-extra-source { margin: 2px 4px 14px; }
+.ms-backup-flow .ms-extra-source span:first-child, .ms-backup-flow .ms-backup-skip summary > span { display: flex; }
+.ms-backup-flow .ms-extra-source svg, .ms-backup-flow .ms-backup-skip svg { width: 17px; height: 17px; }
+.ms-backup-flow .ms-library-name { margin: 7px 5px; }
+.ms-backup-flow .ms-backup-destinations h3 { color: var(--text-normal); margin: 0 3px 8px; font-size: .96em; font-weight: 600; }
+.ms-backup-flow .ms-backup-destination { padding: 0; margin: 0; }
+.ms-backup-flow .ms-backup-destination + details { border-top: 1px solid var(--ms-review-rule); }
+.ms-backup-flow .ms-backup-destination summary {
+  display: flex; align-items: center; list-style: none; cursor: pointer;
+  gap: 10px; padding: 10px 13px; min-height: 48px; line-height: 1.36;
+}
+.ms-backup-destination summary::-webkit-details-marker { display: none; }
+.ms-backup-flow :is(.ms-dest-icon,.ms-dest-chevron) { display: flex; color: var(--ms-link-blue); flex: none; }
+.ms-backup-flow .ms-dest-icon svg { width: 19px; height: 19px; }
+.ms-backup-flow .ms-dest-chevron { color: var(--text-muted); }
+.ms-backup-flow .ms-dest-chevron svg { width: 15px; height: 15px; }
+.ms-backup-flow details[open] .ms-dest-chevron { transform: rotate(90deg); }
+.ms-backup-flow .ms-dest-name { flex: 1; min-width: 0; }
+.ms-backup-flow .ms-dest-total { flex: none; color: var(--text-muted); font-size: .9em; }
+.ms-backup-flow .ms-backup-destination ul { list-style: none; padding: 0; margin: 0 14px 12px 43px; font-size: .9em; }
+.ms-backup-flow .ms-backup-destination li { padding: 4px 0; margin: 0; color: var(--text-muted); }
+.ms-backup-flow .ms-import-estimate, .ms-backup-flow .ms-originals-safe {
+  font-size: .86em; color: var(--text-muted); margin: 8px 3px 0; line-height: 1.45;
+}
+.ms-backup-flow .ms-backup-skip {
+  display: block; margin-block: 18px; padding: 12px 14px;
+  color: var(--text-muted); font-size: .9em; line-height: 1.45;
+  background: color-mix(in srgb, #e59622 9%, transparent); border-radius: var(--ms-review-radius);
+}
+.ms-backup-flow .ms-backup-skip summary > span { color: #bb7211; margin-top: 2px; }
+.ms-backup-flow .ms-backup-skip strong { color: var(--text-normal); font-weight: 550; }
+body .ms-backup-flow .ms-originals-safe { margin-top: 22px; }
+body .ms-backup-flow .ms-import-footer.ms-review-actions { border: 0; justify-content: flex-end; margin-top: 10px; }
+body .ms-backup-flow .ms-review-actions button { border: 0; background: var(--background-modifier-hover);
+  color: var(--text-normal); padding: 8px 18px; font-weight: 550; line-height: 1.35;
+}
+body .ms-backup-flow .ms-review-actions button.ms-confirm-backup,
+body .modal-container .modal.ms-history-dialog.ms-version-browser.ms-deciding .ms-pair-footer button.mod-cta {
+  color: white !important;
+  background: var(--ms-action-blue) !important;
+}
+body:not(.is-mobile) .ms-backup-flow .ms-review-actions button { min-height: 36px; flex: none; width: auto; border-radius: 9px; }
+body.is-mobile .ms-backup-flow .ms-review-actions button { padding: 10px; min-height: 46px; border-radius: 23px; }
+/* Document previews keep the destination visible above the sheet selection. */
+body .ms-doc-preview .ms-import-list:not([hidden]) {
+  border: 1px solid var(--background-modifier-border); border-radius: 12px;
+  background: var(--background-primary); margin-block: 6px 18px;
+}
+body .ms-doc-preview .ms-import-list .ms-import-row { padding: 9px 13px; min-height: 46px; gap: 12px; }
+body .ms-doc-preview .ms-import-row:last-child { border-bottom: none; }
+body .ms-doc-preview .ms-import-copy strong { font-size: 15px; font-weight: 500; }
+body .ms-doc-preview .ms-import-copy span { color: var(--text-muted); font-size: 13px; }
+body .ms-doc-preview .ms-preview-heading span { color: var(--text-muted); font-size: 14px; }
+body:not(.is-mobile) .ms-migration-shell.ms-doc-preview .ms-migration-target select { min-height: 42px; }
+body:not(.is-mobile) .ms-doc-preview .ms-import-footer { justify-content: flex-end; }
+body:not(.is-mobile) .ms-migration-shell.ms-doc-preview .ms-import-footer button.ms-import-submit { min-height: 36px; font-size: 14px; padding: 8px 20px; }
+
+/* Obsidian's inset drawer fade paints a white rectangle under the floating controls. */
+body.is-phone .workspace-drawer.mod-left .workspace-leaf-content:has(> .manuscript-studio-library)::after {
+  content: none;
+}
+body.theme-dark .ms-version-browser .ms-history-match { --ms-match-green:#63d99a; }
+.ms-version-browser .ms-history-match svg {color:inherit}
+body .modal.ms-version-browser .ms-restore-bar button.ms-restore-original:disabled {
+  background:var(--background-modifier-hover); color:var(--text-muted); cursor:default;
+}
+body .ms-migration-shell.ms-doc-preview .ms-migration-target:focus-within {outline:2px solid var(--ms-link-blue)}
+body .ms-migration-result .ms-result-icon.has-issues {
+  color:var(--text-warning);background:color-mix(in srgb,var(--text-warning) 12%,transparent);
+}
+
+body .ms-migration-result .ms-result-icon:not(.has-issues) {
+  color:var(--color-green); background:color-mix(in srgb,var(--color-green) 12%,transparent);
+}
+.ms-backup-skip summary,.ms-import-directory summary {
+  display:flex; align-items:center; gap:9px; list-style:none; cursor:pointer;
+}
+:is(.ms-backup-skip,.ms-import-directory) summary::-webkit-details-marker {display:none}
+.ms-backup-skip summary span:last-child {margin-inline-start:auto}
+.ms-backup-skip[open] summary span:last-child,.ms-import-directory[open] > summary span:first-child {transform:rotate(90deg)}
+.ms-backup-skip > div {margin:6px 0 0 26px;overflow-wrap:anywhere}
+.ms-skipped-name bdi {display:block;color:var(--text-normal);font-weight:550}
+.ms-skipped-name small {font-size:.95em}
+.ms-import-directory summary {min-height:44px;padding:8px 12px;font-weight:550;overflow-wrap:anywhere}
+.ms-import-directory summary span {display:flex;min-width:0}
+.ms-import-directory svg {width:18px;height:18px;color:var(--ms-link-blue)}
+.ms-import-directory summary span:first-child svg {width:12px;color:var(--text-muted)}
+.ms-import-directory > div {margin-inline-start:22px;border-inline-start:1px solid var(--background-modifier-border)}
+.ms-import-directory .ms-import-directory .ms-import-directory > div {margin-inline-start:5px}
+.ms-import-directory .ms-import-directory .ms-import-directory .ms-import-directory > div {margin-inline-start:0;border:0}
+.ms-import-list .ms-import-directory:not(:last-child) {border-bottom:1px solid var(--background-modifier-border)}
+
+/* Use circular caps on the painted selection as well as the track.
+   Obsidian can give buttons continuous corners even at 999px radius. */
+body .modal.ms-version-browser :is(.ms-version-modes,.ms-pair-modes),
+body .modal.ms-version-browser :is(.ms-version-modes,.ms-pair-modes) > button,
+body.is-phone .setting-item.ms-native-target {
+  corner-shape: round;
+}
+body .modal.ms-version-browser :is(.ms-version-modes,.ms-pair-modes),
+body .modal.ms-version-browser :is(.ms-version-modes,.ms-pair-modes) > button {
+  --corner-shape: round;
+  border-radius: 999px;
+}
+body .modal.ms-version-browser :is(.ms-version-modes,.ms-pair-modes) > button {
+  appearance:none;
+  border:0;
+}
+body .modal.ms-version-browser :is(.ms-version-modes,.ms-pair-modes) > button[aria-pressed=true] {
+  clip-path:inset(0 round 999px);
+}
+body .modal.ms-version-browser :is(.ms-version-modes,.ms-pair-modes) > button:focus-visible {
+  outline:2px solid var(--ms-link-blue,#1265cf);
+  outline-offset:-2px;
+}
+body .ms-migration-shell:has(.ms-cancel-preview) .ms-migration-busy {min-height:96px}
+body .ms-migration-shell button.ms-cancel-preview {
+  display:block;margin:0 auto;min-height:44px;padding:0 20px;
+  border:0;box-shadow:none;background:var(--background-modifier-hover);
+  border-radius:999px;corner-shape:round;color:var(--text-normal);font-weight:500;
+}
+
+/* A three-way merge only asks about portions that still disagree. */
+.ms-version-browser .ms-resolutions {max-width:850px;margin:auto;padding:18px 24px 32px}
+.ms-version-browser .ms-resolutions p {color:var(--text-muted);margin:0 0 10px}
+.ms-version-browser .ms-resolution {padding:18px 0;border-top:1px solid var(--background-modifier-border)}
+.ms-version-browser .ms-resolution details {color:var(--text-muted);font-size:14px;margin:8px 0 12px;overflow-wrap:anywhere;white-space:pre-wrap}
+.ms-version-browser .ms-resolution summary {cursor:pointer}
+.ms-version-browser .ms-resolution-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ms-version-browser.ms-history-compact .ms-resolution-options {grid-template-columns:minmax(0,1fr)}
+.ms-version-browser.ms-history-compact .ms-resolutions {padding:16px 18px}
+body .modal.ms-version-browser .ms-resolution button {
+  border-radius:13px;background:var(--background-secondary);color:var(--text-normal);
+  border:1px solid transparent;box-shadow:none;min-height:44px;padding:10px 14px;height:auto;
+}
+body .modal.ms-version-browser .ms-resolution-options button {
+  position:relative;display:flex;align-items:stretch;justify-content:flex-start;flex-direction:column;gap:5px;
+  padding-right:36px;text-align:start;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:15px;
+}
+.ms-version-browser .ms-resolution-options strong {font-size:13px;color:var(--text-muted)}
+.ms-version-browser .ms-choice-mark {position:absolute;right:12px;top:12px;visibility:hidden}
+.ms-version-browser .ms-resolution [aria-pressed=true] .ms-choice-mark {visibility:visible}
+body .modal.ms-version-browser .ms-resolution [aria-pressed=true].ms-resolution-choice {
+  border-color:var(--ms-action-blue);background:color-mix(in srgb,var(--ms-action-blue) 9%,var(--background-primary));
+}
+.ms-version-browser .ms-resolution [aria-pressed=true] :is(.ms-choice-mark,strong) {color:var(--ms-action-blue)}
+body .modal.ms-version-browser .ms-resolution > button {background:transparent;color:var(--ms-action-blue);margin-top:8px}
+body .modal.ms-version-browser .ms-resolution textarea:not([hidden]) {display:block;width:100%;min-height:100px;margin:12px 0 0}
+body .modal.ms-version-browser .ms-pair-footer button:disabled {opacity:.45}
+.ms-version-browser.ms-history-compact .ms-resolution {padding:10px 0}
+.ms-version-browser.ms-history-compact .ms-resolution details {margin:4px 0 8px}
+body .modal.ms-version-browser.ms-history-compact .ms-resolution-options button {padding-block:7px;gap:2px}
+body .modal.ms-version-browser.ms-history-compact .ms-resolution > button {margin-top:0}
+
+.ms-version-browser .ms-resolution-intro,
+.ms-version-browser .ms-resolution-head {display:flex;align-items:baseline;gap:12px;overflow-wrap:anywhere}
+.ms-version-browser .ms-resolution-intro {justify-content:space-between;align-items:center}
+body .modal.ms-version-browser .ms-resolution-intro button {
+  background:transparent;box-shadow:none;border:0;color:var(--ms-link-blue);padding:0;flex-shrink:0;min-height:40px
+}
+.ms-version-browser .ms-resolution-head {margin:0 0 12px;white-space:pre-wrap}
+.ms-version-browser .ms-resolution-head strong {font-size:13px;color:var(--text-muted);flex-shrink:0}
+.ms-version-browser .ms-merge-changes h3 {font-size:16px;letter-spacing:normal;margin:22px 0 6px}
+.ms-version-browser .ms-result-row {display:grid;grid-template-columns: minmax(68px,20%) 1fr;gap:10px;padding:11px 0;border-top:1px solid var(--pair-divider)}
+.ms-version-browser .ms-result-row strong {color:var(--side-ink,var(--text-muted));font-size:14px}
+.ms-version-browser .ms-result-row del {color:var(--text-muted);font-size:14px}
+.ms-version-browser.ms-history-compact .ms-resolution-intro {font-size:14px}
+
+/* A protected draft may still be waiting for the other device's history. */
+body .ms-review-dot.ms-awaiting-history {background:var(--text-muted)}
+body .ms-writing-leaf > button.ms-review-edits.ms-awaiting-history,
+body .ms-writing-leaf > button.ms-review-edits.ms-awaiting-history:hover {
+  background:var(--background-secondary);color:var(--text-normal);border-color:var(--background-modifier-border)
+}
+body .ms-awaiting-history .ms-review-icon {color:var(--text-muted)}
+body .ms-awaiting-history .ms-review-action {
+  background:var(--background-primary);border-color:var(--background-modifier-border);color:var(--text-accent)
+}

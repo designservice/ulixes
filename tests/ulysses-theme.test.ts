@@ -189,7 +189,7 @@ describe('Ulysses editor theme import', () => {
 });
 
 it('applies independent list styles and all heading levels and clears both palettes on a theme change', async () => {
-  const {default: Plugin} = await import('../src/main');
+  const {applyImportedThemeMode, clearImportedThemeVariables} = await import('../src/themes/writing-appearance');
   const names = ['heading1','heading2','heading3','heading4','heading5','heading6','orderedList','unorderedList',
     'blockquote','emph','strong','link','mark','delete','divider','footnote','inlineComment','codeblock','table'];
   const items = names.map((name,i)=>'<item definition="'+name+'" colorsLight=";'+(i%2)+',0;" colorsDark=";'
@@ -197,13 +197,12 @@ it('applies independent list styles and all heading levels and clears both palet
   const xml = FREESTRACTION_XML.slice(0,FREESTRACTION_XML.indexOf('<item'))+items+'</theme>';
   const preset = await parseUlyssesTheme(await themeArchive('Sample.ultheme',xml));
   const vars = new Map<string,string>();
-  const plugin = new Plugin({} as never) as any;
   const flags = new Set<string>();
   vi.stubGlobal('document',{body:{classList:{add:flags.add.bind(flags),remove:flags.delete.bind(flags)},
     style:{setProperty:vars.set.bind(vars),removeProperty:vars.delete.bind(vars)}}});
   try {
     for (const prefix of ['light','dark'] as const) {
-      plugin.applyImportedThemeMode(document.body,prefix,preset[prefix]);
+      applyImportedThemeMode(document.body,prefix,preset[prefix]);
       const keys = ['h1','h2','h3','h4','h5','h6','ordered-list','list','blockquote','emphasis','strong','link','highlight','redact','divider','footnote','comment','codeBlock','table'];
       const colors = prefix === 'light' ? ['#009bc9','#c23184'] : ['#c23184','#a99400'];
       keys.forEach((key,i)=>{
@@ -214,10 +213,10 @@ it('applies independent list styles and all heading levels and clears both palet
       });
     }
     expect(flags.size).toBe(14);
-    plugin.clearImportedThemeVariables(document.body);
+    clearImportedThemeVariables(document.body);
     expect(vars.size).toBe(0);
     expect(flags.size).toBe(0);
-    plugin.applyImportedThemeMode(document.body,'light',{...preset.light,table:undefined,highlight:{text:'url(other)',traits:[]}});
+    applyImportedThemeMode(document.body,'light',{...preset.light,table:undefined,highlight:{text:'url(other)',traits:[]}});
     expect(flags.has('ms-import-light-table')).toBe(false);
     expect(flags.has('ms-import-light-highlight')).toBe(false);
   } finally { vi.unstubAllGlobals(); }

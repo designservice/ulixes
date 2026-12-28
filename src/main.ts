@@ -181,9 +181,9 @@ import { extrasTint, projectIcon } from './appearance-icons';
 import { WRITER_GLYPHS } from './writer-glyphs';
 import { guideDefaultTheme, hasCommunityTheme } from './views/default-theme-guide';
 import { guideNativeInterface } from './views/native-interface-guide';
+import { applyWritingTheme, removeWritingTheme } from './themes/writing-appearance';
 import { MATERIAL_ICON } from './material-icon';
 
-const extraThemeStyles = ['highlight', 'redact', 'divider', 'footnote', 'comment', 'codeBlock', 'table'] as const;
 export default class ManuscriptStudioPlugin extends Plugin {
   private get mainDocument(): Document { return workspaceDocument(this.app?.workspace); }
 
@@ -546,12 +546,9 @@ export default class ManuscriptStudioPlugin extends Plugin {
     const body = this.mainDocument.body;
     body.querySelector(':scope > .ms-focus-tip')?.remove();
     body.removeClass('ms-native-workspace', 'manuscript-studio-focus', 'ms-focus-zone-library', 'ms-focus-zone-sheet-list',
-      'ms-focus-zone-editor', 'manuscript-studio-document-active', 'manuscript-light',
-      'manuscript-studio-notes-mode', 'manuscript-studio-project-mode', 'ms-theme-freestraction', 'ms-theme-simple', 'ms-theme-imported');
-    body.style.removeProperty('--manuscript-focus-width');
-    body.style.removeProperty('--ms-user-font');
-    body.style.removeProperty('--ms-user-spacing');
-    this.clearImportedThemeVariables(body);
+      'ms-focus-zone-editor', 'manuscript-studio-document-active',
+      'manuscript-studio-notes-mode', 'manuscript-studio-project-mode');
+    removeWritingTheme(body);
     for (const doc of this.themedWindows) this.clearWindowTheme(doc);
     this.app.workspace.iterateAllLeaves((leaf) => {
       const host = leaf.view.containerEl;
@@ -6546,102 +6543,13 @@ export default class ManuscriptStudioPlugin extends Plugin {
 
   private clearWindowTheme(doc: Document): void {
     if (!this.themedWindows.delete(doc) || !doc.body) return;
-    doc.body.removeClass('manuscript-light', 'ms-theme-freestraction', 'ms-theme-simple', 'ms-theme-imported');
-    doc.body.style.removeProperty('--manuscript-focus-width');
-    doc.body.style.removeProperty('--ms-user-font');
-    doc.body.style.removeProperty('--ms-user-spacing');
-    this.clearImportedThemeVariables(doc.body);
+    removeWritingTheme(doc.body);
   }
 
   private applyWindowTheme(doc: Document): void {
-    const body = doc.body;
-    body.style.setProperty('--manuscript-focus-width', `${this.settings.focusLineWidth}px`);
-    const font = this.settings.writingFont;
-    const spacing = this.settings.writingSpacing;
-    body.style.setProperty('--ms-user-font', font === 'serif' ? 'ui-serif, serif' : font === 'sans' ? 'system-ui, sans-serif'
-      : font === 'mono' ? 'ui-monospace, monospace' : '');
-    body.style.setProperty('--ms-user-spacing', spacing === 'compact' ? '1.4' : spacing === 'loose' ? '2' : '');
-    body.toggleClass('manuscript-light', this.settings.manuscriptLight);
-    body.removeClass('ms-theme-freestraction');
-    body.removeClass('ms-theme-simple');
-    body.removeClass('ms-theme-imported');
-    this.clearImportedThemeVariables(body);
-    if (!this.settings.manuscriptLight) return;
-
-    if (this.settings.editorTheme === 'simple') {
-      body.addClass('ms-theme-simple');
-      return;
-    }
-    const imported = this.settings.importedThemes.find((theme) => theme.id === this.settings.editorTheme);
-    if (!imported) {
-      body.addClass('ms-theme-freestraction');
-      return;
-    }
-    body.addClass('ms-theme-imported');
-    this.applyImportedThemeMode(body, 'light', imported.light);
-    this.applyImportedThemeMode(body, 'dark', imported.dark);
+    applyWritingTheme(doc.body, this.settings);
   }
 
-  private applyImportedThemeMode(body: HTMLElement, prefix: 'light' | 'dark', mode: UlyssesThemeMode): void {
-    const styles: Array<[string, UlyssesMarkupStyle]> = [
-      ['h1', mode.headings.h1],
-      ['h2', mode.headings.h2],
-      ['h3', mode.headings.h3],
-      ['h4', mode.headings.h4],
-      ['h5', mode.headings.h5],
-      ['h6', mode.headings.h6],
-      ['list', mode.list],
-      ['ordered-list', mode.orderedList ?? mode.list],
-      ['strong', mode.strong],
-      ['emphasis', mode.emphasis],
-      ['link', mode.link],
-      ['blockquote', mode.blockquote],
-      ['code', mode.code],
-    ];
-    // Older presets can omit these definitions. Leave the host's formatting intact.
-    for (const name of extraThemeStyles) {
-      const extra = mode[name];
-      if (!extra || typeof extra.text !== 'string' || !Array.isArray(extra.traits)) continue;
-      if (extra.text === mode.foreground && !extra.tag && !extra.traits.length) continue;
-      const color = name === 'divider' ? extra.tag || extra.text : extra.text;
-      if (typeof color !== 'string' || !/^(?:#[0-9a-f]{6}|rgba\([\d., ]+\))$/i.test(color)) continue;
-      body.classList?.add('ms-import-' + prefix + '-' + name);
-      styles.push([name, {...extra, text: color}]);
-    }
-    const bodyStyle = body.style;
-    bodyStyle.setProperty(`--ms-import-${prefix}-background`, mode.background);
-    bodyStyle.setProperty(`--ms-import-${prefix}-foreground`, mode.foreground);
-    for (const [name, style] of styles) {
-      bodyStyle.setProperty(`--ms-import-${prefix}-${name}`, style.text || style.tag || mode.foreground);
-      bodyStyle.setProperty(`--ms-import-${prefix}-${name}-weight`, style.traits.includes('bold') ? '700' : 'inherit');
-      bodyStyle.setProperty(`--ms-import-${prefix}-${name}-style`, style.traits.includes('italic') ? 'italic' : 'normal');
-      bodyStyle.setProperty(
-        `--ms-import-${prefix}-${name}-decoration`,
-        style.traits.includes('underline')
-          ? 'underline'
-          : style.traits.some((trait) => trait === 'strikethrough' || trait === 'strike')
-            ? 'line-through'
-            : 'none',
-      );
-    }
-  }
-
-  private clearImportedThemeVariables(body: HTMLElement): void {
-    const style = body.style;
-    for (const prefix of ['light', 'dark']) {
-      for (const name of extraThemeStyles) body.classList?.remove('ms-import-' + prefix + '-' + name);
-      style.removeProperty(`--ms-import-${prefix}-background`);
-      style.removeProperty(`--ms-import-${prefix}-foreground`);
-      for (const name of ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'list', 'ordered-list', 'strong', 'emphasis', 'link', 'blockquote', 'code', ...extraThemeStyles]) {
-        style.removeProperty(`--ms-import-${prefix}-${name}`);
-        style.removeProperty(`--ms-import-${prefix}-${name}-weight`);
-        style.removeProperty(`--ms-import-${prefix}-${name}-style`);
-        style.removeProperty(`--ms-import-${prefix}-${name}-decoration`);
-      }
-    }
-  }
-
-  // On another device the new settings, directory and plugin can arrive in any order.
   private libraryPathsReady(report: (message: string) => void = message => { new Notice(message); }): boolean {
     const { notesFolder, rootFolder, migratedLibraryAt } = this.settings;
     if (!safeRoots(this.settings) || this.externalSettingsPending) {

@@ -1,0 +1,201 @@
+/* ── Mobile pass ───────────────────────────────────────────────────────── */
+
+/* The navigator's gradient veil is gone on desktop; on a phone it was not only
+   still there but unanchored — its toolbar is position:static there, so the
+   absolutely positioned ::before took the pane as its containing block and
+   painted a 570px near-white sheet over the top half of the list. Obsidian
+   plugins run on phones too: the veil goes on every platform. */
+body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+.ms-library-toolbar::before,
+body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+.ms-library-toolbar::after {
+  content: none !important;
+  display: none;
+}
+
+/* CodeMirror paints its own selection layer, and Obsidian's accent reached it
+   in dark mode. Both the layer and the native ::selection take the app's blue. */
+body.manuscript-light .ms-writing-leaf :is(.cm-selectionBackground, .cm-selectionLayer .cm-selectionBackground),
+body.manuscript-light .ms-writing-leaf .cm-content ::selection,
+body.manuscript-light .ms-writing-leaf .cm-line::selection,
+body.manuscript-light .ms-writing-leaf .markdown-preview-view ::selection {
+  background: var(--text-selection);
+}
+
+/* The Inspector is one surface down to the rule below its tabs. */
+body:not(.is-mobile).manuscript-light .ms-dashboard-toolbar,
+body.manuscript-light .ms-writing-leaf .view-header,
+body.manuscript-light .manuscript-studio-sheet-list
+.ms-section-heading.has-subgroup-headings {
+  border-bottom: 0 !important;
+}
+body:not(.is-mobile).manuscript-light .ms-dashboard-tabs {
+  --ms-ulysses-toolbar-height: var(--ms-secondary-height);
+  border-top: 0;
+  border-bottom: 1px solid var(--ms-ulysses-hairline);
+}
+
+/* Edit Group: the two halves of the band start on one line. Both sections are
+   label-then-control rows, so both labels take the height of one control row
+   and sit on the same baseline, and neither control adds a top inset of its
+   own. */
+body .modal.ms-icon-picker-modal .ms-eg-band > :is(.ms-appearance-colors, .ms-eg-icons) {
+  align-items: flex-start;
+  margin-top: 0;
+}
+body .modal.ms-icon-picker-modal .ms-eg-band .ms-picker-label {
+  flex: 0 0 auto;
+  margin: 0;
+  /* One control row is 22px (a swatch); the label centres on that row rather
+     than on the whole two-row grid. */
+  line-height: 22px;
+}
+body .modal.ms-icon-picker-modal:not(.is-catalogue) .ms-color-palette,
+body .modal.ms-icon-picker-modal .ms-eg-band > :is(.ms-appearance-colors, .ms-eg-icons),
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-group-heading {
+  padding-top: 0;
+}
+/* Both labels sit on the same line as each other, at the top of their own
+   control — the misalignment what showed was the Colour half starting lower than the
+   Icon half. Nothing gets a compensating offset; they simply share a top. */
+body .modal.ms-icon-picker-modal .ms-eg-band .ms-picker-label {
+  align-self: flex-start;
+}
+body .modal.ms-icon-picker-modal .ms-eg-band :is(.ms-color-palette, .ms-eg-icon-wells) {
+  margin-top: 0;
+}
+
+/* ── Edit Group circles ────────────────────────────────────────────────── */
+
+/* Three techniques, each broken on its own here: border-radius rounds to
+   Obsidian's squircle, clip-path draws a true circle but deletes the element's
+   box-shadow — which is what the selected ring is made of — and an inset shadow
+   follows border-radius back into a squircle. So BOTH the dot and its selected
+   ring are painted into one radial gradient: geometric circles, no box-shadow
+   to lose. The box is 30px so the ring has somewhere to sit outside the 22px
+   dot; the grid tightens its gaps to keep the palette the same width. */
+body .modal.ms-icon-picker-modal:not(.is-catalogue) .ms-color-palette {
+  grid-template-columns: repeat(6, 30px);
+  gap: 2px 0;
+}
+body .modal.ms-icon-picker-modal:not(.is-catalogue) .ms-color-swatch,
+body .modal.ms-icon-picker-modal .ms-eg-icon-well {
+  border-radius: 0;
+}
+body .modal.ms-icon-picker-modal:not(.is-catalogue) .ms-color-swatch {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  outline: 0;
+  background:
+    radial-gradient(circle closest-side at 50% 50%,
+      var(--ms-swatch) 0 72%,
+      transparent 74%);
+}
+/* The automatic swatch is a solid dot in the modal's ink — near-black on a
+   light sheet, near-white on a dark one — so it only needs its own --ms-swatch;
+   the gradient above paints it like any other colour. */
+body .modal.ms-icon-picker-modal:not(.is-catalogue) .ms-color-swatch:first-child {
+  --ms-swatch: var(--ms-ink, #1c1c1e);
+  background-image:
+    radial-gradient(circle closest-side at 50% 50%,
+      var(--ms-ink, #1c1c1e) 0 72%,
+      transparent 74%);
+}
+/* Selected: the dot keeps its size and a ring appears around it, with a gap. */
+body .modal.ms-icon-picker-modal:not(.is-catalogue) .ms-color-swatch.is-selected {
+  background:
+    radial-gradient(circle closest-side at 50% 50%,
+      var(--ms-swatch) 0 72%,
+      transparent 74% 84%,
+      color-mix(in srgb, var(--text-normal) 62%, transparent) 86% 97%,
+      transparent 99%);
+}
+body .modal.ms-icon-picker-modal:not(.is-catalogue) .ms-color-swatch.is-selected:first-child {
+  background-image:
+    radial-gradient(circle closest-side at 50% 50%,
+      var(--ms-ink, #1c1c1e) 0 72%,
+      transparent 74% 84%,
+      color-mix(in srgb, var(--text-normal) 62%, transparent) 86% 97%,
+      transparent 99%);
+}
+
+/* The icon wells stay clipped circles — their face is flat, so nothing but the
+   selected ring needed box-shadow, and that ring is painted here too. */
+
+/* ── The immersive window ──────────────────────────────────────────────── */
+
+/* A window opened from the sheet menu has no sidebars to grab, so its own
+   header is the drag region. No backdrop-filter here and nothing painted over
+   it: either one disqualifies an Electron drag region. */
+body.manuscript-studio-popout .ms-writing-leaf .view-header {
+  -webkit-app-region: drag !important;
+  app-region: drag !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  /* Clear of the traffic lights, which the back/forward capsule used to sit on. */
+  padding-left: 84px;
+}
+body.manuscript-studio-popout .ms-writing-leaf .view-header :is(
+  button, .clickable-icon, .view-actions, .view-header-nav-buttons, input
+) {
+  app-region: no-drag !important;
+}
+/* Back and forward belong to a window that navigates; this one holds one
+   manuscript, and the pair was landing on the traffic lights. */
+body.manuscript-studio-popout .ms-writing-leaf .view-header-nav-buttons {
+  display: none;
+}
+
+/* The "more icons" well wears Ulysses' badge: a small filled disc riding the
+   lower-right edge, half outside the circle, with the dots in the modal's
+   surface colour. It can only hang outside if the well is not clipped, so the
+   well's face and its selected ring are painted the same way the colour
+   swatches are — a gradient draws both as true circles. */
+body .modal.ms-icon-picker-modal .ms-eg-icon-well {
+  overflow: visible;
+  background:
+    radial-gradient(circle closest-side at 50% 50%,
+      color-mix(in srgb, var(--text-normal) 6%, transparent) 0 97%,
+      transparent 99%);
+}
+body .modal.ms-icon-picker-modal .ms-eg-icon-well.is-selected,
+body .modal.ms-icon-picker-modal:not(.is-catalogue) .ms-color-swatch.is-selected,
+body .modal.ms-icon-picker-modal:not(.is-catalogue) .ms-color-swatch {
+  box-shadow: none;
+}
+body .modal.ms-icon-picker-modal .ms-eg-icon-well.is-selected {
+  background:
+    radial-gradient(circle closest-side at 50% 50%,
+      color-mix(in srgb, var(--text-normal) 6%, transparent) 0 84%,
+      transparent 86% 89%,
+      color-mix(in srgb, var(--text-normal) 62%, transparent) 91% 99%,
+      transparent 100%);
+}
+body .modal.ms-icon-picker-modal .ms-eg-well-badge {
+  right: -1px;
+  bottom: -1px;
+  left: auto;
+  top: auto;
+  transform: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 0;
+  /* The three dots are DRAWN, not typed: an ellipsis glyph sits on the baseline
+     and lands low in a 22px box, and where exactly depends on the font. Four
+     gradients — three dots at y=11 and the disc under them — put them on the
+     centre line by construction. The disc is opaque: mixing toward the modal's
+     own surface rather than toward transparent, so the well does not show
+     through it. */
+  background:
+    radial-gradient(circle 1.7px at 6px 11px, var(--background-primary) 99%, transparent 100%),
+    radial-gradient(circle 1.7px at 11px 11px, var(--background-primary) 99%, transparent 100%),
+    radial-gradient(circle 1.7px at 16px 11px, var(--background-primary) 99%, transparent 100%),
+    radial-gradient(circle closest-side at 50% 50%,
+      color-mix(in srgb, var(--text-normal) 46%, var(--background-primary)) 0 97%,
+      transparent 99%);
+  /* The '…' character itself is hidden; the dots above replace it. */
+  font-size: 0;
+  color: transparent;
+}

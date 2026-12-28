@@ -1,0 +1,274 @@
+/* ── Phone: the empty pane says what is true and offers one way out ────── */
+/* The rule two hundred lines up hides Obsidian's call-to-action inside an
+   empty leaf, so closing a Project leaves a quiet column rather than a sales
+   pitch. On the desktop that column is framed by the library and the
+   Inspector; on a phone the same leaf is the whole screen, and quiet becomes
+   a black rectangle — met twice, once on launch and once by swiping the
+   drawer shut. This is Ulixes's own line, not the host's, because the host's
+   "Create new note" writes outside the Notes and Projects roots. */
+body.is-phone .workspace-leaf-content[data-type='empty'] .ms-phone-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+body.is-phone .workspace-leaf-content[data-type='empty'] .ms-phone-empty-line {
+  color: var(--text-muted);
+  font-size: 15px;
+}
+body.is-phone .workspace-leaf-content[data-type='empty'] .ms-phone-empty-action {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 22px;
+  corner-shape: round;
+  background: var(--interactive-normal);
+  color: var(--text-normal);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Drag feedback for manual order. Leave row geometry and selection intact. */
+body:not(.is-mobile) .manuscript-studio-sheet-list .ms-document-row.is-drop-before {
+  box-shadow: inset 0 2px 0 var(--ms-accent, var(--interactive-accent));
+}
+body:not(.is-mobile) .manuscript-studio-sheet-list .ms-document-row.is-drop-after {
+  box-shadow: inset 0 -2px 0 var(--ms-accent, var(--interactive-accent));
+}
+
+/* A native attachment viewer has no sheet controls of its own. */
+.ms-writing-leaf .view-header > button.ms-return-to-sheet {
+  -webkit-app-region: no-drag;
+  flex: 0 0 auto;
+  display: inline-flex;
+  margin-inline-start: 8px;
+  padding: 0 12px;
+  min-height: 32px;
+  border-radius: 18px;
+  background: var(--background-primary);
+  color: var(--text-accent);
+  white-space: nowrap;
+  cursor: pointer;
+}
+body.is-phone .ms-writing-leaf .view-header > button.ms-return-to-sheet {
+  min-height: 44px;
+  margin-inline-start: 4px;
+  padding: 0 8px;
+}
+
+/* Selection text and fill change in the same frame, including when focus
+   crosses from the editor. A fill-only fade briefly put white ink on white. */
+body:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheet-row.ms-document-row,
+body:not(.is-mobile) .manuscript-studio-library .ms-groups .ms-group-row {
+  transition: none;
+}
+
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar .ms-phone-bar-capsule > button {
+  touch-action: manipulation;
+}
+/* The native settings control floats above Ulixes's phone library. Keep its
+   header transparent and paint just one circle, even with iOS raised masks. */
+body.is-phone .workspace-drawer.mod-left:has(.workspace-drawer-active-tab-container .manuscript-studio-library)
+  .workspace-drawer-header:has(.mod-settings) {
+  background: none;
+  box-shadow: none;
+  border: 0;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body.is-phone .workspace-drawer.mod-left:has(.workspace-drawer-active-tab-container .manuscript-studio-library)
+  .workspace-drawer-header .workspace-drawer-header-icon.mod-settings {
+  box-sizing: border-box;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 44px;
+  max-height: 44px;
+  padding: 0;
+  border: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  corner-shape: round;
+  overflow: hidden;
+  background: var(--raised-background, var(--background-primary));
+  box-shadow: var(--raised-shadow, none);
+}
+body.is-phone .workspace-drawer.mod-left:has(.workspace-drawer-active-tab-container .manuscript-studio-library)
+  .workspace-drawer-header .workspace-drawer-header-icon.mod-settings.mod-raised::after {
+  content: none;
+  display: none;
+}
+
+/* The same popover must fit after a phone rotates, including short screens. */
+body.is-phone .ms-project-statistics-popover {
+  inset: calc(var(--safe-area-inset-top, 0px) + 12px) 12px calc(var(--safe-area-inset-bottom, 0px) + 12px);
+  margin: auto;
+  height: fit-content;
+  max-height: calc(100dvh - var(--safe-area-inset-top, 0px) - var(--safe-area-inset-bottom, 0px) - 24px);
+  overscroll-behavior: contain;
+}
+body.is-phone .ms-project-statistics-heading button {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+body.is-phone .ms-project-statistics-heading strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A raised mask on an iOS header or its controls must not outline the
+   entire row. The circular controls already draw their own surfaces. */
+body.is-phone .ms-writing-leaf .view-header,
+body.is-phone .ms-writing-leaf .view-header .view-actions {
+  box-shadow: none !important;
+}
+body.is-phone.is-mobile .ms-writing-leaf .view-header::after,
+body.is-phone .ms-writing-leaf .view-header .mod-raised::after {
+  content: none;
+}
+
+/* Phone Library: keep the scroll indicator at the screen edge. Only the
+   rows are inset. The shell must not scroll behind the native scroller. */
+body.is-phone.manuscript-studio-library-mounted.manuscript-studio-notes-mode
+  .manuscript-studio-library:not(.manuscript-studio-sheet-list):has(.ms-notes-groups) {
+  padding-inline: 0;
+  border-inline: 0;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+body.is-phone .manuscript-studio-library .ms-library-shell.is-notes .ms-notes-structure-column {
+  padding-bottom: 0;
+  min-height: 0;
+}
+body.is-phone .manuscript-studio-library .ms-library-shell.is-notes .ms-groups.ms-notes-groups {
+  padding-inline: 16px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scroll-padding-block: 52px calc(var(--safe-area-inset-bottom, 0px) + 68px);
+  scrollbar-gutter: auto;
+  scrollbar-width: thin;
+}
+
+/* The native modal owns dismissal. Share a single vertical centre between
+   the heading and the tap target, below the drag handle. */
+body.is-phone .modal.ms-phone-inspector .modal-header {
+  height: 64px;
+  flex: 0 0 64px;
+  box-sizing: border-box;
+  padding: 12px 60px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+body.is-phone .modal.ms-phone-inspector .modal-title,
+body.is-phone .modal-container .modal.ms-phone-inspector :is(.modal-close-button, .modal-header-button) {
+  padding: 0;
+  margin: 0;
+}
+body.is-phone .modal-container .modal.ms-phone-inspector :is(.modal-close-button, .modal-header-button) {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border-radius: 50%;
+  corner-shape: round;
+  top: 16px;
+  inset-inline-start: auto;
+  inset-inline-end: max(12px, var(--safe-area-inset-right, 0px));
+  width: 44px;
+  height: 44px;
+  line-height: 0;
+}
+body.is-phone .modal-container .modal.ms-phone-inspector :is(.modal-close-button, .modal-header-button) svg {
+  display: block;
+  margin: 0;
+  width: 22px;
+  height: 22px;
+}
+
+/* A partial list still has readable rows. Keep its retry action compact. */
+body.is-mobile .ms-sheet-list .ms-sheet-retry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px;
+  font-size: var(--font-ui-small);
+}
+body.is-mobile .ms-sheet-list .ms-sheet-retry button {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* Sheet history uses the host's native inputs, dialog and theme colors. */
+.ms-version-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.ms-version-panel > * {
+  flex-shrink: 0;
+}
+.ms-version-panel :is(.ms-version-actions, .ms-version-summary, .ms-version-auto) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+}
+.ms-version-panel :is(.ms-version-help, .ms-version-summary span, .ms-version-empty) {
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.ms-version-panel :is(button, .ms-version-summary span:last-child) {
+  flex-shrink: 0;
+}
+.ms-version-panel :is(select, textarea) {
+  width: 100%;
+  max-width: 100%;
+}
+body.is-mobile .ms-version-panel :is(input[type="text"], button, select) {
+  min-height: 44px;
+}
+
+/* Keep version comparisons literal and scrollable on narrow screens. */
+.ms-version-panel .ms-version-modes {
+  display: flex;
+  gap: 0;
+  padding: 3px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--background-modifier-hover);
+}
+.ms-version-panel .ms-version-modes button {
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: 999px;
+  corner-shape: round;
+  padding-inline: 2px;
+  font-size: var(--font-ui-small);
+  box-shadow: none;
+  background: transparent;
+}
+.ms-version-panel .ms-version-modes [aria-pressed="true"].ms-version-mode {
+  color: var(--text-normal);
+  font-weight: var(--font-semibold);
+  background: var(--background-primary);
+  box-shadow: var(--input-shadow);
+}
+.ms-version-panel .ms-version-diff {
+  max-height: 34vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  user-select: text;
+  -webkit-user-select: text;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}

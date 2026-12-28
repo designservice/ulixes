@@ -1,0 +1,807 @@
+/* Cupertino adds an outer gutter to generic sidedock view content. Ulixes's
+   two native navigator surfaces need to meet that host-owned dock edge. */
+body.manuscript-light .workspace-split.mod-sidedock
+.workspace-leaf-content > .view-content.manuscript-studio-library {
+  padding: 0;
+  background: transparent;
+}
+
+.ms-library-shell {
+  height: 100%;
+  overflow-y: auto;
+  padding: 18px var(--ms-gutter) 28px;
+  animation: none;
+}
+
+body.manuscript-light .manuscript-studio-library {
+  background: var(--ms-glass, var(--ms-sidebar));
+}
+
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  body.manuscript-light :is(
+    .ms-home-toolbar,
+    .ms-library-header,
+    .ms-section-heading,
+    .ms-collection-header,
+    .ms-writing-tracker
+  ) {
+    border-color: var(--ms-glass-edge);
+    background: var(--ms-glass-strong);
+    -webkit-backdrop-filter: blur(28px) saturate(175%);
+    backdrop-filter: blur(28px) saturate(175%);
+  }
+}
+
+/* Obsidian themes style generic <button> elements as raised controls. Keep
+   Ulixes's navigation rows semantic buttons, but render them as flat lists. */
+.manuscript-studio-library button.ms-home-entry,
+.manuscript-studio-library button.ms-group-main,
+.manuscript-studio-library button.ms-sheet-main {
+  appearance: none;
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+  background-color: transparent;
+  background-image: none;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  -webkit-appearance: none;
+}
+
+/* Obsidian themes often add bevels, gradients, and pressed transforms to
+   generic buttons. Ulixes chrome stays flat while preserving each control's
+   own hover and selected background. */
+.manuscript-studio-library :is(
+  button.ms-icon-button,
+  button.ms-sheet-action-button,
+  button.ms-group-disclosure,
+  button.ms-collection-row,
+  button.ms-home-entry,
+  button.ms-group-main,
+  button.ms-sheet-main,
+  .ms-filter-row button,
+  .ms-sheet-pagination > button
+) {
+  border: 0;
+  background-image: none !important;
+  text-shadow: none;
+  transform: none;
+}
+
+.manuscript-studio-library button.ms-group-main,
+.manuscript-studio-library button.ms-sheet-main {
+  border-radius: 0;
+}
+
+body:is(.manuscript-studio-project-mode, .manuscript-studio-notes-mode)
+.manuscript-studio-library
+:is(button.ms-group-main, button.ms-sheet-main) {
+  --input-shadow: none;
+  --input-shadow-hover: none;
+  --interactive-normal: transparent;
+  --interactive-hover: transparent;
+  align-self: stretch;
+  height: auto;
+}
+
+body.manuscript-studio-project-mode
+.manuscript-studio-library button.ms-group-main {
+  padding: 0 5px;
+}
+
+body.manuscript-studio-project-mode
+.manuscript-studio-library button.ms-sheet-main {
+  padding: 10px 8px;
+}
+
+.manuscript-studio-library button.ms-group-main:hover,
+.manuscript-studio-library button.ms-group-main:active,
+.manuscript-studio-library button.ms-group-main:focus,
+.manuscript-studio-library button.ms-sheet-main:hover,
+.manuscript-studio-library button.ms-sheet-main:active,
+.manuscript-studio-library button.ms-sheet-main:focus {
+  border: 0;
+  box-shadow: none;
+  background-color: transparent;
+  background-image: none;
+  transform: none;
+}
+
+.manuscript-studio-library button.ms-group-main:focus-visible,
+.manuscript-studio-library button.ms-sheet-main:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: -2px;
+}
+
+/* Ulixes Library ------------------------------------------------------- */
+
+.ms-library-shell.is-launcher {
+  padding: 12px 10px 28px;
+  background: var(--ms-sidebar, var(--background-secondary));
+  animation: ms-library-enter 160ms ease-out both;
+}
+
+.ms-home-entry {
+  display: flex;
+  align-items: center;
+}
+
+.ms-home-navigation {
+  margin-top: 9px;
+}
+
+.ms-home-entry {
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 40px;
+  gap: 9px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 9px;
+  box-shadow: none;
+  background: transparent;
+  color: var(--text-normal);
+  text-align: left;
+  transition: background-color var(--ms-fast) ease;
+}
+
+.manuscript-studio-library button.ms-home-entry:hover,
+.manuscript-studio-library button.ms-home-entry:active {
+  border: 0;
+  box-shadow: none;
+  background: var(--background-modifier-hover);
+  background-image: none;
+  transform: none;
+}
+
+.manuscript-studio-library button.ms-home-entry:focus-visible {
+  border: 0;
+  background-image: none;
+  box-shadow: inset 0 0 0 2px var(--interactive-accent);
+}
+
+.ms-home-projects {
+  margin-top: 21px;
+}
+
+.ms-library-header,
+.ms-project-summary,
+.ms-section-heading,
+.ms-sheet-row,
+.ms-import-row,
+.ms-import-footer,
+.ms-preview-heading,
+.ms-migration-target {
+  display: flex;
+  align-items: center;
+}
+
+.ms-library-header {
+  justify-content: space-between;
+  min-height: 48px;
+  margin-bottom: 8px;
+}
+
+.ms-library-header h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.ms-project-identity {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+}
+
+.ms-project-title {
+  min-width: 0;
+}
+
+.ms-project-title h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ms-project-meta {
+  display: block;
+  margin-top: 1px;
+  color: var(--text-faint);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ms-header-actions,
+.ms-sheet-actions,
+.ms-section-heading > div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ms-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  box-shadow: none;
+  background: transparent;
+}
+
+.ms-icon-button:hover,
+.ms-icon-button.is-active {
+  background: var(--background-modifier-hover);
+}
+
+.ms-preview-heading span {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.ms-progress-track {
+  height: 3px;
+  margin-top: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--background-modifier-border);
+}
+
+.ms-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--interactive-accent);
+  transition: width 320ms ease;
+}
+
+.ms-library-controls {
+  padding: 8px 0 10px;
+}
+
+.ms-library-search {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 3px 0 10px;
+  border-radius: 10px;
+  background: var(--background-secondary);
+  color: var(--text-faint);
+}
+
+.ms-library-search > span {
+  display: inline-flex;
+}
+
+.ms-library-search > span svg {
+  width: 14px;
+  height: 14px;
+}
+
+.ms-library-controls input[type='search'] {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  margin: 0;
+  padding-left: 8px;
+  border-color: transparent;
+  box-shadow: none;
+  background: transparent;
+}
+
+.ms-section-heading {
+  justify-content: space-between;
+  min-height: 34px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.ms-project-structure-label {
+  margin: 15px 7px 4px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ms-structure-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  gap: 8px;
+}
+
+.ms-structure-heading > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ms-structure-heading > .ms-structure-heading-actions {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 0;
+  overflow: visible;
+}
+
+.ms-structure-heading-actions .ms-icon-button {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+.ms-sheet-heading-title {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.ms-sheet-heading-actions {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 2px;
+}
+
+.ms-sheet-heading-title > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ms-mobile-structure-button {
+  display: none;
+}
+
+.ms-structure-expand-button {
+  display: none;
+  flex: 0 0 auto;
+  margin-right: 3px;
+}
+
+.ms-group-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 34px;
+  padding-left: calc(2px + var(--ms-depth, 0) * 12px);
+  border: 0;
+  border-radius: var(--radius-s);
+  box-shadow: none;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+/* Author-level flex rules otherwise override the browser's [hidden] rule,
+   leaving collapsed descendants visible even though their state changed. */
+.manuscript-studio-library .ms-group-row[hidden],
+body.manuscript-light .ms-writing-leaf .ms-attachment-shell.is-collapsed
+> :not(.ms-attachment-summary, summary),
+.ms-sheet-editor:not(.ms-show-properties) .metadata-container:not(.markdown-embed *),
+.ms-sheet-editor .inline-title {
+  display: none !important;
+}
+
+.manuscript-studio-library .ms-group-row.ms-reorderable-row > .ms-group-main {
+  cursor: grab;
+}
+
+.manuscript-studio-library .ms-group-row.ms-reorderable-row.is-dragging {
+  opacity: 0.45;
+}
+
+.manuscript-studio-library .ms-group-row.ms-reorderable-row.is-drop-before {
+  box-shadow: inset 0 2px 0 var(--interactive-accent);
+}
+
+.manuscript-studio-library .ms-group-row.ms-reorderable-row.is-drop-after {
+  box-shadow: inset 0 -2px 0 var(--interactive-accent);
+}
+
+.ms-group-disclosure,
+.ms-group-disclosure-spacer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 14px;
+  width: 14px;
+  min-width: 14px;
+  height: 32px;
+  min-height: 32px;
+  margin: 0;
+  padding: 0;
+}
+
+.ms-group-disclosure,
+body.manuscript-light .ms-writing-leaf :is(
+  .view-header-title-container,
+  .view-header-left,
+  .view-actions
+) {
+  background: transparent !important;
+}
+
+.ms-group-disclosure {
+  position: relative;
+  overflow: visible;
+  border: 0;
+  border-radius: 6px;
+  box-shadow: none;
+  color: inherit;
+}
+
+.ms-group-disclosure::before {
+  position: absolute;
+  inset: 0 -5px;
+  content: '';
+}
+
+.ms-group-disclosure svg {
+  width: 12px;
+  height: 12px;
+}
+
+.ms-group-row.is-active > .ms-group-disclosure {
+  color: var(--ms-selection-foreground);
+}
+
+.ms-group-row.is-section-root {
+  margin-top: 13px;
+  color: var(--text-normal);
+}
+
+.ms-group-row.is-section-root .ms-group-main {
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+}
+
+.ms-group-row:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.ms-group-row.is-active {
+  background: var(--ms-nav-selection, var(--interactive-accent));
+  color: var(--ms-selection-foreground);
+}
+
+.ms-group-row.is-active .ms-group-icon {
+  color: var(--ms-selection-foreground);
+}
+
+.ms-group-row.is-active > .ms-more-button {
+  color: var(--ms-selection-foreground);
+}
+
+.ms-group-row.is-active > .ms-more-button:is(:hover, :focus-visible) {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.ms-group-main {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 1;
+  min-width: 0;
+  min-height: 34px;
+  padding: 0 4px;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  color: inherit;
+  font-size: 13.5px;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.ms-group-main > span:last-child {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ms-group-row > .ms-more-button {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  opacity: 0;
+  transition: opacity var(--ms-fast) ease;
+}
+
+.ms-group-row:hover > .ms-more-button,
+.ms-group-row:focus-within > .ms-more-button {
+  opacity: 1;
+}
+
+.ms-group-icon,
+.ms-inline-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  margin-right: 6px;
+}
+
+.ms-group-icon svg,
+.ms-inline-icon svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.7;
+}
+
+/* Projects and the Extras zone use the restrained violet/magenta semantic
+   from the selected Ulixes palette. Newer DOM can opt in with data-zone;
+   archive keeps the current release compatible. */
+.ms-notes-project-row:not(.is-active) .ms-group-icon {
+  color: var(--ms-project-accent, var(--ms-magenta));
+}
+
+body.manuscript-studio-project-mode
+.ms-group-row:is(.is-extras, .archive, [data-zone='extras']):not(.is-active)
+.ms-group-icon {
+  color: var(--ms-extras-accent, var(--ms-project-accent));
+}
+
+.ms-sheet-list {
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.ms-sheet-row {
+  position: relative;
+  gap: 4px;
+  min-height: 58px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  width: calc(100% - 8px);
+  margin: 0 4px;
+  border-radius: 8px;
+  box-shadow: none;
+  transition: background-color var(--ms-fast) ease;
+}
+
+.ms-sheet-row:hover {
+  background: var(--background-modifier-hover);
+}
+
+.ms-sheet-row.is-active {
+  background: var(--ms-file-selection, var(--background-modifier-hover));
+}
+
+.ms-sheet-row.is-active .ms-sheet-title {
+  color: var(--text-normal);
+}
+
+.ms-sheet-row.is-dragging {
+  opacity: 0.45;
+}
+
+.ms-sheet-row.is-drop-target {
+  box-shadow: inset 0 2px 0 var(--interactive-accent);
+}
+
+.ms-sheet-main {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 8px;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+/* Notes rows contain metadata, a title, and up to two lines of excerpt. Give
+   the semantic button its natural height so Obsidian's input-height token
+   cannot stack one row's copy over the next. */
+body.manuscript-studio-notes-mode
+.manuscript-studio-library button.ms-sheet-main {
+  align-self: stretch;
+  height: auto;
+  min-height: 0;
+  padding: 13px 12px 12px;
+}
+
+body.manuscript-studio-notes-mode .ms-note-sheets .ms-sheet-row {
+  align-items: stretch;
+}
+
+body.manuscript-studio-notes-mode .ms-note-sheets .ms-sheet-row.is-active {
+  margin-top: 5px;
+  margin-bottom: 5px;
+}
+
+body.manuscript-studio-notes-mode .ms-note-sheets .ms-sheet-main {
+  align-content: center;
+  column-gap: 8px;
+}
+
+body.manuscript-studio-notes-mode .ms-note-sheets .ms-sheet-meta {
+  grid-column: 2;
+  grid-row: 1;
+  justify-content: flex-end;
+  align-self: center;
+  margin-top: 0;
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+body.manuscript-studio-notes-mode .ms-note-sheets .ms-sheet-date {
+  grid-column: 1;
+  align-self: center;
+}
+
+body.manuscript-studio-notes-mode .ms-note-sheets :is(.ms-sheet-title-line, .ms-sheet-preview) {
+  grid-column: 1 / -1;
+}
+
+body.manuscript-studio-notes-mode .ms-note-sheets .ms-sheet-title {
+  font-weight: 620;
+}
+
+body.manuscript-studio-notes-mode .ms-note-sheets .ms-sheet-preview {
+  margin-top: 3px;
+}
+
+.ms-sheet-title-line {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.ms-sheet-date {
+  overflow: hidden;
+  color: var(--text-faint);
+  font-size: 12px;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ms-document-type-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 15px;
+  width: 15px;
+  height: 15px;
+  margin-right: 0;
+  color: inherit;
+}
+
+.ms-document-type-icon svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.75;
+}
+
+.ms-sheet-title {
+  overflow: hidden;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Reserved for the richer Ulysses-style sheet rows in the next DOM pass. */
+.ms-sheet-preview,
+.ms-sheet-summary {
+  display: -webkit-box;
+  margin-top: 4px;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.ms-sheet-meta {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+  color: var(--text-faint);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ms-kind-label {
+  margin-left: 7px;
+  color: var(--text-faint);
+  font-size: 10px;
+}
+
+.ms-sheet-row.is-material .ms-sheet-title {
+  color: var(--text-muted);
+}
+
+.ms-sheet-actions {
+  flex: 0 0 auto;
+  padding-right: 3px;
+  opacity: 0;
+  transition: opacity var(--ms-fast) ease;
+}
+
+.ms-sheet-actions :is(.ms-icon-button, .ms-sheet-action-button) {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  box-shadow: none;
+  background: transparent;
+}
+
+.ms-sheet-actions :is(.ms-icon-button, .ms-sheet-action-button):is(:hover, [aria-pressed='true']) {
+  box-shadow: none;
+  background: var(--background-modifier-hover);
+}
+
+.ms-sheet-row:hover .ms-sheet-actions,
+.ms-sheet-row:focus-within .ms-sheet-actions {
+  opacity: 1;
+}
+
+body.is-mobile .ms-sheet-actions {
+  opacity: 1;
+}
+
+.ms-list-empty,
+.ms-muted,
+.ms-migration-hint {
+  color: var(--text-muted);
+}
+
+.ms-list-empty {
+  margin: 0;
+  padding: 22px 4px;
+  font-size: 12px;
+}
+
+.ms-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.ms-empty-state {
+  padding: 72px 4px 20px;
+}
+
+.ms-empty-title {
+  max-width: 240px;
+  margin-bottom: 10px;
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+
+.ms-empty-state p {
+  max-width: 290px;
+  margin-bottom: 22px;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.ms-empty-state button + button {
+  margin-left: 6px;
+}
+
+.manuscript-studio-status {
+  font-variant-numeric: tabular-nums;
+}

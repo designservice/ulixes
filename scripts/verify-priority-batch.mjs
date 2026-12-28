@@ -1,3 +1,4 @@
+import { verifyVisualStyles } from './verify-visual-styles.mjs';
 import { verifyComponents } from './verify-components.mjs';
 // Rebuild each QA batch against its own baseline.
 // No source or fixture is written here. Requires the local research history.
@@ -133,10 +134,13 @@ for (const file of ['docs/component-passes.json', 'docs/component-sharing.json']
   assert.equal(read(file), component691(file));
 }
 
+const themeGuide = at('645fd5ae35cd0a7a6bea7fe6c9c9786f0bd7dfd6');
 // Only the reviewed phone settings addition is outside the priority removal plan.
-const sheet = read('styles.css');
+const sheet = themeGuide('styles.css');
 const phone = sheet.slice(sheet.indexOf('\n/* On phones the two theme links'));
 assert.equal(createHash('sha256').update(phone).digest('hex'), '77bec7ca6f38db1ede95031b2f5381496530ac62687adb996494d9c49386ae13');
 assert.ok(sheet.endsWith(css.slice(baseCSS.length) + phone), 'Mac hover rules changed');
 const withPhoneSettings = file => file === 'styles.css' ? component691(file) + phone : component691(file);
-verifyComponents(withPhoneSettings, read, 'docs/theme-priorities.json', 995);
+verifyComponents(withPhoneSettings, themeGuide, 'docs/theme-priorities.json', 995);
+assert.equal(read('docs/theme-priorities.json'), themeGuide('docs/theme-priorities.json'));
+verifyVisualStyles(themeGuide, read);

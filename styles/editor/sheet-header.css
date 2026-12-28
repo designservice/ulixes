@@ -1,0 +1,228 @@
+/* Keep Obsidian's history intact underneath the Ulixes sheet controls. */
+body.manuscript-light:not(.is-mobile) .ms-writing-leaf .view-header .ms-visit-nav ~ .view-header-nav-buttons,
+body.is-phone.is-mobile .ms-writing-leaf .view-header::after,
+body.is-phone .ms-writing-leaf .view-header .mod-raised::after,
+body.is-phone.ms-phone-keyboard-open .ms-writing-leaf .ms-phone-editor-bar,
+body.is-phone .ms-writing-leaf.ms-find-closing .ms-phone-editor-bar,
+body.is-phone .ms-writing-leaf.ms-find-open .ms-phone-editor-bar,
+body.is-phone .ms-find-open .ms-phone-editor-bar,
+body.is-phone .ms-writing-leaf .document-search-buttons > .document-search-button:nth-child(3),
+body.is-phone .ms-writing-leaf .document-replace,
+body.is-phone .manuscript-studio-library .ms-groups .ms-touch-row.is-sliding::after {
+  display: none !important;
+}
+/* One continuous 60×26 face inside the existing 66×32 grid. */
+body.manuscript-light:not(.is-mobile) .ms-writing-leaf .view-header .view-header-nav-buttons,
+body.is-phone .modal-container .modal.ms-phone-inspector.ms-quick-outline .modal-content {
+  -webkit-backdrop-filter: none !important;
+}
+body.manuscript-light:not(.is-mobile) .ms-writing-leaf .view-header .view-header-nav-buttons {
+  position: relative;
+  isolation: isolate;
+  grid-template-rows: 30px;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none;
+  filter: none;
+}
+
+body.manuscript-light:not(.is-mobile) :is(
+  .ms-library-toolbar > button.ms-icon-button,
+  .manuscript-studio-sheet-list .ms-sheet-list-toolbar > :is(.ms-sheet-toolbar-action,.ms-sheet-list-navigation-reveal),
+  .ms-writing-leaf .view-header .view-actions > button,
+  .ms-writing-leaf .view-header button.ms-quick-search-button,
+  .ms-dashboard-toolbar > button.ms-dashboard-close
+),
+body.manuscript-light:not(.is-mobile) .ms-writing-leaf .view-header .view-header-nav-buttons > :is(.clickable-icon,.view-header-nav-button,button) {
+  corner-shape: round;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body.manuscript-light:not(.is-mobile) :is(
+  .ms-library-toolbar > button.ms-icon-button,
+  .manuscript-studio-sheet-list .ms-sheet-list-toolbar > :is(.ms-sheet-toolbar-action,.ms-sheet-list-navigation-reveal),
+  .ms-writing-leaf .view-header .view-actions > button,
+  .ms-writing-leaf .view-header button.ms-quick-search-button,
+  .ms-dashboard-toolbar > button.ms-dashboard-close
+) {
+  position: relative !important;
+  isolation: isolate;
+  --corner-shape: round;
+  border-radius: 50% !important;
+  border-color: transparent !important;
+  filter: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none !important;
+}
+body.manuscript-light:not(.is-mobile) .ms-writing-leaf .view-header .view-header-nav-buttons > :is(.clickable-icon,.view-header-nav-button,button) {
+  border: 0;
+  position: relative;
+  border-radius: 15px 0 0 15px;
+  -webkit-app-region: no-drag;
+}
+body.manuscript-light:not(.is-mobile) .ms-writing-leaf .view-header .view-header-nav-buttons > :is(.clickable-icon,.view-header-nav-button,button):last-child {
+  border-radius: 0 15px 15px 0;
+}
+body.manuscript-light:not(.is-mobile) .ms-writing-leaf .view-header .view-header-nav-buttons > :is(.clickable-icon,.view-header-nav-button,button):not(:disabled,.is-disabled,[aria-disabled=true]):active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin-block: auto;
+  height: var(--ms-toolbar-size);
+  margin-left: 2px;
+  border-radius: inherit;
+  corner-shape: round;
+  background: var(--background-modifier-hover);
+  pointer-events: none;
+}
+body.manuscript-light:not(.is-mobile) .ms-writing-leaf .view-header .view-header-nav-buttons > :last-child:active::after {
+  margin-inline: 0 2px;
+}
+body.manuscript-light:not(.is-mobile) .ms-writing-leaf .view-header .view-header-nav-buttons::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 1px;
+  height: 12px;
+  background: color-mix(in srgb, var(--text-normal) 12%, transparent);
+  pointer-events: none;
+}
+/* Match the Library controls across all four desktop panes. Selected
+   commands keep their contrasting glyph and disabled ones stay muted. */
+body.manuscript-light:not(.is-mobile) :is(
+  .ms-library-toolbar > button.ms-icon-button,
+  .manuscript-studio-sheet-list .ms-sheet-list-toolbar > :is(.ms-sheet-toolbar-action,.ms-sheet-list-navigation-reveal),
+  .ms-writing-leaf .view-header .view-actions > button,
+  .ms-writing-leaf .view-header .ms-format-bar > button,
+  .ms-writing-leaf .view-header button.ms-quick-search-button,
+  .ms-writing-leaf .view-header .view-header-nav-buttons > .clickable-icon,
+  .ms-dashboard-toolbar > button.ms-dashboard-close
+):not(:disabled,.is-disabled,[aria-disabled=true],.is-active) {
+  color: var(--ms-ink) !important;
+  --icon-color: var(--ms-ink);
+  --icon-opacity: 1;
+  opacity: 1;
+}
+body.manuscript-light:not(.is-mobile) :is(
+  .ms-library-toolbar > button.ms-icon-button,
+  .manuscript-studio-sheet-list .ms-sheet-list-toolbar > :is(.ms-sheet-toolbar-action,.ms-sheet-list-navigation-reveal),
+  .ms-writing-leaf .view-header .view-actions > button,
+  .ms-writing-leaf .view-header .ms-format-bar > button,
+  .ms-writing-leaf .view-header button.ms-quick-search-button,
+  .ms-writing-leaf .view-header .view-header-nav-buttons > .clickable-icon,
+  .ms-dashboard-toolbar > button.ms-dashboard-close
+):not(:disabled,.is-disabled,[aria-disabled=true],.is-active) > svg {
+  color: inherit !important;
+  opacity: 1;
+}
+
+/* Both sidebar icons share the same viewBox and mirrored artwork. */
+body.manuscript-light:not(.is-mobile) :is(
+  .ms-library-toolbar > button.ms-structure-corner-toggle,
+  .manuscript-studio-sheet-list .ms-sheet-list-toolbar > button.ms-sheet-list-navigation-reveal,
+  .ms-writing-leaf .view-header .view-actions > button.ms-dashboard-toggle,
+  .ms-dashboard-toolbar > button.ms-dashboard-close
+) > svg {
+  width: 19px !important;
+  height: 19px;
+}
+
+/* Only offset the share glyph:
+   most of its visual weight is in the box below the arrow. */
+body.manuscript-light:not(.is-mobile) .ms-writing-leaf .view-header .view-actions > button.ms-sheet-export-toggle > svg {
+  translate: 0 -1px;
+}
+body.manuscript-light:not(.is-mobile) .ms-writing-leaf .view-header .view-header-nav-buttons::before,
+body.manuscript-light:not(.is-mobile) :is(
+  .ms-library-toolbar > button.ms-icon-button,
+  .manuscript-studio-sheet-list .ms-sheet-list-toolbar > :is(.ms-sheet-toolbar-action,.ms-sheet-list-navigation-reveal),
+  .ms-writing-leaf .view-header .view-actions > button,
+  .ms-writing-leaf .view-header button.ms-quick-search-button,
+  .ms-dashboard-toolbar > button.ms-dashboard-close
+)::before {
+  display: block !important;
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: 0;
+  margin: auto;
+  width: var(--ms-toolbar-size);
+  height: var(--ms-toolbar-size);
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--ms-toolbar-face);
+  box-shadow: var(--ms-toolbar-edge);
+}
+body.manuscript-light:not(.is-mobile) .ms-writing-leaf .view-header .view-header-nav-buttons::before {
+  width: calc(100% - 4px);
+  border-radius: 999px;
+}
+body.manuscript-light:not(.is-mobile) :is(.ms-sheet-list-toolbar,.view-actions) > button.is-active {
+  --ms-toolbar-face: var(--ms-ulysses-blue-selection, #007aff);
+  --ms-toolbar-edge: inset 0 1px #ffffff47, 0 1px 2px #0001;
+}
+body.manuscript-light:not(.is-mobile) :is(.ms-library-toolbar,.ms-sheet-list-toolbar,.ms-writing-leaf .view-header,.ms-dashboard-toolbar)
+  button.clickable-icon:enabled:active::before { filter: brightness(.9); }
+
+/* Size to the editor pane, including split and pop-out windows. */
+body.manuscript-light:not(.is-mobile) .ms-sheet-editor .view-header {
+  container: ms-editor-header / inline-size;
+}
+/* Keep the existing sizes and radii, with circular arcs on desktop. */
+body.manuscript-light:not(.is-mobile) .ms-writing-leaf .ms-writing-tracker,
+body.manuscript-light:not(.is-mobile) .ms-sheet-editor .view-actions > .ms-format-bar,
+body.manuscript-light:not(.is-mobile) .ms-sheet-editor .view-actions .ms-format-bar > button {
+  --corner-shape: round;
+  corner-shape: round;
+}
+body.manuscript-light:not(.is-mobile) .ms-sheet-editor .view-actions > .ms-format-bar {
+  display: flex !important;
+  order: -1;
+  flex: none;
+  margin-inline-end: 6px;
+  align-items: center;
+  height: var(--ms-toolbar-size);
+  padding-inline: 2px;
+  border-radius: 999px;
+  background: var(--ms-toolbar-face);
+  box-shadow: var(--ms-toolbar-edge);
+  -webkit-app-region: no-drag;
+}
+body.manuscript-light:not(.is-mobile) .ms-sheet-editor .view-actions .ms-format-bar > button,
+body.is-phone .ms-writing-leaf .ms-ios-sheet-nav > button {
+  padding: 0;
+}
+body.manuscript-light:not(.is-mobile) .ms-sheet-editor .view-actions .ms-format-bar > button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  min-width: 0;
+  height: var(--ms-toolbar-size);
+  min-height: 0;
+  -webkit-app-region: no-drag;
+}
+body.manuscript-light:not(.is-mobile) .ms-sheet-editor .view-actions .ms-format-bar > button:first-child {
+  font: 700 15px/1 var(--font-interface, system-ui);
+}
+body.manuscript-light:not(.is-mobile) .ms-format-bar > button > svg {
+  width: 16px;
+  height: 16px;
+}
+body.manuscript-light:not(.is-mobile) .ms-sheet-editor .view-actions .ms-format-bar > button:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: -2px;
+}
+@container ms-editor-header (max-width: 380px) {
+  body.manuscript-light:not(.is-mobile) .ms-sheet-editor .view-actions .ms-format-bar > button:not(:last-child) {
+    display: none;
+  }
+}
+@container ms-editor-header (max-width: 266px) {
+  body.manuscript-light:not(.is-mobile) .ms-sheet-editor .view-header .view-actions > .ms-format-bar {
+    display: none !important;
+  }
+}

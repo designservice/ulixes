@@ -1,0 +1,634 @@
+/* 0.7.2 Ulysses-aligned UI repair ----------------------------------------
+   Keep Cupertino as the window material, but give Ulixes one predictable
+   navigation language and remove host-theme geometry leaks. */
+body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) {
+  --ms-nav-selection: #0a84ff;
+  --ms-selection-foreground: #fff;
+  --ms-ui-secondary: color-mix(in srgb, var(--text-normal) 62%, transparent);
+  --ms-ui-tertiary: color-mix(in srgb, var(--text-normal) 48%, transparent);
+}
+
+/* Ulixes supplies its own two-column navigator. Cupertino's horizontal
+   ribbon duplicates the same destinations and makes Notes read as a dock
+   inside a dock. */
+body:where(:not(.ms-native-workspace)):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode):not(.is-mobile)
+.workspace-ribbon {
+  display: none;
+}
+
+/* Both Ulixes and Cupertino previously animated the entire sidedock. The
+   competing opacity/transform keyframes caused flashes during layout changes. */
+body:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode):not(.is-mobile)
+.workspace-split.mod-left-split {
+  animation: none;
+}
+
+body.manuscript-light
+.workspace-leaf:has(.workspace-leaf-content > .view-content.manuscript-studio-library) {
+  animation: none !important;
+  transform: none;
+}
+
+/* A collapsed library is still a sheet-list navigator, not an empty mobile
+   pane. These desktop guarantees outrank the narrow-container fallback. */
+
+/* Top-level utility rows share one icon baseline; nested folders keep a
+   dedicated disclosure gutter and a readable 14px depth step. */
+body:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-group-row {
+  padding-block: 0;
+  padding-left: calc(2px + var(--ms-depth, 0) * 12px);
+}
+
+body:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-group-main {
+  padding-block: 0 !important;
+}
+
+body.manuscript-studio-notes-mode .ms-utility-row .ms-group-disclosure-spacer {
+  display: none;
+}
+
+body.manuscript-studio-notes-mode .ms-utility-row .ms-group-main {
+  padding-left: 5px;
+}
+
+body.manuscript-studio-notes-mode .ms-notes-groups,
+body.manuscript-studio-notes-mode .ms-note-sheets {
+  padding-bottom: 0;
+  scrollbar-gutter: auto;
+}
+
+body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-project-structure-column {
+  border-right-width: 1px;
+}
+
+body:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-project-sheets-column .ms-section-heading {
+  min-height: 44px;
+}
+
+body:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-sheet-heading-title > span:last-child {
+  color: var(--text-normal);
+  font-size: 17px;
+  font-weight: 720;
+  letter-spacing: -0.018em;
+}
+
+/* Ulysses sheet cards retain the same information hierarchy when selected.
+   Selection changes only the background, never the row's content geometry. */
+
+body.manuscript-studio-notes-mode .ms-note-sheets .ms-sheet-main {
+  display: block;
+  height: auto;
+}
+
+body.manuscript-studio-notes-mode .ms-note-sheets .ms-sheet-date {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--ms-ui-tertiary);
+}
+
+body.manuscript-studio-notes-mode .ms-note-sheets .ms-sheet-title-line {
+  margin-top: 0;
+}
+
+body.manuscript-studio-notes-mode .ms-note-sheets .ms-sheet-title {
+  display: -webkit-box;
+  overflow: hidden;
+  white-space: normal;
+  text-overflow: clip;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+body.manuscript-studio-notes-mode .ms-note-sheets .ms-sheet-preview {
+  color: var(--ms-ui-secondary);
+  -webkit-line-clamp: 2;
+}
+
+body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-sheet-row.is-active,
+body.manuscript-studio-notes-mode .ms-note-sheets .ms-sheet-row.is-active {
+  background: color-mix(in srgb, var(--text-normal) 10%, transparent);
+}
+
+/* Writing chrome is scoped to Ulixes leaves. Neutral controls keep the
+   window from inheriting Cupertino's glowing purple active button. */
+
+body.manuscript-light .ms-writing-leaf .view-actions .clickable-icon,
+body.manuscript-light .ms-writing-leaf .view-actions
+:is(.view-action, .clickable-icon, button) {
+  color: var(--text-muted) !important;
+  transform: none;
+}
+
+body.manuscript-light .ms-writing-leaf .view-actions .clickable-icon {
+  border: 0 !important;
+  background: transparent;
+  background-image: none !important;
+  box-shadow: none;
+}
+
+body.manuscript-light .ms-writing-leaf .view-actions .clickable-icon:is(
+  :hover,
+  :focus-visible,
+  .is-active,
+  [aria-pressed='true']
+),
+body.manuscript-light .ms-writing-leaf .view-actions
+:is(.view-action, .clickable-icon, button),
+body.manuscript-light .ms-writing-leaf .view-header-nav-buttons
+:is(.view-header-nav-button, .clickable-icon),
+body.manuscript-light .ms-writing-leaf.ms-material-sheet .view-header::after,
+.manuscript-studio-library :is(
+  button.ms-icon-button,
+  button.ms-sheet-action-button,
+  button.ms-group-disclosure,
+  button.ms-collection-row,
+  button.ms-home-entry,
+  button.ms-group-main,
+  button.ms-sheet-main,
+  .ms-filter-row button,
+  .ms-sheet-pagination > button
+) {
+  box-shadow: none !important;
+}
+
+body.manuscript-light .ms-writing-leaf .view-actions .clickable-icon:is(
+  :hover,
+  :focus-visible,
+  .is-active,
+  [aria-pressed='true']
+),
+body.manuscript-light .ms-writing-leaf .view-actions
+:is(.view-action, .clickable-icon, button):is(:hover, :focus-visible) {
+  background: var(--background-modifier-hover) !important;
+  color: var(--text-normal) !important;
+}
+
+body.manuscript-light .ms-writing-leaf .view-actions .ms-dashboard-toggle {
+  width: var(--clickable-icon-size, 32px);
+  min-width: var(--clickable-icon-size, 32px);
+  height: var(--clickable-icon-size, 32px);
+  min-height: var(--clickable-icon-size, 32px);
+  border: 0;
+  border-radius: var(--clickable-icon-radius, 8px);
+}
+
+body.manuscript-light .ms-writing-leaf .markdown-source-view.mod-cm6 .cm-sizer,
+body.manuscript-light .ms-writing-leaf .markdown-preview-view .markdown-preview-sizer {
+  min-width: 0;
+  padding-top: clamp(32px, 4vh, 48px);
+}
+
+body.manuscript-light .ms-writing-leaf .markdown-preview-view h1,
+body.manuscript-light .ms-writing-leaf .markdown-source-view .HyperMD-header-1 {
+  margin-top: 0.9em;
+}
+
+body.manuscript-light .ms-writing-leaf .cm-line.cm-active::before,
+body.is-phone :is(.ms-structure-collapse-button, .ms-structure-expand-button) {
+  display: none;
+}
+
+/* Obsidian's phone class also covers landscape widths above the CSS breakpoint. */
+
+body.is-phone.manuscript-studio-project-mode
+.ms-project-structure-column,
+body.is-phone.manuscript-studio-project-mode
+.ms-project-sheets-column {
+  padding-right: 0;
+  padding-left: 0;
+  border-right: 0;
+}
+
+body.is-phone.manuscript-studio-project-mode
+.ms-project-structure-column .ms-groups {
+  padding-right: 0;
+  border-right: 0;
+}
+
+body.is-phone.manuscript-studio-project-mode
+.ms-project-sheets-column .ms-sheets {
+  padding-left: 0;
+}
+
+body.is-phone .ms-mobile-structure-button {
+  display: inline-flex;
+  margin-right: 3px;
+}
+
+@media (max-width: 520px) {
+
+  body.manuscript-studio-project-mode
+  .ms-project-structure-column,
+  body.manuscript-studio-project-mode
+  .ms-project-sheets-column {
+    padding-right: 0;
+    padding-left: 0;
+    border-right: 0;
+  }
+
+  .ms-mobile-structure-button {
+    display: inline-flex;
+    margin-right: 3px;
+  }
+
+  .manuscript-studio-migration-modal {
+    width: 96vw;
+    max-height: 94vh;
+  }
+
+  .ms-icon-picker-modal {
+    width: 96vw;
+    max-height: 92vh;
+  }
+
+  .ms-icon-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .ms-icon-picker-footer {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .ms-color-palette {
+    justify-content: flex-start;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .ms-preview-heading,
+  .ms-import-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .ms-sheet-actions {
+    opacity: 1;
+  }
+}
+
+body.is-phone.manuscript-studio-notes-mode
+:is(.ms-project-structure-column, .ms-project-sheets-column) {
+  padding-right: 0;
+  padding-left: 0;
+  border-right: 0;
+}
+
+@media (max-width: 520px) {
+
+  body.manuscript-studio-notes-mode
+  :is(.ms-project-structure-column, .ms-project-sheets-column) {
+    padding-right: 0;
+    padding-left: 0;
+    border-right: 0;
+  }
+
+  .ms-writing-tracker {
+    top: calc(var(--header-height, 40px) + 9px);
+    right: 10px;
+  }
+
+  body.manuscript-light .ms-writing-leaf :is(
+    .pdf-embed,
+    .internal-embed[src$='.pdf' i],
+    .markdown-embed[src$='.pdf' i]
+  ) {
+    min-height: 60svh;
+  }
+}
+
+/* The navigator is often narrower than the Obsidian window on iPad and in a
+   resized desktop split. Switch by Ulixes pane width, not viewport width. */
+@container (max-width: 459px) {
+  .ms-library-workspace {
+    display: block;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .ms-library-workspace:not(.is-showing-sheets) > .ms-project-sheets-column,
+  .ms-library-workspace.is-showing-sheets > .ms-project-structure-column,
+  :is(.ms-structure-collapse-button, .ms-structure-expand-button) {
+    display: none !important;
+  }
+
+  .ms-project-structure-column,
+  .ms-project-sheets-column {
+    padding-right: 0 !important;
+    padding-left: 0 !important;
+    border-right: 0 !important;
+  }
+
+  .ms-mobile-structure-button {
+    display: inline-flex;
+    margin-right: 3px;
+  }
+}
+
+@media (max-width: 700px) {
+  body.is-phone :is(
+    .ms-document-inspector,
+    .ms-inspector-dashboard,
+    .ms-dashboard-view,
+    .ms-dashboard-shell
+  ) {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+  }
+
+  .ms-inspector-header {
+    min-height: calc(56px + env(safe-area-inset-top));
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .ms-inspector-tabs,
+  .ms-dashboard-tabs {
+    grid-template-columns: repeat(var(--ms-inspector-tab-count, 5), minmax(36px, 1fr));
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .ms-inspector-tabs::-webkit-scrollbar,
+  .ms-dashboard-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ms-inspector-body,
+  .ms-dashboard-panel {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .ms-inspector-stat-row,
+  .ms-inspector-attachment-row,
+  .ms-dashboard-metric {
+    font-size: 14px;
+  }
+
+  .ms-dashboard-attachment {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+
+  .ms-dashboard-attachment-preview {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-library-shell,
+  .ms-library-shell.is-launcher,
+  .ms-migration-busy svg,
+  body.manuscript-studio-focus .workspace-split.mod-root {
+    animation: none;
+  }
+
+  body:is(.manuscript-studio-project-mode, .manuscript-studio-notes-mode):not(.is-mobile)
+  .workspace-split.mod-left-split {
+    animation: none;
+  }
+
+  .ms-sheet-row,
+  .ms-sheet-actions,
+  .ms-progress-fill,
+  .ms-attachment-chevron {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  body.manuscript-light :is(
+    .ms-home-toolbar,
+    .ms-collection-header,
+    .ms-writing-tracker,
+    .ms-inspector-header,
+    .ms-dashboard-toggle
+  ) {
+    background: var(--background-secondary);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+  .ms-project-structure-column :is(.ms-library-header, .ms-section-heading) {
+    background: var(--ms-shell-structure);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+  .ms-project-sheets-column :is(.ms-library-header, .ms-section-heading) {
+    background: var(--ms-shell-list);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* 0.7.22 — final Ulysses cascade boundary --------------------------------
+   Ulixes supports several host themes, so this physical end block is the
+   single source of truth for the geometry checked against Ulysses. */
+body.manuscript-light .ms-dashboard-tabs {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+}
+
+body.manuscript-light .ms-dashboard-tabs > button.ms-dashboard-tab svg {
+  stroke-width: 1.65;
+}
+
+body.manuscript-light .ms-dashboard-panel {
+  font-family: var(--font-interface);
+}
+
+body.manuscript-light
+.ms-dashboard-panel > .ms-dashboard-section:last-child {
+  border-bottom: 0;
+}
+
+body.manuscript-light
+.ms-dashboard-panel > .ms-dashboard-empty:first-child,
+.ms-dashboard-panel > .ms-dashboard-empty:first-child {
+  margin: 0;
+  padding: 16px 0;
+}
+
+body.manuscript-light
+.ms-dashboard-panel .ms-dashboard-section > h3,
+body.manuscript-light
+.ms-dashboard-panel .ms-dashboard-section-heading > h3 {
+  color: var(--text-faint);
+  font-weight: 650;
+}
+
+body.manuscript-light
+.ms-dashboard-panel .ms-dashboard-section-heading {
+  gap: 6px;
+}
+
+body.manuscript-light
+.ms-dashboard-panel :is(
+  button.ms-dashboard-section-action,
+  button.ms-dashboard-goal-button
+) {
+  display: inline-flex;
+  flex: 0 0 20px;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  min-height: 20px;
+  margin: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-faint);
+}
+
+body.manuscript-light
+.ms-dashboard-panel :is(
+  button.ms-dashboard-section-action,
+  button.ms-dashboard-goal-button
+) svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.65;
+}
+
+body.manuscript-light .ms-dashboard-panel .ms-dashboard-metric {
+  color: var(--text-normal);
+}
+
+body.manuscript-light
+.ms-dashboard-panel .ms-dashboard-metric > strong {
+  max-width: none;
+  font-weight: 620;
+}
+
+body.manuscript-light .ms-dashboard-dates,
+.ms-dashboard-dates {
+  margin-top: 7px !important;
+  padding-top: 7px !important;
+}
+
+body.manuscript-light
+.ms-dashboard-dates .ms-dashboard-metric > :last-child {
+  font-variant-numeric: tabular-nums;
+}
+
+body.manuscript-light
+.ms-dashboard-dates button.ms-dashboard-metric-value-action {
+  align-items: baseline;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+}
+
+body.manuscript-light .ms-dashboard-keywords {
+  min-height: 18px;
+}
+
+body.manuscript-light .ms-dashboard-keyword {
+  padding: 1px 6px;
+  line-height: 17px;
+}
+
+body.manuscript-light .ms-dashboard-outline {
+  display: grid;
+  gap: 0;
+}
+
+body.manuscript-light
+.ms-dashboard-panel .ms-dashboard-outline li {
+  position: relative;
+  margin: 0;
+  border-radius: 5px;
+}
+
+body.manuscript-light
+.ms-dashboard-panel .ms-dashboard-outline li::before {
+  top: 8px;
+  left: calc(2px + var(--ms-outline-depth, 0) * 13px);
+  width: 7px;
+  height: 7px;
+  border-width: 1.25px;
+}
+
+body.manuscript-light
+.ms-dashboard-panel button.ms-dashboard-outline-jump {
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-normal);
+  line-height: 20px;
+  text-overflow: ellipsis;
+}
+
+body.manuscript-light
+.ms-dashboard-panel button.ms-dashboard-outline-jump:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--text-normal) 7%, transparent);
+  box-shadow: none;
+}
+
+body.manuscript-light
+.ms-dashboard-notes-list .ms-dashboard-source-note {
+  min-height: 0;
+  border: 0;
+  line-height: 1.42;
+}
+
+body.manuscript-light
+.ms-dashboard-panel .ms-dashboard-attachments {
+  align-items: start;
+}
+
+body.manuscript-light
+.ms-dashboard-panel .ms-dashboard-attachment {
+  box-sizing: border-box;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--ms-ulysses-divider, var(--background-modifier-border));
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text-normal) 3%, transparent);
+  box-shadow: none;
+}
+
+body.manuscript-light
+.ms-dashboard-panel .ms-dashboard-attachment-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0;
+  background: transparent;
+}
+
+body.manuscript-light
+.ms-dashboard-panel .ms-dashboard-attachment-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+body.manuscript-light
+.ms-dashboard-panel .ms-dashboard-attachment-preview svg {
+  width: 24px;
+  height: 24px;
+}

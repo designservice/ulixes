@@ -1,0 +1,203 @@
+/* Library entry points and review, scoped to the plugin. */
+body .manuscript-studio-library button.ms-empty-add {
+  display:block; width:100%; min-height:36px; padding:6px 14px; text-align:start;
+  font-size:var(--font-ui-small); box-shadow:none; color:var(--text-accent); background:transparent; border:none
+}
+body.is-phone .manuscript-studio-library button.ms-empty-add {
+  min-height:48px; font-size:1em; border-radius:14px; background:var(--background-primary)
+}
+.ms-review-dot {display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:#e99916;margin-inline-end:6px;vertical-align:middle}
+body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheet-title-line > .ms-review-dot {
+  margin-block-start:calc((1lh - 8px)/2);
+}
+/* Compare the two copies of this sheet. Only the changed passages carry colour. */
+.ms-version-browser.ms-deciding .ms-version-panel .ms-history-reader {grid-column:1/-1}
+.ms-version-browser.ms-deciding .ms-history-reader {--pair-divider:var(--background-modifier-border); --pair-muted:var(--text-muted)}
+.ms-version-browser .ms-pair-nav,.ms-version-browser .ms-pair-footer {
+  display:flex;align-items:center;justify-content:center;flex:none;gap:10px;padding:14px 22px
+}
+.ms-version-browser .ms-pair-nav {border-bottom:1px solid var(--pair-divider)}
+.ms-version-browser .ms-pair-scroll {min-height:0;overflow:auto;flex:1;overscroll-behavior:contain;user-select:text;-webkit-user-select:text}
+.ms-version-browser .ms-compare-columns {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  align-content:start;padding:26px 0;line-height:1.65;
+  background:linear-gradient(to right,transparent calc(50% - .5px),var(--pair-divider) calc(50% - .5px),var(--pair-divider) calc(50% + .5px),transparent calc(50% + .5px));
+}
+.ms-version-browser .ms-compare-columns > div {min-width:0;padding:0 clamp(18px,3vw,34px);overflow-wrap:anywhere}
+.ms-version-browser .ms-side-a {--side-ink:#0063ca;--side-wash:rgba(51,129,250,.09);--side-border:#6daaff}
+.ms-version-browser .ms-side-b {--side-ink:#007662;--side-wash:rgba(17,172,136,.10);--side-border:#34bea2}
+.theme-dark .ms-version-browser .ms-side-a {--side-ink:#80b9ff;--side-wash:rgba(51,129,250,.15)}
+.theme-dark .ms-version-browser .ms-side-b {--side-ink:#61dfc5;--side-wash:rgba(17,172,136,.15)}
+.ms-version-browser .ms-source-line,.ms-version-browser .ms-change-bar {
+  display:flex;align-items:center;gap:7px;color:var(--side-ink);font-size:14px;line-height:1.45;
+}
+.ms-version-browser .ms-source-line {flex-wrap:wrap;min-height:24px}
+.ms-version-browser .ms-source-line span:has(svg),.ms-version-browser .ms-pair-footer button span,.ms-version-browser .ms-pair-nav button span,
+.ms-version-browser .ms-copy-change span:has(svg) {display:flex;align-items:center}
+.ms-version-browser .ms-source-line svg,.ms-version-browser .ms-pair-scroll svg,.ms-version-browser .ms-pair-nav svg,.ms-version-browser .ms-pair-footer svg {width:17px;height:17px}
+.ms-version-browser .ms-source-line small {font-size:12px;font-variant-numeric:tabular-nums;color:var(--text-muted)}
+.ms-version-browser .ms-current-badge {
+  margin-inline-start:auto;background:var(--background-modifier-hover);color:var(--text-muted);border-radius:6px;padding:3px 8px;font-size:11px;font-weight:550
+}
+.ms-version-browser .ms-common-text,.ms-version-browser .ms-source-text,.ms-version-browser .ms-merge-text {
+  font-size:var(--font-ui-medium);line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.ms-version-browser .ms-common-text {margin-top:22px;color:var(--text-muted)}
+.ms-version-browser .ms-common-text small,.ms-version-browser .ms-pair-side .ms-source-line {display:none}
+.ms-version-browser .ms-compare-change {
+  margin-top:20px;padding:12px 17px 16px;border-radius:5px 12px 12px 5px;
+  border-inline-start:3px solid var(--side-border);background:var(--side-wash);
+}
+.ms-version-browser .ms-change-bar {justify-content:space-between;font-weight:550;margin-bottom:6px}
+.ms-version-browser .ms-change-bar small {font-size:12px}
+body .modal.ms-version-browser .ms-change-bar button.ms-copy-change {
+  display:flex;gap:4px;min-height:36px;padding:5px 8px;margin:-4px -8px -4px 0;box-shadow:none;border:none;
+  color:inherit;background:transparent;font-weight:550;font-size:13px;
+}
+body .modal.ms-version-browser .ms-change-bar button.ms-copy-change:hover {background:var(--background-modifier-hover)}
+.ms-version-browser .ms-compare-change mark {background:color-mix(in srgb,var(--side-ink) 17%,transparent);color:var(--side-ink);border-radius:3px;font-weight:600}
+.ms-version-browser .ms-merge-text,.ms-version-browser .ms-pair-scroll > :is(p,textarea,strong) {
+  display:block;max-width:66ch;width:calc(100% - 60px);margin:26px auto;line-height:1.7
+}
+.ms-version-browser .ms-merge-text .ms-source-line {margin-bottom:6px}
+.ms-version-browser .ms-pair-scroll textarea {min-height:12em;white-space:pre-wrap;padding:12px}
+.ms-version-browser:not(.ms-history-compact) .ms-pair-scroll:not(:has(textarea)) .ms-compare-columns {min-height:100%}
+.ms-version-browser .ms-pair-footer {
+  justify-content:flex-end;flex-wrap:wrap;border-top:1px solid var(--pair-divider);
+  background:var(--ms-panel,var(--background-primary-alt));max-height:36vh;overflow:auto
+}
+.ms-version-browser .ms-pair-footer > span {color:var(--text-muted);font-size:var(--font-ui-small);margin-inline-end:auto}
+body .modal.ms-version-browser :is(.ms-pair-footer,.ms-pair-nav) button {
+  display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:36px;height:auto;
+  background:var(--background-modifier-hover);color:var(--text-normal);border-radius:10px;
+  border:none;box-shadow:none;white-space:normal;overflow-wrap:anywhere;padding:7px 16px;font-weight:550;
+}
+body .modal.ms-version-browser .ms-pair-nav > button {
+  flex:none;padding:4px;margin-inline-end:auto;color:var(--ms-link-blue);background:transparent
+}
+body .modal.ms-version-browser :is(.ms-pair-nav,.ms-pair-footer) button span {order:-1}
+body .modal.ms-version-browser :is(.ms-pair-nav,.ms-pair-footer) button:active {filter:brightness(.9)}
+.ms-version-browser .ms-pair-modes {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:3px;border-radius:999px;
+  background:var(--background-modifier-hover);width:min(276px,100%);
+}
+body .modal.ms-version-browser .ms-pair-modes button {border-radius:999px;padding:5px;min-height:30px;background:transparent;font-size:13px;font-weight:400}
+body .modal.ms-version-browser .ms-version-panel .ms-pair-nav .ms-pair-modes button[aria-pressed=true] {
+  background:var(--ms-block,var(--background-primary));font-weight:600;border-radius:999px;
+}
+body .modal.ms-version-browser .ms-pair-modes button:focus-visible {outline:2px solid var(--ms-link-blue)}
+body .modal-container .modal.ms-version-browser.ms-deciding .ms-version-header {padding-inline:56px}
+body .modal-container .modal.ms-version-browser.ms-decision-preview .ms-version-title {justify-content:center}
+body .modal.ms-version-browser.ms-decision-preview .ms-history-sheet {display:none}
+.ms-version-browser.ms-history-compact .ms-compare-columns {display:block;background:none;padding:18px}
+.ms-version-browser.ms-history-compact .ms-compare-columns > div {padding-inline:0}
+.ms-version-browser.ms-history-compact .ms-source-header,.ms-version-browser.ms-history-compact .ms-common-text.ms-side-b {display:none}
+.ms-version-browser.ms-history-compact .ms-common-text {
+  margin:0 0 16px;padding-bottom:14px;border-bottom:1px solid var(--pair-divider);line-height:1.5;
+}
+.ms-version-browser.ms-history-compact .ms-common-text small {display:block;font-weight:550;margin-bottom:8px;font-size:12px}
+.ms-version-browser.ms-history-compact .ms-pair-side .ms-source-line {display:flex}
+.ms-version-browser.ms-history-compact .ms-compare-change {margin:8px 0 16px;padding:10px 13px 13px}
+.ms-version-browser.ms-history-compact .ms-merge-text {margin:18px auto;width:calc(100% - 36px)}
+.ms-version-browser.ms-history-compact .ms-pair-nav {padding:10px 14px;gap:6px}
+.ms-version-browser.ms-history-compact .ms-pair-nav > button {font-size:13px;gap:4px}
+.ms-version-browser.ms-history-compact .ms-pair-modes {max-width:240px}
+.ms-version-browser.ms-history-compact .ms-pair-footer {padding:14px;gap:10px;justify-content:center}
+.ms-version-browser.ms-history-compact .ms-pair-footer > span {text-align:center;width:100%;font-size:12px}
+body .modal.ms-version-browser.ms-history-compact .ms-pair-footer button {flex:1 1 40%;min-height:44px;padding:7px;border-radius:22px}
+body .modal.ms-version-browser.ms-history-compact .ms-pair-footer button.mod-cta {flex-basis:100%}
+body .modal.ms-version-browser.ms-history-compact .ms-copy-change {min-height:44px}
+
+body.is-phone .ms-writing-leaf:has(> .ms-ios-sheet-nav):not(:has(> .view-header)) > button.ms-review-edits {
+  margin-top:calc(var(--safe-area-inset-top,0px) + 50px)
+}
+body.is-phone.has-native-chrome .ms-writing-leaf:has(> .ms-ios-sheet-nav) > button.ms-review-edits {
+  margin-top:calc(var(--safe-area-inset-top,0px) + 96px)
+}
+body.is-phone .ms-writing-leaf:has(> .ms-ios-sheet-nav):not(:has(> .view-header)) > button.ms-review-edits + .view-content,
+body.is-phone.has-native-chrome .ms-writing-leaf:has(> .ms-ios-sheet-nav) > button.ms-review-edits + .view-content {
+  margin-top:0 !important;
+}
+
+/* Keep phone forms opaque without changing Obsidian's own sheets and buttons. */
+body.is-mobile.is-phone .modal-container .modal:is(.ms-confirm-dialog,.ms-writer-dialog,.ms-phone-form,.ms-phone-inspector,.ms-history-dialog,.ms-export-dialog,.ms-move-dialog,.ms-version-browser,.ms-filter-editor,.ms-icon-picker-modal,.manuscript-studio-migration-modal,.ms-theme-import),
+body.is-phone .ms-ios-menu-layer .ms-phone-menu-panel.ms-ios-plain-menu {
+  background: var(--ms-panel,var(--background-primary)) !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  --input-shadow: none;
+  --input-shadow-hover: none;
+}
+body.is-mobile.is-phone .modal-container .modal:is(.ms-confirm-dialog,.ms-writer-dialog,.ms-phone-form,.ms-phone-inspector,.ms-history-dialog,.ms-export-dialog,.ms-move-dialog,.ms-version-browser,.ms-filter-editor,.ms-icon-picker-modal,.manuscript-studio-migration-modal,.ms-theme-import)
+:is(button,.modal-close-button,.modal-header-button),
+body.is-phone .ms-ios-menu-layer .ms-phone-menu-panel button {
+  box-shadow: none;
+  text-shadow: none;
+  background-image: none !important;
+}
+body.is-mobile .ms-migration-shell {
+  --ms-import-blue: #0068d9;
+  --interactive-accent: var(--ms-import-blue);
+  --checkbox-color: var(--ms-import-blue);
+  --checkbox-color-hover: var(--ms-import-blue);
+}
+body.is-mobile.theme-dark .ms-migration-shell { --ms-import-blue: #1877dc; }
+body.is-mobile .ms-migration-shell input[type=checkbox]:checked {
+  accent-color: var(--ms-import-blue);
+  background-color: var(--ms-import-blue);
+  border-color: var(--ms-import-blue);
+}
+body.is-mobile .ms-migration-shell .ms-import-footer button.ms-import-submit,
+body.is-mobile .ms-migration-shell.ms-doc-preview .ms-import-footer button.ms-import-submit {
+  background: var(--ms-import-blue);
+  box-shadow: none;
+  color: #fff;
+  font-weight: 600;
+  border: none;
+  min-height: 42px;
+  border-radius: 12px;
+}
+body.is-mobile .ms-migration-shell .ms-import-footer button.ms-import-submit:disabled { opacity:.45; }
+body .ms-migration-shell.ms-doc-preview .ms-import-source,
+body .ms-migration-shell.ms-doc-preview .ms-migration-target {
+  display: flex; align-items: center; gap: 12px; width:100%; min-width:0;
+  box-sizing:border-box; border-radius: 12px; background:var(--background-primary);
+  border:1px solid var(--background-modifier-border); padding:10px 14px;
+}
+body .ms-migration-shell.ms-doc-preview .ms-import-source span:not(.ms-source-icon) {
+  color:var(--text-normal); flex:1; min-width:0; white-space:normal; overflow-wrap:anywhere; line-height:1.4;
+}
+body .ms-migration-shell.ms-doc-preview .ms-import-source .ms-source-icon,
+body .ms-migration-shell.ms-doc-preview .ms-destination-chevron {display:flex; flex:none;color:var(--text-muted)}
+body .ms-migration-shell.ms-doc-preview .ms-import-source button,
+body .ms-migration-shell.ms-doc-preview .ms-migration-target select { background:none;
+}
+body .ms-migration-shell.ms-doc-preview .ms-import-source button {
+  flex:none; color:var(--ms-link-blue); padding:0 2px; min-height:40px;
+}
+body .ms-migration-shell.ms-doc-preview .ms-migration-section {padding:0; gap:10px; border:none; margin-top:18px}
+body.is-mobile .ms-migration-shell.ms-doc-preview .ms-migration-section h3 {margin:0 0 6px 2px;font-size:.92em;color:var(--text-muted);font-weight:500}
+body .ms-migration-shell.ms-doc-preview .ms-migration-target {position:relative;padding:0}
+body .ms-migration-shell.ms-doc-preview .ms-destination-chevron {position:absolute;right:12px;pointer-events:none}
+body .ms-migration-shell.ms-doc-preview .ms-migration-target select {
+  text-align:left; text-align-last:left; cursor:pointer;
+  width:100%; min-height:48px; -webkit-appearance:none;
+  padding:0 42px 0 14px; text-overflow:ellipsis; border:0; color:var(--text-normal);
+}
+body .ms-import-reports button[hidden],
+body .ms-migration-shell.ms-doc-preview .ms-preview-section [hidden] {display:none}
+body.is-mobile .ms-migration-shell.ms-doc-preview .ms-import-footer {border:none;padding:0;display:flex;gap:12px}
+body.is-mobile .ms-migration-shell.ms-single-import .ms-preview-section {min-height:0;flex:none}
+body.is-phone .ms-migration-shell.ms-doc-preview .ms-import-footer {flex-direction:column;align-items:stretch;}
+body.is-phone .ms-migration-shell.ms-doc-preview .ms-import-footer button.ms-import-submit {min-height:48px; width:100%}
+
+body .ms-sheet-editor .ms-restore-origin {
+  display:flex; align-items:center; gap:12px; margin:18px auto; padding:12px 0;
+  border-top:1px solid var(--background-modifier-border); color:var(--text-muted);
+  max-width:var(--file-line-width); font-size:var(--font-ui-small); overflow-wrap:anywhere;
+  user-select:none; -webkit-user-select:none;
+}
+body .ms-sheet-editor .ms-restore-origin button {
+  flex:none; margin-left:auto; border:0; border-radius:50%; color:inherit;
+  width:32px; height:32px; padding:0; box-shadow:none; background:var(--background-modifier-hover);
+}

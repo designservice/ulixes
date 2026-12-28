@@ -1,0 +1,298 @@
+/* ulixes:early-start */
+/* Only Obsidian's inert startup copy gets the preview mask. The live
+   workspace stays laid out, including while the user edits a protected vault. */
+body.ms-private-preview[inert] > :is(.app-container, .titlebar) {
+  display: none !important;
+}
+body.ms-private-preview[inert] {
+  background: #e5e3e4 !important;
+}
+body.theme-dark.ms-private-preview[inert] {
+  background: #242426 !important;
+}
+/* Match the position of the lock in the interactive dialog. */
+body.ms-private-preview[inert]::before,
+body.ms-private-preview[inert]::after,
+dialog.ms-startup-curtain::before,
+dialog.ms-startup-curtain::after {
+  content: "";
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  color: #a6a5a6;
+  pointer-events: none;
+}
+body.theme-dark.ms-private-preview[inert]::before,
+body.theme-dark.ms-private-preview[inert]::after,
+body.theme-dark dialog.ms-startup-curtain::before,
+body.theme-dark dialog.ms-startup-curtain::after { color: #929296; }
+body.ms-private-preview[inert]::before, dialog.ms-startup-curtain::before {
+  top: calc(50vh - 117px);
+  width: 30px;
+  height: 31px;
+  border: 6px solid currentColor;
+  border-bottom: none;
+  border-radius: 24px 24px 0 0;
+}
+body.ms-private-preview[inert]::after, dialog.ms-startup-curtain::after {
+  top: calc(50vh - 95px);
+  width: 42px;
+  height: 36px;
+  background: currentColor;
+  border-radius: 7px;
+}
+/* The native modal keeps focus inside the lock. Its backdrop is always opaque. */
+dialog.ms-lock-overlay {
+  --ms-lock-ink: #454445;
+  --ms-lock-metal: #a6a5a6;
+  --ms-lock-control: #ffffffb8;
+  --ms-lock-focus: #3478d4;
+  --ms-lock-on-focus: white;
+  --ms-lock-error: #ad2236;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  box-sizing: border-box;
+  width: min(340px, 100vw);
+  max-width: 100%;
+  max-height: 100%;
+  margin: auto;
+  padding: 16px 22px;
+  border: 0;
+  background: transparent;
+  color: var(--ms-lock-ink);
+  box-shadow: none;
+  overflow: auto;
+  -webkit-app-region: no-drag;
+}
+@supports (max-height: 100dvh) {
+  dialog.ms-lock-overlay { max-height: 100dvh; }
+}
+body.theme-dark dialog.ms-lock-overlay {
+  --ms-lock-ink: #efeff0;
+  --ms-lock-metal: #929296;
+  --ms-lock-control: #ffffff14;
+  --ms-lock-focus: #87bbff;
+  --ms-lock-on-focus: #172434;
+  --ms-lock-error: #ff8a9b;
+}
+dialog.ms-lock-overlay::backdrop { background: #e5e3e4; }
+body.theme-dark dialog.ms-lock-overlay::backdrop { background: #242426; }
+.ms-password-dialog .ms-lock-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 216px;
+  margin: 0;
+  text-align: center;
+  color: var(--ms-lock-ink);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.ms-password-dialog .ms-lock-glyph {
+  flex: none;
+  position: relative;
+  width: 42px;
+  height: 58px;
+  margin-bottom: 14px;
+  color: var(--ms-lock-metal);
+}
+.ms-password-dialog .ms-lock-glyph::before,
+.ms-password-dialog .ms-lock-glyph::after {
+  content: '';
+  position: absolute;
+  corner-shape: round;
+}
+.ms-password-dialog .ms-lock-glyph::before {
+  inset: 0 6px 27px;
+  border: 6px solid currentColor;
+  border-bottom: none;
+  border-radius: 24px 24px 0 0;
+}
+.ms-password-dialog .ms-lock-glyph::after {
+  inset: 22px 0 0;
+  background: currentColor;
+  border-radius: 7px;
+}
+.ms-password-dialog .ms-lock-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 22px;
+  letter-spacing: -0.02em;
+}
+.ms-password-dialog .ms-lock-hint {
+  margin-top: 7px;
+  font-size: 13px;
+  line-height: 17px;
+}
+
+.ms-password-dialog .ms-password-fields {
+  width: min(100%, 264px);
+  text-align: start;
+  position: relative;
+}
+.ms-password-dialog .ms-password-fields.is-unlock {
+  width: min(100%, 248px);
+  margin-top: 18px;
+}
+.ms-password-dialog label {
+  display: block;
+  margin: 12px 4px 5px;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 500;
+}
+dialog.ms-password-dialog input:is([type="password"], .ms-password-hint-input) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--ms-lock-ink) 13%, transparent);
+  border-radius: 10px;
+  background: var(--ms-lock-control);
+  color: var(--ms-lock-ink);
+  box-shadow: none;
+  font-size: 14px;
+  caret-color: var(--ms-lock-focus);
+}
+dialog.ms-password-dialog .is-unlock input { padding-inline-end: 42px; }
+dialog.ms-password-dialog input::placeholder { color: var(--ms-lock-ink); opacity: 0.65; }
+dialog.ms-password-dialog input:is([type="password"], .ms-password-hint-input):focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--ms-lock-focus) 75%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ms-lock-focus) 15%, transparent);
+}
+.ms-password-dialog .ms-password-actions {
+  display: flex;
+  gap: 10px;
+  width: min(100%, 264px);
+  margin-top: 16px;
+}
+dialog.ms-password-dialog button.ms-lock-button {
+  flex: 1;
+  height: auto;
+  min-height: 32px;
+  margin: 0;
+  padding: 5px 8px;
+  border: 1px solid color-mix(in srgb, var(--ms-lock-ink) 12%, transparent);
+  border-radius: 8px;
+  background: var(--ms-lock-control);
+  box-shadow: none;
+  color: var(--ms-lock-ink);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+dialog.ms-password-dialog button.ms-lock-button.is-primary {
+  color: var(--ms-lock-focus);
+  font-weight: 600;
+}
+dialog.ms-password-dialog button.ms-password-go {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 0;
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 36px;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ms-lock-ink);
+  box-shadow: none;
+  cursor: pointer;
+}
+.ms-password-dialog .ms-password-go svg {
+  width: 22px;
+  height: 22px;
+  padding: 2px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ms-lock-ink) 14%, transparent);
+}
+.ms-password-dialog input:valid + .ms-password-go svg,
+.ms-password-dialog .ms-password-go:hover svg {
+  color: var(--ms-lock-on-focus);
+  background: var(--ms-lock-focus);
+}
+.ms-password-dialog button:focus-visible { outline: 2px solid var(--ms-lock-focus); outline-offset: 1px; }
+.ms-password-dialog button:active { opacity: .7; }
+.ms-password-dialog .ms-password-error {
+  color: var(--ms-lock-error);
+  font-size: 13px;
+  line-height: 18px;
+}
+.ms-password-dialog .ms-password-error:not(:empty) { margin-top: 9px; }
+/* Anchor the input while feedback, Touch ID and the optional hint change height. */
+dialog.ms-password-dialog.ms-unlock {
+  bottom: auto;
+  top: max(0px, 50dvh - 133px);
+  max-height: min(100dvh, 50dvh + 133px);
+}
+.ms-password-dialog .ms-unlock-feedback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 264px);
+  margin-top: 5px;
+  min-height: 32px;
+}
+.ms-password-dialog .ms-unlock-feedback .ms-password-error:not(:empty) {
+  margin: 0;
+  font-size: 13px;
+  color: color-mix(in srgb, var(--ms-lock-ink) 78%, transparent);
+}
+.ms-password-dialog .ms-password-error:empty,
+.ms-password-dialog .ms-password-clue:empty { display: none; }
+.ms-password-dialog .ms-password-clue {
+  order: -1;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: color-mix(in srgb, var(--ms-lock-ink) 78%, transparent);
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+dialog.ms-password-dialog button.ms-password-hint-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  color: color-mix(in srgb, var(--ms-lock-ink) 75%, transparent);
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+dialog.ms-password-dialog button.ms-password-hint-toggle svg { display: block; width: 16px; height: 16px; }
+dialog.ms-password-dialog button.ms-password-hint-toggle:hover { color: var(--ms-lock-ink); }
+dialog.ms-password-dialog button.ms-password-hint-toggle[hidden] { display: none; }
+body.is-mobile dialog.ms-password-dialog button.ms-password-hint-toggle { width: 44px; height: 44px; }
+body.is-mobile dialog.ms-password-dialog input:is([type="password"], .ms-password-hint-input) { height: 44px; font-size: 16px; }
+body.is-mobile dialog.ms-password-dialog button.ms-password-go { width: 44px; }
+body.is-mobile dialog.ms-password-dialog button.ms-lock-button { min-height: 44px; font-size: 15px; }
+@media (max-height: 510px) {
+  .ms-password-dialog .ms-lock-glyph { zoom: .65; }
+  .ms-password-dialog .ms-lock-card { min-height: 0; }
+}
+@media (max-height: 355px) {
+  .ms-password-dialog .ms-lock-glyph { display: none; }
+}
+
+/* ulixes:early-end */

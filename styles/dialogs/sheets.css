@@ -1,0 +1,479 @@
+/* Ulixes dialogs. Leave the system picker and other plugins alone. */
+body:not(.is-mobile) .modal-container .modal.ms-writer-dialog {
+  --ms-panel: #f3f3f6;
+  --ms-block: white;
+  --ms-secondary: #606067;
+  --ms-fill: #79798520;
+  --ms-ink: #202023;
+  --ms-action: #0068dd;
+  --ms-line: #20203016;
+  width: min(90vw,var(--ms-dialog-width,440px));
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--ms-panel);
+  color: var(--ms-ink);
+  padding: 0 20px 20px;
+  border: 1px solid var(--ms-line);
+  border-radius: 23px;
+  box-shadow: inset 0 1px #ffffff24, 0 16px 60px #0003;
+  overflow: hidden;
+}
+body.theme-dark:not(.is-mobile) .modal-container .modal.ms-writer-dialog {
+  --ms-panel: #202023;
+  --ms-block: #2c2c30;
+  --ms-secondary: #b4b4bc;
+  --ms-fill: #a0a0ac2b;
+  --ms-ink: #f6f6f8;
+  --ms-action: #0871df;
+  --ms-line: #ffffff18;
+}
+body:not(.is-mobile) .modal-container .modal.ms-writer-dialog > .modal-content {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+body:not(.is-mobile) .modal.ms-confirm-dialog { --ms-dialog-width: 362px; }
+body:not(.is-mobile) .modal.ms-export-dialog { --ms-dialog-width: 515px; }
+body:not(.is-mobile) .modal.ms-history-dialog { --ms-dialog-width: 642px; }
+body:not(.is-mobile) .modal.ms-library-review { --ms-dialog-width: 590px; }
+body:not(.is-mobile) .modal.ms-writer-dialog > .modal-header {
+  margin-block: 0;
+  padding: 19px 26px 16px;
+  flex-shrink: 0;
+}
+body:not(.is-mobile) .modal.ms-writer-dialog .modal-title {
+  color: var(--ms-ink);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 22px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+body:not(.is-mobile) .modal.ms-writer-dialog > :is(.modal-close-button,.modal-header-button) {
+  top: 15px;
+  right: 15px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--ms-fill);
+  color: var(--ms-secondary);
+  box-shadow: none;
+}
+body:not(.is-mobile) .modal-container .modal :is(.ms-single-field,.ms-export-format-modal) > .setting-item:not(.ms-modal-footer-commit) {
+  background: var(--ms-block);
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 16px;
+  gap: 14px;
+}
+body:not(.is-mobile) .modal-container .modal .ms-export-format-modal > .setting-item + .setting-item { margin-top: 10px; }
+body:not(.is-mobile) .modal-container .modal .ms-single-field > .setting-item:not(.ms-modal-footer-commit) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+}
+body:not(.is-mobile) .modal-container .modal :is(.ms-single-field,.ms-export-format-modal) .setting-item-info {
+  margin: 0;
+  min-width: 0;
+}
+body:not(.is-mobile) .modal-container .modal :is(.ms-single-field,.ms-export-format-modal) .setting-item-name {
+  font-weight: 550;
+  font-size: 14px;
+}
+body:not(.is-mobile) .modal-container .modal :is(.ms-single-field,.ms-export-format-modal) .setting-item-description {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ms-secondary);
+}
+body:not(.is-mobile) .modal-container .modal .ms-single-field .ms-modal-footer-commit {
+  padding: 16px 0 0;
+  border: 0;
+}
+body:not(.is-mobile) .modal-container .modal :is(.ms-single-field,.ms-export-format-modal,.ms-version-panel,.ms-filter-locations) :is(input:not([type=checkbox]),textarea,select) {
+  border: 1px solid transparent;
+  background-color: var(--ms-fill);
+  border-radius: 11px;
+  min-height: 34px;
+  padding-inline-start: 11px;
+  box-shadow: none;
+  color: var(--ms-ink);
+}
+body:not(.is-mobile) .modal-container .modal :is(.ms-single-field,.ms-export-format-modal,.ms-version-panel,.ms-filter-locations) :is(input:not([type=checkbox]),textarea,select):focus {
+  border-color: var(--ms-system-blue,#007aff);
+  box-shadow: 0 0 0 2px color-mix(in srgb,var(--ms-system-blue,#007aff) 18%,transparent);
+}
+body:not(.is-mobile) .modal .ms-single-field :is(textarea,input) { width: 100%; }
+body:not(.is-mobile) .modal-container .modal.ms-writer-dialog .ms-date-time-modal input[type=datetime-local] {
+  padding-inline-start: 34px;
+}
+body:not(.is-mobile) .modal .ms-single-field textarea { padding-block: 9px; resize: vertical; }
+body:not(.is-mobile) .modal .ms-single-field .ms-keyword-suggestions { gap: 6px; margin-top: 12px; max-height: 25vh; overflow: auto; }
+body:not(.is-mobile) .modal .ms-single-field button.ms-keyword-chip {
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: var(--ms-fill);
+  color: var(--ms-ink);
+}
+body:not(.is-mobile) .modal.ms-confirm-dialog p {
+  margin: 0 6px 20px;
+  overflow-wrap: anywhere;
+  color: var(--ms-secondary);
+  font-size: 13px;
+  text-align: center;
+  line-height: 1.5;
+}
+body:not(.is-mobile) .modal.ms-confirm-dialog .ms-confirm-actions {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 10px;
+}
+body:not(.is-mobile) .modal-container .modal :is(.ms-single-field,.ms-export-format-modal) > :where(.setting-item) :where(.setting-item-control) button,
+body:not(.is-mobile) .modal-container .modal :is(.ms-confirm-actions,.ms-version-actions) > button,
+body:not(.is-mobile) .modal-container .modal.ms-library-review .modal-content > button {
+  border: 0;
+  background: var(--ms-fill);
+  border-radius: 18px;
+  min-height: 33px;
+  height: auto;
+  white-space: normal;
+  padding: 7px 15px;
+  color: var(--ms-ink);
+  font-weight: 500;
+  box-shadow: none;
+}
+body:not(.is-mobile) .modal-container .modal :is(.ms-confirm-actions,.ms-version-actions,.ms-single-field,.ms-export-format-modal) button.mod-cta,
+body:not(.is-mobile) .modal-container .modal.ms-library-review .modal-content > button.mod-cta {
+  background: var(--ms-action);
+  color: white;
+}
+body:not(.is-mobile) .modal-container .modal :is(.ms-confirm-actions,.ms-version-actions) button.mod-warning {
+  color: color-mix(in srgb,var(--text-error) 68%,var(--ms-ink));
+  background: color-mix(in srgb,var(--text-error) 12%,transparent);
+}
+body:not(.is-mobile) .modal-container .modal :is(.ms-confirm-actions,.ms-version-actions,.ms-single-field,.ms-export-format-modal,.ms-library-review) button:enabled:hover,
+body:not(.is-mobile) .modal.ms-move-dialog button:enabled:hover { box-shadow: inset 0 0 0 100px var(--ms-line); }
+body:not(.is-mobile) .modal.ms-library-review .modal-content { overflow-wrap: anywhere; }
+body:not(.is-mobile) .modal.ms-library-review .modal-content > button { margin: 0 6px 6px 0; }
+body:not(.is-mobile) .modal-container .modal.ms-history-dialog > .ms-version-panel {
+  gap: 10px;
+  padding: 2px;
+}
+.notice .ms-export-path {
+  overflow-wrap: anywhere;
+  font-size: var(--font-ui-small);
+  margin-block: 4px;
+  user-select: text;
+}
+.notice button.ms-export-reveal { margin-top: 5px; }
+body:not(.is-mobile) .modal-container .modal .ms-export-format-modal .setting-item-control {
+  flex: 0 0 min(158px,47%);
+}
+body:not(.is-mobile) .modal-container .modal .ms-export-format-modal :is(select,button) {
+  width: 100%;
+  min-width: 0;
+}
+body:not(.is-mobile) .modal .ms-version-panel > :is(.ms-version-summary,.ms-version-auto,.ms-version-empty,.ms-version-diff,textarea.ms-version-preview),
+body:not(.is-mobile) .modal .ms-filter-locations > div {
+  background: var(--ms-block);
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 15px;
+}
+body:not(.is-mobile) .modal .ms-version-panel .ms-version-modes { background: var(--ms-fill); }
+body:not(.is-mobile) .modal .ms-version-panel .ms-version-modes button[aria-pressed=true] { color: var(--ms-ink); background: var(--ms-block); }
+body:not(.is-mobile) .modal.ms-writer-dialog :is(.modal-content button,.modal-header-button,.modal-close-button):focus-visible {
+  outline: 2px solid var(--ms-system-blue,#007aff);
+  outline-offset: -2px;
+}
+
+/* Move targets and disclosure arrows have independent hit areas. */
+body .modal.ms-move-dialog .ms-move-hint {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 400;
+}
+body.is-phone .modal-container .modal.ms-move-dialog > .modal-header {
+  height: auto;
+  flex-shrink: 0;
+  padding: 24px 16px 16px;
+}
+body.is-phone .modal-container .modal.ms-move-dialog .modal-title {
+  display: block;
+  text-align: center;
+  width: 100%;
+  max-width: none;
+  line-height: 44px;
+  font-size: 17px;
+  font-weight: 600;
+  white-space: normal;
+}
+body.is-phone .modal.ms-move-dialog .ms-move-hint { line-height: 18px; margin-bottom: 8px; }
+body.is-phone .modal-container .modal.ms-move-dialog > :is(.modal-close-button,.modal-header-button) {
+  top: 50px;
+  right: 16px;
+}
+body.is-phone .modal-container .modal.ms-move-dialog .ms-move-content {
+  min-height: 0;
+  padding: 4px 16px max(32px,env(safe-area-inset-bottom));
+  overflow: hidden auto;
+}
+body .modal.ms-move-dialog .modal-content > h3 {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+  margin: 0 0 13px;
+  overflow-wrap: anywhere;
+}
+body .modal.ms-move-dialog .ms-move-card {
+  flex: none;
+  overflow: hidden;
+  background: var(--ms-block);
+  border-radius: 23px;
+}
+body .modal.ms-move-dialog .ms-move-row { display: flex; position: relative; align-items: center; }
+body .modal.ms-move-dialog .ms-move-row:not(:first-child)::before,
+body .modal.ms-move-dialog .ms-move-children > .ms-move-row:first-child::before {
+  content: "";
+  position: absolute;
+  inset: 0 20px auto 56px;
+  padding-inline-start: inherit;
+  background-clip: content-box;
+  height: 1px;
+  background-color: var(--ms-fill);
+  pointer-events: none;
+}
+body .modal.ms-move-dialog .ms-move-row.is-current { background: var(--ms-fill); }
+body .modal.ms-move-dialog .ms-move-row > button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  height: 44px;
+  min-width: 0;
+  flex: 1;
+  padding: 0 0 0 20px;
+  margin: 0;
+  gap: 12px;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ms-ink,var(--text-normal));
+  opacity: 1;
+}
+body .modal.ms-move-dialog .ms-move-row > button.ms-move-fold {
+  flex: none;
+  justify-content: center;
+  padding: 0;
+  width: 44px;
+  margin-right: 5px;
+  color: var(--ms-secondary);
+}
+body .modal.ms-move-dialog .ms-move-fold svg { width: 14px; height: 14px; }
+body .modal.ms-move-dialog .ms-move-icon { display: grid; place-items: center; width: 24px; flex: none; }
+body .modal.ms-move-dialog .ms-move-icon svg { width: 21px; height: 21px; }
+body .modal.ms-move-dialog .ms-move-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-right: 12px;
+}
+body.is-phone .modal.ms-move-dialog .ms-move-row > button:enabled:active { background: var(--ms-fill); }
+
+/* Phone sheets keep a stationary close/commit area and one scrolling body. */
+body.is-phone .modal-container .modal:is(.ms-history-dialog,.ms-export-dialog,.ms-confirm-dialog,.ms-phone-form,.ms-phone-inspector,.ms-move-dialog) {
+  --ms-panel: #f2f2f7;
+  --ms-block: #fff;
+  --ms-secondary: #66666b;
+  --ms-rim: rgba(255,255,255,.85);
+  --ms-fill: rgba(118,118,128,.13);
+  --ms-edge: none;
+}
+body.is-phone.theme-dark .modal-container .modal:is(.ms-history-dialog,.ms-export-dialog,.ms-confirm-dialog,.ms-phone-form,.ms-phone-inspector,.ms-move-dialog) {
+  --ms-panel: #1c1c1e;
+  --ms-block: #2c2c2e;
+  --ms-secondary: #ababaf;
+  --ms-rim: rgba(255,255,255,.23);
+  --ms-fill: rgba(152,152,160,.18);
+}
+body.is-phone .modal-container .modal:is(.ms-confirm-dialog,.ms-history-dialog,.ms-export-dialog,.ms-phone-form:has(.ms-single-field)) {
+  display: flex;
+  flex-direction: column;
+  width: min(540px,calc(100vw - 24px));
+  max-height: min(88dvh,calc(100% - 20px)) !important;
+  padding: 0 16px 16px;
+  border-radius: 28px;
+  background: var(--ms-panel);
+  box-shadow: var(--ms-edge), 0 8px 40px #0002;
+  overflow: hidden;
+}
+body.is-phone .modal-container .modal:is(.ms-export-dialog,.ms-confirm-dialog) .modal-header .modal-title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  font-size: 16px;
+}
+body.is-phone .modal-container .modal:is(.ms-history-dialog,.ms-export-dialog,.ms-confirm-dialog,.ms-phone-form,.ms-phone-inspector,.ms-move-dialog)
+  > :is(.modal-close-button,.modal-header-button),
+body.is-phone .modal-container .modal.ms-phone-inspector button.ms-inspector-nav {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--ms-fill);
+  box-shadow: var(--ms-edge);
+  color: var(--text-normal);
+}
+body.is-phone .modal-container .modal :is(.ms-single-field,.ms-export-format-modal,.ms-version-panel),
+body.is-phone .modal-container .modal.ms-confirm-dialog .modal-content,
+body.is-phone .modal-container .modal :is(.ms-single-field,.ms-export-format-modal) :is(.setting-item-info,.setting-item-control) {
+  padding: 0;
+}
+body.is-phone .modal-container .modal :is(.ms-single-field,.ms-export-format-modal,.ms-version-panel) {
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+body.is-phone .modal-container .modal :is(.ms-single-field,.ms-export-format-modal) > .setting-item:not(.ms-modal-footer-commit) {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  border: 0;
+  margin: 0 0 12px;
+  padding: 14px;
+  background: var(--ms-block);
+  border-radius: 20px;
+}
+body.is-phone .modal-container .modal :is(.ms-single-field,.ms-export-format-modal) :is(.setting-item-info,.setting-item-control),
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-keyword {
+  display: block;
+  margin: 0;
+}
+body.is-phone .modal-container .modal :is(.ms-single-field,.ms-export-format-modal) :is(.setting-item-info,.setting-item-control) {
+  width: 100%;
+  flex: none;
+}
+body.is-phone .modal-container .modal .ms-single-field .setting-item-info { order: 2; }
+body.is-phone .modal-container .modal .ms-single-field :is(.setting-item-name,.setting-item-info:not(:has(.setting-item-description:not(:empty)))) {
+  display: none;
+}
+body.is-phone .modal-container .modal .ms-single-field .setting-item-description {
+  font-size: 13px;
+  color: var(--ms-secondary);
+  margin: 0;
+}
+body.is-phone .modal-container .modal :is(.ms-single-field,.ms-export-format-modal,.ms-version-panel,.ms-filter-locations)
+  :is(input:not([type=checkbox]),textarea,select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  font-size: 16px;
+  padding: 10px 14px;
+  border: 0;
+  background-color: var(--ms-fill);
+  border-radius: 14px;
+  box-shadow: none !important;
+}
+body.is-phone .modal-container .modal .ms-single-field :is(input,textarea):focus {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 1px;
+}
+body.is-phone .modal-container .modal .ms-single-field .ms-keyword-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 2px 4px;
+}
+body.is-phone .modal-container .modal .ms-single-field .ms-keyword-suggestions button.ms-keyword-chip,
+body.is-phone .modal-container .modal :is(.ms-confirm-actions,.ms-export-format-modal,.ms-version-actions) button {
+  color: var(--text-normal) !important;
+  background: var(--ms-fill) !important;
+  height: auto;
+}
+body.is-phone .modal-container .modal .ms-single-field .ms-keyword-suggestions button.ms-keyword-chip,
+body.is-phone .modal.ms-history-dialog .ms-version-panel :is(input[type="text"],select,textarea) {
+  border-radius: 18px !important;
+}
+body.is-phone .modal-container .modal .ms-single-field .ms-keyword-suggestions button.ms-keyword-chip {
+  min-height: 34px;
+  max-width: 100%;
+  padding: 5px 12px !important;
+  font-size: 14px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+body.is-phone .modal-container .modal :is(.ms-confirm-actions,.ms-export-format-modal,.ms-version-actions) button,
+body .ms-migration-shell.ms-doc-preview .ms-import-source button,
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel.is-outline .ms-dashboard-section,
+body.is-phone .modal.ms-icon-picker-modal.is-catalogue .ms-icon-search input[type=search] {
+  border: none !important;
+}
+body.is-phone .modal-container .modal :is(.ms-confirm-actions,.ms-export-format-modal,.ms-version-actions) button {
+  box-shadow: var(--ms-edge) !important;
+  border-radius: 24px;
+  min-height: 44px;
+  padding: 9px 14px;
+  flex: 1 1 auto;
+  font-size: 15px;
+  white-space: normal;
+}
+body.is-phone .modal-container .modal .ms-export-format-modal button { width: 100%; }
+body.is-phone .modal-container .modal :is(.ms-confirm-actions,.ms-export-format-modal,.ms-version-actions) button.mod-cta {
+  background: var(--interactive-accent) !important;
+  color: var(--text-on-accent) !important;
+}
+body.is-phone .modal-container .modal :is(.ms-confirm-actions,.ms-version-actions) button.mod-warning {
+  background: color-mix(in srgb,var(--text-error) 13%,transparent) !important;
+  color: var(--text-error) !important;
+}
+body.is-phone .modal-container .modal.ms-confirm-dialog:has(.ms-confirm-actions) {
+  width: min(340px,calc(100vw - 40px));
+  background: var(--ms-panel);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body.is-phone .modal-container .modal.ms-confirm-dialog .modal-content {
+  text-align: center;
+  overflow-wrap: anywhere;
+  color: var(--ms-secondary);
+  font-size: 14px;
+}
+/* Focusing Cancel must not scroll past the beginning of the warning. */
+body.is-phone .modal-container .modal.ms-confirm-dialog .modal-content:has(.ms-confirm-actions) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+body.is-phone .modal.ms-confirm-dialog p {
+  margin: 4px 0 0;
+  padding-inline: 8px;
+  overflow-y: auto;
+  min-height: 2lh;
+}
+body.is-phone .modal.ms-confirm-dialog .ms-confirm-actions {
+  margin-top: 16px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+body.is-phone .modal.ms-history-dialog .ms-version-panel > :is(.ms-version-summary,.ms-version-auto,.ms-version-diff,.ms-version-empty) {
+  padding: 14px;
+  background: var(--ms-block);
+  border-radius: 18px;
+}
+body.is-phone .modal.ms-history-dialog .ms-version-panel :is(input[type="text"],select,textarea) {
+  font-size: 16px;
+  border: 0;
+  background-color: var(--ms-block);
+  box-shadow: var(--ms-edge);
+}

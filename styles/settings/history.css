@@ -1,0 +1,300 @@
+/* History settings use Obsidian's colors and the same groups as Library. */
+.manuscript-studio-settings .ms-local-history {
+  display:flex;flex-direction:column;gap:16px;
+}
+.manuscript-studio-settings .ms-local-history .ms-history-group {
+  border-radius:var(--setting-items-radius,var(--radius-l));
+  background:var(--setting-items-background,var(--background-primary-alt));
+  padding-inline:16px;
+}
+.manuscript-studio-settings .ms-local-history .ms-history-group > .ms-version-setting {
+  background:transparent;border-radius:0;margin:0;padding:15px 0;
+  border:0;min-height:48px;gap:10px;
+}
+.manuscript-studio-settings .ms-local-history .ms-history-group > .ms-version-setting:not([hidden]) ~ .ms-version-setting,
+.manuscript-studio-settings .ms-local-actions > button + button {
+  border-top:1px solid var(--background-modifier-border);
+}
+.manuscript-studio-settings .ms-local-history .ms-version-info {min-width:0;padding-inline-end:0}
+.manuscript-studio-settings .ms-local-history .ms-version-control {flex:0 0 auto;max-width:59%;min-width:0}
+.manuscript-studio-settings .ms-local-history .ms-version-control select {max-width:100%}
+.manuscript-studio-settings .ms-local-history .ms-sharing-info {margin:0 0 14px;color:var(--text-muted);font-size:var(--font-ui-small)}
+.manuscript-studio-settings .ms-local-history .ms-sharing-info summary {cursor:pointer;color:var(--text-accent)}
+.manuscript-studio-settings .ms-local-history .ms-sharing-info p {margin:12px 0 0;line-height:1.45}
+.manuscript-studio-settings .ms-local-history .ms-sharing-info strong {display:block;color:var(--text-normal);font-weight:var(--font-semibold)}
+.manuscript-studio-settings .ms-local-actions > button {
+  display:block;box-shadow:none;white-space:normal;text-align:start;border-radius:0;width:100%;
+  background:transparent;color:var(--text-accent);padding:15px 0;min-height:48px;height:auto;
+}
+.manuscript-studio-settings .ms-local-actions > button:nth-child(2) {color:var(--text-error)}
+.manuscript-studio-settings .ms-local-actions > button:focus-visible {outline:2px solid var(--interactive-accent)}
+.manuscript-studio-settings .ms-local-actions > button:hover {text-decoration:underline}
+.manuscript-studio-settings .ms-local-size {display:block;color:var(--text-muted);font-size:var(--font-ui-small);margin-top:6px;font-weight:400}
+body .modal-container .modal.ms-version-name input {width:100%;margin-bottom:16px;font-size:16px}
+body .modal-container .modal.ms-history-dialog.ms-version-browser,
+body .modal-container .modal.ms-version-browser.ms-history-dialog > .modal-content.ms-version-panel {
+  padding:0;
+  overflow:hidden;
+}
+body .modal-container .modal.ms-history-dialog.ms-version-browser {
+  --ms-dialog-width:1020px;
+  height:min(710px,86vh);max-width:95vw;
+}
+@supports (height: 100dvh) {
+  body .modal-container .modal.ms-history-dialog.ms-version-browser { height:min(710px,86dvh); }
+}
+body .modal-container .modal.ms-version-browser .ms-version-header {
+  flex:0 0 auto;min-height:62px;padding:10px 64px 10px 22px;
+  display:flex;align-items:center;border-bottom:1px solid var(--background-modifier-border);
+}
+body .modal-container .modal.ms-version-browser .ms-version-title {
+  display:flex;align-items:center;gap:16px;min-width:0;white-space:nowrap;
+  font-size:var(--font-ui-large);width:100%;text-align:start;
+}
+.ms-version-browser .ms-history-sheet {
+  display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  border-inline-start:1px solid var(--background-modifier-border);
+  padding-inline-start:16px;font-weight:400;font-size:var(--font-ui-medium);color:var(--text-muted);
+}
+body .modal.ms-version-browser button.ms-history-back {
+  position:absolute;left:8px;top:10px;z-index:2;
+  display:flex;align-items:center;justify-content:center;
+  width:44px;height:44px;min-width:44px;padding:0;border:none;
+  border-radius:50%;box-shadow:none;background:transparent;color:var(--text-normal);
+}
+body .modal.ms-version-browser button.ms-history-back:hover {background:var(--background-modifier-hover)}
+body .modal-container .modal.ms-version-browser.ms-history-dialog > .modal-content.ms-version-panel {
+  display:grid;grid-template-columns:minmax(216px,28%) minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr) auto;gap:0;
+  margin:0;width:100%;flex:1 1 0;min-height:0;
+}
+.ms-version-browser .ms-history-state {
+  grid-column:1/-1;font-size:var(--font-ui-small);color:var(--text-muted);padding:8px 18px;
+}
+.ms-version-browser .ms-history-state button {margin-inline-start:12px}
+.ms-version-browser .ms-history-sidebar {
+  grid-row:2;grid-column:1;display:flex;flex-direction:column;
+  min-height:0;min-width:0;border-inline-end:1px solid var(--background-modifier-border);
+}
+.ms-version-browser .ms-history-list {
+  flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;padding:6px 10px 18px;
+}
+/* The list and preview share the bottom track, even when a label wraps. */
+@supports (grid-template-rows:subgrid) {
+  .modal.ms-version-browser :is(.ms-history-sidebar,.ms-history-reader) {
+    grid-row:2/4;display:grid;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);
+  }
+  .ms-version-browser .ms-history-reader > .ms-history-empty,
+  .ms-version-browser .ms-history-page:has(+ [hidden]) {grid-row:1/-1}
+}
+.ms-version-browser .ms-history-page {
+  display:flex;flex-direction:column;min-height:0;min-width:0;flex:1 1 0;
+}
+.ms-version-browser .ms-history-tools,.ms-version-browser .ms-restore-bar {
+  display:flex;align-items:center;flex:none;min-height:65px;gap:10px;
+  border-top:1px solid var(--background-modifier-border);
+  background:var(--ms-panel,var(--background-primary-alt));
+}
+.ms-version-browser .ms-history-tools {padding:10px;gap:2px;justify-content:space-evenly;container-type:inline-size}
+body .modal.ms-version-browser .ms-history-tools button,
+body .modal.ms-version-browser .ms-restore-bar button {
+  display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;
+  height:auto;min-height:36px;white-space:normal;line-height:1.25;
+  border:0;border-radius:10px;font-size:var(--font-ui-small);font-weight:500;
+  appearance:none;box-shadow:none;padding:8px 6px;background:transparent;color:var(--text-normal);
+}
+.ms-version-browser :is(.ms-history-tools,.ms-restore-remove) span:first-child {display:flex;flex:none}
+.ms-version-browser :is(.ms-history-tools,.ms-restore-remove) svg {width:16px;height:16px}
+body .modal.ms-version-browser .ms-history-tools button:disabled {color:var(--text-muted);opacity:.55}
+body .modal.ms-version-browser .ms-history-tools button:enabled:hover {background:var(--background-modifier-hover)}
+.ms-version-browser.ms-history-compact .ms-history-sidebar {border:0}
+.ms-version-browser .ms-preview-tools {padding:18px 16px 0;flex:none}
+.ms-version-browser .ms-restore-bar {justify-content:flex-end;padding:10px 20px 10px 14px;container-type:inline-size}
+.ms-version-browser .ms-history-match {
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  color:var(--ms-match-green,#157447);font-size:var(--font-ui-small);line-height:1.45;text-align:center;
+}
+.ms-version-browser .ms-history-match span:first-child {display:flex;flex:none}
+.ms-version-browser .ms-history-match svg {width:16px;height:16px}
+.ms-version-browser .ms-version-title[tabindex="-1"]:focus {box-shadow:none;outline:none}
+body .modal.ms-version-browser .ms-restore-bar button.ms-restore-remove {
+  color:var(--text-muted);margin-inline-end:auto;flex:none;
+}
+body .modal.ms-version-browser .ms-restore-bar button.ms-restore-remove:is(:hover,:focus-visible) {
+  color:var(--text-error,#bf283b);background:var(--background-modifier-hover);
+}
+body .modal.ms-version-browser .ms-restore-bar button.ms-restore-copy {
+  background:var(--background-modifier-hover);padding-inline:14px;
+}
+body .modal.ms-version-browser .ms-restore-bar button.ms-restore-original {
+  background:var(--ms-blue,#0969da);color:white;padding-inline:16px;
+}
+body .modal.ms-version-browser .ms-restore-bar button:is(.ms-restore-original,.ms-restore-copy):hover {filter:brightness(.95)}
+body .modal.ms-version-browser .ms-restore-bar button:active {filter:brightness(.9)}
+.ms-version-browser .ms-restore-original span:last-child {display:none}
+@container (max-width:230px) {
+  .ms-version-browser .ms-history-tools button span:first-child {display:none}
+}
+@container (max-width:560px) {
+  .ms-version-browser .ms-restore-remove span:last-child {display:none}
+  body .modal.ms-version-browser .ms-restore-bar button.ms-restore-remove {width:36px}
+}
+@container (max-width:400px) {
+  .ms-version-browser .ms-restore-original span:first-child {display:none}
+  .ms-version-browser .ms-restore-original span:last-child {display:inline}
+}
+.ms-version-browser.ms-history-compact .ms-restore-bar {padding:10px 14px;gap:8px}
+body .modal.ms-version-browser.ms-history-compact .ms-history-tools button,
+body .modal.ms-version-browser.ms-history-compact .ms-restore-bar button {
+  min-height:44px;font-size:14px;padding-inline:10px;border-radius:22px;
+}
+body .modal.ms-version-browser.ms-history-compact .ms-restore-bar button.ms-restore-remove {width:44px}
+.ms-version-browser.ms-history-compact .ms-restore-remove span:last-child,
+.ms-version-browser.ms-history-compact .ms-restore-original span:first-child {display:none}
+.ms-version-browser.ms-history-compact .ms-restore-original span:last-child {display:inline}
+.ms-version-browser.ms-history-compact .ms-restore-remove svg {width:19px;height:19px}
+.ms-version-browser.ms-history-compact .ms-history-match {font-size:13px;margin-top:6px}
+body .modal-container .modal.ms-history-export-result.ms-confirm-dialog {
+  background:var(--background-primary);
+}
+body .modal-container .modal.ms-history-export-result .ms-confirm-actions button {appearance:none;
+}
+body .modal-container .modal.ms-history-export-result textarea.ms-history-export-path {
+  width:100%;white-space:pre-wrap;overflow-wrap:anywhere;max-height:35vh;overflow:auto;
+  user-select:text;-webkit-user-select:text;font-size:var(--font-ui-small);padding:12px;
+}
+.ms-history-export-result .ms-confirm-actions button {min-height:44px;white-space:normal}
+.ms-version-browser .ms-history-list h3 {
+  color:var(--text-muted);font-weight:600;font-size:var(--font-ui-small);
+  margin:18px 14px 8px;
+}
+body .modal.ms-version-browser .ms-history-list button.ms-history-row {
+  display:grid;grid-template-columns:1fr auto auto;align-items:center;
+  width:100%;min-width:0;height:auto;min-height:65px;text-align:start;gap:5px 6px;
+  border:none;box-shadow:none;background:transparent;border-radius:11px;
+  padding:12px 14px;color:var(--text-normal);line-height:1.3;
+}
+body .modal.ms-version-browser.ms-history-compact .ms-history-list .ms-history-day button.ms-history-row + button.ms-history-row {
+  border-top:1px solid var(--background-modifier-border);border-radius:0;
+}
+.ms-version-browser .ms-history-row strong {font-size:var(--font-ui-medium);font-variant-numeric:tabular-nums}
+.ms-version-browser .ms-history-origin,.ms-version-browser .ms-history-kind {font-weight:400;color:var(--text-muted);font-size:var(--font-ui-small)}
+.ms-version-browser .ms-history-origin {grid-column:2}
+.ms-version-browser .ms-history-kind {grid-column:1/3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ms-version-browser .ms-history-next {display:none;grid-row:1/3;grid-column:3;color:var(--text-faint)}
+.ms-version-browser .ms-history-conflict {color:var(--color-orange);font-weight:600}
+body .modal.ms-version-browser .ms-history-list button.ms-history-row:hover {background:var(--background-modifier-hover)}
+body .modal.ms-version-browser:not(.ms-history-compact) .ms-history-list button.ms-history-row[aria-current=true] {
+  background:rgba(var(--color-blue-rgb),.22);
+}
+.ms-version-browser .ms-history-reader {
+  grid-row:2;grid-column:2;display:flex;flex-direction:column;gap:0;
+  background:var(--background-primary);min-width:0;min-height:0;
+}
+.ms-version-browser .ms-history-empty {
+  padding:28px 15px;font-size:var(--font-ui-small);color:var(--text-muted);text-align:center;margin:auto;line-height:1.6;
+}
+.ms-version-browser .ms-history-reader .ms-version-modes {
+  margin:0 auto;width:min(332px,100%);min-width:0;
+}
+.ms-version-browser.ms-history-compact .ms-preview-tools {padding:12px 16px 0}
+body:not(.is-mobile) .ms-version-browser .ms-version-mode {min-height:30px}
+body .modal.ms-version-browser.ms-history-compact .ms-preview-tools .ms-version-mode {
+  min-height:44px;height:auto;white-space:normal;font-size:13px;
+}
+body .modal.ms-version-browser .ms-history-reader :is(.ms-history-text,.ms-version-diff) {
+  overscroll-behavior:contain;overflow:auto;overflow-wrap:anywhere;min-height:0;
+  max-height:none;flex:1 1 0;user-select:text;-webkit-user-select:text;
+  padding:clamp(18px,4vw,48px) clamp(24px,5vw,65px);
+}
+.ms-version-browser .ms-version-diff {line-height:1.65}
+.ms-version-browser :is(.ms-change-title,.ms-change-side) {
+  font-size:var(--font-ui-small);color:var(--text-muted);
+}
+.ms-version-browser .ms-change-group {padding-block:22px}
+.ms-version-browser .ms-change-group + .ms-change-group {border-top:1px solid var(--background-modifier-border)}
+.ms-version-browser .ms-change-label {
+  font-weight:var(--font-semibold);font-size:var(--font-ui-small);margin-block-end:10px;
+}
+.ms-version-browser .ms-change-pair {
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;align-items:baseline;
+}
+.ms-version-browser .ms-change-side {font-variant-numeric:tabular-nums}
+.ms-version-browser mark.ms-variant-text {
+  color:inherit;background:rgba(var(--color-blue-rgb,45,127,245),.14);
+  border-radius:4px;padding:1px 2px;
+}
+.ms-version-browser .ms-change-text {
+  font:inherit;font-family:var(--font-text);font-size:var(--font-ui-medium);
+  white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text-normal);
+}
+.ms-version-browser .ms-title-edit .ms-change-text {font-size:1.25em;font-weight:var(--font-semibold)}
+.ms-version-browser .ms-change-text :is(del,ins) {
+  border-radius:4px;padding:1px 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone;
+}
+.ms-version-browser .ms-change-text del {
+  background:rgba(var(--color-red-rgb,226,56,71),.13);color:var(--color-red,#b32b39);
+  text-decoration:line-through;
+}
+.ms-version-browser .ms-change-text ins {
+  background:rgba(var(--color-green-rgb,28,168,88),.14);color:var(--color-green,#147545);
+  text-decoration:none;
+}
+.ms-version-browser .ms-history-text {white-space:pre-wrap;font:inherit;font-family:var(--font-text);font-size:1.08em;line-height:1.85}
+body .modal-container .modal.ms-version-browser.ms-history-compact .ms-version-header {
+  padding:8px 60px;min-height:70px;
+}
+body .modal-container .modal.ms-version-browser.ms-history-compact .ms-version-title {
+  flex-direction:column;gap:3px;font-size:16px;justify-content:center;align-items:center;
+}
+.ms-version-browser.ms-history-compact .ms-history-sheet {font-size:13px;border:none;padding:0;max-width:100%}
+body .modal-container .modal.ms-version-browser.ms-history-compact > .modal-content.ms-version-panel {
+  grid-template-columns:minmax(0,1fr);
+}
+.ms-version-browser.ms-history-compact .ms-history-reader {grid-column:1}
+.ms-version-browser.ms-history-compact .ms-history-day {background:var(--ms-block,var(--background-secondary));border-radius:14px}
+.ms-version-browser.ms-history-compact .ms-history-list {border:0;padding-inline:15px}
+.ms-version-browser.ms-history-compact .ms-history-next {display:flex}
+body .modal.ms-version-browser.ms-history-compact .ms-history-reader :is(.ms-history-text,.ms-version-diff) {padding:18px 20px}
+body.is-mobile .modal.ms-version-browser .ms-history-tools button {background:var(--background-modifier-hover);border-radius:10px}
+body.is-mobile .modal.ms-version-browser .ms-history-tools {gap:8px}
+body.is-mobile .modal.ms-version-browser .ms-history-tools button:enabled:hover {filter:brightness(.94)}
+body .modal.ms-version-browser .ms-history-tools button:focus:not(:focus-visible) {box-shadow:none}
+body.is-phone .modal-container .modal.ms-history-dialog.ms-version-browser {
+  --ms-edge:max(10px,env(safe-area-inset-left),env(safe-area-inset-right));
+  --ms-width:calc(100% - 2 * var(--ms-edge));
+  box-sizing:border-box;align-self:center; margin:auto;
+  width:var(--ms-width); min-width:0;max-width:var(--ms-width);
+  height:calc(100% - 20px);max-height:calc(100% - 20px)!important;
+  padding:0;overflow:hidden;
+}
+body.is-phone .modal.ms-version-browser .ms-history-list button.ms-history-row {
+  grid-template-columns:minmax(0,1fr) minmax(0,max-content) 16px;
+  padding:12px 14px;gap:4px 8px;
+}
+body.is-phone .ms-version-browser .ms-history-origin {
+  grid-row:1/3;align-self:center;max-width:28vw;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+body.is-phone .ms-version-browser .ms-history-kind {grid-column:1;grid-row:2;min-width:0}
+body.is-phone .ms-version-browser .ms-history-next {align-items:center;justify-content:center}
+body.is-phone .ms-version-browser .ms-history-list {padding-inline:12px}
+body.is-phone .modal.ms-version-browser.ms-history-compact .ms-history-tools {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+  padding:12px 14px max(14px,calc(env(safe-area-inset-bottom) - 10px));
+}
+body.is-phone .modal.ms-version-browser.ms-history-compact .ms-history-tools button {
+  padding:8px 5px;gap:5px;min-height:44px;height:100%;border-radius:14px;
+  background:var(--ms-block,var(--background-primary));color:var(--ms-link-blue);
+  font-size:14px;font-weight:550;box-shadow:none;
+}
+body.is-phone .modal.ms-version-browser.ms-history-compact .ms-history-tools button:first-child {
+  background:var(--ms-action-blue);color:white;
+}
+body.is-phone .modal.ms-version-browser.ms-history-compact .ms-history-tools button:active {filter:brightness(.9)}
+@container (max-width:306px) {
+  body.is-phone .ms-version-browser .ms-history-tools button span:first-child {display:none}
+}
+body.is-phone .ms-version-browser .ms-version-header .ms-version-title > span {
+  max-width:100%;min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;
+}

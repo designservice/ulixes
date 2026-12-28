@@ -1,3 +1,4 @@
+import { readStyles } from './build-styles.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, lstatSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -39,6 +40,7 @@ for (const selector of ['body.ms-private-preview[inert]', 'dialog.ms-lock-overla
   assert.ok(read('styles.css').includes(selector) && code.includes(selector), 'Missing startup CSS: ' + selector);
 }
 assert.doesNotMatch(code, /sourceMappingURL|@electron\/remote|\(\?<([!=])/);
+assert.ok(read('styles.css') === readStyles(), 'Rebuild styles.css before packaging');
 assert.doesNotMatch(read('styles.css'), /@import\s|url\(\s*['"]?(?:https?:)?\/\//i);
 const bundle = new Script(code, {filename: "main.js"});
 const dependencies = new Set();

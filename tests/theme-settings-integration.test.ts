@@ -211,3 +211,38 @@ it('keeps both appearances and the original preset independent when customizing 
   expect(edit.light.headings.h1.text).toBe('#bbbbbb');
   expect(edit.dark).toEqual(source.dark);
 });
+
+it('applies typography independently and removes only the closing window’s theme', async () => {
+  const { applyWritingTheme, removeWritingTheme } = await import('../src/themes/writing-appearance');
+  const editor = new TestBody();
+  const other = new TestBody();
+  other.addClass('theme-dark');
+  other.style.setProperty('--host-color', 'red');
+  applyWritingTheme(editor as unknown as HTMLElement, {
+    ...DEFAULT_SETTINGS, manuscriptLight: true, writingFont: 'serif', writingSpacing: 'loose',
+  });
+  applyWritingTheme(other as unknown as HTMLElement, {
+    ...DEFAULT_SETTINGS, manuscriptLight: true, editorTheme: 'simple', writingFont: 'mono', writingSpacing: 'compact',
+  });
+  expect(other.style.getPropertyValue('--ms-user-font')).toBe('ui-monospace, monospace');
+  expect(other.style.getPropertyValue('--ms-user-spacing')).toBe('1.4');
+  expect(other.hasClass('ms-theme-simple')).toBe(true);
+  removeWritingTheme(other as unknown as HTMLElement);
+  expect([...other.classes]).toEqual(['theme-dark']);
+  expect([...other.style.values]).toEqual([['--host-color', 'red']]);
+  expect(editor.style.getPropertyValue('--ms-user-font')).toBe('ui-serif, serif');
+  expect(editor.style.getPropertyValue('--ms-user-spacing')).toBe('2');
+});
+
+it('uses identical emphasis and decoration precedence in the preview and in the editor', async () => {
+  const { markupAppearance } = await import('../src/themes/writing-appearance');
+  const { parseUlyssesTheme } = await import('../src/themes/ulysses-theme');
+  const { light } = await parseUlyssesTheme(await themeArchive('f5f5f5', '008fc7'));
+  const traits = ['strike', 'bold', 'italic', 'underline'];
+  expect(markupAppearance({ ...light.strong, traits })).toEqual({
+    weight: '700', style: 'italic', decoration: 'underline',
+  });
+  expect(markupAppearance({ ...light.link, traits: ['strikethrough'] })).toEqual({
+    weight: 'inherit', style: 'normal', decoration: 'line-through',
+  });
+});

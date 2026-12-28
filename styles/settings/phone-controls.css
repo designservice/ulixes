@@ -1,0 +1,20 @@
+/* On phones the two theme links share the full row below the name and picker. */
+body.is-phone .manuscript-studio-settings .ms-theme-setting:not([hidden]) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) fit-content(58%);
+  row-gap:0;
+}
+body.is-phone .manuscript-studio-settings .ms-theme-setting > .ms-theme-info {
+  display:contents;
+}
+body.is-phone .manuscript-studio-settings .ms-theme-setting > .setting-item-control {
+  grid-area:1 / 2;
+  max-width:100%;
+}
+body.is-phone .manuscript-studio-settings .ms-theme-setting .ms-theme-links {
+  grid-column:1 / -1;
+}
+/* Let the selected value size the control instead of taking the whole column. */
+body.is-phone .manuscript-studio-settings .setting-item.ms-choice-row:not([hidden]) > .setting-item-control {
+  width:auto;
+}

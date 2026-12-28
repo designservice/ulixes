@@ -1,0 +1,571 @@
+/* Phone Inspector | the full panel and Move share a bottom sheet.
+   The quick outline floats above the home indicator. */
+body.is-phone .modal.ms-phone-inspector,
+body.is-phone .modal.ms-move-dialog {
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: 100%;
+  padding: 0 0 env(safe-area-inset-bottom, 0px);
+}
+body.is-phone .modal-container .modal.ms-phone-inspector,
+body.is-phone .modal-container .modal.ms-move-dialog {
+  display: flex;
+  flex-direction: column;
+  background: var(--ms-panel);
+  height: calc(100% - max(16px,var(--safe-area-inset-top,env(safe-area-inset-top,0px))));
+  border-radius: 36px 36px 0 0;
+  overflow: hidden;
+}
+body.is-phone .modal-container .modal.ms-phone-inspector.ms-quick-outline {
+  inset: auto 8px 8px;
+  width: auto;
+  height: clamp(320px,46dvh,520px);
+  max-height: calc(100% - 20px);
+  background: color-mix(in srgb,var(--ms-panel) 83%, transparent);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  backdrop-filter: blur(28px) saturate(150%);
+  border-radius: 36px;
+  box-shadow: var(--ms-edge);
+}
+body.is-phone .modal-container .modal.ms-phone-inspector.ms-quick-outline .modal-content {
+  margin-top: 14px;
+  backdrop-filter: none;
+}
+body.is-phone .modal-container .modal.ms-phone-inspector.ms-quick-outline > :is(.modal-close-button,.modal-header-button):not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
+}
+body.is-phone .modal.ms-phone-inspector .ms-phone-sheet-handle {
+  margin-inline: 52px;
+}
+body.is-phone .modal.ms-phone-inspector.ms-quick-outline .ms-phone-sheet-handle::before {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 4px;
+  margin: 6px auto;
+  border-radius: 2px;
+  background-color: var(--text-faint);
+}
+
+body.is-phone .modal.ms-phone-inspector button.ms-inspector-nav { position: absolute; left: 16px; top: 16px; z-index: 4; }
+
+/* Only the panel scrolls. The shell and content can both shrink to fit. */
+body.is-phone .ms-phone-inspector .modal-content.ms-dashboard-view,
+body.is-phone .ms-phone-inspector .ms-dashboard-shell,
+body.is-phone .ms-phone-inspector .ms-dashboard-panel {
+  min-height: 0;
+}
+body.is-phone .ms-phone-inspector .modal-content.ms-dashboard-view,
+body.is-phone .ms-phone-inspector .ms-dashboard-shell {
+  width: 100%;
+  display: flex;
+}
+body.is-phone .ms-phone-inspector .modal-content.ms-dashboard-view,
+body.is-phone .ms-phone-inspector .ms-dashboard-panel {
+  flex: 1 1 auto;
+}
+body.is-phone .ms-phone-inspector .ms-dashboard-shell,
+body.is-phone .modal-container .modal :is(.ms-single-field,.ms-export-format-modal) > .setting-item:not(.ms-modal-footer-commit) {
+  flex-direction: column;
+}
+body.is-phone .modal-container .modal.ms-phone-inspector :is(.ms-dashboard-view,.ms-dashboard-shell,.ms-dashboard-panel,.ms-dashboard-section) {
+  background: transparent;
+  min-width: 0;
+}
+body.is-phone .modal-container .modal.ms-phone-inspector .ms-dashboard-panel {
+  padding: 6px 16px 32px;
+  overflow: hidden auto;
+  display: block;
+}
+
+/* Outline and links */
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-section :is(.ms-dashboard-outline,.ms-dashboard-links,.ms-dashboard-incoming-links) {
+  background: var(--ms-block);
+  border-radius: 22px;
+}
+/* Align the outline, links and media on one label column. Indent both
+   the bullet and the rule by one step for each nested heading. */
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel :is(.ms-dashboard-outline,.ms-dashboard-links) > li {
+  --ms-indent: calc(var(--ms-outline-depth, 0) * 20px);
+  padding-inline: 0;
+}
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel :is(.ms-dashboard-outline,.ms-dashboard-links) > li > button,
+body.manuscript-light .ms-dashboard-panel .ms-dashboard-notes-list
+> .ms-dashboard-source-note {
+  box-sizing: border-box;
+}
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel :is(.ms-dashboard-outline,.ms-dashboard-links) > li > button,
+body.is-phone .manuscript-studio-library .ms-phone-library-tools > button.ms-icon-button {
+  height: 44px !important;
+}
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel :is(.ms-dashboard-outline,.ms-dashboard-links) > li > button {
+  grid-template-columns: 9px minmax(0, 1fr) !important;
+  padding: 0 18px 0 calc(18px + var(--ms-indent)) !important;
+  gap: 11px !important;
+}
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel :is(.ms-dashboard-outline,.ms-dashboard-links) > li:not(:last-child)::after {
+  left: calc(38px + var(--ms-indent));
+  pointer-events: none;
+}
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel.is-outline .ms-dashboard-section {
+  padding-block: 0 !important;
+  margin: 0 0 20px;
+}
+body.is-phone .modal.ms-phone-inspector .is-outline .ms-dashboard-section > h3 {
+  text-indent: 10px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ms-secondary);
+}
+body.is-phone .modal.ms-phone-inspector .is-outline .ms-dashboard-section :is(.ms-dashboard-outline-label,.ms-dashboard-link-label) {
+  font-weight: 400;
+}
+body.is-phone .modal.ms-phone-inspector .is-outline .ms-dashboard-section :is(.ms-dashboard-outline-bullet,.ms-dashboard-link-bullet) {
+  height: 9px;
+  width: 9px;
+  border: 0 !important;
+  background: var(--ms-fill);
+}
+body.is-phone .modal.ms-phone-inspector .is-outline .ms-dashboard-section .ms-dashboard-link-bullet {
+  background: #62bbec;
+}
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel.is-overview > * { margin: 0 0 18px; }
+/* Overview cards, rows and flags use the same text and surface. */
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel .ms-inspector-card,
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel :is(.ms-inspector-row,.ms-inspector-flags button,.ms-inspector-dates button) {
+  font-size: 14px;
+  font-weight: 400;
+  box-shadow: none;
+  color: var(--text-normal);
+}
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel .ms-inspector-card,
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel .ms-inspector-flags > button {
+  border-radius: 26px;
+  background: var(--ms-block);
+}
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel .ms-inspector-card {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  text-align: left;
+  white-space: normal;
+}
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel button.ms-inspector-card {
+  padding: 14px 20px;
+  color: var(--ms-secondary);
+  line-height: 21px;
+}
+body.is-phone .ms-phone-inspector .ms-inspector-counts > span { display: block; }
+body.is-phone .ms-phone-inspector .ms-inspector-counts strong { color: var(--text-normal); font-weight: 500; }
+body.is-phone .ms-phone-inspector .ms-inspector-tags span {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 1px 9px;
+  margin: 2px 5px 2px 0;
+  background: var(--ms-fill);
+  color: var(--text-normal);
+  border-radius: 14px;
+}
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel :is(.ms-inspector-row,.ms-inspector-flags button,.ms-inspector-dates button) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  height: auto;
+  min-height: 48px;
+  width: 100%;
+  padding: 0 20px;
+}
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel :is(.ms-inspector-row,.ms-inspector-dates button),
+body.is-phone .modal.ms-icon-picker-modal.is-catalogue button.ms-icon-choice {
+  background: transparent;
+}
+body.is-phone .ms-phone-inspector .ms-inspector-row + .ms-inspector-row {
+  position: relative;
+  border-radius: 0;
+}
+body.is-phone .ms-phone-inspector .ms-inspector-row + .ms-inspector-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 20px auto 46px;
+  height: 1px;
+  background: var(--ms-fill);
+  pointer-events: none;
+}
+body.is-phone .ms-phone-inspector .ms-inspector-count { color: var(--ms-secondary); margin-left: auto; }
+body.is-phone .ms-phone-inspector .ms-inspector-flags { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel .ms-inspector-flags > button {
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10px 2px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  gap: 5px;
+}
+body.is-phone .ms-phone-inspector .ms-inspector-flags button span:first-child {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--ms-fill);
+}
+body.is-phone .ms-phone-inspector .ms-inspector-flags button[aria-pressed=true] span:first-child {
+  background: var(--ms-panel);
+}
+body.is-phone .ms-phone-inspector [aria-pressed=true].ms-flag-pin svg { color: #ff7900; }
+body.is-phone .ms-phone-inspector [aria-pressed=true].ms-flag-favorite svg { color: #ffbe00; }
+body.is-phone .ms-phone-inspector [aria-pressed=true].ms-flag-material svg { color: #ff4058; }
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel .ms-inspector-dates {
+  padding: 0 16px;
+}
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel .ms-inspector-dates,
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel .ms-inspector-dates > button {
+  color: var(--ms-secondary);
+  font-size: 12px;
+}
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel .ms-inspector-dates > button {
+  padding: 0;
+  min-height: 36px;
+  gap: 4px;
+}
+body.is-phone .ms-phone-inspector .ms-inspector-dates svg { width: 12px; height: 12px; }
+body.is-phone .modal.ms-phone-inspector :is(.ms-media-index,.ms-media-gallery) {
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--ms-block);
+}
+body.is-phone .modal.ms-phone-inspector .ms-media-gallery:has(.ms-media-tile) {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 7px;
+  padding: 9px;
+}
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel button:is(.ms-media-row,.ms-media-tile) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 0;
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  padding: 0 18px;
+  gap: 11px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-normal);
+  text-align: start;
+  grid-column: 1 / -1;
+}
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel button.ms-media-tile {
+  grid-column: auto;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  aspect-ratio: 1;
+  position: relative;
+  background: var(--ms-fill);
+  justify-content: center;
+}
+body.is-phone .ms-phone-inspector .ms-media-tile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-section:has(.ms-media-gallery) .ms-dashboard-section-heading > h3 {
+  color: var(--ms-secondary);
+}
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-section:has(.ms-media-gallery) .ms-dashboard-section-action svg {
+  width: 18px;
+  height: 18px;
+  color: var(--ms-secondary);
+}
+body.is-phone .ms-phone-inspector .ms-media-symbol {
+  display: flex;
+  color: var(--ms-secondary);
+  flex: none;
+}
+body.is-phone .ms-phone-inspector .ms-media-index .ms-media-symbol {
+  width: 9px;
+  height: 9px;
+  background: #329ce6;
+  border-radius: 50%;
+}
+body.is-phone .ms-phone-inspector .ms-media-name {
+  flex: 1;
+  line-height: 44px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+body.is-phone .ms-phone-inspector .ms-media-row + .ms-media-row .ms-media-name {
+  box-shadow: inset 0 1px var(--ms-fill);
+}
+body.is-phone .ms-phone-inspector :is(.ms-media-row,.ms-media-tile):active { opacity: .65; }
+
+@media (prefers-reduced-transparency: reduce) {
+  body.is-phone .modal-container .modal:is(.ms-confirm-dialog,.ms-phone-inspector.ms-quick-outline) { background: var(--ms-panel) !important; }
+}
+
+/* Results scroll together. Typing replaces only the cards, keeping the field mounted. */
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list.ms-search-results {
+  padding: 0 0 calc(var(--ms-phone-dock-inset) + 64px);
+  gap: 0;
+}
+body.is-phone .manuscript-studio-library .ms-search-heading {
+  margin: 6px 20px 9px;
+  color: var(--ms-phone-secondary);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+}
+body.is-phone .manuscript-studio-library .ms-search-heading:has(.ms-search-scope-label) {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  white-space: nowrap;
+}
+body.is-phone .ms-search-scope-label,
+body.is-phone .ms-search-sheet-location {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 400;
+  color: var(--ms-phone-secondary);
+}
+body.is-phone .ms-search-sheet-location {
+  font-size: 11px;
+  line-height: 15px;
+  margin-top: 3px;
+}
+body.is-phone .manuscript-studio-library .ms-search-card {
+  flex: none;
+  overflow: hidden;
+  border-radius: 26px;
+  margin: 0 0 18px;
+  background: var(--ms-phone-card);
+}
+body.is-phone .manuscript-studio-library .ms-search-card button.ms-search-group {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ms-phone-ink);
+  padding: 0 20px;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+body.is-phone .ms-search-group > span:first-child { display: flex; width: 22px; justify-content: center; }
+body.is-phone .ms-search-group > span:last-child {
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  line-height: 44px;
+}
+body.is-phone .ms-search-group + .ms-search-group > span:last-child {
+  box-shadow: inset 0 1px var(--ms-phone-separator, var(--background-modifier-border));
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-search-results .ms-search-card .ms-sheet-row {
+  min-height: 74px;
+  padding-inline: 20px;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-search-results .ms-sheet-row:not(:last-child)::after {
+  left: 20px;
+  right: 20px;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-search-results .ms-sheet-row .ms-sheet-preview {
+  -webkit-line-clamp: 2 !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-search-results .ms-sheet-row .ms-sheet-body-preview,
+body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list [data-ms-keywords] > .ms-sheet-main .ms-sheet-body-preview,
+body.is-phone .manuscript-studio-library .ms-sheet-body-preview {
+  -webkit-line-clamp: 3 !important;
+}
+body.is-phone .manuscript-studio-library .ms-search-card mark {
+  background: rgba(46,145,255,.23);
+  color: var(--color-blue, #389aff);
+  padding: 0;
+}
+
+/* Keep the measured ellipsis width and accessible text, but draw three
+   equal dots at the chip midline independently of the font's baseline. */
+.ms-sheet-keywords .ms-keyword-dots {
+  display: block;
+  height: 100%;
+  -webkit-text-fill-color: transparent;
+  background: radial-gradient(circle, currentColor .065em, transparent .1em) center / calc(100% / 3) 100% repeat-x;
+}
+
+/* Desktop keyword shelf. The Inspector wraps; the list reserves its last line. */
+body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheet-keywords.ms-desktop-strip {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  min-height: 16px;
+  height: 16px;
+  gap: 3px;
+  margin-top: auto;
+  overflow: clip;
+}
+body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list .ms-desktop-strip .ms-desktop-word {
+  font-size: 11px;
+  height: 15px;
+  padding: 0 7px;
+}
+body:not(.is-mobile) .ms-sheet-keywords .ms-keyword-more {
+  position: absolute;
+  visibility: hidden;
+  cursor: pointer;
+}
+body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list [data-ms-keywords] > .ms-sheet-main .ms-sheet-body-preview {
+  max-height: 4.35em;
+}
+body:not(.is-mobile) .ms-dashboard-keywords .ms-dashboard-keyword {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  max-width: 100%;
+}
+body:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheet-row.ms-editing-words:not(.is-active) {
+  background: color-mix(in srgb,var(--text-normal) 12%,transparent);
+  border-radius: 10px;
+}
+body .modal-container:is(.ms-kw-overlay,.ms-quick-overlay) .modal-bg {
+  background: transparent;
+  backdrop-filter: none;
+}
+body .modal-container .ms-desktop-panel {
+  --kw-fill: color-mix(in srgb,var(--text-normal) 9%, transparent);
+  --kw-line: color-mix(in srgb,var(--text-normal) 14%, transparent);
+  --kw-paper: color-mix(in srgb,var(--background-primary) 97%,var(--text-normal));
+  padding: 0;
+  color: var(--text-normal);
+  background: var(--kw-paper);
+  border: 1px solid var(--kw-line);
+  box-shadow: 0 9px 30px #0002, 0 2px 8px #0001;
+  border-radius: 20px;
+  min-width: 0;
+}
+body .modal:is(.ms-kw-pop,.ms-quick) > :is(.modal-header,.modal-header-button,.modal-close-button) { display: none; }
+body .ms-desktop-panel .ms-panel-body { padding: 0; margin: 0; }
+body .modal-container .modal.ms-kw-pop {
+  position: absolute;
+  margin: 0;
+  width: min(300px,96vw);
+  max-height: calc(100vh - 16px);
+  padding: 14px 14px 7px;
+  overflow: visible;
+  animation: none;
+  transform: none;
+}
+body .modal.ms-kw-pop::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: var(--tip);
+  width: 14px;
+  height: 14px;
+  background: var(--kw-paper);
+  border-top: 1px solid var(--kw-line);
+  border-left: 1px solid var(--kw-line);
+  border-radius: 4px 0 0;
+  transform: translateX(-50%) rotate(45deg);
+}
+body .modal.ms-kw-pop.is-above::before { top: auto; bottom: -7px; transform: translateX(-50%) rotate(225deg); }
+body .modal.ms-kw-pop .ms-panel-body { overflow: visible; }
+body .modal.ms-kw-pop .ms-kw-field .ms-kw-chip { padding-inline: 6px; }
+body .modal.ms-kw-pop .ms-kw-field .ms-kw-chip:disabled { opacity: .78; }
+.ms-kw-field,.ms-kw-zone,.ms-kw-suggestions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 3px;
+  overflow: auto;
+  max-height: 30vh;
+  padding: 8px;
+}
+.ms-kw-field {
+  background: var(--background-primary);
+  border-radius: 11px;
+  min-height: 39px;
+  box-shadow: 0 0 0 1px var(--kw-line);
+}
+.ms-kw-field:focus-within { box-shadow: 0 0 0 3px #7489f2cd; }
+body .modal.ms-kw-pop .ms-kw-field input {
+  flex: 1 0 4px;
+  min-width: 4px;
+  height: 18px;
+  width: 4px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: 13px;
+  box-shadow: none;
+}
+.ms-kw-suggestions:empty { display: none; }
+body .ms-desktop-panel .ms-kw-action {
+  background: transparent;
+  color: var(--text-muted);
+  box-shadow: none;
+  border: none;
+  font-size: 12px;
+  padding: 0 7px;
+  height: 24px;
+}
+body .modal.ms-kw-pop button.ms-kw-manage {
+  margin-top: 8px;
+  border-top: 1px solid var(--kw-line);
+  border-radius: 0;
+  width: 100%;
+  height: 32px;
+  padding-top: 5px;
+  justify-content: flex-end;
+}
+body .modal:is(.ms-kw-pop,.ms-kw-manager) button.ms-kw-chip {
+  display: block;
+  height: auto;
+  line-height: 17px;
+  color: var(--text-normal);
+  border-radius: 10px;
+  background: var(--kw-fill);
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+body .ms-desktop-panel .ms-kw-action:enabled:hover { background: var(--kw-line); }
+body .modal-container .modal.ms-kw-manager {
+  width: min(490px,92vw);
+  height: min(444px,84vh);
+  padding: 13px 20px 20px;
+  background: var(--background-primary);
+}
+body .ms-kw-manager .ms-kw-title { font-size: 14px; font-weight: 600; }
+body .ms-kw-manager .ms-panel-body { display: flex; flex-direction: column; }
+.ms-kw-heading { display: flex; align-items: center; justify-content: space-between; margin: 7px 0 2px; color: var(--text-muted); font-size: 12px; }
+.ms-kw-zone { min-height: 42px; max-height: 28%; background: var(--kw-paper); border-radius: 12px; }
+.ms-kw-zone:last-child { flex: 1; max-height: none; align-content: flex-start; padding-block: 14px; }
+.ms-kw-zone > span { width: 100%; text-align: center; color: var(--text-muted); font-size: 12px; }
+.ms-kw-zone.is-over { box-shadow: inset 0 0 0 2px #7489f2; }
+body .modal.ms-kw-manager button.ms-kw-chip { -webkit-user-drag: element; cursor: grab; font-size: 11.5px; }

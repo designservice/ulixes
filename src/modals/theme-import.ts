@@ -1,16 +1,17 @@
 import { PrivateModal as Modal } from '../private-modal';
 import { App } from 'obsidian';
 import type { Translator } from './prompts';
+import { markupAppearance } from '../themes/writing-appearance';
 import { builtinMode, editableTheme, type UlyssesMarkupStyle, type UlyssesThemePreset } from '../themes/ulysses-theme';
 
 export type ThemeChoice = 'apply' | 'copy' | 'replace';
 
 function sampleStyle(el: HTMLElement, style: UlyssesMarkupStyle): void {
   el.style.color = style.text || style.tag || 'inherit';
-  el.style.fontWeight = style.traits.includes('bold') ? '700' : 'inherit';
-  el.style.fontStyle = style.traits.includes('italic') ? 'italic' : 'normal';
-  el.style.textDecoration = style.traits.includes('underline') ? 'underline'
-    : style.traits.some(v => v === 'strike' || v === 'strikethrough') ? 'line-through' : 'none';
+  const traits = markupAppearance(style);
+  el.style.fontWeight = traits.weight;
+  el.style.fontStyle = traits.style;
+  el.style.textDecoration = traits.decoration;
 }
 
 // The sample always uses translated fixture text, even with a sheet open.

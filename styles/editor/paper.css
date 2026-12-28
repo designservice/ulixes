@@ -1,0 +1,629 @@
+/* Only Ulixes Markdown panes hide the editable filename. The manuscript's
+   own headings and Obsidian's vault-wide preference remain untouched. */
+/* Hide the host property panel for the current sheet only. Leave embeds and raw source intact. */
+
+body.manuscript-light .ms-writing-leaf {
+  position: relative;
+  background: var(--ms-paper, var(--background-primary));
+}
+
+body.manuscript-light .ms-writing-leaf.ms-has-goal::after {
+  position: absolute;
+  z-index: 12;
+  top: var(--header-height, 40px);
+  left: 0;
+  background: var(--ms-magenta, #c23184);
+  pointer-events: none;
+  transition: width 260ms ease;
+}
+
+.ms-writing-tracker {
+  appearance: none;
+  position: absolute;
+  z-index: 20;
+  top: calc(var(--header-height, 40px) + 14px);
+  right: 18px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid color-mix(in srgb, var(--text-normal) 7%, transparent);
+  border-radius: 999px;
+  background: var(--background-primary);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.06);
+  color: var(--text-muted);
+  font-family: var(--ms-font-ui, var(--font-interface));
+  font-size: 14px;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-appearance: none;
+}
+
+.ms-writing-tracker:is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--text-normal) 13%, transparent);
+  background: var(--background-primary);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  color: var(--text-normal);
+}
+
+body.theme-light .ms-writing-tracker {
+  background: #fff;
+}
+
+.ms-writing-tracker[hidden] {
+  display: none;
+}
+
+.ms-writing-stats-popover {
+  position: absolute;
+  z-index: 30;
+  top: calc(var(--header-height, 40px) + 62px);
+  right: 18px;
+  width: min(260px, calc(100% - 36px));
+  padding: 16px 18px;
+  border: 1px solid color-mix(in srgb, var(--text-normal) 12%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--background-primary) 94%, var(--background-secondary) 6%);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.18);
+  color: var(--text-normal);
+  font-family: var(--ms-font-ui, var(--font-interface));
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+body.theme-light .ms-writing-stats-popover {
+  background: rgba(245, 245, 244, 0.98);
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.14),
+    0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.ms-writing-stats-section + .ms-writing-stats-section {
+  margin-top: 13px;
+  padding-top: 13px;
+  border-top: 1px solid color-mix(in srgb, var(--text-normal) 12%, transparent);
+}
+
+.ms-writing-stats-metric {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  min-height: 26px;
+  gap: 18px;
+  color: var(--text-muted);
+}
+
+.ms-writing-leaf .ms-writing-stats-popover .ms-writing-stats-metric > strong {
+  color: var(--text-normal);
+  font-style: normal;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  text-align: right;
+  white-space: nowrap;
+}
+
+body.manuscript-light .ms-writing-leaf .markdown-preview-view h1,
+body.manuscript-light .ms-writing-leaf .markdown-source-view .HyperMD-header-1 {
+  padding-bottom: 0;
+  border-bottom: 0;
+  font-size: 1.34em;
+  line-height: 1.24;
+}
+
+body.manuscript-light .ms-writing-leaf .markdown-preview-view h2,
+body.manuscript-light .ms-writing-leaf .markdown-source-view .HyperMD-header-2 {
+  margin-top: 1.38em;
+  padding-bottom: 0;
+  border-bottom: 0;
+  font-size: 1.2em;
+  line-height: 1.32;
+}
+
+body.manuscript-light .ms-writing-leaf .markdown-preview-view h3,
+body.manuscript-light .ms-writing-leaf .markdown-source-view .HyperMD-header-3 {
+  margin-top: 1.3em;
+  padding-bottom: 0;
+  border-bottom: 0;
+  font-size: 1.08em;
+  line-height: 1.38;
+}
+
+body.manuscript-light .ms-writing-leaf .markdown-preview-view blockquote {
+  margin: 1.5em 0;
+  padding: 0.15em 0 0.15em 1.1em;
+  border-left: 2px solid color-mix(in srgb, var(--ms-accent) 52%, var(--ms-divider));
+  color: var(--text-muted);
+  font-style: normal;
+}
+
+body.manuscript-light .ms-writing-leaf :is(.markdown-preview-view, .markdown-source-view) :is(code, pre) {
+  border-radius: 7px;
+}
+
+body.manuscript-light .ms-writing-leaf :is(.markdown-preview-view, .markdown-source-view) :is(
+  .image-embed img,
+  img:not(.emoji)
+) {
+  display: block;
+  max-width: min(100%, var(--ms-editor-measure));
+  height: auto;
+  margin: 1.6em auto;
+  border: 1px solid color-mix(in srgb, var(--ms-divider) 82%, transparent);
+  border-radius: 9px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.055);
+}
+
+body.manuscript-light .ms-writing-leaf :is(
+  .pdf-embed,
+  .internal-embed[src$='.pdf' i],
+  .markdown-embed[src$='.pdf' i]
+) {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: min(70vh, 760px);
+  min-height: 420px;
+  margin: 1.7em 0;
+  overflow: hidden;
+  border: 1px solid var(--ms-divider);
+  border-radius: 10px;
+  background: var(--background-secondary);
+  box-shadow: none;
+}
+
+body.manuscript-light .ms-writing-leaf .ms-pdf-preview {
+  width: 100%;
+  margin: 1.7em 0;
+  overflow: hidden;
+  border: 1px solid var(--ms-divider);
+  border-radius: 10px;
+  background: var(--background-secondary);
+}
+
+body.manuscript-light .ms-writing-leaf .ms-pdf-frame {
+  display: block;
+  width: 100%;
+  height: min(70vh, 760px);
+  border: 0;
+  background: var(--background-primary);
+}
+
+body.manuscript-light .ms-writing-leaf .ms-pdf-preview figcaption {
+  padding: 8px 11px;
+  border-top: 1px solid var(--ms-divider);
+  font-size: 12px;
+}
+
+/* Presentation shell for collapsible PDF and image embeds. It can wrap a
+   native Obsidian embed without changing the Markdown source. */
+body.manuscript-light .ms-writing-leaf .ms-attachment-shell {
+  width: 100%;
+  margin: 1.6em 0;
+  overflow: hidden;
+  border: 1px solid var(--ms-divider);
+  border-radius: 10px;
+  background: var(--background-secondary);
+}
+
+body.manuscript-light .ms-writing-leaf :is(
+  .ms-attachment-summary,
+  details.ms-attachment-shell > summary
+) {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  gap: 9px;
+  margin: 0;
+  padding: 0 13px;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--ms-font-ui);
+  font-size: 13px;
+  line-height: 1.3;
+  list-style: none;
+  cursor: pointer;
+}
+
+body.manuscript-light .ms-writing-leaf details.ms-attachment-shell > summary::-webkit-details-marker {
+  display: none;
+}
+
+body.manuscript-light .ms-writing-leaf :is(
+  .ms-attachment-summary,
+  details.ms-attachment-shell > summary
+):is(:hover, :focus-visible) {
+  background: var(--ms-hover);
+  color: var(--text-normal);
+}
+
+body.manuscript-light .ms-writing-leaf .ms-attachment-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 560;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.manuscript-light .ms-writing-leaf .ms-attachment-meta {
+  flex: 0 0 auto;
+  color: var(--text-faint);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+body.manuscript-light .ms-writing-leaf .ms-attachment-chevron {
+  display: inline-flex;
+  transition: transform var(--ms-motion-fast) ease;
+}
+
+body.manuscript-light .ms-writing-leaf :is(
+  .ms-attachment-shell:not(.is-collapsed),
+  details.ms-attachment-shell[open]
+) .ms-attachment-chevron {
+  transform: rotate(90deg);
+}
+
+body.manuscript-light .ms-writing-leaf .ms-attachment-shell
+> :is(.pdf-embed, .internal-embed, .image-embed, .ms-pdf-preview) {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--ms-divider);
+  border-radius: 0;
+}
+
+body.manuscript-light .ms-writing-leaf :is(video, audio) {
+  display: block;
+  max-width: 100%;
+  margin: 1.5em auto;
+  border-radius: 9px;
+}
+
+body.manuscript-light .ms-writing-leaf .markdown-source-view.mod-cm6 .cm-sizer,
+body.manuscript-light .ms-writing-leaf .markdown-preview-view .markdown-preview-sizer {
+  width: 100%;
+  max-width: var(--ms-editor-measure) !important;
+  margin-right: auto;
+  margin-left: auto;
+  padding-bottom: 18vh;
+}
+
+/* Keep Obsidian Live Preview's native show-on-caret behavior. Ulysses editor
+   themes supply the color of syntax when it is visible, but Ulixes never
+   forces #, -, >, or inline punctuation to stay on screen. */
+body.manuscript-light .ms-writing-leaf .cm-formatting {
+  color: var(--ms-editor-accent);
+  transition: opacity var(--ms-motion-fast) ease;
+}
+
+body.manuscript-light .ms-writing-leaf .cm-header,
+body.manuscript-light .ms-writing-leaf .markdown-preview-view :is(h1, h2, h3, h4) {
+  color: var(--ms-editor-accent);
+  font-weight: 700;
+  letter-spacing: -0.018em;
+}
+
+body.manuscript-light .ms-writing-leaf .cm-link,
+body.manuscript-light .ms-writing-leaf .cm-url,
+body.manuscript-light .ms-writing-leaf .markdown-preview-view a {
+  color: var(--ms-editor-link, var(--ms-editor-accent));
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+}
+
+body.manuscript-light .ms-writing-leaf :is(.cm-strong, strong) {
+  color: var(--ms-editor-strong, var(--ms-writing-text));
+}
+
+body.manuscript-light .ms-writing-leaf :is(.cm-em, em) {
+  color: var(--ms-editor-emphasis, var(--ms-writing-text));
+}
+
+body.manuscript-light.ms-theme-imported.theme-light .ms-writing-leaf {
+  --ms-current-h1: var(--ms-import-light-h1);
+  --ms-current-h2: var(--ms-import-light-h2);
+  --ms-current-h3: var(--ms-import-light-h3);
+  --ms-current-h4: var(--ms-import-light-h4);
+  --ms-current-h5: var(--ms-import-light-h5);
+  --ms-current-h6: var(--ms-import-light-h6);
+  --ms-current-h1-weight: var(--ms-import-light-h1-weight);
+  --ms-current-h2-weight: var(--ms-import-light-h2-weight);
+  --ms-current-h3-weight: var(--ms-import-light-h3-weight);
+  --ms-current-h4-weight: var(--ms-import-light-h4-weight);
+  --ms-current-h5-weight: var(--ms-import-light-h5-weight);
+  --ms-current-h6-weight: var(--ms-import-light-h6-weight);
+  --ms-current-h1-style: var(--ms-import-light-h1-style);
+  --ms-current-h2-style: var(--ms-import-light-h2-style);
+  --ms-current-h3-style: var(--ms-import-light-h3-style);
+  --ms-current-h4-style: var(--ms-import-light-h4-style);
+  --ms-current-h5-style: var(--ms-import-light-h5-style);
+  --ms-current-h6-style: var(--ms-import-light-h6-style);
+  --ms-current-h1-decoration: var(--ms-import-light-h1-decoration);
+  --ms-current-h2-decoration: var(--ms-import-light-h2-decoration);
+  --ms-current-h3-decoration: var(--ms-import-light-h3-decoration);
+  --ms-current-h4-decoration: var(--ms-import-light-h4-decoration);
+  --ms-current-h5-decoration: var(--ms-import-light-h5-decoration);
+  --ms-current-h6-decoration: var(--ms-import-light-h6-decoration);
+  --ms-current-list: var(--ms-import-light-list);
+  --ms-current-list-weight: var(--ms-import-light-list-weight);
+  --ms-current-list-style: var(--ms-import-light-list-style);
+  --ms-current-list-decoration: var(--ms-import-light-list-decoration);
+  --ms-current-ordered-list: var(--ms-import-light-ordered-list);
+  --ms-current-ordered-list-weight: var(--ms-import-light-ordered-list-weight);
+  --ms-current-ordered-list-style: var(--ms-import-light-ordered-list-style);
+  --ms-current-ordered-list-decoration: var(--ms-import-light-ordered-list-decoration);
+  --ms-current-link: var(--ms-import-light-link);
+  --ms-current-link-weight: var(--ms-import-light-link-weight);
+  --ms-current-link-style: var(--ms-import-light-link-style);
+  --ms-current-link-decoration: var(--ms-import-light-link-decoration);
+  --ms-current-blockquote: var(--ms-import-light-blockquote);
+  --ms-current-blockquote-weight: var(--ms-import-light-blockquote-weight);
+  --ms-current-blockquote-style: var(--ms-import-light-blockquote-style);
+  --ms-current-blockquote-decoration: var(--ms-import-light-blockquote-decoration);
+  --ms-current-code: var(--ms-import-light-code);
+  --ms-current-code-weight: var(--ms-import-light-code-weight);
+  --ms-current-code-style: var(--ms-import-light-code-style);
+  --ms-current-code-decoration: var(--ms-import-light-code-decoration);
+  --ms-current-strong-weight: var(--ms-import-light-strong-weight);
+  --ms-current-strong-style: var(--ms-import-light-strong-style);
+  --ms-current-strong-decoration: var(--ms-import-light-strong-decoration);
+  --ms-current-emphasis-weight: var(--ms-import-light-emphasis-weight);
+  --ms-current-emphasis-style: var(--ms-import-light-emphasis-style);
+  --ms-current-emphasis-decoration: var(--ms-import-light-emphasis-decoration);
+}
+
+body.manuscript-light.ms-theme-imported.theme-dark .ms-writing-leaf {
+  --ms-current-h1: var(--ms-import-dark-h1);
+  --ms-current-h2: var(--ms-import-dark-h2);
+  --ms-current-h3: var(--ms-import-dark-h3);
+  --ms-current-h4: var(--ms-import-dark-h4);
+  --ms-current-h5: var(--ms-import-dark-h5);
+  --ms-current-h6: var(--ms-import-dark-h6);
+  --ms-current-h1-weight: var(--ms-import-dark-h1-weight);
+  --ms-current-h2-weight: var(--ms-import-dark-h2-weight);
+  --ms-current-h3-weight: var(--ms-import-dark-h3-weight);
+  --ms-current-h4-weight: var(--ms-import-dark-h4-weight);
+  --ms-current-h5-weight: var(--ms-import-dark-h5-weight);
+  --ms-current-h6-weight: var(--ms-import-dark-h6-weight);
+  --ms-current-h1-style: var(--ms-import-dark-h1-style);
+  --ms-current-h2-style: var(--ms-import-dark-h2-style);
+  --ms-current-h3-style: var(--ms-import-dark-h3-style);
+  --ms-current-h4-style: var(--ms-import-dark-h4-style);
+  --ms-current-h5-style: var(--ms-import-dark-h5-style);
+  --ms-current-h6-style: var(--ms-import-dark-h6-style);
+  --ms-current-h1-decoration: var(--ms-import-dark-h1-decoration);
+  --ms-current-h2-decoration: var(--ms-import-dark-h2-decoration);
+  --ms-current-h3-decoration: var(--ms-import-dark-h3-decoration);
+  --ms-current-h4-decoration: var(--ms-import-dark-h4-decoration);
+  --ms-current-h5-decoration: var(--ms-import-dark-h5-decoration);
+  --ms-current-h6-decoration: var(--ms-import-dark-h6-decoration);
+  --ms-current-list: var(--ms-import-dark-list);
+  --ms-current-list-weight: var(--ms-import-dark-list-weight);
+  --ms-current-list-style: var(--ms-import-dark-list-style);
+  --ms-current-list-decoration: var(--ms-import-dark-list-decoration);
+  --ms-current-ordered-list: var(--ms-import-dark-ordered-list);
+  --ms-current-ordered-list-weight: var(--ms-import-dark-ordered-list-weight);
+  --ms-current-ordered-list-style: var(--ms-import-dark-ordered-list-style);
+  --ms-current-ordered-list-decoration: var(--ms-import-dark-ordered-list-decoration);
+  --ms-current-link: var(--ms-import-dark-link);
+  --ms-current-link-weight: var(--ms-import-dark-link-weight);
+  --ms-current-link-style: var(--ms-import-dark-link-style);
+  --ms-current-link-decoration: var(--ms-import-dark-link-decoration);
+  --ms-current-blockquote: var(--ms-import-dark-blockquote);
+  --ms-current-blockquote-weight: var(--ms-import-dark-blockquote-weight);
+  --ms-current-blockquote-style: var(--ms-import-dark-blockquote-style);
+  --ms-current-blockquote-decoration: var(--ms-import-dark-blockquote-decoration);
+  --ms-current-code: var(--ms-import-dark-code);
+  --ms-current-code-weight: var(--ms-import-dark-code-weight);
+  --ms-current-code-style: var(--ms-import-dark-code-style);
+  --ms-current-code-decoration: var(--ms-import-dark-code-decoration);
+  --ms-current-strong-weight: var(--ms-import-dark-strong-weight);
+  --ms-current-strong-style: var(--ms-import-dark-strong-style);
+  --ms-current-strong-decoration: var(--ms-import-dark-strong-decoration);
+  --ms-current-emphasis-weight: var(--ms-import-dark-emphasis-weight);
+  --ms-current-emphasis-style: var(--ms-import-dark-emphasis-style);
+  --ms-current-emphasis-decoration: var(--ms-import-dark-emphasis-decoration);
+}
+
+body.manuscript-light.ms-theme-imported .ms-writing-leaf :is(.cm-strong, strong) {
+  font-style: var(--ms-current-strong-style, normal);
+  font-weight: var(--ms-current-strong-weight, 700);
+  text-decoration: var(--ms-current-strong-decoration, none);
+}
+
+body.manuscript-light.ms-theme-imported .ms-writing-leaf :is(.cm-em, em) {
+  font-style: var(--ms-current-emphasis-style, italic);
+  font-weight: var(--ms-current-emphasis-weight, inherit);
+  text-decoration: var(--ms-current-emphasis-decoration, none);
+}
+
+body.manuscript-light.ms-theme-imported .ms-writing-leaf :is(
+  .cm-formatting-list,
+  .list-bullet
+),
+body.manuscript-light.ms-theme-imported .ms-writing-leaf .markdown-preview-view ul > li::marker {
+  color: var(--ms-current-list, var(--ms-editor-accent));
+  font-style: var(--ms-current-list-style, normal);
+  font-weight: var(--ms-current-list-weight, inherit);
+  text-decoration: var(--ms-current-list-decoration, none);
+}
+
+body.manuscript-light.ms-theme-imported .ms-writing-leaf :is(
+  .cm-formatting-list-ol,
+  .list-number
+),
+body.manuscript-light.ms-theme-imported .ms-writing-leaf .markdown-preview-view ol > li::marker {
+  color: var(--ms-current-ordered-list, var(--ms-editor-accent));
+  font-style: var(--ms-current-ordered-list-style, normal);
+  font-weight: var(--ms-current-ordered-list-weight, inherit);
+  text-decoration: var(--ms-current-ordered-list-decoration, none);
+}
+
+body.manuscript-light.ms-theme-imported .ms-writing-leaf :is(.cm-link, .cm-url, .markdown-preview-view a) {
+  color: var(--ms-current-link, var(--ms-editor-link));
+  font-style: var(--ms-current-link-style, normal);
+  font-weight: var(--ms-current-link-weight, inherit);
+  text-decoration: var(--ms-current-link-decoration, underline);
+}
+
+body.manuscript-light.ms-theme-imported .ms-writing-leaf :is(.HyperMD-quote, .markdown-preview-view blockquote) {
+  color: var(--ms-current-blockquote, var(--ms-writing-text));
+  font-style: var(--ms-current-blockquote-style, normal);
+  font-weight: var(--ms-current-blockquote-weight, inherit);
+  text-decoration: var(--ms-current-blockquote-decoration, none);
+}
+
+body.manuscript-light.ms-theme-imported .ms-writing-leaf :is(.cm-inline-code, .markdown-preview-view code) {
+  color: var(--ms-current-code, var(--ms-writing-text));
+  font-style: var(--ms-current-code-style, normal);
+  font-weight: var(--ms-current-code-weight, inherit);
+  text-decoration: var(--ms-current-code-decoration, none);
+}
+
+body.manuscript-light.ms-theme-imported.theme-light.ms-import-light-highlight .ms-writing-leaf :is(.cm-highlight, .markdown-preview-view mark) {
+  color: var(--ms-import-light-highlight, inherit);
+  font-weight: var(--ms-import-light-highlight-weight, inherit);
+  font-style: var(--ms-import-light-highlight-style, inherit);
+  text-decoration: var(--ms-import-light-highlight-decoration, inherit);
+}
+
+body.manuscript-light.ms-theme-imported.theme-light.ms-import-light-redact .ms-writing-leaf :is(.cm-strikethrough, .markdown-preview-view del) {
+  color: var(--ms-import-light-redact, inherit);
+  font-weight: var(--ms-import-light-redact-weight, inherit);
+  font-style: var(--ms-import-light-redact-style, inherit);
+  text-decoration: line-through;
+}
+
+body.manuscript-light.ms-theme-imported.theme-light.ms-import-light-footnote .ms-writing-leaf :is(.cm-footref, .footnote-ref, .footnote-link) {
+  color: var(--ms-import-light-footnote, var(--link-color));
+  font-weight: var(--ms-import-light-footnote-weight, inherit);
+  font-style: var(--ms-import-light-footnote-style, inherit);
+  text-decoration: var(--ms-import-light-footnote-decoration, inherit);
+}
+
+body.manuscript-light.ms-theme-imported.theme-light.ms-import-light-comment .ms-writing-leaf :is(.cm-comment, .HyperMD-comment) {
+  color: var(--ms-import-light-comment, var(--text-faint));
+  font-weight: var(--ms-import-light-comment-weight, inherit);
+  font-style: var(--ms-import-light-comment-style, inherit);
+  text-decoration: var(--ms-import-light-comment-decoration, inherit);
+}
+
+body.manuscript-light.ms-theme-imported.theme-light.ms-import-light-codeBlock .ms-writing-leaf :is(.HyperMD-codeblock, .markdown-preview-view pre code) {
+  color: var(--ms-import-light-codeBlock, var(--ms-current-code, inherit));
+  font-weight: var(--ms-import-light-codeBlock-weight, inherit);
+  font-style: var(--ms-import-light-codeBlock-style, inherit);
+  text-decoration: var(--ms-import-light-codeBlock-decoration, inherit);
+}
+
+body.manuscript-light.ms-theme-imported.theme-light.ms-import-light-table .ms-writing-leaf :is(.cm-table-widget table, .markdown-preview-view table) {
+  color: var(--ms-import-light-table, inherit);
+  font-weight: var(--ms-import-light-table-weight, inherit);
+  font-style: var(--ms-import-light-table-style, inherit);
+  text-decoration: var(--ms-import-light-table-decoration, inherit);
+}
+
+body.manuscript-light.ms-theme-imported.theme-light.ms-import-light-divider .ms-writing-leaf :is(.cm-hr, .markdown-preview-view hr) {
+  --hr-color: var(--ms-import-light-divider, var(--background-modifier-border));
+  border-color: var(--hr-color);
+}
+
+body.manuscript-light.ms-theme-imported.theme-dark.ms-import-dark-highlight .ms-writing-leaf :is(.cm-highlight, .markdown-preview-view mark) {
+  color: var(--ms-import-dark-highlight, inherit);
+  font-weight: var(--ms-import-dark-highlight-weight, inherit);
+  font-style: var(--ms-import-dark-highlight-style, inherit);
+  text-decoration: var(--ms-import-dark-highlight-decoration, inherit);
+}
+
+body.manuscript-light.ms-theme-imported.theme-dark.ms-import-dark-redact .ms-writing-leaf :is(.cm-strikethrough, .markdown-preview-view del) {
+  color: var(--ms-import-dark-redact, inherit);
+  font-weight: var(--ms-import-dark-redact-weight, inherit);
+  font-style: var(--ms-import-dark-redact-style, inherit);
+  text-decoration: line-through;
+}
+
+body.manuscript-light.ms-theme-imported.theme-dark.ms-import-dark-footnote .ms-writing-leaf :is(.cm-footref, .footnote-ref, .footnote-link) {
+  color: var(--ms-import-dark-footnote, var(--link-color));
+  font-weight: var(--ms-import-dark-footnote-weight, inherit);
+  font-style: var(--ms-import-dark-footnote-style, inherit);
+  text-decoration: var(--ms-import-dark-footnote-decoration, inherit);
+}
+
+body.manuscript-light.ms-theme-imported.theme-dark.ms-import-dark-comment .ms-writing-leaf :is(.cm-comment, .HyperMD-comment) {
+  color: var(--ms-import-dark-comment, var(--text-faint));
+  font-weight: var(--ms-import-dark-comment-weight, inherit);
+  font-style: var(--ms-import-dark-comment-style, inherit);
+  text-decoration: var(--ms-import-dark-comment-decoration, inherit);
+}
+
+body.manuscript-light.ms-theme-imported.theme-dark.ms-import-dark-codeBlock .ms-writing-leaf :is(.HyperMD-codeblock, .markdown-preview-view pre code) {
+  color: var(--ms-import-dark-codeBlock, var(--ms-current-code, inherit));
+  font-weight: var(--ms-import-dark-codeBlock-weight, inherit);
+  font-style: var(--ms-import-dark-codeBlock-style, inherit);
+  text-decoration: var(--ms-import-dark-codeBlock-decoration, inherit);
+}
+
+body.manuscript-light.ms-theme-imported.theme-dark.ms-import-dark-table .ms-writing-leaf :is(.cm-table-widget table, .markdown-preview-view table) {
+  color: var(--ms-import-dark-table, inherit);
+  font-weight: var(--ms-import-dark-table-weight, inherit);
+  font-style: var(--ms-import-dark-table-style, inherit);
+  text-decoration: var(--ms-import-dark-table-decoration, inherit);
+}
+
+body.manuscript-light.ms-theme-imported.theme-dark.ms-import-dark-divider .ms-writing-leaf :is(.cm-hr, .markdown-preview-view hr) {
+  --hr-color: var(--ms-import-dark-divider, var(--background-modifier-border));
+  border-color: var(--hr-color);
+}
+
+body.manuscript-light.ms-theme-imported .ms-writing-leaf :is(.HyperMD-header-1, .markdown-preview-view h1) {
+  color: var(--ms-current-h1);
+  font-style: var(--ms-current-h1-style, normal);
+  font-weight: var(--ms-current-h1-weight, 700);
+  text-decoration: var(--ms-current-h1-decoration, none);
+}
+
+body.manuscript-light.ms-theme-imported .ms-writing-leaf :is(.HyperMD-header-2, .markdown-preview-view h2) {
+  color: var(--ms-current-h2);
+  font-style: var(--ms-current-h2-style, normal);
+  font-weight: var(--ms-current-h2-weight, 700);
+  text-decoration: var(--ms-current-h2-decoration, none);
+}
+
+body.manuscript-light.ms-theme-imported .ms-writing-leaf :is(.HyperMD-header-3, .markdown-preview-view h3) {
+  color: var(--ms-current-h3);
+  font-style: var(--ms-current-h3-style, normal);
+  font-weight: var(--ms-current-h3-weight, 700);
+  text-decoration: var(--ms-current-h3-decoration, none);
+}
+
+body.manuscript-light.ms-theme-imported .ms-writing-leaf :is(.HyperMD-header-4, .markdown-preview-view h4) {
+  color: var(--ms-current-h4);
+  font-style: var(--ms-current-h4-style, normal);
+  font-weight: var(--ms-current-h4-weight, 700);
+  text-decoration: var(--ms-current-h4-decoration, none);
+}
+
+body.manuscript-light.ms-theme-imported .ms-writing-leaf :is(.HyperMD-header-5, .markdown-preview-view h5) {
+  color: var(--ms-current-h5);
+  font-style: var(--ms-current-h5-style, normal);
+  font-weight: var(--ms-current-h5-weight, 700);
+  text-decoration: var(--ms-current-h5-decoration, none);
+}
+
+body.manuscript-light.ms-theme-imported .ms-writing-leaf :is(.HyperMD-header-6, .markdown-preview-view h6) {
+  color: var(--ms-current-h6);
+  font-style: var(--ms-current-h6-style, normal);
+  font-weight: var(--ms-current-h6-weight, 700);
+  text-decoration: var(--ms-current-h6-decoration, none);
+}
+
+.manuscript-studio-library {
+  padding: 0;
+  overflow: hidden;
+}

@@ -1,0 +1,170 @@
+/* Keep Ulixes dialogs private even when a phone layout forces display:flex. */
+/* Import review and optional details */
+.ms-migration-section.ms-backup-preview { border-bottom: 0; padding-bottom: 0; }
+.ms-import-estimate h3 { font-size: 1.15em; margin: 0 0 6px; }
+.ms-import-estimate p { margin: 4px 0; color: var(--text-muted); }
+.ms-import-estimate { margin-bottom: 18px; }
+.ms-preview-section .ms-scan-warnings {
+  padding: 0 12px; font-size: 14px; color: var(--text-normal);
+  border-radius: var(--radius-m); margin-bottom: 4px;
+}
+.ms-preview-section .ms-scan-warnings ul { margin: 0 0 12px; }
+.ms-backup-projects summary, .ms-scan-warnings summary, .ms-receipt-more summary {
+  cursor: pointer; min-height: 44px; padding: 11px 0; line-height: 1.5;
+}
+.ms-backup-projects, .ms-receipt-more { text-align: start; overflow-wrap: anywhere; }
+.ms-backup-projects ul { margin: 0 0 12px; padding-inline-start: 24px; }
+.ms-receipt-more { white-space: pre-wrap; color: var(--text-muted); }
+.ms-receipt-more summary { color: var(--text-normal); white-space: normal; }
+.ms-preview-section .ms-import-footer.ms-review-actions {
+  display: flex; flex-flow: row wrap; gap: 10px; margin: 12px 0 0; padding: 0;
+}
+.ms-preview-section .ms-review-actions button { min-height: 44px; height: auto; flex: 1 0 4em; white-space: normal; }
+.ms-preview-section .ms-review-actions .mod-cta { flex: 1.5 0 8em; }
+
+/* iPhone 1.16. Native navigation and drawer controls float above the
+   web view. Keep the same search field mounted when the keyboard opens.
+   The reserved area is non-interactive, even in a separate drawer doc. */
+body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library:has(.ms-ios-dock),
+body.is-phone .ms-ios-menu-layer {
+  --ms-ios-clearance: calc(max(28px, var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)) + 60px);
+  --ms-phone-dock-inset: max(12px, calc(var(--ms-ios-clearance) - var(--ms-ios-reserved, 0px)));
+}
+body.is-phone.ms-phone-keyboard-open .manuscript-studio-library:has(.ms-ios-dock.is-searching) {
+  --ms-phone-dock-inset: 12px;
+}
+body.is-phone .manuscript-studio-library .ms-phone-bottom-bar.ms-ios-dock,
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar.ms-ios-editor {
+  box-sizing: border-box;
+  width: 100%;
+  padding-inline: max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));
+  padding-bottom: var(--ms-phone-dock-inset);
+  background: transparent;
+}
+body.is-phone .manuscript-studio-library:has(.ms-ios-dock) .ms-phone-screen .ms-sheet-list,
+body.is-phone .manuscript-studio-library .ms-library-shell:is(.is-notes,.is-project):has(.ms-ios-dock) .ms-groups {
+  padding-bottom: calc(var(--ms-phone-dock-inset) + 68px + var(--ms-search-lift,0px));
+  scroll-padding-bottom: calc(var(--ms-phone-dock-inset) + 60px + var(--ms-search-lift,0px));
+}
+/* Native navigation owns the lower edge. */
+body.is-phone .ms-ios-menu-layer {
+  padding-bottom: var(--ms-ios-clearance);
+}
+body.is-phone .ms-ios-menu-layer .ms-phone-menu-panel.ms-ios-plain-menu {
+  max-height: calc(100% - var(--ms-ios-clearance) - max(12px,var(--safe-area-inset-top,0px)));
+  border-radius: 18px;
+}
+body.is-phone .ms-ios-menu-layer .ms-phone-menu-panel.ms-ios-plain-menu,
+body.is-phone .manuscript-studio-library .ms-library-shell:is(.is-notes,.is-project) .ms-phone-bottom-bar.ms-ios-dock :is(.ms-phone-bar-search,.ms-phone-bar-slot:not(:empty),.ms-phone-bar-slot > button),
+body.is-phone .manuscript-studio-library .ms-library-shell:is(.is-notes,.is-project):has(.ms-ios-dock)
+  :is(.ms-phone-library-tools,.ms-project-close-corner,.ms-sheet-heading-title > button.ms-mobile-structure-button,.ms-sheet-heading-actions > button.ms-phone-list-more) {
+  --raised-mask-display: none;
+  background: var(--background-secondary) !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Independent of the host's replaceable empty-state subtree. */
+body.is-phone .workspace-leaf-content[data-type='empty'].ms-writing-leaf > .ms-phone-empty,
+body.is-mobile .ms-settings-unavailable {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  color: var(--text-normal);
+  background: var(--background-primary);
+}
+body.is-phone .workspace-leaf-content[data-type='empty'].ms-writing-leaf > .ms-phone-empty {
+  inset-block: calc(var(--safe-area-inset-top,0px) + 60px) calc(var(--safe-area-inset-bottom,0px) + 60px);
+  background: transparent;
+  pointer-events: none;
+}
+body.is-phone .ms-phone-empty > button.ms-phone-empty-action { pointer-events: auto; }
+
+/* Do not pin a second title on top of the native vault switcher. Reserve
+   a row below the drawer controls for the actual, continuously mounted field. */
+body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library:has(.ms-ios-dock) .ms-phone-nav-title,
+body.is-phone.has-native-chrome .ms-writing-leaf:has(> .ms-ios-sheet-nav) > .view-header {
+  display: none !important;
+}
+body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library:has(.ms-ios-dock) .ms-phone-screen-title {
+  transform: none; opacity: 1; translate: none;
+}
+body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library:has(.ms-ios-dock) .ms-library-shell:is(.is-notes,.is-project) .ms-phone-bottom-bar.ms-ios-dock {
+  position: absolute;
+  top: 52px;
+  bottom: auto; height: 56px;
+  padding-block: 4px;
+}
+body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library:has(.ms-ios-dock) .ms-library-shell:is(.is-notes,.is-project) .ms-groups.ms-notes-groups {
+  margin-top: 112px;
+  padding-top: 0;
+}
+body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library:has(.ms-ios-dock) .ms-library-shell:is(.is-notes,.is-project) .ms-phone-screen .ms-sheet-list,
+body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library:has(.ms-ios-dock) .ms-library-shell.is-project .ms-project-structure-column .ms-library-header {
+  margin-top: 58px;
+}
+body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library:has(.ms-ios-dock.is-searching) .ms-library-shell:is(.is-project,.is-notes) .ms-phone-bottom-bar.ms-ios-dock {
+  top: 48px;
+}
+body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library:has(.ms-ios-dock.is-searching) .ms-library-shell .ms-phone-screen {
+  padding-top: 106px;
+}
+body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library:has(.ms-ios-dock.is-searching) .ms-library-shell:is(.is-notes,.is-project) .ms-phone-screen .ms-sheet-list {
+  margin-top: 0;
+}
+body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library:has(.ms-ios-dock) .ms-library-shell:is(.is-notes,.is-project) :is(.ms-phone-screen .ms-sheet-list,.ms-groups) {
+  padding-bottom: calc(var(--ms-phone-dock-inset) + 16px + max(var(--ms-search-lift,0px), var(--keyboard-height,0px)));
+}
+/* In the drawer, keep the back button below the vault switcher too. */
+body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library:has(.ms-ios-dock:not(.is-searching))
+  .ms-library-shell:is(.is-project,:has(.ms-phone-screen)) {
+  margin-top: 52px;
+  max-height: calc(100% - 52px);
+}
+/* Use the real header whenever present in web mode. A missing header
+   must not strand the reader. Native navigation has no web header. */
+body.is-phone .ms-writing-leaf > .ms-ios-sheet-nav {
+  display: flex; position: absolute; z-index: 9;
+  inset-inline: max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right));
+  top: var(--safe-area-inset-top,0px);
+  pointer-events: none;
+  align-items: center;
+  justify-content: flex-end;
+}
+body.is-phone .ms-writing-leaf .ms-ios-sheet-nav > button,
+body.is-phone .ms-writing-leaf:is(.ms-find-open,.ms-find-closing) > .ms-ios-sheet-nav,
+body.is-phone .workspace-leaf-content:not([data-type='empty']) > .ms-phone-empty,
+body.is-phone.mod-toolbar-open .ms-writing-leaf .ms-phone-editor-bar,
+body.is-phone.has-native-chrome .ms-writing-leaf .ms-phone-editor-bar.ms-ios-editor {
+  display: none !important;
+}
+body.is-phone .ms-writing-leaf .ms-ios-sheet-nav > button { width: 44px; height: 44px; color: var(--text-normal); pointer-events: auto;
+  --icon-size: 21px;
+}
+body.is-phone .ms-ios-sheet-nav > .ms-ios-back { margin-inline-end: auto; }
+body.is-phone.has-native-chrome .ms-writing-leaf > .ms-ios-sheet-nav {
+  top: calc(var(--safe-area-inset-top,0px) + 50px);
+}
+body.is-phone .ms-writing-leaf:has(> .ms-ios-sheet-nav):not(:has(> .view-header)) > .view-content {
+  margin-top: calc(var(--safe-area-inset-top,0px) + 50px) !important;
+}
+body.is-phone.has-native-chrome .ms-writing-leaf:has(> .ms-ios-sheet-nav) > .view-content {
+  margin-top: calc(var(--safe-area-inset-top,0px) + 96px) !important;
+}
+body.is-phone.has-native-chrome .ms-writing-leaf:has(> .ms-ios-sheet-nav) .cm-scroller {
+  padding-top: 0 !important;
+}
+body.is-phone.has-native-chrome .ms-writing-leaf:has(> .ms-ios-sheet-nav) .markdown-source-view.mod-cm6 .cm-sizer {
+  padding-top: 12px;
+}
+body.is-phone.has-native-chrome .ms-writing-leaf .ms-ios-sheet-nav > button,
+body.is-phone .ms-writing-leaf:not(:has(.view-header [data-ms-phone-back])) .ms-ios-sheet-nav > .ms-ios-back,
+body.is-phone .ms-writing-leaf:not(:has(.view-header .ms-sheet-more-toggle)) .ms-ios-sheet-nav > .ms-ios-more {
+  display: inline-flex !important;
+}

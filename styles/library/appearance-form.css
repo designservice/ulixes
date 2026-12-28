@@ -1,0 +1,483 @@
+/* AppearanceBand | Shared by creation, edit and fixed group dialogs.
+   Keep its layout, phone sizing and theme overrides together. */
+.ms-create-with-appearance .ms-appearance-band {
+  margin: 4px 0 16px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--background-secondary);
+}
+
+.ms-create-with-appearance .ms-appearance-band .ms-color-palette {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  justify-items: center;
+  margin-top: 0;
+}
+
+.ms-appearance-band-rule {
+  height: 1px;
+  margin: 12px 2px;
+  background: var(--background-modifier-border);
+}
+
+/* The icon grid's first row was clipped — the grid scrolls, and a scroller clips its
+   own first row's ring at the top edge. Pad the scroll box rather than shrink
+   the tiles. */
+.ms-appearance-band-icons {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  max-height: 268px;
+  padding: 4px 2px;
+  overflow-y: auto;
+}
+
+/* Square, so the ring on the chosen one is a circle rather than an ellipse. */
+.ms-appearance-band-icons .ms-icon-choice {
+  width: 40px;
+  height: 40px;
+  margin-inline: auto;
+  aspect-ratio: auto;
+}
+
+/* The toggle is a caption that happens to be pressable, as the reference draws
+   "More Icons ›" — not a second call to action beside Create. */
+.ms-appearance-band-more {
+  display: block;
+  width: auto;
+  margin-inline-start: auto;
+  padding: 2px 4px;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ms-appearance-band-more:hover {
+  color: var(--text-normal);
+  background: transparent;
+}
+/* Host overrides for button surfaces and selection rings. */
+.ms-create-with-appearance .ms-appearance-band :is(.ms-color-swatch, .ms-icon-choice),
+.ms-create-with-appearance .ms-appearance-band :is(.ms-color-swatch, .ms-icon-choice):hover,
+.ms-create-with-appearance .ms-appearance-band-more,
+.ms-create-with-appearance .ms-appearance-band-more:hover {
+  background: transparent;
+  background-image: none;
+  box-shadow: none;
+  border: 0;
+}
+.ms-create-with-appearance .ms-appearance-band-icons .ms-icon-choice.is-selected {
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px currentColor;
+  background: transparent;
+}
+.ms-create-with-appearance .ms-appearance-band-icons .ms-icon-choice:hover {
+  background: var(--background-modifier-hover);
+}
+
+/* Phone layout. The same target size controls column count and hit areas.
+   Both grids fit six columns on a full width phone and wrap on narrow ones. */
+body.is-phone .modal .ms-create-with-appearance {
+  --ms-appearance-target: 44px;
+  --ms-appearance-grid-limit: 316px;
+}
+
+body.is-phone .modal.ms-phone-form .ms-create-with-appearance > :is(.setting-item,.ms-appearance-band) {
+  flex-shrink: 0;
+}
+body.is-phone .modal-container .modal.ms-has-phone-commit .ms-appearance-band {
+  background: var(--interactive-normal);
+  border-radius: var(--touch-radius-xxs, 16px);
+  padding: 16px;
+}
+body.is-phone .modal-container .modal.ms-has-phone-commit
+  .ms-appearance-band-rule {
+  height: var(--menu-divider-width, 0.5px);
+  background: var(--menu-divider-color, var(--background-modifier-border));
+}
+body.is-phone .modal-container .modal.ms-has-phone-commit
+  .ms-appearance-band-more {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+body.is-phone .modal-container .modal.ms-has-phone-commit
+  .ms-appearance-band-more-chevron {
+  display: inline-flex;
+  align-items: center;
+}
+body.is-phone .modal-container .modal.ms-has-phone-commit
+  .ms-appearance-band-more-chevron .svg-icon {
+  width: 15px;
+  height: 15px;
+}
+
+body.is-phone .modal.ms-phone-form .ms-create-with-appearance .ms-appearance-band-icons,
+body.is-phone .modal.ms-phone-form .ms-create-with-appearance .ms-color-palette {
+  max-width: var(--ms-appearance-grid-limit);
+  margin-inline: auto;
+}
+
+body.is-phone .modal .ms-create-with-appearance .ms-appearance-band-icons,
+body.is-phone .modal.ms-phone-form .ms-create-with-appearance .ms-color-palette {
+  grid-template-columns: repeat(auto-fit, minmax(var(--ms-appearance-target), 1fr));
+}
+body.is-phone .modal.ms-phone-form .ms-create-with-appearance .ms-color-palette {
+  gap: 6px;
+}
+body.is-phone .modal .ms-create-with-appearance .ms-appearance-band-icons {
+  gap: 4px;
+  justify-items: center;
+  max-height: none;
+  overflow: visible;
+}
+
+/* Keep the dot and the ring inside the button hit area. */
+body.is-phone .modal .ms-create-with-appearance .ms-appearance-band-icons .ms-icon-choice,
+body.is-phone .modal.ms-phone-form .ms-appearance-band button.ms-color-swatch {
+  display: grid;
+  box-sizing: border-box;
+  width: var(--ms-appearance-target);
+  height: var(--ms-appearance-target);
+  min-width: var(--ms-appearance-target);
+  min-height: var(--ms-appearance-target);
+  border-radius: 50%;
+}
+body.is-phone .modal.ms-phone-form .ms-appearance-band button.ms-color-swatch {
+  place-items: center;
+  justify-self: center;
+  border: 0;
+}
+body.is-phone .modal.ms-phone-form .ms-appearance-band button.ms-color-swatch::before,
+body.is-phone .modal.ms-phone-form .ms-appearance-band button.ms-color-swatch.is-selected::after {
+  box-sizing: border-box;
+  inset: 0;
+  margin: auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  corner-shape: round;
+  pointer-events: none;
+}
+body.is-phone .modal.ms-phone-form .ms-appearance-band button.ms-color-swatch.is-selected::after {
+  width: 36px;
+  height: 36px;
+}
+
+/* The host may apply button rounding and padding to individual SVG tiles. */
+body.is-phone .modal-container .modal.ms-has-phone-commit .ms-color-swatch,
+body.is-phone .modal-container .modal.ms-has-phone-commit .ms-icon-choice {
+  corner-shape: round;
+}
+body.is-phone .modal.ms-phone-form .ms-appearance-band button.ms-color-swatch,
+body.is-phone .modal .ms-create-with-appearance .ms-appearance-band-icons .ms-icon-choice,
+body.is-phone .modal .ms-create-with-appearance .ms-icon-choice-symbol,
+body.is-phone .modal .ms-create-with-appearance .ms-icon-choice-symbol svg {
+  margin: 0;
+  padding: 0;
+}
+body.is-phone .modal .ms-create-with-appearance .ms-appearance-band-icons .ms-icon-choice {
+  place-items: center;
+  corner-shape: round;
+  line-height: 0;
+  max-width: var(--ms-appearance-target);
+  max-height: var(--ms-appearance-target);
+}
+body.is-phone .modal .ms-create-with-appearance .ms-appearance-band-icons .ms-icon-choice.is-selected {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+body.is-phone .modal .ms-create-with-appearance .ms-icon-choice-symbol,
+body.is-phone .modal .ms-create-with-appearance .ms-icon-choice-symbol svg {
+  line-height: 0;
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+/* End AppearanceBand */
+
+/* ── Phone: the find bar lives at the foot, above the keyboard ──── */
+/* The reference floats three pieces over the manuscript at the bottom of the
+   screen: a filled accent ✓ at the left, the field, and a capsule holding
+   Previous/Next at the right — in exactly the places our own bottom bar keeps
+   its find disc and its capsule. Ours was a docked strip under the nav, which
+   on a phone puts the field as far from the keyboard as the screen allows.
+   `--keyboard-height` is the host's own measurement, so the bar rides the
+   keyboard rather than guessing at its height. */
+/* REVERTED 2026-08-17: on a real device, opening find and raising the keyboard
+   made the find controls disappear. Anchoring this to `--keyboard-height` reads correctly in the
+   emulator, where that variable is always 0, and this environment has no
+   software keyboard to prove the other half. Rather than leave a shipped
+   regression standing on an unverifiable fix, the bar goes back to where the
+   host puts it; the pieces below (the ✓, the Previous/Next capsule, dropping
+   Find all and Replace) are independent of position and stay.
+   To re-land: verify on hardware that the bar rides the keyboard rather than
+   vanishing behind it. */
+body.is-phone .ms-writing-leaf .document-search-container,
+body.is-phone .ms-writing-leaf .document-search-container .document-search,
+body.is-phone .manuscript-studio-library .ms-phone-bar-slot:empty:hover {
+  background: transparent !important;
+}
+body.is-phone .ms-writing-leaf .document-search-container {
+  box-shadow: none !important;
+}
+body.is-phone .ms-writing-leaf .document-search-container .document-search {
+  align-items: center;
+  gap: 8px;
+}
+/* ✓ first, and filled: it is the one control here that commits. */
+body.is-phone .ms-writing-leaf .document-search-close-button,
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-list-empty,
+body.is-phone .ms-writing-leaf .view-actions > .clickable-icon,
+body.manuscript-light:not(.is-mobile) .ms-sheet-editor .view-actions .ms-format-bar > button,
+body.is-phone .manuscript-studio-library .ms-sheet-row,
+body.is-phone .ms-dashboard-panel .ms-dashboard-metric > strong,
+body.is-phone .ms-dashboard-panel .ms-dashboard-metric
+  > .ms-dashboard-metric-value-action {
+  margin: 0 !important;
+}
+body.is-phone .ms-writing-leaf .document-search-close-button {
+  order: -1;
+  display: flex;
+  align-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+body.is-phone .ms-writing-leaf .document-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+/* Previous and Next read as one control, the way the reference groups them. */
+body.is-phone .ms-writing-leaf .document-search-buttons {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  /* The reference's three pieces share one 44pt baseline; a 28px capsule
+     beside a 44px disc and a 46px field reads as a leftover. */
+  height: 44px;
+  gap: 2px;
+  padding: 0 4px;
+  border-radius: 22px;
+  background: var(--raised-background);
+  -webkit-backdrop-filter: var(--raised-blur);
+  backdrop-filter: var(--raised-blur);
+  box-shadow: var(--raised-shadow);
+}
+/* The phone search bar omits Find All and Replace. */
+
+/* Phone Inspector | counts and grouped lists also used in the drawer.
+   A flex row keeps the number next to its caption without changing desktop tracks. */
+body.is-phone .ms-dashboard-panel .ms-dashboard-metric,
+body.is-phone .ms-writing-leaf .document-search-container .document-search {
+  display: flex;
+}
+body.is-phone .ms-dashboard-panel .ms-dashboard-metric {
+  justify-content: flex-start;
+  align-items: baseline;
+  gap: 6px;
+}
+body.is-phone .ms-dashboard-panel .ms-dashboard-metric > strong,
+body.is-phone .ms-dashboard-panel .ms-dashboard-metric
+  > .ms-dashboard-metric-value-action {
+  order: -1;
+  text-align: left;
+}
+body.is-phone .ms-dashboard-panel .ms-dashboard-metric > span,
+body.is-phone .ms-dashboard-panel .ms-dashboard-section > h3,
+body.is-phone .ms-dashboard-panel .ms-dashboard-section-heading {
+  color: var(--text-muted);
+}
+body.is-phone .ms-dashboard-panel .ms-dashboard-metric > span {
+  font-weight: 400;
+}
+
+/* The panel supplies the outer gutter. Reset both desktop row height limits. */
+body.is-phone .ms-dashboard-panel .ms-dashboard-section > h3,
+body.is-phone .ms-dashboard-panel .ms-dashboard-section-heading {
+  padding-left: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+body.is-phone .ms-dashboard-panel .ms-dashboard-outline,
+body.is-phone .ms-dashboard-panel .ms-dashboard-links,
+body.is-phone .ms-dashboard-panel .ms-dashboard-incoming-links {
+  overflow: hidden;
+  margin: 6px 0 0;
+  padding: 0;
+  border-radius: var(--touch-radius-xxs, 16px);
+  background: var(--interactive-normal);
+}
+body.is-phone .ms-dashboard-panel .ms-dashboard-outline > li,
+body.is-phone .ms-dashboard-panel .ms-dashboard-links > li,
+body.is-phone .ms-dashboard-panel .ms-dashboard-incoming-links > li {
+  position: relative;
+  height: auto !important;
+  max-height: none;
+  padding: 11px 14px;
+}
+body.is-phone .ms-dashboard-panel .ms-dashboard-outline > li:not(:last-child)::after,
+body.is-phone .ms-dashboard-panel .ms-dashboard-links > li:not(:last-child)::after,
+body.is-phone .ms-dashboard-panel .ms-dashboard-incoming-links > li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 14px;
+  height: var(--menu-divider-width, 0.5px);
+  background: var(--menu-divider-color, var(--background-modifier-border));
+}
+
+/* One baseline on a sheet that commits from its nav row: a 28px field beside a
+   44px disc reads as a leftover. The create sheets already had this from their
+   own rules; the date field did not. */
+body.is-phone .modal-container .modal.ms-has-phone-commit
+  .modal-content .setting-item-control input {
+  border-radius: 44px;
+}
+
+/* ── Phone: one control is a disc, several are a capsule ───────────────── */
+/* The pill behind these two icons looked wrong, as though two pills were
+   stacked. Measured: the
+   editor's `.view-actions` paints a 48×44 rounded rectangle at radius 17 AND
+   the "…" inside it paints its own 40×40 disc — two shapes, two backgrounds,
+   stacked and not concentric.
+   The capsule was written when this row held Find AND the Inspector and the
+   two had to read as one control. Both moved to the bottom bar afterwards, so
+   it has been wrapping a single button ever since. The reference shows the rule it
+   follows: a capsule when there are two glyphs, and the editor screen shows a
+   lone control as one bare disc. This row has one. */
+body.is-phone .ms-writing-leaf .view-header .view-actions,
+body.is-phone .ms-writing-leaf .document-search-container .document-search {
+  padding: 0;
+}
+body.is-phone .ms-writing-leaf .view-header .view-actions {
+  border-radius: 0;
+  background: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* A pill was left behind on hover at the bottom left of this page. An empty
+   slot is a hole in the bar —
+   `.ms-phone-bar-slot:empty` says so at (0,4,1) — but the hover rule matched
+   the same hole at the same (0,4,1) and later in the file, so passing the
+   pointer over the hole painted a disc that had not been there a moment
+   before. The guard goes last, and carries the hover with it so it outranks
+   both without taking the last word off any rule that still needs it. */
+body.is-phone .manuscript-studio-library .ms-phone-bar-slot:empty:hover {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+/* ── Phone: a disc is a circle, everywhere ─────────────────────────────── */
+/* Obsidian 1.12 sets `corner-shape: superellipse(1.33)` app-wide, which is
+   right for a rounded rectangle and wrong for a disc — a 50% radius under it
+   draws a rounded square. Two passes have now fixed this one control at a
+   time (the modal ✕/✓, the editor "…"), which is how the app ended up with
+   circles in some corners and squircles in others. Every raised disc the phone
+   draws is listed here instead, so there is one answer to "is it round". */
+body.is-phone .ms-writing-leaf .view-header .view-actions > .ms-sheet-more-toggle,
+body.is-phone .ms-writing-leaf .view-header .view-actions
+  > .clickable-icon[aria-label='More options'],
+body.is-phone .view-header .mod-left-split-toggle[data-ms-phone-back],
+body.is-phone .manuscript-studio-library .ms-icon-button,
+body.is-phone .manuscript-studio-library .ms-mobile-structure-button,
+body.is-phone .manuscript-studio-library .ms-project-close-corner,
+body.is-phone .manuscript-studio-library .ms-phone-bar-slot,
+body.is-phone .manuscript-studio-library .ms-phone-bar-slot > button,
+body.is-phone .ms-writing-leaf .ms-phone-bar-slot,
+body.is-phone .ms-writing-leaf .ms-phone-bar-slot > .clickable-icon,
+body.is-phone .ms-writing-leaf .ms-phone-bar-capsule > .clickable-icon,
+body.is-phone .manuscript-studio-library .ms-sheet-heading-actions > button {
+  corner-shape: round;
+}
+
+/* ── Phone: a control's hit area is the row you can see ────────────────── */
+/* Swept the five phone screens for tap targets under Apple's 44pt (the sweep
+   itself is scripted and rerunnable). Two of them were smaller
+   than the row they sit in, which is the worst kind: the reader aims at what is
+   drawn and misses. The outline jump was a 20px button inside the 42px row the reference
+   gave it, and the section toggle a 28px button in a 40px slot.
+   The remaining four are 32×32 icon buttons whose own row IS 32 — raising those
+   moves layout, so they are recorded rather than changed here. */
+/* Padding, not min-height: a committed contract pins
+   `.ms-dashboard-outline-jump { min-height: 20px !important }` as the Inspector's
+   row datum, and writing another one here took that away from the desktop that
+   needs it. Padding grows the hit box and leaves the datum alone. */
+body.is-phone .ms-dashboard-panel .ms-dashboard-outline > li > .ms-dashboard-outline-jump,
+body.is-phone .ms-dashboard-panel .ms-dashboard-links > li > .ms-dashboard-link {
+  /* `height: 20px` AND `max-height: 20px` clamped this, and under border-box
+     they swallowed the padding whole — a 24px button. Both `height` and
+     `min-height` are pinned at 20px by committed desktop contracts, so neither
+     may move; `box-sizing` is not, and under content-box the same 20px datum
+     stays exactly 20px of CONTENT with the padding growing outside it. The
+     row's data rhythm is untouched and the hit box reaches 44. */
+  box-sizing: content-box;
+  max-height: none;
+  padding-top: 12px !important;
+  padding-bottom: 12px !important;
+}
+/* The row's own vertical padding goes, or a 42px row becomes an 86px one. */
+body.is-phone .ms-dashboard-panel .ms-dashboard-outline > li,
+body.is-phone .ms-dashboard-panel .ms-dashboard-links > li {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+/* Already centred by a more specific rule above; only the height was short. */
+body.is-phone .manuscript-studio-library .ms-structure-section-toggle,
+body.is-phone .modal-container .modal.ms-has-phone-commit
+  .modal-content .setting-item-control input,
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-section-heading,
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-heading-title {
+  min-height: 44px !important;
+}
+
+/* Enlarge the keyword action without stretching the Inspector row. */
+body.is-phone .ms-dashboard-panel .ms-dashboard-section-action {
+  position: relative;
+}
+body.is-phone .ms-dashboard-panel .ms-dashboard-section-action::after {
+  content: '';
+  display: block;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  background: transparent;
+}
+
+/* ── Phone: while Find is open, the editor bar is not ──────────────── */
+/* A device screenshot: with the keyboard up, the editor bar's two pieces —
+   the find disc and the outline/Inspector capsule — sit on top of the find
+   row instead of at the foot of the screen. The bar is positioned against its
+   leaf, and the keyboard shrinks that leaf, so "the bottom" moves up the
+   screen with it.
+   This does not chase where the bar went. The reference shows three things on
+   screen during a search — ✓, the field, and Previous/Next — and no bottom bar
+   at all. So the bar stands down while Find is up, which removes the overlap
+   whatever the keyboard does to the leaf, and matches the reference besides.
+   The earlier attempt anchored the bar to `--keyboard-height` and shipped on a
+   measurement this emulator cannot make; this one needs no such number. */
+
+/* 2026-08-19 — New Project on the desktop is the Edit Project dialog plus one
+   field, and two stacked fields must share a label column or their inputs step
+   sideways. Measured in the running dialog: "Project word goal" wants 103px on
+   one line and 69px in Chinese, so 108px holds both without wrapping. Scoped to
+   the dialog that grew the second field; the one-field dialogs keep their
+   pixels. */
+body .modal.ms-icon-picker-modal.has-goal .ms-group-name-editor > .ms-picker-label {
+  flex: 0 0 108px;
+  text-align: right;
+}

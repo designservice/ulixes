@@ -1,0 +1,223 @@
+:root {
+  --manuscript-focus-width: 760px;
+  --ms-fast: 140ms;
+  --ms-gutter: 14px;
+  --ms-project-structure-min: 224px;
+  --ms-selection-foreground: var(--text-on-accent, #fff);
+}
+
+/* Manuscript Light ------------------------------------------------------- */
+
+body.manuscript-light {
+  /* Latin faces first in platform order, then the CJK faces in the same order,
+     then the generic. Every name before `sans-serif` used to be an Apple one,
+     so a Windows or Android reader fell all the way through to the browser
+     default — hardest on Chinese, which has no usable generic. The design is
+     tuned for Apple platforms; this is what keeps it merely untuned rather
+     than broken elsewhere. */
+  --ms-font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto,
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --ms-font-writing: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto,
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  /* One ink for every heading and every row of body text. It has to flip with
+     the theme: unqualified, dark mode painted #1c1c1e text on a #1c1c1e list
+     and the middle column read as empty. */
+  --ms-ink: #1c1c1e;
+  /* Ulysses sets a noticeably narrower measure than 46rem gave. */
+  --ms-editor-measure: 40rem;
+  --ms-radius-row: 8px;
+  --ms-radius-control: 10px;
+  --ms-motion-fast: 120ms;
+  --ms-shell-structure: var(--background-secondary);
+  --ms-shell-list: var(--background-primary);
+  --ms-shell-divider: var(--divider-color, var(--background-modifier-border));
+  --ms-shell-inner-highlight: color-mix(in srgb, white 24%, transparent);
+  --ms-raised-surface: var(--raised-background, color-mix(in srgb, var(--background-secondary) 82%, transparent));
+  --ms-raised-blur: var(--raised-blur, blur(8px) saturate(1.5) brightness(1.025));
+}
+
+/* Freestraction is Ulixes's default editorial palette. The explicit theme
+   class keeps the palette selectable without making older data.json files
+   opt in to a new setting. */
+body.manuscript-light.theme-light,
+body.manuscript-light.ms-theme-freestraction.theme-light,
+.ms-theme-paper.ms-sample-freestraction-light {
+  --ms-canvas: var(--background-primary);
+  --ms-sidebar: var(--background-secondary);
+  --ms-list: var(--background-primary);
+  --ms-text: var(--text-normal);
+  --ms-paper: #f3f3f3;
+  --ms-writing-text: #656565;
+  --ms-text-muted: var(--text-muted);
+  --ms-text-faint: var(--text-faint);
+  --ms-accent: var(--interactive-accent);
+  --ms-editor-accent: #009bc9;
+  --ms-editor-strong: #c23184;
+  --ms-editor-emphasis: #009bc9;
+  --ms-editor-link: #656565;
+  --ms-magenta: #c23184;
+  --ms-project-accent: #6f5bd4;
+  --ms-extras-accent: #6f5bd4;
+  --ms-nav-selection: var(--interactive-accent);
+  --ms-file-selection: color-mix(in srgb, var(--text-normal) 10%, transparent);
+  --ms-hover: color-mix(in srgb, var(--text-normal) 5%, transparent);
+  --ms-divider: var(--ms-shell-divider);
+  --ms-glass: color-mix(in srgb, var(--background-secondary) 78%, transparent);
+  --ms-glass-strong: color-mix(in srgb, var(--background-secondary) 88%, transparent);
+  --ms-glass-edge: var(--ms-shell-inner-highlight);
+}
+
+body.manuscript-light.theme-dark,
+body.manuscript-light.ms-theme-freestraction.theme-dark,
+.ms-theme-paper.ms-sample-freestraction-dark {
+  --ms-canvas: var(--background-primary);
+  --ms-sidebar: var(--background-secondary);
+  --ms-list: var(--background-primary);
+  --ms-text: var(--text-normal);
+  --ms-paper: #1a1a1a;
+  --ms-writing-text: #999999;
+  --ms-text-muted: var(--text-muted);
+  --ms-text-faint: var(--text-faint);
+  --ms-accent: var(--interactive-accent);
+  --ms-editor-accent: #a99400;
+  --ms-editor-strong: #c23184;
+  --ms-editor-emphasis: #a99400;
+  --ms-editor-link: #999999;
+  --ms-magenta: #c23184;
+  --ms-project-accent: #6f5bd4;
+  --ms-extras-accent: #6f5bd4;
+  --ms-nav-selection: var(--interactive-accent);
+  --ms-selection-foreground: var(--text-on-accent, #fff);
+  --ms-file-selection: color-mix(in srgb, white 9%, transparent);
+  --ms-hover: color-mix(in srgb, white 5%, transparent);
+  --ms-divider: var(--ms-shell-divider);
+  --ms-glass: color-mix(in srgb, var(--background-secondary) 74%, transparent);
+  --ms-glass-strong: color-mix(in srgb, var(--background-secondary) 86%, transparent);
+  --ms-glass-edge: color-mix(in srgb, white 10%, transparent);
+}
+
+/* Simple keeps the same geometry with a warmer paper ground and a broader
+   editorial color vocabulary. */
+body.manuscript-light.ms-theme-simple.theme-light,
+.ms-theme-paper.ms-sample-simple-light {
+  --ms-canvas: var(--background-primary);
+  --ms-sidebar: var(--background-secondary);
+  --ms-list: var(--background-primary);
+  --ms-text: var(--text-normal);
+  --ms-paper: #f3f1ed;
+  --ms-writing-text: #3f3a34;
+  --ms-text-muted: var(--text-muted);
+  --ms-text-faint: var(--text-faint);
+  --ms-accent: var(--interactive-accent);
+  --ms-editor-accent: #459dc9;
+  --ms-editor-strong: #3f3a34;
+  --ms-editor-emphasis: #3f3a34;
+  --ms-editor-link: #459dc9;
+  --ms-magenta: #c44287;
+  --ms-project-accent: #8f7ce8;
+  --ms-extras-accent: #8f7ce8;
+  --ms-nav-selection: var(--interactive-accent);
+  --ms-file-selection: color-mix(in srgb, var(--text-normal) 10%, transparent);
+  --ms-hover: color-mix(in srgb, var(--text-normal) 5%, transparent);
+  --ms-divider: var(--ms-shell-divider);
+  --ms-glass: color-mix(in srgb, var(--background-secondary) 78%, transparent);
+  --ms-glass-strong: color-mix(in srgb, var(--background-secondary) 88%, transparent);
+  --ms-glass-edge: var(--ms-shell-inner-highlight);
+}
+
+body.manuscript-light.ms-theme-simple.theme-dark,
+.ms-theme-paper.ms-sample-simple-dark {
+  --ms-canvas: var(--background-primary);
+  --ms-sidebar: var(--background-secondary);
+  --ms-list: var(--background-primary);
+  --ms-text: var(--text-normal);
+  --ms-paper: #3f3a34;
+  --ms-writing-text: #f3f1ed;
+  --ms-text-muted: var(--text-muted);
+  --ms-text-faint: var(--text-faint);
+  --ms-accent: var(--interactive-accent);
+  --ms-editor-accent: #459dc9;
+  --ms-editor-strong: #f3f1ed;
+  --ms-editor-emphasis: #f3f1ed;
+  --ms-editor-link: #459dc9;
+  --ms-magenta: #c44287;
+  --ms-project-accent: #8f7ce8;
+  --ms-extras-accent: #8f7ce8;
+  --ms-nav-selection: var(--interactive-accent);
+  --ms-file-selection: color-mix(in srgb, white 9%, transparent);
+  --ms-hover: color-mix(in srgb, white 5%, transparent);
+  --ms-divider: var(--ms-shell-divider);
+  --ms-glass: color-mix(in srgb, var(--background-secondary) 74%, transparent);
+  --ms-glass-strong: color-mix(in srgb, var(--background-secondary) 86%, transparent);
+  --ms-glass-edge: color-mix(in srgb, white 10%, transparent);
+}
+
+/* Imported .ultheme files style only the Ulixes writing paper. The host
+   Obsidian theme remains responsible for the window, sidebars, menus, Canvas,
+   and Bases. This lets Cupertino and other UI themes coexist cleanly. */
+body.manuscript-light.ms-theme-imported.theme-light {
+  --ms-canvas: var(--background-primary);
+  --ms-sidebar: var(--background-secondary);
+  --ms-list: var(--background-primary);
+  --ms-text: var(--text-normal);
+  --ms-paper: var(--ms-import-light-background, var(--background-primary));
+  --ms-writing-text: var(--ms-import-light-foreground, var(--text-normal));
+  --ms-text-muted: var(--text-muted);
+  --ms-text-faint: var(--text-faint);
+  --ms-accent: var(--interactive-accent);
+  --ms-editor-accent: var(--ms-import-light-h1, var(--ms-writing-text));
+  --ms-editor-strong: var(--ms-import-light-strong, var(--ms-writing-text));
+  --ms-editor-emphasis: var(--ms-import-light-emphasis, var(--ms-writing-text));
+  --ms-editor-link: var(--ms-import-light-link, var(--link-color));
+  --ms-project-accent: var(--color-purple, #8c418a);
+  --ms-extras-accent: var(--color-purple, #8c418a);
+  --ms-nav-selection: var(--interactive-accent);
+  --ms-file-selection: color-mix(in srgb, var(--text-normal) 10%, transparent);
+  --ms-hover: color-mix(in srgb, var(--text-normal) 5%, transparent);
+  --ms-divider: var(--ms-shell-divider);
+  --ms-glass: color-mix(in srgb, var(--background-secondary) 78%, transparent);
+  --ms-glass-strong: color-mix(in srgb, var(--background-secondary) 88%, transparent);
+  --ms-glass-edge: var(--ms-shell-inner-highlight);
+}
+
+body.manuscript-light.ms-theme-imported.theme-dark {
+  --ms-canvas: var(--background-primary);
+  --ms-sidebar: var(--background-secondary);
+  --ms-list: var(--background-primary);
+  --ms-text: var(--text-normal);
+  --ms-paper: var(--ms-import-dark-background, var(--background-primary));
+  --ms-writing-text: var(--ms-import-dark-foreground, var(--text-normal));
+  --ms-text-muted: var(--text-muted);
+  --ms-text-faint: var(--text-faint);
+  --ms-accent: var(--interactive-accent);
+  --ms-editor-accent: var(--ms-import-dark-h1, var(--ms-writing-text));
+  --ms-editor-strong: var(--ms-import-dark-strong, var(--ms-writing-text));
+  --ms-editor-emphasis: var(--ms-import-dark-emphasis, var(--ms-writing-text));
+  --ms-editor-link: var(--ms-import-dark-link, var(--link-color));
+  --ms-project-accent: var(--color-purple, #9b7dd4);
+  --ms-extras-accent: var(--color-purple, #9b7dd4);
+  --ms-nav-selection: var(--interactive-accent);
+  --ms-file-selection: color-mix(in srgb, white 9%, transparent);
+  --ms-hover: color-mix(in srgb, white 5%, transparent);
+  --ms-divider: var(--ms-shell-divider);
+  --ms-glass: color-mix(in srgb, var(--background-secondary) 74%, transparent);
+  --ms-glass-strong: color-mix(in srgb, var(--background-secondary) 86%, transparent);
+  --ms-glass-edge: color-mix(in srgb, white 10%, transparent);
+}
+
+body.manuscript-light .ms-writing-leaf {
+  --file-line-width: var(--ms-editor-measure);
+  --h1-color: var(--ms-editor-accent);
+  --h2-color: var(--ms-editor-accent);
+  --h3-color: var(--ms-editor-accent);
+  --h4-color: var(--ms-editor-accent);
+  --list-marker-color: var(--ms-editor-accent);
+}
+
+body.manuscript-light .ms-writing-leaf .markdown-source-view.mod-cm6 .cm-content,
+body.manuscript-light .ms-writing-leaf .markdown-preview-view {
+  color: var(--ms-writing-text, var(--ms-text));
+  font-family: var(--ms-user-font, var(--ms-font-writing));
+  line-height: var(--ms-editor-line-height);
+  letter-spacing: -0.006em;
+}

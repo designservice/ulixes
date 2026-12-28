@@ -1,0 +1,829 @@
+/* 0.7.21 — persistent identity and final Apple-scale alignment -------------
+   This block owns the visual acceptance points verified against the live
+   four-pane workbench. Keep it at the physical end of the stylesheet. */
+
+/* The outer date row always owns the two-column grid. Only the Created value
+   is interactive, so its button resets to the same intrinsic geometry as the
+   plain Modified <strong> instead of turning the entire row into a button. */
+.ms-dashboard-dates .ms-dashboard-metric {
+  padding-right: 0;
+  padding-left: 0;
+}
+
+button.ms-dashboard-metric-value-action {
+  appearance: none;
+  display: inline-flex;
+  justify-self: stretch;
+  justify-content: flex-end;
+  min-width: 0;
+  min-height: 22px;
+  margin: 0;
+  padding: 1px 3px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+}
+
+button.ms-dashboard-metric-value-action > strong {
+  overflow: hidden;
+  font: inherit;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button.ms-dashboard-metric-value-action:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--text-normal) 7%, transparent);
+  box-shadow: none;
+}
+
+/* Ulysses uses a quiet support scale: prose stays primary while the list and
+   Inspector read as navigation, not competing documents. */
+body.manuscript-light .ms-writing-leaf {
+  --font-text-size: 14.5px;
+  --line-height-normal: var(--ms-user-spacing, 1.65);
+  --ms-editor-font-size: 14.5px;
+  --ms-editor-line-height: var(--ms-user-spacing, 1.65);
+}
+
+body.manuscript-light .ms-writing-leaf
+:is(
+  .markdown-source-view.mod-cm6 .cm-content,
+  .markdown-source-view.mod-cm6 .cm-line,
+  .markdown-preview-view,
+  .markdown-preview-view p,
+  .markdown-preview-view li,
+  .markdown-preview-view blockquote
+) {
+  font-size: 14.5px !important;
+  line-height: var(--ms-user-spacing, 1.65) !important;
+}
+
+.ms-dashboard-panel {
+  padding-right: 13px;
+  padding-left: 13px;
+  font-size: 12px;
+}
+
+.ms-dashboard-panel
+:is(
+  .ms-dashboard-metric,
+  .ms-dashboard-metric > strong,
+  .ms-dashboard-outline-jump,
+  .ms-dashboard-attachment-copy > strong,
+  .ms-dashboard-source-note
+) {
+  font-size: 12px;
+}
+
+/* The true library leaf gets a calm leading gutter. Selected rows remain
+   fully clickable because the inset belongs to the shell, not each label. */
+body .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+> .ms-library-shell {
+  padding-right: 16px;
+}
+
+/* Give the independent middle pane a content margin matching Ulysses. It also
+   keeps the title clear of the draggable divider when the library is hidden. */
+.manuscript-studio-sheet-list .ms-section-heading {
+  min-height: 60px;
+  padding: 19px 20px 10px;
+}
+
+.manuscript-studio-sheet-list .ms-sheet-list {
+  padding-top: 10px;
+}
+
+/* Cupertino may paint the native source/reading toggle as a purple primary
+   action. Ulixes's document bar uses one neutral icon language; blue is
+   reserved for content selection and the active Inspector tab. */
+body.manuscript-light .ms-writing-leaf .view-actions
+:is(.view-action, .clickable-icon, button) {
+  border: 0 !important;
+  background-image: none !important;
+}
+
+/* The writing toolbar is a product surface, not Obsidian's generic file
+   toolbar. Ulysses exposes Back/Forward at the leading edge and the three
+   frequent sheet actions (Share, Find, Inspector) at the trailing edge.
+   Low-frequency native actions remain available from the sheet context menu
+   and command palette instead of creating a second, noisy button row. */
+body.manuscript-light .ms-writing-leaf .view-header {
+  padding-right: 14px;
+  padding-left: 14px;
+}
+
+body.manuscript-light .ms-writing-leaf .view-header-nav-buttons {
+  background: color-mix(in srgb, var(--background-primary) 82%, transparent);
+  box-shadow: 0 5px 16px color-mix(in srgb, #000 7%, transparent);
+}
+
+body.manuscript-light .ms-writing-leaf .view-header-nav-buttons
+:is(.view-header-nav-button, .clickable-icon) {
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 5px;
+  border-radius: 50%;
+  background: transparent;
+}
+
+body.manuscript-light .ms-writing-leaf .view-actions {
+  display: inline-flex;
+}
+
+body.manuscript-light .ms-writing-leaf .view-actions
+> :not(.ms-sheet-share-toggle, .ms-sheet-find-toggle, .ms-dashboard-toggle) {
+  display: none !important;
+}
+
+body.manuscript-light .ms-writing-leaf .view-actions
+> :is(.ms-sheet-share-toggle, .ms-sheet-find-toggle, .ms-dashboard-toggle)
+:is(svg) {
+  width: 17px;
+  height: 17px;
+}
+
+body.manuscript-light .ms-writing-leaf .view-actions
+> :is(.ms-sheet-share-toggle, .ms-sheet-find-toggle, .ms-dashboard-toggle)
+:is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--text-normal) 12%, transparent);
+}
+
+/* The sheet list is now a real desktop leaf. Its narrow leaf width can still
+   satisfy an old component-level mobile query, which resurrects the retired
+   "Back to groups" arrow even while the library is plainly visible. Keep that
+   mobile-only control out of the desktop list; the bottom corner control owns
+   collapse/reveal instead. */
+body:not(.is-mobile)
+.manuscript-studio-sheet-list
+.ms-mobile-structure-button {
+  display: none !important;
+}
+
+body .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+> .ms-library-shell {
+  padding-left: 44px;
+}
+
+/* Cupertino can leave the promoted list actions in the accessibility tree
+   while painting them transparent. These are Ulysses' two persistent middle
+   toolbar actions: filter and compose. */
+.manuscript-studio-sheet-list .ms-sheet-list-toolbar
+> .ms-sheet-toolbar-action {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: var(--text-muted);
+}
+
+.manuscript-studio-sheet-list .ms-sheet-list-toolbar
+> .ms-sheet-toolbar-action:is(:hover, :focus-visible, .is-active) {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+/* Leave enough value width for dates such as 7/28/26, 4:51 PM instead of
+   truncating them after the hour. Both rows retain one shared label column. */
+.ms-dashboard-dates .ms-dashboard-metric {
+  grid-template-columns: 54px minmax(0, 1fr);
+}
+
+/* 0.7.22 — pane materials ------------------------------------------------
+   Full-height panes use quiet system materials; stronger blur, highlights and
+   depth are reserved for the floating toolbar controls, so the chrome carries
+   the depth and the writing surface stays flat. */
+body.manuscript-light.theme-light {
+  --ms-ulysses-underlay: #e9edf0;
+  --ms-ulysses-paper: color-mix(in srgb, #f6f6f6 94%, transparent);
+  --ms-ulysses-control: color-mix(in srgb, #ffffff 70%, transparent);
+  --ms-ulysses-edge: color-mix(in srgb, #ffffff 78%, transparent);
+  --ms-ulysses-divider: color-mix(in srgb, #202124 13%, transparent);
+  --ms-ulysses-shadow: color-mix(in srgb, #3a4650 16%, transparent);
+  --ms-ulysses-specular: color-mix(in srgb, #ffffff 86%, transparent);
+  /* Chrome materials the top bars and the navigator card paint with. */
+  --ms-ink: #1c1c1e;
+  --ms-navigator-card: #ffffff;
+  --ms-control-glyph: rgb(92, 92, 92);
+  /* Selecting prose tints it with the same blue the app selects rows with,
+     rather than Obsidian's accent. */
+}
+body.manuscript-light.theme-light :is(.ms-writing-leaf,.manuscript-studio-library,.ms-dashboard-view) {
+  --text-selection: color-mix(in srgb, var(--ms-ulysses-blue-selection, #007aff) 22%, transparent);
+}
+
+body.manuscript-light.theme-dark {
+  --ms-ulysses-underlay: #111214;
+  --ms-ulysses-paper: color-mix(in srgb, #17181a 94%, transparent);
+  --ms-ulysses-control: color-mix(in srgb, #2c2d30 72%, transparent);
+  --ms-ulysses-edge: color-mix(in srgb, #ffffff 12%, transparent);
+  --ms-ulysses-divider: color-mix(in srgb, #ffffff 12%, transparent);
+  --ms-ulysses-shadow: color-mix(in srgb, #000000 42%, transparent);
+  --ms-ulysses-specular: color-mix(in srgb, #ffffff 18%, transparent);
+  /* The same chrome, one step lighter than the pane it sits on rather than
+     paper white, and a shadow that can actually be seen against black. */
+  --ms-ink: #dadada;
+  --ms-navigator-card: #232325;
+  --ms-control-glyph: rgba(255, 255, 255, 0.88);
+  /* A touch stronger on black, where a 22% tint disappears. */
+}
+body.manuscript-light.theme-dark :is(.ms-writing-leaf,.manuscript-studio-library,.ms-dashboard-view) {
+  --text-selection: color-mix(in srgb, var(--ms-ulysses-blue-selection, #007aff) 36%, transparent);
+}
+
+/* The plain Default theme supplies no material behind Ulixes. Establish one
+   neutral window underlay so translucent panes have depth without inventing
+   decorative colour that is absent from Ulysses. */
+body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.workspace {
+  background: var(--ms-ulysses-underlay, var(--background-primary));
+}
+
+body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+:is(.workspace-split, .workspace-tabs, .workspace-tab-container):has(.manuscript-studio-library, .ms-writing-leaf, .ms-dashboard-view) {
+  background: transparent !important;
+}
+
+/* Ulysses' library is the softest material, the sheet list is one step
+   brighter, and neither is a floating card. The narrow vertical dividers
+   remain visible through both light and dark appearances. */
+body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.manuscript-studio-library:not(.manuscript-studio-sheet-list) {
+  border-right: 1px solid var(--ms-ulysses-divider);
+  background: var(--ms-ulysses-structure);
+  box-shadow:
+    inset -1px 0 var(--ms-ulysses-edge),
+    inset 0 1px var(--ms-ulysses-specular);
+}
+
+body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.manuscript-studio-sheet-list {
+  border-right: 1px solid var(--ms-ulysses-divider);
+  background: var(--ms-ulysses-list) !important;
+  box-shadow:
+    inset -1px 0 var(--ms-ulysses-edge),
+    inset 0 1px var(--ms-ulysses-specular);
+}
+
+body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-project-structure-column,
+body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-project-sheets-column {
+  background: transparent;
+}
+
+/* The manuscript remains the calmest and most opaque plane. Ulysses uses
+   translucency for context, not through the prose itself. */
+body.manuscript-light .ms-writing-leaf,
+body.manuscript-light .ms-writing-leaf .workspace-leaf-content,
+body.manuscript-light .ms-writing-leaf :is(
+  .view-content,
+  .markdown-source-view,
+  .markdown-preview-view
+) {
+  background: var(--ms-ulysses-paper, var(--ms-paper));
+}
+
+/* Sticky bars are continuous panes in Ulysses, not opaque strips pasted on
+   top. Their slightly stronger material keeps scrolled text from bleeding
+   through while preserving the window's depth. */
+body.manuscript-light :is(
+  .manuscript-studio-sheet-list .ms-section-heading,
+  .manuscript-studio-sheet-list .ms-sheet-list-toolbar,
+  .ms-writing-leaf .view-header,
+  .ms-inspector-header,
+  .ms-inspector-tabs
+) {
+  border-color: var(--ms-ulysses-divider) !important;
+  background: var(--ms-ulysses-chrome) !important;
+  box-shadow: inset 0 1px var(--ms-ulysses-specular);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(145%);
+}
+
+/* Ulysses' Liquid Glass is most legible in the round toolbar controls and the
+   word-count capsule: a translucent fill, one bright inner rim, and a soft
+   shadow. Keep the treatment local so routine navigation stays quiet. */
+body.manuscript-light .ms-writing-leaf :is(
+  .view-header-nav-buttons,
+  .view-actions > .ms-sheet-share-toggle,
+  .view-actions > .ms-sheet-find-toggle,
+  .view-actions > .ms-dashboard-toggle
+),
+body.manuscript-light :is(
+  .ms-writing-tracker,
+  .ms-dashboard-toggle,
+  .ms-structure-corner-toggle
+) {
+  border-color: var(--ms-ulysses-edge) !important;
+  background:
+    linear-gradient(
+      145deg,
+      var(--ms-ulysses-specular),
+      transparent 46%
+    ),
+    var(--ms-ulysses-control) !important;
+  box-shadow:
+    inset 0 1px var(--ms-ulysses-specular),
+    0 7px 20px var(--ms-ulysses-shadow) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+  backdrop-filter: blur(26px) saturate(160%);
+}
+
+body.manuscript-light .ms-writing-leaf :is(
+  .view-actions > .ms-sheet-share-toggle,
+  .view-actions > .ms-sheet-find-toggle,
+  .view-actions > .ms-dashboard-toggle
+):is(:hover, :focus-visible),
+body.manuscript-light :is(
+  .ms-dashboard-toggle,
+  .ms-structure-corner-toggle
+):is(:hover, :focus-visible) {
+  border-color: color-mix(
+    in srgb,
+    var(--ms-ulysses-edge) 58%,
+    var(--text-normal)
+  ) !important;
+  background:
+    linear-gradient(
+      145deg,
+      var(--ms-ulysses-specular),
+      transparent 48%
+    ),
+    color-mix(
+      in srgb,
+      var(--ms-ulysses-control) 86%,
+      var(--text-normal)
+    ) !important;
+}
+
+/* Preserve the Ulysses selection hierarchy on top of translucent materials.
+   Selection is a solid state, not another glass layer. */
+
+
+
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+  :is(
+    .manuscript-studio-library:not(.manuscript-studio-sheet-list),
+    .manuscript-studio-sheet-list,
+    .ms-writing-leaf,
+    .ms-dashboard-view
+  ) {
+    -webkit-backdrop-filter: blur(30px) saturate(150%);
+    backdrop-filter: blur(30px) saturate(150%);
+  }
+}
+
+/* Honour the macOS accessibility preference. The pane hierarchy survives,
+   but text never sits on a blurred or translucent surface. */
+@media (prefers-reduced-transparency: reduce) {
+  body.manuscript-light.theme-light {
+    --ms-ulysses-structure: #f0f3f5;
+    --ms-ulysses-list: #fff;
+    --ms-ulysses-paper: #f6f6f6;
+    --ms-ulysses-inspector: #fbfbfb;
+    --ms-ulysses-chrome: #fff;
+    --ms-ulysses-control: #fff;
+  }
+
+  body.manuscript-light.theme-dark {
+    --ms-ulysses-structure: #242528;
+    --ms-ulysses-list: #28282a;
+    --ms-ulysses-paper: #17181a;
+    --ms-ulysses-inspector: #1c1d1f;
+    --ms-ulysses-chrome: #242528;
+    --ms-ulysses-control: #2c2d30;
+  }
+
+  body.manuscript-light :is(
+    .manuscript-studio-library,
+    .ms-writing-leaf,
+    .ms-dashboard-view,
+    .ms-library-header,
+    .ms-section-heading,
+    .ms-writing-leaf .view-header,
+    .ms-inspector-header,
+    .ms-inspector-tabs,
+    .ms-dashboard-tabs,
+    .ms-writing-tracker,
+    .ms-dashboard-toggle
+  ) {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+/* 0.7.22 — release cascade lock ------------------------------------------
+   This marker must remain the physical final rule group. It repeats only the
+   selectors whose geometry host themes have historically overridden. */
+
+body.manuscript-light .ms-dashboard-panel {
+  box-sizing: border-box;
+}
+
+body.manuscript-light
+.ms-dashboard-panel > .ms-dashboard-section:first-child {
+  padding-top: 12px !important;
+}
+
+body.manuscript-light
+.ms-dashboard-panel .ms-dashboard-section > h3,
+body.manuscript-light
+.ms-dashboard-panel .ms-dashboard-section-heading {
+  display: flex;
+  align-items: center;
+  height: 20px;
+}
+
+body.manuscript-light
+.ms-dashboard-dates .ms-dashboard-metric {
+  display: grid;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  gap: 8px;
+}
+
+body.manuscript-light
+.ms-dashboard-dates .ms-dashboard-metric > :first-child {
+  justify-self: start;
+  color: var(--text-muted);
+  text-align: left;
+}
+
+body.manuscript-light
+.ms-dashboard-dates .ms-dashboard-metric > :last-child,
+body.manuscript-light
+.ms-dashboard-dates .ms-dashboard-metric,
+body.manuscript-light
+.ms-dashboard-panel .ms-dashboard-notes-list > button.ms-dashboard-source-note,
+body.manuscript-light
+.ms-dashboard-notes-list .ms-dashboard-source-note,
+.manuscript-studio-sheet-list .ms-sheet-preview {
+  font-size: 12px !important;
+}
+
+body.manuscript-light
+.ms-dashboard-dates .ms-dashboard-metric > :last-child {
+  justify-self: stretch;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.manuscript-light
+.ms-dashboard-panel button.ms-dashboard-outline-jump {
+  position: relative;
+  z-index: 2;
+  display: block;
+  min-height: 24px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+body.manuscript-light
+.ms-dashboard-panel .ms-dashboard-attachments {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+body.manuscript-light
+.ms-dashboard-panel .ms-dashboard-attachment {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: 0;
+}
+
+body.manuscript-light
+.ms-dashboard-panel .ms-dashboard-attachment-preview {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+body.manuscript-light
+.ms-dashboard-panel .ms-dashboard-attachment-copy {
+  display: none;
+}
+
+body.manuscript-light
+.ms-dashboard-notes-list .ms-dashboard-source-note {
+  background: transparent;
+}
+
+body.manuscript-light .ms-writing-leaf .view-header {
+  display: flex;
+}
+
+body.manuscript-light
+.ms-writing-leaf .view-actions
+> :is(.ms-sheet-share-toggle, .ms-sheet-find-toggle, .ms-dashboard-toggle) {
+  align-items: center;
+  justify-content: center;
+}
+
+/* 0.7.23 — live Ulysses four-pane acceptance ------------------------------
+   This physical-final block is based on side-by-side inspection of the
+   running Ulysses and Obsidian windows. It owns the macOS safety row, the
+   independent list toolbar, and the quiet support-column geometry. */
+
+/* Ulysses always reserves one window-toolbar row above the library. Do not
+   key this to Obsidian's transient platform/fullscreen classes: that caused
+   “All” to disappear underneath the traffic lights after a restored launch. */
+body:not(.is-mobile)
+.manuscript-studio-library:not(.manuscript-studio-sheet-list)
+> .ms-library-shell {
+  box-sizing: border-box;
+  padding: 52px 18px 12px !important;
+}
+
+body:not(.is-mobile)
+.manuscript-studio-library:not(.manuscript-studio-sheet-list)
+> .ms-library-shell::before {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 auto;
+  box-sizing: border-box;
+  background: var(--ms-ulysses-chrome, var(--background-secondary));
+  content: "";
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(145%);
+}
+
+/* Rows live inside the library gutter just like Ulysses' inset source list.
+   A selected external folder must not paint edge-to-edge across the window. */
+body:not(.is-mobile)
+.manuscript-studio-library:not(.manuscript-studio-sheet-list)
+.ms-group-row {
+  box-sizing: border-box;
+  width: calc(100% - 4px);
+  margin-inline: 2px;
+}
+
+body:not(.is-mobile)
+.manuscript-studio-library:not(.manuscript-studio-sheet-list)
+.ms-project-structure-label {
+  margin-inline: 4px;
+}
+
+/* The middle column has two distinct rows in Ulysses: list-wide actions in
+   the window toolbar, then the selected group title. Always keep both rows
+   even if repository data arrives one frame before the actions. */
+body.manuscript-light
+.manuscript-studio-sheet-list .ms-sheet-list-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  width: 100%;
+  border-bottom: 1px solid var(--ms-ulysses-divider, var(--background-modifier-border));
+}
+
+body.manuscript-light
+.manuscript-studio-sheet-list .ms-sheet-list-toolbar
+> .ms-sheet-toolbar-action {
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  margin: 0 1px;
+  padding: 6px !important;
+  border-radius: 50% !important;
+}
+
+/* Ulysses carries the same toolbar datum through the editor and Inspector.
+   Keep the Ribbon on that datum so tab content never appears one row higher. */
+body.manuscript-light
+.ms-dashboard-tabs {
+  box-sizing: border-box;
+  padding-block: 6px;
+}
+
+/* At the live 235px Ulysses Inspector width, 70px is the stable system-label
+   column. It aligns Created and Modified without starving the full date. */
+
+/* Every Inspector tab starts on the same first baseline. Empty tabs do not
+   float higher than Overview merely because they contain less content. */
+body.manuscript-light
+.ms-dashboard-panel {
+  padding-top: 0;
+}
+
+body.manuscript-light
+.ms-dashboard-panel > :is(.ms-dashboard-section, .ms-dashboard-empty):first-child {
+  margin-top: 0 !important;
+  padding-top: 12px !important;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  body:not(.is-mobile)
+  .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  > .ms-library-shell::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Ulysses keeps the source-list visibility control in the right side of the
+   macOS toolbar row. The lower-corner placement was an Ulixes invention and
+   left the real toolbar visually empty, so pin the existing accessible action
+   to the native position in both Notes and Project libraries. */
+body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-library-shell > .ms-structure-corner-toggle,
+body .modal.ms-icon-picker-modal .ms-icon-choice :is(svg, svg *),
+body .modal.ms-icon-picker-modal .ms-icon-choice,
+.ms-focus-exit-button:is(:hover, :focus-visible),
+.ms-icon-grid .ms-icon-choice svg.ms-choice-fallback,
+.ms-icon-grid .ms-icon-choice svg.ms-choice-fallback * {
+  opacity: 1 !important;
+}
+body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-library-shell > .ms-structure-corner-toggle,
+body.is-phone .manuscript-studio-library .ms-phone-bottom-bar > *,
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar > *,
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-heading-actions,
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar .ms-phone-bar-capsule > button,
+body.is-phone .manuscript-studio-library .ms-local-shortcut button.ms-smart-menu {
+  pointer-events: auto !important;
+}
+body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-library-shell > .ms-structure-corner-toggle {
+  position: absolute;
+  z-index: 8;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+/* The host can restore the Ulixes leaf one frame before the body-mode class.
+   Use the mounted library itself as the source of truth so Obsidian's purple
+   ribbon/tab pill never flashes into the Ulysses window toolbar. This remains
+   scoped to the actual Ulixes library; ordinary Obsidian sidebars are not
+   affected after leaving Writer mode. */
+body:has(.manuscript-studio-library:not(.manuscript-studio-sheet-list)):where(:not(.ms-native-workspace))
+.workspace-ribbon {
+  display: none;
+}
+
+body:has(.manuscript-studio-library:not(.manuscript-studio-sheet-list))
+.workspace-split.mod-left-split
+> .workspace-tabs:where(:not(.ms-native-front)):has(.manuscript-studio-library:not(.manuscript-studio-sheet-list))
+> .workspace-tab-container {
+  height: 100%;
+}
+
+/* 0.7.26 — reachable reveal action and two native resize seams -----------
+   When the source list is hidden, the middle toolbar is the first safe
+   toolbar after the macOS traffic lights. Keeping the reveal action in normal
+   toolbar flow makes its visible and pointer geometry identical. */
+.manuscript-studio-sheet-list
+.ms-sheet-list-toolbar
+> .ms-sheet-list-navigation-reveal {
+  position: static !important;
+  inset: auto;
+  flex: 0 0 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  margin: 0 1px 0 auto !important;
+  padding: 6px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--text-muted);
+  background: var(--ms-ulysses-control, transparent);
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+.manuscript-studio-sheet-list
+.ms-sheet-list-toolbar
+> .ms-sheet-list-navigation-reveal:is(:hover, :focus-visible) {
+  color: var(--text-normal);
+  background: color-mix(
+    in srgb,
+    var(--ms-ulysses-control, var(--background-modifier-hover)) 78%,
+    var(--text-normal) 8%
+  );
+}
+
+/* Obsidian persists WorkspaceTabs dimensions. Mark both Ulixes tabs at the
+   source so their two native split handles remain draggable even during the
+   one-frame transition between Notes and Project body classes. Do not force
+   a width: that would override the inline value written by Obsidian's resize
+   controller. */
+body:not(.is-mobile)
+.workspace-split.mod-left-split:has(> .workspace-tabs.ms-library-tabs) {
+  min-width: 0;
+  max-width: none;
+}
+
+body:not(.is-mobile)
+.workspace-tabs:is(.ms-library-tabs, .ms-sheet-list-tabs) {
+  min-width: 180px;
+}
+
+body:not(.is-mobile)
+.workspace-split:has(> .workspace-tabs:is(.ms-library-tabs, .ms-sheet-list-tabs))
+> .workspace-leaf-resize-handle,
+body:not(.is-mobile)
+.workspace-split
+> .workspace-tabs:is(.ms-library-tabs, .ms-sheet-list-tabs)
++ .workspace-leaf-resize-handle,
+body:not(.is-mobile)
+.workspace-split
+> .workspace-leaf-resize-handle:has(
+  + .workspace-tabs:is(.ms-library-tabs, .ms-sheet-list-tabs)
+) {
+  display: block;
+  width: 9px;
+  height: 100%;
+  pointer-events: auto;
+  cursor: col-resize;
+  z-index: 40;
+}
+
+/* Freestraction deliberately keeps Ulysses heading sizes close together: the
+   visible Markdown hashes carry most of the hierarchy. Ulixes hides those
+   hashes in Live Preview, so preserve the same restrained character with only
+   a small optical step between levels instead of collapsing # and ### into an
+   indistinguishable line. Reading view and Live Preview use the same scale. */
+body.manuscript-light .ms-writing-leaf .markdown-preview-view h1,
+body.manuscript-light .ms-writing-leaf
+.markdown-source-view.mod-cm6 .HyperMD-header-1 {
+  font-size: 18px !important;
+  font-weight: 700;
+  line-height: 1.36 !important;
+}
+
+body.manuscript-light .ms-writing-leaf .markdown-preview-view h3,
+body.manuscript-light .ms-writing-leaf
+.markdown-source-view.mod-cm6 .HyperMD-header-3 {
+  font-size: 15.5px !important;
+  font-weight: 650;
+  line-height: 1.48 !important;
+}
+
+body.manuscript-light .ms-writing-leaf .markdown-preview-view :is(h4, h5, h6),
+body.manuscript-light .ms-writing-leaf .markdown-source-view.mod-cm6
+:is(.HyperMD-header-4, .HyperMD-header-5, .HyperMD-header-6) {
+  font-size: 14.5px !important;
+  line-height: 1.55 !important;
+}
+
+/* Obsidian themes often give tables an independent interface-size token,
+   making a table look much louder than the prose around it. Ulysses does not:
+   table content belongs to the sheet's body scale. Cover both rendered tables
+   and CodeMirror's live table/widget variants without shrinking controls in
+   the rest of Obsidian. */
+body.manuscript-light .ms-writing-leaf .markdown-preview-view
+:is(table, thead, tbody, tr, th, td),
+body.manuscript-light .ms-writing-leaf .markdown-source-view.mod-cm6
+:is(
+  .HyperMD-table-row,
+  .cm-table-widget,
+  .cm-table-widget table,
+  .cm-table-widget thead,
+  .cm-table-widget tbody,
+  .cm-table-widget tr,
+  .cm-table-widget th,
+  .cm-table-widget td
+) {
+  font-size: 13.25px !important;
+  line-height: 1.45;
+}
+
+body.manuscript-light .ms-writing-leaf .markdown-preview-view
+:is(th, td),
+body.manuscript-light .ms-writing-leaf .markdown-source-view.mod-cm6
+.cm-table-widget :is(th, td) {
+  padding: 5px 7px !important;
+}
+
+body.manuscript-light .ms-writing-leaf .markdown-preview-view th,
+body.manuscript-light .ms-writing-leaf .markdown-source-view.mod-cm6
+.cm-table-widget th {
+  font-weight: 600;
+}

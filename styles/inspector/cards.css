@@ -1,0 +1,882 @@
+/* 0.7.22 — definitive Ulysses Inspector geometry -------------------------
+   The five content tabs are the only controls in the Inspector ribbon on
+   desktop. Obsidian already supplies the pane-collapse control in the window
+   chrome, so showing a second close icon here created the two-layer toolbar
+   reported in the live app. */
+.ms-dashboard-tabs,
+.ms-dashboard-dates .ms-dashboard-metric {
+  display: grid;
+}
+.ms-dashboard-tabs {
+  grid-template-columns: repeat(5, minmax(32px, 1fr));
+  align-items: center;
+  padding: 5px 10px;
+  gap: 2px;
+}
+
+.ms-dashboard-tabs > button.ms-dashboard-tab,
+.ms-dashboard-tabs > button.ms-dashboard-tab:is(.is-active, [aria-selected='true']) {
+  background: transparent;
+}
+
+.ms-dashboard-tabs > button.ms-dashboard-tab {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  min-height: 32px;
+  padding: 7px;
+  border: 0;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.ms-dashboard-tabs > button.ms-dashboard-tab svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.65;
+}
+
+.ms-dashboard-tabs > button.ms-dashboard-tab:is(.is-active, [aria-selected='true']) {
+  color: #0a84ff;
+}
+
+/* Each tab begins on the same baseline. Direct h3 headings (Statistics and
+   Outline) and heading/action wrappers (Overview, Media and Notes) occupy the
+   same 20px title row before their content. */
+.ms-dashboard-panel {
+  box-sizing: border-box;
+  padding: 0 14px calc(18px + env(safe-area-inset-bottom));
+  font-family: var(--font-interface);
+  font-size: 12px;
+}
+
+.ms-dashboard-panel > .ms-dashboard-section {
+  box-sizing: border-box;
+  padding: 12px 0 11px;
+  border-bottom: 1px solid var(--ms-ulysses-divider, var(--background-modifier-border));
+}
+
+.ms-dashboard-panel > .ms-dashboard-section:last-child {
+  border-bottom: 0;
+}
+
+.ms-dashboard-panel .ms-dashboard-section > h3,
+.ms-dashboard-panel .ms-dashboard-section-heading {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 20px;
+  padding: 0;
+}
+
+.ms-dashboard-panel .ms-dashboard-section > h3,
+.ms-dashboard-panel .ms-dashboard-section-heading > h3 {
+  font-size: 11px;
+  letter-spacing: 0;
+  line-height: 20px;
+}
+
+.ms-dashboard-panel .ms-dashboard-section-heading {
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ms-dashboard-panel button.ms-dashboard-section-action,
+.ms-dashboard-panel button.ms-dashboard-goal-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  min-height: 20px;
+  margin: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-faint);
+}
+
+.ms-dashboard-panel button.ms-dashboard-section-action svg,
+.ms-dashboard-panel button.ms-dashboard-goal-button svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.65;
+}
+
+/* Ulysses dates are one calm label column plus one right-aligned value
+   column. Created remains clickable without changing its alignment or row
+   height relative to Modified. */
+
+.ms-dashboard-dates .ms-dashboard-metric,
+.ms-dashboard-panel .ms-dashboard-metric {
+  min-height: 22px;
+}
+
+.ms-dashboard-dates .ms-dashboard-metric {
+  grid-template-columns: 62px minmax(0, 1fr) !important;
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+  line-height: 20px !important;
+}
+
+.ms-dashboard-dates .ms-dashboard-metric > :first-child {
+  justify-self: start;
+  min-width: 0;
+  color: var(--text-muted);
+  text-align: left;
+}
+
+.ms-dashboard-dates .ms-dashboard-metric > :last-child,
+.ms-dashboard-panel .ms-dashboard-metric,
+.ms-dashboard-panel .ms-dashboard-metric > strong,
+.ms-dashboard-panel .ms-dashboard-outline li,
+.ms-dashboard-panel button.ms-dashboard-outline-jump,
+.ms-dashboard-notes-list .ms-dashboard-source-note,
+body.manuscript-light
+.ms-dashboard-panel .ms-dashboard-outline li {
+  font-size: 12px !important;
+}
+
+.ms-dashboard-dates .ms-dashboard-metric > :last-child {
+  min-width: 0;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  font-weight: 620;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ms-dashboard-dates button.ms-dashboard-metric-value-action {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  width: 100%;
+  min-width: 0;
+  min-height: 20px;
+  margin: 0;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+}
+
+.ms-dashboard-dates button.ms-dashboard-metric-value-action > strong {
+  min-width: 0;
+  overflow: hidden;
+  font: inherit;
+  font-weight: 620;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The Inspector is supporting UI, not a second document. Metrics, keywords,
+   outline rows and notes stay below the manuscript's visual scale. */
+.ms-dashboard-panel .ms-dashboard-metric {
+  line-height: 20px !important;
+}
+
+.ms-dashboard-outline {
+  display: grid;
+  gap: 0;
+}
+
+.ms-dashboard-panel .ms-dashboard-outline li {
+  margin: 0;
+  padding: 0 0 0 calc(17px + var(--ms-outline-depth, 0) * 13px);
+  line-height: 24px;
+}
+
+.ms-dashboard-panel .ms-dashboard-outline li::before {
+  top: 8px;
+  left: calc(2px + var(--ms-outline-depth, 0) * 13px);
+  border-width: 1.25px;
+}
+
+.ms-dashboard-panel button.ms-dashboard-outline-jump {
+  display: block;
+  width: 100%;
+  min-height: 24px;
+  margin: 0;
+  padding: 2px 4px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-normal);
+  line-height: 20px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ms-dashboard-panel button.ms-dashboard-outline-jump:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--text-normal) 7%, transparent);
+  box-shadow: none;
+}
+
+/* Notes are independent rows. The plus button is the sole add affordance;
+   there is no duplicate empty-state “Add…” label. */
+
+.ms-dashboard-notes-list .ms-dashboard-source-note {
+  min-height: 0;
+  padding: 6px 3px 7px;
+}
+
+.ms-dashboard-notes-list .ms-dashboard-source-note:last-child {
+  border-bottom: 0;
+}
+
+/* Ulysses presents attachment thumbnails as a compact strip. The filename
+   remains available in the tooltip and context menu without competing with
+   the image itself. */
+.ms-dashboard-panel .ms-dashboard-attachments {
+  align-items: start;
+}
+
+.ms-dashboard-panel .ms-dashboard-attachment {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  box-shadow: none;
+}
+
+.ms-dashboard-panel .ms-dashboard-attachment-preview {
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+/* 0.7.22 — definitive Ulysses document toolbar ---------------------------
+   One 52px document bar, no title strip, and the same leading/trailing
+   geometry in Default, Minimal and Cupertino. */
+
+body.manuscript-light .ms-writing-leaf .view-header-nav-buttons
+:is(.view-header-nav-button, .clickable-icon) {
+  margin: 0;
+  border: 0;
+}
+
+body.manuscript-light .ms-writing-leaf .view-actions {
+  display: flex !important;
+}
+
+body.manuscript-light .ms-writing-leaf .view-actions
+> :is(.ms-sheet-share-toggle, .ms-sheet-find-toggle, .ms-dashboard-toggle) svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.65;
+}
+
+/* 0.7.22 — definitive sheet-list state and rhythm -------------------------
+   The middle navigator is an independent Obsidian leaf. These final rules use
+   the semantic selection attributes written by the view, so a host theme
+   cannot erase the visible selection by rewriting button focus classes. */
+.manuscript-studio-sheet-list .ms-section-heading,
+.manuscript-studio-sheet-list .ms-sheet-group-heading {
+  background: var(--ms-ulysses-list, var(--background-primary));
+}
+
+.manuscript-studio-sheet-list .ms-sheet-heading-title > span:last-child {
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.manuscript-studio-sheet-list .ms-sheet-list {
+  padding: 8px 12px 12px;
+  background: transparent;
+}
+
+.manuscript-studio-sheet-list .ms-sheet-group-heading {
+  box-sizing: border-box;
+  margin: 0;
+  border-bottom: 1px solid var(--ms-ulysses-divider, var(--background-modifier-border));
+  box-shadow: 0 -8px 0 var(--ms-ulysses-list, var(--background-primary));
+  font-weight: 680;
+}
+
+.manuscript-studio-sheet-list .ms-sheet-row {
+  width: 100%;
+  margin: 0;
+  border-bottom: 1px solid var(--ms-ulysses-divider, var(--background-modifier-border));
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.manuscript-studio-sheet-list .ms-sheet-row:hover:not(
+  .is-active,
+  [aria-current="page"],
+  [aria-selected="true"]
+) {
+  background: color-mix(in srgb, var(--text-normal) 4%, transparent);
+}
+
+.manuscript-studio-sheet-list .ms-sheet-row:is(
+  .is-active,
+  [aria-current="page"],
+  [aria-selected="true"]
+) {
+  border-bottom-color: transparent !important;
+  border-radius: 8px;
+  background: #0a84ff;
+  box-shadow: none;
+}
+
+/* 0.7.38 — one Inspector rhythm and the exact Extras palette -------------
+   Keep this block physically last. The Inspector accumulated several valid
+   historical density passes, but direct h3 sections, wrapped headings and
+   outline lists were still inheriting different gaps. These rules make the
+   five tabs share one 18px label datum and one 21px information-row rhythm. */
+
+body.manuscript-light .ms-dashboard-outline-label,
+body.manuscript-light .ms-dashboard-link-label {
+  font-size: 11.5px !important;
+  font-weight: 450;
+}
+
+body.manuscript-light .ms-dashboard-link,
+body.manuscript-light .ms-dashboard-outline-label,
+body.manuscript-light .ms-dashboard-link-label {
+  line-height: 17px !important;
+}
+
+body.manuscript-light .ms-dashboard-link {
+  min-height: 21px !important;
+  margin: 0;
+}
+
+/* 0.7.36 — stable source controls and semantic Inspector dots */
+
+/* Section actions belong to the source heading, not to document flow. Older
+   compatibility layers applied both `translate` and `transform`, which moved
+   the hover controls twice and made each section land at a different height. */
+body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-structure-heading {
+  position: relative;
+  min-width: 0;
+  overflow: visible;
+}
+
+body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-structure-heading-actions {
+  position: absolute;
+  inset: auto 0 auto auto !important;
+  top: 50% !important;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  width: auto;
+  min-width: 0;
+  height: 24px;
+  min-height: 24px;
+  gap: 0;
+  padding: 0 0 0 8px;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--ms-ulysses-structure, var(--background-secondary)) 9px
+  );
+  box-shadow: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
+body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-structure-heading:is(:hover, :focus-within) .ms-structure-heading-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-structure-heading-actions > :is(.ms-more-button, .ms-structure-section-toggle),
+body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-structure-heading-actions {
+  margin: 0;
+  translate: none !important;
+}
+
+body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-structure-heading-actions > :is(.ms-more-button, .ms-structure-section-toggle) {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 22px;
+  min-width: 22px;
+  height: 22px;
+  min-height: 22px;
+  padding: 3px !important;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-structure-heading-actions > :is(.ms-more-button, .ms-structure-section-toggle)::before {
+  content: none;
+}
+
+body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-structure-heading-actions > :is(.ms-more-button, .ms-structure-section-toggle):is(:hover, :focus-visible) {
+  color: var(--text-normal);
+  background: var(--ms-ulysses-control-hover);
+}
+
+/* A Note is a small document block, not a one-line navigation row. Own every
+   dimension so Obsidian themes cannot reintroduce a fixed button height. */
+body.manuscript-light .ms-dashboard-panel .ms-dashboard-notes-list {
+  min-width: 0;
+  overflow: visible;
+}
+
+body.manuscript-light .ms-dashboard-panel .ms-dashboard-source-note,
+.ms-dashboard-panel .ms-dashboard-attachment-preview img,
+.ms-dashboard-panel .ms-dashboard-attachment-preview svg,
+body.manuscript-light
+.ms-dashboard-panel .ms-dashboard-attachment-preview svg,
+body.manuscript-light
+.ms-dashboard-panel .ms-dashboard-attachment-preview img {
+  display: block;
+}
+
+body.manuscript-light .ms-dashboard-panel .ms-dashboard-source-note {
+  word-break: break-word;
+  text-overflow: clip;
+  -webkit-line-clamp: unset;
+  -webkit-box-orient: initial;
+  contain: none;
+}
+
+/* Inspector bullets reuse the semantic editor palette instead of a second,
+   hard-coded accent system. */
+body.manuscript-light .ms-dashboard-outline-bullet {
+  border-color: var(--ms-outline-color, var(--ms-editor-accent)) !important;
+}
+
+body.manuscript-light .ms-dashboard-link {
+  grid-template-columns: 8px minmax(0, 1fr) !important;
+  column-gap: 7px !important;
+  align-items: center !important;
+}
+
+body.manuscript-light .ms-dashboard-link-bullet,
+body.manuscript-light .ms-dashboard-attachment-bullet {
+  display: block;
+  box-sizing: border-box;
+}
+
+body.manuscript-light .ms-dashboard-link-bullet,
+body.manuscript-light .ms-dashboard-attachment-bullet {
+  border-radius: 50%;
+}
+
+body.manuscript-light .ms-dashboard-link-bullet {
+  width: 8px;
+  height: 8px;
+  border: 1.25px solid;
+  border-color: var(--ms-editor-link, var(--text-muted));
+  background: transparent;
+}
+
+body.manuscript-light .ms-dashboard-attachment {
+  position: relative;
+}
+
+body.manuscript-light .ms-dashboard-attachment-bullet {
+  position: absolute;
+  inset: 4px auto auto 4px;
+  z-index: 2;
+  width: 8px;
+  height: 8px;
+  border: 1.25px solid;
+  border-color: var(--ms-editor-strong, var(--ms-magenta));
+  background: var(--ms-ulysses-inspector, var(--background-secondary));
+}
+
+/* The Ulysses shell has one continuous top edge. Obsidian and some themes add
+   per-pane top borders and pseudo-elements, which show up as short fragments. */
+body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+:is(.horizontal-main-container, .workspace, .workspace-split, .workspace-tabs:not(.ms-library-tabs)) {
+  border-top: 0;
+  border-top-color: transparent;
+  outline-width: 0;
+}
+
+body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+:is(.horizontal-main-container, .workspace, .workspace-split, .workspace-tabs:not(.ms-library-tabs))::before {
+  border-top: 0;
+  border-top-color: transparent;
+  box-shadow: none;
+}
+
+.manuscript-studio-sheet-list .ms-sheet-row:is(
+  .is-active,
+  [aria-current="page"],
+  [aria-selected="true"]
+) :is(
+  .ms-sheet-main,
+  .ms-sheet-date,
+  .ms-sheet-title,
+  .ms-sheet-body-preview,
+  .ms-sheet-preview,
+  .ms-sheet-meta,
+  .ms-document-type-badge,
+  .ms-sheet-actions,
+  .ms-icon-button
+),
+.manuscript-studio-sheet-list .ms-sheet-row:is(
+  [aria-current="page"],
+  [aria-selected="true"]
+) .ms-sheet-body-preview {
+  color: #fff;
+}
+
+.manuscript-studio-sheet-list .ms-sheet-row:has(
+  + .ms-sheet-row:is(.is-active, [aria-current="page"], [aria-selected="true"])
+) {
+  border-bottom-color: transparent;
+}
+
+body.manuscript-studio-notes-mode
+.manuscript-studio-sheet-list .ms-sheet-row {
+  height: 104px;
+  min-height: 104px;
+  max-height: 104px;
+  overflow: hidden;
+}
+
+body.manuscript-studio-project-mode
+.manuscript-studio-sheet-list .ms-sheet-row {
+  height: 76px;
+  min-height: 76px;
+  max-height: 76px;
+  overflow: hidden;
+}
+
+.manuscript-studio-sheet-list .ms-sheet-row button.ms-sheet-main {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100% !important;
+  min-height: 0;
+  padding: 10px 8px 9px;
+  overflow: hidden;
+}
+
+.manuscript-studio-sheet-list .ms-sheet-date {
+  margin: 0 0 3px;
+  font-size: 11.5px;
+  line-height: 15px;
+}
+
+.manuscript-studio-sheet-list
+:is(.ms-sheet-title, .ms-sheet-body-preview) {
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.manuscript-studio-sheet-list .ms-sheet-preview {
+  margin-top: 3px;
+  line-height: 1.34;
+}
+
+/* A sheet with no heading is all body text: Ulysses renders the whole row at
+   regular weight. This block used to force 450 here at a specificity the weight
+   contract could not reach, and its colour is superseded too. */
+.manuscript-studio-sheet-list .ms-sheet-row.is-body-led
+.ms-sheet-body-preview {
+  -webkit-line-clamp: 3;
+}
+
+/* 0.7.22 — definitive Ulysses library density -----------------------------
+   Disclosure controls keep a generous hit target but consume only one compact
+   icon column. Section maintenance buttons float over the trailing edge on
+   hover, so a long label such as “External Folders” is not permanently
+   truncated merely to reserve space for two rarely used controls. */
+.manuscript-studio-library:not(.manuscript-studio-sheet-list)
+> .ms-library-shell {
+  padding-bottom: 12px;
+}
+
+.manuscript-studio-library:not(.manuscript-studio-sheet-list)
+.ms-structure-heading {
+  box-sizing: border-box;
+  min-height: 28px;
+  padding: 2px 0;
+}
+
+.manuscript-studio-library:not(.manuscript-studio-sheet-list)
+.ms-structure-heading > span:first-child {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 680;
+  line-height: 18px;
+}
+
+.manuscript-studio-library:not(.manuscript-studio-sheet-list)
+.ms-structure-heading-actions {
+  inset-inline-end: -2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  padding-inline-start: 9px;
+  /* No scrim. It was there to keep a long heading from running under the
+     buttons, but it read as a grey plate behind the ellipsis — the heading
+     labels are short section names and truncate on their own. */
+  background: none;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%);
+  transition: opacity 120ms ease;
+}
+
+.manuscript-studio-library:not(.manuscript-studio-sheet-list)
+.ms-structure-heading:is(:hover, :focus-within)
+.ms-structure-heading-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.manuscript-studio-library:not(.manuscript-studio-sheet-list)
+.ms-structure-heading-actions
+:is(.ms-more-button, .ms-structure-section-toggle),
+.manuscript-studio-library:not(.manuscript-studio-sheet-list)
+.ms-group-row > .ms-more-button {
+  padding: 3px !important;
+}
+
+.manuscript-studio-library:not(.manuscript-studio-sheet-list)
+.ms-structure-heading-actions
+:is(.ms-more-button, .ms-structure-section-toggle) {
+  width: 22px;
+  min-width: 22px;
+  height: 22px;
+  min-height: 22px;
+  margin: 0;
+  border-radius: 50%;
+}
+
+.manuscript-studio-library:not(.manuscript-studio-sheet-list)
+.ms-group-row {
+  min-height: 32px;
+  padding-inline-start: calc(var(--ms-depth, 0) * 18px);
+  border-radius: 7px;
+}
+
+.manuscript-studio-library:not(.manuscript-studio-sheet-list)
+:is(.ms-group-disclosure, .ms-group-disclosure-spacer) {
+  display: inline-flex;
+  flex: 0 0 20px;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 20px;
+  min-width: 20px;
+  height: 32px;
+  min-height: 32px;
+  margin: 0;
+}
+
+.manuscript-studio-library:not(.manuscript-studio-sheet-list)
+.ms-group-disclosure svg {
+  width: 14px;
+  height: 14px;
+}
+
+.manuscript-studio-library:not(.manuscript-studio-sheet-list)
+.ms-group-main {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 2px;
+  font-size: 13.5px;
+}
+
+.manuscript-studio-library:not(.manuscript-studio-sheet-list)
+.ms-group-icon {
+  margin-inline-end: 6px;
+}
+
+.manuscript-studio-library:not(.manuscript-studio-sheet-list)
+.ms-group-row:has(> .ms-more-button) {
+  padding-inline-end: 24px;
+}
+
+.manuscript-studio-library:not(.manuscript-studio-sheet-list)
+.ms-group-row > .ms-more-button {
+  inset-inline-end: 1px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading-actions {
+    position: static;
+    margin-inline-start: auto;
+    padding-inline-start: 2px;
+    background: transparent;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+}
+
+/* 0.7.22 — definitive Ulysses Inspector geometry -------------------------
+   Earlier compatibility layers used several different heading and date
+   grids. This final block gives every tab the same first baseline and makes
+   Created/Modified a single, predictable two-column table. */
+body.manuscript-light .ms-dashboard-tabs {
+  flex: 0 0 50px;
+  height: 50px;
+  min-height: 50px;
+  padding: 5px 8px;
+}
+
+body.manuscript-light .ms-dashboard-panel {
+  padding: 0 14px calc(18px + env(safe-area-inset-bottom));
+}
+
+body.manuscript-light .ms-dashboard-panel > .ms-dashboard-section {
+  padding: 11px 0 12px;
+}
+
+body.manuscript-light
+.ms-dashboard-panel > .ms-dashboard-empty:first-child {
+  margin-top: 12px !important;
+}
+
+body.manuscript-light
+.ms-dashboard-panel
+.ms-dashboard-section-heading,
+body.manuscript-light
+.ms-dashboard-panel
+.ms-dashboard-section > h3 {
+  min-height: 20px;
+  padding: 0;
+  font-size: 11px;
+  line-height: 16px;
+}
+
+body.manuscript-light
+.ms-dashboard-panel
+.ms-dashboard-section-heading {
+  justify-content: space-between;
+}
+
+body.manuscript-light
+.ms-dashboard-panel
+.ms-dashboard-section-heading > h3 {
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  line-height: inherit;
+}
+
+body.manuscript-light
+.ms-dashboard-panel
+.ms-dashboard-section-action {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  margin: -2px -3px -2px 4px;
+  padding: 4px;
+}
+
+body.manuscript-light .ms-dashboard-dates {
+  margin-top: 8px;
+  padding-top: 8px;
+}
+
+body.manuscript-light
+.ms-dashboard-dates
+.ms-dashboard-metric {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  align-items: baseline;
+  box-sizing: border-box;
+  min-height: 22px;
+  padding: 0;
+  font: inherit;
+}
+
+body.manuscript-light
+.ms-dashboard-dates
+.ms-dashboard-metric > :first-child {
+  min-width: 0;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+body.manuscript-light
+.ms-dashboard-dates
+.ms-dashboard-metric > :last-child {
+  color: var(--text-normal);
+  line-height: 18px;
+}
+
+body.manuscript-light
+.ms-dashboard-dates
+button.ms-dashboard-metric-value-action {
+  display: inline-flex;
+  justify-content: flex-end;
+  width: 100%;
+  min-height: 20px;
+  padding: 1px 3px;
+}
+
+body.manuscript-light
+.ms-dashboard-dates
+button.ms-dashboard-metric-value-action > strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Outline rows are ordinary one-click controls. Keep the full visible row
+   above theme pseudo-elements so a theme cannot accidentally require a
+   double-click or make only the text glyph clickable. */
+body.manuscript-light
+.ms-dashboard-outline-jump {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  min-height: 22px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* Notes are a list, not one shared text blob. Separators make multiple notes
+   legible while the context menu remains the quiet removal affordance. */
+body.manuscript-light
+.ms-dashboard-notes-list
+.ms-dashboard-source-note {
+  padding: 7px 2px 8px;
+  border-bottom: 1px solid var(--ms-ulysses-divider, var(--background-modifier-border));
+}
+
+body.manuscript-light
+.ms-dashboard-notes-list
+.ms-dashboard-source-note:last-child {
+  border-bottom: 0;
+}

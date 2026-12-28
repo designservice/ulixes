@@ -1,3 +1,4 @@
+import { buildStyles, styleFiles } from './scripts/build-styles.mjs';
 import esbuild from 'esbuild';
 import process from 'process';
 import {readFileSync} from 'node:fs';
@@ -22,13 +23,13 @@ const context = await esbuild.context({
     name: 'startup-styles',
     setup(build) {
       build.onLoad({ filter: /[/\\]startup\.css$/ }, ({path}) => {
-        const sections = [...readFileSync('styles.css', 'utf8').matchAll(
+        const sections = [...buildStyles().matchAll(
           /\/\* ulixes:early-start \*\/([\s\S]*?)\/\* ulixes:early-end \*\//g,
         )].map(match => match[1]);
         if (sections.length !== 2) throw Error('Missing startup lock styles');
         return {
           contents: [readFileSync(path, 'utf8'), ...sections].join('\n'),
-          loader: 'text', watchFiles: ['styles.css'],
+          loader: 'text', watchFiles: styleFiles,
         };
       });
     },

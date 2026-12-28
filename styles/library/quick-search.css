@@ -1,0 +1,311 @@
+/* Quick search is scoped to the active Library or Project. */
+body .modal-container .modal.ms-quick {
+  width: min(476px,94vw);
+  height: min(398px,80vh);
+  background: color-mix(in srgb,var(--background-secondary) 80%,transparent);
+  backdrop-filter: blur(32px) saturate(125%);
+}
+body .modal.ms-quick .ms-panel-body { display: flex; flex-direction: column; overflow: hidden; }
+.ms-quick-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 20px;
+  padding: 12px 6px;
+  border-bottom: 1px solid var(--kw-line);
+}
+.ms-quick-bar span { max-width: 55%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 25px; font-weight: 500; color: var(--text-faint); }
+body .modal.ms-quick .ms-quick-bar input {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  min-width: 0;
+  padding: 0;
+  height: 50px;
+  flex: 1;
+  caret-color: #087afa;
+  font-size: 25px;
+}
+.ms-quick-list { overflow: auto; flex: 1; padding: 10px; font-size: 13px; color: var(--text-muted); }
+/* Search messages are plain text. Keep option rows and keyboard indexing
+   untouched when matches or recent sheets replace the message. */
+.ms-quick-list:not(:has(> .ms-quick-hit)) {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.ms-quick-hit {
+  display: flex;
+  min-height: 74px;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px 9px 32px;
+  color: var(--text-normal);
+  border-radius: 9px;
+  cursor: default;
+}
+.ms-quick-hit[aria-selected=true] { background: #0864d8; color: white; }
+.ms-quick-copy { min-width: 0; flex: 1; line-height: 18px; overflow: hidden; overflow-wrap: anywhere; }
+.ms-quick-copy strong { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color: inherit; }
+.ms-quick-copy span { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
+.ms-quick-copy strong + span { -webkit-line-clamp:2; }
+.ms-quick-hit.is-sheet { padding: 8px 14px; min-height: 72px; }
+.ms-quick-location {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.ms-quick-location bdi { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ms-quick-location .ms-quick-ancestors { flex-shrink: 5; }
+.ms-quick-hit[aria-selected=true] .ms-quick-location { color: #ffffffde; }
+.ms-quick-copy mark {
+  padding: 0;
+  border-radius: 2px;
+  color: inherit;
+  background: rgba(48,145,255,.22);
+}
+.ms-quick-hit[aria-selected=true] mark { background: rgba(255,255,255,.25); }
+.ms-quick-reveal { white-space: pre; text-align:center; border-left:1px solid #ffffff38; padding-left:13px; font-weight:500; cursor:pointer; }
+.ms-quick-hit:not([aria-selected=true]) .ms-quick-reveal { display:none; }
+@media (prefers-reduced-transparency: reduce) {
+  body .modal-container .modal.ms-quick { background: var(--background-secondary); }
+}
+
+/* Inspector image preview shares the keyword popover's paper and pointer. */
+body .modal-container .modal.ms-image-preview {
+  width: min(332px,calc(100vw - 24px));
+  padding: 12px;
+  border-radius: 21px;
+}
+body .modal.ms-image-preview > :is(.modal-header,.modal-close-button,.modal-header-button) { display: none; }
+.ms-image-frame {
+  display: grid;
+  place-items: center;
+  height: min(240px,50vh);
+  border-radius: 11px;
+  overflow: hidden;
+  background: var(--kw-fill);
+}
+.ms-image-frame > img { width: 100%; height: min(240px,50vh); object-fit: contain; }
+.ms-image-selected { outline: 2px solid var(--interactive-accent); outline-offset: 2px; }
+.ms-caption-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--kw-line);
+}
+body .ms-caption-controls input.ms-caption-input {
+  min-width: 0;
+  flex: 1;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  font-size: 13px;
+  padding: 0 8px;
+}
+body .modal.ms-image-preview .ms-caption-controls button {
+  color: var(--interactive-accent);
+  padding: 4px 8px;
+  font-size: 13px;
+}
+.ms-reference-label {
+  flex: none;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+:is(.ms-media-tile,.ms-dashboard-attachment) > .ms-reference-label {
+  position: absolute;
+  inset: auto 3px 3px auto;
+  background: var(--background-primary);
+  padding: 1px 4px;
+  border-radius: 5px;
+  pointer-events: none;
+}
+
+.manuscript-studio-settings .setting-item-control .ms-setting-number {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  color: var(--text-muted);
+  font-size: var(--font-ui-medium);
+}
+.manuscript-studio-settings .ms-setting-number input[type="number"] {
+  width: 7em;
+  min-width: 0;
+}
+.manuscript-studio-settings[data-ms-settings-locked],
+.manuscript-studio-settings .ms-theme-page select.ms-theme-select[hidden],
+.manuscript-studio-settings [hidden][data-ms-version-policy],
+body.is-phone .modal-container .modal.ms-phone-inspector.ms-quick-outline .modal-header,
+body.is-phone .modal-container .modal.ms-symbol-browser > :is(.modal-close-button,.modal-header-button),
+body.is-phone .modal-container .modal.ms-icon-picker-modal.ms-symbol-browser .modal-header,
+body.is-phone .manuscript-studio-settings .ms-file-header .ms-file-back[hidden] {
+  display: none;
+}
+
+.ms-quick-list[data-recents]::before {
+  content: attr(data-recents);
+  display: block;
+  margin: 1px 14px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.ms-quick-hit.is-recent {
+  min-height: 50px;
+  padding: 7px 14px;
+}
+.ms-quick-hit.is-recent .ms-quick-copy span.ms-quick-recent-location {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ms-quick-hit.is-recent[aria-selected=true] .ms-quick-copy span.ms-quick-recent-location { color: #ffffffd9; }
+
+/* The outgoing list lives beside the current view only while crossing the
+   viewport. Its toolbar and bottom bar stay out of the transition. */
+body.is-phone.is-mobile.manuscript-studio-library-mounted .manuscript-studio-library.ms-phone-departure[inert],
+body.is-phone .ms-phone-inspector .modal-content.ms-dashboard-view,
+body.is-phone .modal.ms-icon-picker-modal.is-catalogue > .ms-icon-picker,
+body.is-phone .modal.ms-symbol-browser .ms-symbol-back,
+body.is-phone .modal.ms-icon-picker-modal.is-catalogue button.ms-icon-choice,
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-section-heading,
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-section-content,
+.manuscript-studio-sheet-list {
+  padding: 0 !important;
+}
+body.is-phone.is-mobile.manuscript-studio-library-mounted .manuscript-studio-library.ms-phone-departure[inert],
+body.is-phone .ms-phone-inspector .modal-content.ms-dashboard-view {
+  overflow: hidden;
+}
+body.is-phone.is-mobile.manuscript-studio-library-mounted .manuscript-studio-library.ms-phone-departure[inert],
+body.is-phone .modal.ms-phone-inspector,
+body.is-phone .modal.ms-move-dialog {
+  position: absolute;
+  margin: 0;
+}
+body.is-phone.is-mobile.manuscript-studio-library-mounted .manuscript-studio-library.ms-phone-departure[inert],
+body.is-phone .manuscript-studio-library .ms-phone-nav-title,
+body.is-phone .manuscript-studio-library .ms-phone-bottom-bar.ms-ios-dock,
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar.ms-ios-editor {
+  pointer-events: none !important;
+}
+body.is-phone.is-mobile.manuscript-studio-library-mounted .manuscript-studio-library.ms-phone-departure[inert] {
+  inset: 0;
+  z-index: 2;
+  display: block;
+  border: 0;
+  box-shadow: none;
+  background: var(--ms-phone-surface);
+}
+body.is-phone .ms-phone-departure { --ms-phone-surface: #f2f2f7; }
+body.is-phone .ms-phone-departure:has(.ms-phone-screen) { --ms-phone-surface: white; }
+body.is-phone.theme-dark .ms-phone-departure[inert] { --ms-phone-surface: black; }
+body.is-phone .ms-phone-departure .ms-section-heading { visibility: hidden; }
+/* No full-screen blur under an opaque page. Keep the dock and header above
+   both pages, even when the host uses an inline-size container. */
+body.is-phone.is-mobile.manuscript-studio-library-mounted .manuscript-studio-library:not(.manuscript-studio-sheet-list) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body.is-phone .manuscript-studio-library .ms-library-shell .ms-section-heading,
+body.is-phone .manuscript-studio-library .ms-library-shell .ms-library-toolbar {
+  z-index: 5;
+}
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project .ms-project-close-corner {
+  z-index: 5;
+}
+
+/* On the phone Settings index the raised X can paint its material
+   outside the circle. Clip just this control, retaining its native shadow,
+   hit target, pseudo-element and handler when leaving Ulixes. */
+body.is-phone:not(.has-native-chrome,.is-native-sheet) .modal-container .modal.mod-settings:has(.manuscript-studio-settings) > .modal-header-button.mod-raised:has(> svg.lucide-x) {
+  overflow:hidden;
+  isolation:isolate;
+  corner-shape:round;
+  border-radius:50%;
+}
+body.is-phone:not(.has-native-chrome,.is-native-sheet) .modal-container .modal.mod-settings:has(.manuscript-studio-settings) > .modal-header-button.mod-raised:has(> svg.lucide-x)::after {
+  z-index:-1;
+  pointer-events:none;
+}
+/* The close control is a sibling of the header, while Back lives inside
+   the title. Scope by the mounted Ulixes page, including its subpages.
+   Do not change hit boxes, host navigation, or the native shadow. */
+body.is-phone .modal-container .modal.mod-settings:has(.manuscript-studio-settings > :is(.setting-group,.ms-file-header))
+  > :is(.modal-header-button,.modal-close-button),
+body.is-phone .modal-container .modal.mod-settings:has(.manuscript-studio-settings > :is(.setting-group,.ms-file-header))
+  > .modal-header .modal-setting-back-button,
+body.is-phone .modal-container .modal:is(.ms-phone-form,.ms-has-phone-commit,.ms-filter-editor,.ms-phone-inspector,.ms-writer-dialog,.ms-move-dialog,.manuscript-studio-migration-modal,.ms-icon-picker-modal,.ms-theme-import)
+  > :is(.modal-close-button,.modal-header-button,.ms-modal-commit) {
+  --raised-mask-display: none;
+  isolation: isolate;
+  overflow: hidden;
+  corner-shape: round;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+body.is-phone .modal-container .modal.mod-settings:has(.manuscript-studio-settings > :is(.setting-group,.ms-file-header))
+  > :is(.modal-header-button,.modal-close-button)::after,
+body.is-phone .modal-container .modal.mod-settings:has(.manuscript-studio-settings > :is(.setting-group,.ms-file-header))
+  > .modal-header .modal-setting-back-button::after,
+body.is-phone .modal-container .modal:is(.ms-phone-form,.ms-has-phone-commit,.ms-filter-editor,.ms-phone-inspector,.ms-writer-dialog,.ms-move-dialog,.manuscript-studio-migration-modal,.ms-icon-picker-modal,.ms-theme-import)
+  > :is(.modal-close-button,.modal-header-button,.ms-modal-commit)::after {
+  content: none;
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body.is-phone :is(.ms-phone-library-tools > button,.ms-mobile-structure-button,.ms-phone-list-more,
+      .ms-project-close-corner,.ms-modal-commit,.ms-inspector-nav,.ms-sheet-more-toggle,
+      [data-ms-phone-back],.ms-phone-bar-slot > button,button.ms-phone-bar-search) {
+    transition: scale 150ms ease-out, opacity 140ms ease-out, background-color 120ms ease !important;
+  }
+  body.is-phone :is(.ms-phone-library-tools > button,.ms-mobile-structure-button,.ms-phone-list-more,
+      .ms-project-close-corner,.ms-modal-commit,.ms-inspector-nav,.ms-sheet-more-toggle,
+      [data-ms-phone-back],.ms-phone-bar-slot > button,button.ms-phone-bar-search):active {
+    scale: .96;
+    opacity: .76;
+    transition-duration: 65ms !important;
+  }
+}
+
+/* Only the plain sheet list uses white paper. Library and Search keep
+   their grouped background, including the area around the safe insets. */
+body.is-phone.manuscript-studio-library-mounted:not(.theme-dark):has(.manuscript-studio-library:not(.ms-phone-departure) .ms-phone-screen .ms-sheet-list:not(.ms-search-results)) {
+  --ms-phone-surface: #fff;
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-group-icon, .ms-group-disclosure, .ms-structure-section-toggle) svg[stroke="currentColor"] {
+  stroke-width: 1.55;
+}
+
+body.is-mobile .modal .ms-export-receipt {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+body.is-mobile .modal .ms-export-receipt > * { flex: none; }
+body.is-mobile .modal .ms-export-receipt .ms-saved-location {
+  font-size: 14px;
+  color: var(--text-muted);
+  -webkit-user-select: text;
+  user-select: text;
+}
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project .ms-structure-heading.is-extras > span:first-child {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ms-phone-secondary, var(--text-muted));
+}

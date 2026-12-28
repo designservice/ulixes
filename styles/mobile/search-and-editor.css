@@ -1,0 +1,923 @@
+/* ── Phone: the search row belongs under the nav bar ───────────────────── */
+/* renderNoteSheets writes the controls BEFORE the heading, and the desktop
+   fixes that with flex `order` (heading 1, list 2) — the controls default to 0
+   and land above everything. On a phone "above everything" is above the back
+   button, so the field floated over the nav bar with the keyword toggle
+   orphaned on a line of its own under it. Give the controls an order between
+   the two and push the list down one. */
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-library-controls {
+  order: 2;
+  display: flex;
+  gap: 8px !important;
+  margin: 0 0 6px;
+  padding: 0;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list {
+  order: 3 !important;
+}
+/* One iOS search field: the scope reads as a quiet leading label inside it,
+   and the keyword toggle is the trailing control rather than a second row. */
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-library-search {
+  height: 40px;
+  background: var(--raised-background);
+  padding: 0 4px 0 8px;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-library-search-scope {
+  height: 30px;
+  min-height: 0;
+  padding: 0 4px 0 6px;
+  font-size: 13px;
+}
+/* The property filter beside it keeps the desktop's own `flex: 0 0 auto` and
+   28px square: it already does not shrink, and re-declaring geometry the phone
+   does not actually need would only put a phone value on top of a desktop
+   contract for nothing.
+
+   Five release contracts assert that the stylesheet's last block ENDS in a
+   closing brace — a cheap check that the physically-final contract is whole.
+   Leave the file ending on a comment and all five go red, which is the gate
+   doing its job: notes go above the rule they explain, not after it. */
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-library-search input {
+  font-size: 17px !important;
+  height: 32px;
+}
+
+/* ── Phone: tap feedback, not selection ────────────────────────────────── */
+/* A tap needs only a flash of grey feedback, not a blue fill: the tap goes
+   straight to the next screen, and coming back does not need the grey left
+   behind either.
+
+   A phone row is a door, not a choice: the tap opens the next screen, so a
+   persistent selected state is describing a state the reader has already left.
+   The blue selection and the grey selected fill both come off; what replaces
+   them is a press flash and nothing else. */
+/* The selected paint is written as `.manuscript-studio-library *:is(.ms-group-
+   row.is-active, …)` behind a focus-zone guard — (0,6,1). A shorter phone
+   selector loses to it however late it sits and however important it is, so
+   these carry the same weight and win on order. */
+body.is-phone.manuscript-studio-library-mounted
+  .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-group-row, .ms-notes-project-row).is-active,
+body.is-phone.manuscript-studio-library-mounted
+  .manuscript-studio-library .ms-sheet-row.is-active,
+body.is-phone .manuscript-studio-library .ms-phone-bar-slot > button,
+body.is-phone :is(.ms-icon-button, .clickable-icon):hover,
+body.is-phone .ms-writing-leaf .view-actions > .ms-dashboard-toggle.is-active,
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon,
+body.is-phone .ms-writing-leaf .view-actions > .clickable-icon {
+  background: transparent !important;
+}
+body.is-phone.manuscript-studio-library-mounted
+  .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-group-row, .ms-notes-project-row).is-active,
+body.is-phone.manuscript-studio-library-mounted
+  .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-group-row, .ms-notes-project-row).is-active
+  :is(.ms-group-main, .ms-group-icon, .ms-group-main span),
+body.is-phone .ms-writing-leaf .view-actions > .ms-dashboard-toggle.is-active,
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon {
+  color: var(--text-normal) !important;
+}
+/* The selected row's white ink comes off with its fill. `.ms-sheet-created-
+   stamp` is deliberately NOT in this list: the desktop rule never painted it
+   white, so inheriting the row's colour here is what turned one date in the
+   list brighter than its neighbours. */
+/* The two previews and the title came OUT of this list once the list gave each of
+   them an explicit colour: `inherit` here was the last thing painting a
+   body-led preview near-white, and it only did it on the row you had open —
+   one entry in the list shouting while its neighbours were quiet. */
+body.is-phone.manuscript-studio-library-mounted .manuscript-studio-library
+  .ms-sheet-row.is-active :is(.ms-sheet-main, .ms-sheet-title-line,
+  .ms-sheet-meta, .ms-sheet-date),
+body.is-phone .manuscript-studio-library
+  :is(.ms-group-row, .ms-notes-project-row, .ms-sheet-row):hover {
+  color: inherit;
+}
+/* The host's own tap highlight is turned off so the press flash below is the
+   only feedback. (The flash itself is written AFTER the hover resets — a real
+   finger sets :hover as well as :active, so the reset would erase it.) */
+body.is-phone .manuscript-studio-library
+  :is(.ms-group-row, .ms-notes-project-row, .ms-sheet-row, .ms-phone-bar-search),
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row > button.ms-sheet-main:is(:active,:hover,:focus),
+body.is-phone :is(.manuscript-studio-library,.ms-writing-leaf,.ms-phone-menu-layer,.ms-phone-inspector),
+body.is-phone :is(.manuscript-studio-library,.ms-writing-leaf,.ms-phone-menu-layer,.ms-phone-inspector)
+  :is(button, a, .clickable-icon, [role='button'], .ms-group-row, .ms-notes-project-row, .ms-sheet-row, .ms-dashboard-tab) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── Phone: no hover ───────────────────────────────────────────────────── */
+/* Hover effects should all be inert. A touch screen has no pointer to hover
+   with, but it does leave a STICKY hover on whatever was tapped last — which
+   is how a row the reader has already left keeps looking lit. 88 hover rules
+   in this stylesheet can reach a phone; these are the ones whose elements are
+   actually on a phone screen, reset to the face they wear at rest. `:hover`
+   only — the `:focus-visible` half of those rules stays, because a keyboard
+   still needs to say where it is. */
+body.is-phone .manuscript-studio-library
+  :is(.ms-group-row, .ms-notes-project-row, .ms-sheet-row):hover {
+  background: transparent;
+  width: auto;
+  margin: 0 !important;
+}
+body.is-phone .manuscript-studio-library
+  :is(button.ms-group-main, button.ms-sheet-main, button.ms-home-entry):hover,
+body.is-phone :is(.ms-icon-button, .clickable-icon):hover,
+body.is-phone :is(.ms-color-swatch, .ms-icon-choice):hover,
+body.is-phone .modal-container .modal.ms-phone-inspector :is(.modal-close-button, .modal-header-button) {
+  transform: none;
+}
+body.is-phone .manuscript-studio-library
+  :is(button.ms-group-main, button.ms-sheet-main, button.ms-home-entry):hover,
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon,
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-library-search {
+  border: 0 !important;
+}
+body.is-phone .manuscript-studio-library
+  :is(button.ms-group-main, button.ms-sheet-main, button.ms-home-entry):hover {
+  background: transparent;
+  background-color: transparent;
+  background-image: none;
+}
+/* The discs and the pill keep their own face on hover — they are painted, not
+   revealed, so "no hover" means "unchanged", not "blank".
+   The empty-slot guard for this is at the END of the file, not here: adding
+   `:not(:empty)` to this selector fixed the bug and took the last word away
+   from the `:has(> button:focus)` rule below, which the cascade gate caught. */
+body.is-phone .manuscript-studio-library
+  :is(.ms-phone-bar-slot, .ms-phone-bar-search):hover {
+  background: var(--raised-background);
+}
+/* Anything revealed BY hover has nothing to reveal it on a phone. */
+/* Modal choices lift on hover; on a phone that lift is a stuck one. */
+
+/* ── Phone: only the controls the reference has ────────────────────────── */
+/* Controls the reference does not show on the phone come out, or every
+   function ends up on display. Measured on the running phone: 41 "…" buttons on the Library screen
+   alone. Ulysses' phone rows carry a chevron and nothing else — its row
+   commands arrive by swipe, ours by long press, and neither needs a permanent
+   glyph on every row. The section headings lose theirs too; Add Project and
+   the archive toggle are available on the Projects label. */
+
+body.is-phone.manuscript-studio-library-mounted .manuscript-studio-library
+  :is(.ms-phone-bar-search, .ms-phone-bar-slot > button, .ms-mobile-structure-button,
+  .ms-project-close-corner):active {
+  background: color-mix(in srgb, var(--ms-phone-ink, #fff) 22%, transparent) !important;
+}
+
+/* ── Phone editor: back on the left, one capsule on the right ──────────── */
+/* Controls the reference does not show on the phone come out, the editor
+   especially, where several buttons overlapped. Measured: the word pill floats at (313,66) 73×30
+   directly on top of Find (315,68) and Focus mode (359,68) — three controls in
+   one 90px corner. The reference has a back disc and one control opposite it.
+
+   What goes: the word pill and its goal ring (Ulysses keeps the count in the
+   Inspector sheet, which is where ours goes too) and Focus mode (a phone has
+   no Esc and nothing to hide the interface FROM). What stays: back, Find, and
+   the Inspector — the last of which comes back off the bench that 1.3.8 put it
+   on, now that it has a sheet to open into. */
+body.is-phone .ms-writing-leaf .ms-writing-tracker,
+body.is-phone .ms-writing-leaf .ms-writing-goal-indicator,
+body.is-phone .ms-writing-leaf .view-actions > .ms-hide-interface-toggle,
+body.is-phone .manuscript-studio-library
+  .ms-structure-heading.is-extras .ms-structure-heading-actions > .ms-more-button,
+body.is-phone .manuscript-studio-library
+  :is(.ms-group-row, .ms-notes-project-row) > .ms-more-button,
+body.is-phone .manuscript-studio-library
+  .ms-structure-heading .ms-structure-heading-actions > .ms-more-button,
+body.is-phone .manuscript-studio-library .ms-phone-bar-search button.ms-search-clear[hidden] {
+  display: none !important;
+}
+/* Find and the Inspector read as one capsule, the way a Project's statistics
+   and menu do — the same idiom on every phone screen. */
+body.is-phone .ms-writing-leaf .view-actions,
+body.is-phone .ms-writing-leaf .ms-phone-bar-slot,
+body.is-phone .ms-writing-leaf .ms-phone-bar-capsule {
+  display: flex;
+  background: color-mix(in srgb, var(--text-normal) 10%, transparent) !important;
+}
+body.is-phone .ms-writing-leaf .view-actions,
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-library-controls {
+  align-items: center;
+}
+body.is-phone .ms-writing-leaf .view-actions {
+  gap: 2px;
+  padding: 0 4px;
+  border-radius: 17px;
+  -webkit-backdrop-filter: var(--raised-blur);
+}
+body.is-phone .ms-writing-leaf .view-actions > .clickable-icon {
+  width: 32px;
+  height: 32px;
+}
+
+/* ── Phone: the Inspector is a bottom sheet ────────────────────────────── */
+/* Ulysses raises its statistics, keywords, outline and links from the bottom
+   rather than docking them at the side, and that shape was chosen when the
+   Inspector came off the phone in 1.3.8.
+   The sheet IS Obsidian's right drawer, restyled — the whole Inspector already
+   lives in it, so there is no second copy of that view to keep in step. The
+   trick is the WIDTH: Obsidian pushes the manuscript sideways by whatever the
+   drawer measures (-338px, measured), which would slide the page out from behind
+   the sheet. A zero-width drawer pushes by nothing, and its inner is what gets
+   positioned. */
+body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) {
+  width: 0 !important;
+  /* `width: 0` alone leaves it 300 wide: the drawer carries `min-width: 300px`,
+     and a used width cannot go under it. Asked the browser rather than guessing
+     — CSS.getMatchedStylesForNode, asked of the running app. */
+  min-width: 0 !important;
+  max-width: none;
+  /* …and `contain: content` on the drawer makes it the containing block for
+     the fixed-position sheet inside, which is why the sheet sat at the
+     drawer's own x instead of the viewport's. */
+  contain: none !important;
+  box-shadow: none;
+  background: transparent;
+}
+body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) .workspace-drawer-inner {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: auto;
+  width: 100vw;
+  height: 66vh;
+  padding: 0;
+  border-radius: 16px 16px 0 0;
+  background: var(--ms-phone-card, var(--background-primary));
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+/* The grabber every iOS sheet has. */
+/* The handle could not actually be grabbed. The bar is a pseudo-element — the host
+   draws one and this sheet drew another — and a pseudo takes no pointer of its
+   own, so there was nothing to grab even in principle.
+   The host keeps drawing the bar. What the plugin adds is an invisible strip
+   over it that catches the gesture: nothing new is painted, and the 5px bar
+   gets a 28px grab, because a handle you have to hit exactly is the same
+   broken promise in a smaller font. */
+body.is-phone .modal.ms-phone-inspector .ms-phone-sheet-handle,
+body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) .ms-phone-sheet-handle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  height: 28px;
+  background: transparent;
+  touch-action: none !important;
+  cursor: grab;
+}
+body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) .ms-phone-sheet-handle.is-dragging {
+  cursor: grabbing;
+}
+body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) .workspace-drawer-tab-container {
+  padding-top: 20px;
+}
+/* The drawer's own footer and tab switcher are sidebar furniture here too. */
+/* The dimmed page behind the sheet is right this time: there IS a manuscript
+   back there, and iOS dims it. */
+body.is-phone .workspace:has(.workspace-drawer.mod-right .workspace-drawer-active-tab-container .ms-dashboard-view)
+  .workspace-drawer-backdrop {
+  display: block;
+}
+/* The Inspector button hides itself while the Inspector is open — which is
+   right when the Inspector is a docked pane you can see, and wrong when it is
+   a sheet you dismiss by tapping the same corner. On a phone it stays. */
+body.is-phone .ms-writing-leaf .view-actions > .ms-dashboard-toggle.is-active,
+body.is-phone .ms-writing-leaf .view-actions > .ms-dashboard-toggle,
+body.is-phone .ms-dashboard-toggle {
+  display: inline-flex !important;
+}
+/* The sheet's own close button sits where the grabber is; on a phone the sheet
+   is dismissed the way every iOS sheet is — the same corner control that
+   raised it, or the dimmed page behind it. */
+/* An open Inspector turns its button into a solid blue disc, which is the
+   desktop's "this pane is showing" state. On a phone the sheet in front of you
+   already says that, and a filled accent disc is not a control the reference
+   has anywhere. */
+body.is-phone .ms-writing-leaf .view-actions > .ms-dashboard-toggle.is-active,
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon,
+body.is-phone .manuscript-studio-library .ms-phone-bar-slot > button,
+body.is-phone .manuscript-studio-library .ms-project-card > button.ms-project-first-group,
+body.is-phone .manuscript-studio-library
+  :is(button.ms-group-main, button.ms-sheet-main, button.ms-home-entry):hover,
+body.is-phone :is(.ms-icon-button, .clickable-icon):hover,
+body.is-phone .ms-writing-leaf .view-actions > .clickable-icon {
+  box-shadow: none !important;
+}
+
+/* The header keeps Back and nothing else — the capsule it used to carry is now
+   the bar, and an empty pill floating in the corner is worse than no pill. */
+/* Obsidian's own navbar is the last piece of host chrome on a phone screen:
+   the library covers it, so the manuscript is the only place it shows, and the
+   reference has our bar there instead. It is hidden only while Ulixes is
+   actually mounted, exactly as the vault footer and the ribbon are. */
+/* The manuscript ends above our bar rather than behind it. */
+body.is-phone .ms-writing-leaf .markdown-source-view.mod-cm6 .cm-sizer,
+body.is-phone .ms-writing-leaf .markdown-preview-view .markdown-preview-sizer {
+  padding-bottom: calc(var(--safe-area-inset-bottom, 0px) + 76px);
+}
+/* ── Phone: one entry per action, not two ──────────────────────────────── */
+/* Entering some screens let previously hidden buttons leak back. Swept every phone state
+   with a script that lists the VISIBLE controls rather than trusting a
+   screenshot — Library, sheets, sheets+search, Trash, Project structure,
+   Project sheets, editor, editor+Find, the Inspector sheet. One duplicate came
+   out of it, on every sheets screen: the nav bar's "Filter sheets" opens the
+   same search row the bottom bar's Search pill does. The pill is the one the
+   reference has, so the nav-bar copy goes. "Empty trash" shares the
+   toolbar-action class and stays — hence the narrower hook. */
+body.is-phone .manuscript-studio-library .ms-phone-screen
+  .ms-sheet-heading-actions > .ms-sheet-filter-toggle,
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-group-disclosure-spacer,
+body.is-phone .ms-writing-leaf .view-actions:empty,
+body.is-phone.manuscript-studio-document-active:not(.has-native-chrome) .mobile-navbar {
+  display: none !important;
+}
+
+/* ── Phone: pushing and popping between screens ────────────────────────── */
+/* Moving from the library into a screen should have a transition, as iOS does. iOS pushes
+   the new screen in from the trailing edge and pops it back the other way, on
+   the curve UIKit uses for a navigation push.
+
+   The animation itself is an INLINE transition set by runPhoneTransition, not
+   a rule here: the pane rebuilds its children on every render, and a
+   class-driven @keyframes on a just-inserted node reported a computed
+   animation-name with an empty getAnimations() — running by one measure and
+   not by the other. What lives in the stylesheet is only the part that has to
+   outrank the cascade: the bottom bar belongs to the frame, not to the screen
+   sliding inside it, so it never inherits the slide. Reduced motion is honoured
+   in the same method, before a single style is written. */
+
+/* The gesture owner clears this state on scroll, swipe or hold. Paint
+   one whole row, including its disclosure and count, even after touch-up. */
+body.is-phone.manuscript-studio-library-mounted .manuscript-studio-library
+  .ms-library-shell :is(.ms-groups > nav .ms-group-row, button.ms-search-group).ms-phone-pressed {
+  background: var(--ms-row-pressed, #c9c9ce) !important;
+  transition: none;
+}
+body.is-phone.theme-dark .manuscript-studio-library {
+  --ms-row-pressed: #48484a;
+}
+body.is-phone.manuscript-studio-library-mounted .manuscript-studio-library
+  .ms-group-row.ms-phone-pressed > button.ms-group-main {
+  background: transparent !important;
+}
+
+/* ── Phone: no control keeps a mark after the finger leaves ────────────── */
+/* The question was whether the chevron's stuck plate had siblings. The runtime probe
+   could not answer it — `.focus()` under emulateMobile never reaches
+   `:focus-visible`, so nothing lights up to be found — so this covers the class
+   instead of the instance: every control WE put on a phone screen, in every
+   state that could paint one. `:focus-visible` is spared on the desktop, where
+   a keyboard still needs to say where it is; a phone has no keyboard to
+   justify the plate and a finger leaves focus behind on everything it taps. */
+body.is-phone :is(
+  .ms-phone-bar-slot > button,
+  .ms-phone-editor-bar .clickable-icon,
+  .ms-mobile-structure-button,
+  .ms-project-close-corner,
+  .ms-structure-section-toggle,
+  .ms-group-disclosure,
+  .ms-group-main,
+  .ms-sheet-main,
+  .ms-header-actions > button,
+  .ms-sheet-heading-actions > button,
+  .ms-dashboard-tab,
+  .workspace-drawer-header-icon
+):is(:focus, :focus-visible, :focus-within, .has-focus),
+body.is-phone .manuscript-studio-library .ms-phone-bar-search-input:focus {
+  box-shadow: none;
+  outline: none;
+}
+body.is-phone :is(
+  .ms-phone-bar-slot > button,
+  .ms-phone-editor-bar .clickable-icon,
+  .ms-mobile-structure-button,
+  .ms-project-close-corner,
+  .ms-structure-section-toggle,
+  .ms-group-disclosure,
+  .ms-group-main,
+  .ms-sheet-main,
+  .ms-header-actions > button,
+  .ms-sheet-heading-actions > button,
+  .ms-dashboard-tab,
+  .workspace-drawer-header-icon
+):is(:focus, :focus-visible, :focus-within, .has-focus) {
+  background: transparent;
+  background-image: none;
+}
+/* …except the two that are painted rather than revealed: their face is the
+   control, not a state, so "no plate" must not erase them. */
+body.is-phone .manuscript-studio-library
+  .ms-phone-bar-slot > button:is(:focus, :focus-visible,
+  :focus-within, .has-focus) {
+  background: transparent;
+}
+body.is-phone .manuscript-studio-library
+  .ms-phone-bar-slot:has(> button:focus),
+body.is-phone .manuscript-studio-library .ms-phone-bar-search:is(:focus, :focus-within) {
+  background: var(--raised-background);
+}
+
+/* ── Phone: the grey square after a tap ────────────────────────────────── */
+/* The hover plate is still there — after hover, focus, active and every
+   painted state there was, and after a hover probe with real mouse events
+   showed every ancestor still transparent.
+   It is not a stylesheet fill at all: it is `-webkit-tap-highlight-color`, the
+   grey rectangle the engine paints over a tapped element's box on a TOUCH
+   screen. That is why it never reproduced here — emulateMobile drives the page
+   with mouse events, which never raise it. 1.3.10 turned it off for rows and
+   the search pill, which is exactly why those never showed one and the chevrons
+   did. Off for the whole phone surface. */
+
+/* Avoid waiting for a possible double tap on toolbar controls. */
+body.is-phone :is(.ms-writing-leaf,.ms-native-document-leaf)
+  :is(.ms-phone-editor-bar button,.ms-sheet-more-toggle,[data-ms-phone-back]) {
+  touch-action: manipulation;
+}
+
+/* The desktop shows that count too — the reference badges its Inbox in the
+   macOS sidebar too. Quiet, right-aligned, and clear of the label: the "Inbox14"
+   regression was a missing margin, not a badge that did not belong. */
+.manuscript-studio-library:not(.manuscript-studio-sheet-list) .ms-group-count {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding-left: 10px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* ── Phone: the Inspector sheet has room to rise ───────────────────────── */
+/* Obsidian's expand tween writes `transform: translateX(0px)` INLINE on the
+   drawer for its 200ms. A non-`none` transform makes the drawer the containing
+   block for the fixed inner we draw the sheet on — and the drawer is a
+   zero-width strip at the right edge, so `left: 0; width: 100vw` resolves
+   off-screen for those 200ms and the sheet snaps back into place. An author
+   !important outranks the host's inline declaration, which is the only lever
+   that reaches an inline style. */
+body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view),
+body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library:has(.ms-ios-dock) .ms-library-shell:is(.is-notes,.is-project) .ms-phone-bottom-bar.ms-ios-dock {
+  transform: none;
+}
+
+/* ── Phone: searching is a mode, not a row ──────────────────────────── */
+/* The reference drops the nav bar, drops both discs, turns the
+   pill into the field and puts an ✕ beside it. What replaces the group's name
+   is a quiet "Recently Modified" caption over the results. */
+/* The bar is a SIBLING of the screen, not a child of it — both are written
+   into the view's content — so the `:has()` has to sit on the pane. */
+body.is-phone .manuscript-studio-library:has(.ms-phone-bottom-bar.is-searching)
+  .ms-phone-screen :is(.ms-section-heading, .ms-library-controls),
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-utility-card, .ms-structure-section-content)
+  > :is(.ms-group-row, .ms-notes-project-row):not(:has(~ :is(.ms-group-row,
+  .ms-notes-project-row):not([hidden])))::after,
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-group-row, .ms-notes-project-row):has(> .ms-group-disclosure)
+  > .ms-group-main::after,
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-group-row.ms-local-shortcut:has(.ms-smart-menu) > .ms-group-main::after,
+body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) .ms-dashboard-close,
+body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) :is(.workspace-drawer-header,
+  .workspace-drawer-tab-options) {
+  display: none !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-search-caption {
+  order: 1;
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 400;
+}
+/* ── Phone: an empty list says so in the middle ─────────────────── */
+/* Last 7 Days and an empty group. The reference centres two
+   words in the space the sheets would have filled. Ours was a 12px sentence
+   pinned to the top-left, which reads as a caption for a list about to appear
+   rather than as the answer to "what is in here". */
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-list-empty,
+body.is-phone .manuscript-studio-library .ms-phone-search-caption {
+  padding: 0 16px;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-list-empty,
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-library-search {
+  flex: 1 1 auto;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-list-empty {
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
+  color: var(--ms-phone-secondary, rgba(235, 235, 245, 0.6));
+  font-size: 28px;
+  font-weight: 400;
+  text-align: center;
+}
+
+/* ── Phone: a Favorites subheading names its source ────────────────── */
+/* Subgroups scroll with their rows. Desktop sticky captions would stack
+   over one another on a phone's single, flat scrolling surface. */
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-group-heading,
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project
+  .ms-library-header,
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project
+  .ms-project-structure-column {
+  position: static;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-group-heading {
+  z-index: auto;
+  flex: none;
+  margin: 20px 16px 0;
+  padding: 10px 8px 11px;
+  border-bottom: 1px solid var(--ms-phone-separator);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-group-heading > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* ── Phone: the light bottom bar is white, not grey ────────────────── */
+/* On light the reference's two discs and the Search pill are WHITE
+   over the grouped-grey page, the same relationship the cards have to it.
+   Ours kept the dark recipe — 10% ink over the surface — which on white ink
+   is grey on grey and loses the pill's edge entirely. */
+/* That white bar is gone: `--raised-*` is already theme-aware, so painting
+   our own opaque white on light was the thing that killed the glass. Reported:
+   the hand-written bottom bar looked less like liquid glass than the host's
+   own — right, and this was why. */
+body.is-phone .manuscript-studio-library
+  :is(.ms-phone-bar-slot:not(:empty), .ms-phone-bar-search, .ms-phone-bar-search.is-field),
+body.is-phone .manuscript-studio-library
+  :is(.ms-phone-bar-slot:not(:empty), .ms-phone-bar-search),
+body.is-phone .ms-writing-leaf :is(.ms-phone-bar-slot:not(:empty), .ms-phone-bar-capsule) {
+  box-shadow: var(--raised-shadow);
+}
+
+/* ── Phone: the editor keeps one "…" and writes its headings in ink ── */
+/* The reference's manuscript screen is a back disc, ONE "…" and
+   nothing else up there; ours hid the whole action row, "More options" with it,
+   so the sheet's own menu — rename, move, export, delete — had no door on a
+   phone. One comes back; the other four stay gone, which is what the earlier
+   pass was reaching for.
+
+   The editor menu adopts that button: the plugin clones it in place to drop Obsidian's
+   own handlers and opens the SHEET's menu from it instead. Selecting it by the
+   host's English `aria-label` would have made a localized label invisible, so
+   the adopted class carries the rule and the label is free to be translated.
+   Two comma parts rather than one `:is()`: the cascade gate groups a rule by
+   its trailing class, and folding `.clickable-icon` inside `:is()` moved this
+   rule out of that group — which unmasked an older conflict it had been
+   sitting on top of. */
+body.is-phone .ms-writing-leaf .view-header .view-actions
+  > .clickable-icon[aria-label='More options'],
+body.is-phone .ms-writing-leaf .view-header .view-actions
+  > .ms-sheet-more-toggle,
+body.is-phone .ms-writing-leaf .document-search-close-button {
+  justify-content: center;
+}
+body.is-phone .ms-writing-leaf .view-header .view-actions
+  > .clickable-icon[aria-label='More options'],
+body.is-phone .ms-writing-leaf .view-header .view-actions
+  > .ms-sheet-more-toggle {
+  display: inline-flex !important;
+  align-items: center;
+  opacity: 1;
+}
+/* Headings use the same editor theme rules in the phone and desktop views. */
+
+/* ── Phone: an archived Project says so under its name ─────────────── */
+/* Archive status uses the same text size as the group labels. */
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project
+  .ms-project-archive-status {
+  flex-direction: column;
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0;
+}
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project
+  .ms-project-archive-line,
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-group-heading {
+  color: var(--ms-phone-ink, var(--text-normal));
+  text-transform: none;
+  letter-spacing: normal;
+}
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project
+  .ms-project-archive-line {
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 25px;
+  font-weight: 400;
+}
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project
+  .ms-project-archive-line svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ── Phone: the Inspector sheet gets its grab handle ───────────────── */
+/* The reference's sheet is headed by the small grey pill every iOS
+   sheet uses to say "this drags"; ours rose with nothing at its top edge. */
+body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) .workspace-drawer-inner::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 36px;
+  height: 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ms-phone-ink, #fff) 30%, transparent);
+  translate: -50% 0;
+  pointer-events: none;
+  z-index: 9;
+}
+
+/* The Library's rows come down with them — the reference's are ~13.5pt. */
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-group-row, .ms-notes-project-row) > .ms-group-main,
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project
+  .ms-project-card > .ms-group-row > .ms-group-main,
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-group-count {
+  font-size: 14px !important;
+}
+
+/* ── Phone: the floating controls wear the host's material ─────────────── */
+/* Obsidian on the phone already renders iOS's liquid glass for its own
+   controls, so there is nothing to hand-write — the settings button at the top
+   right of the library wears Obsidian's material on the desktop and the glass
+   one on the phone.
+
+   Measured on that very button: it is `clickable-icon workspace-drawer-header-
+   icon mod-raised mod-settings`, and the material comes from three host
+   variables that Obsidian already defines on a phone —
+
+     --raised-blur:       blur(6px) saturate(1.5) brightness(1.15)
+     --raised-background: color-mix(in srgb, #fff 65%, transparent)
+                          linear-gradient(#fff, color-mix(in srgb, #fff 65%, transparent))
+     --raised-shadow:     0 1px 6px rgba(0,0,0,.015), 0 4px 24px rgba(0,0,0,.065)
+
+   — applied through `.is-phone .mod-raised` and `.is-mobile.is-floating-nav
+   .mod-raised`. Our controls now read those variables instead of the blur I
+   invented (18px, no brightness, opaque white on light), so they follow the host
+   into whatever it maps to on iOS rather than approximating it.
+
+   Keep the material on the controls themselves. The host's extra absolute
+   mask can cover their fixed parent when iOS disables blur. */
+body.is-phone .manuscript-studio-library
+  :is(.ms-phone-bar-slot:not(:empty), .ms-phone-bar-search),
+body.is-phone .ms-writing-leaf :is(.ms-phone-bar-slot:not(:empty), .ms-phone-bar-capsule) {
+  position: relative;
+  overflow: hidden;
+  corner-shape: round;
+  background: var(--raised-background, var(--background-primary)) !important;
+  -webkit-backdrop-filter: var(--raised-blur);
+  backdrop-filter: var(--raised-blur);
+  border: 0;
+}
+
+/* ── Phone: every floating control is the same disc ────────────────────── */
+/* The back button was the worst of them, unlike every other control using the
+   default styling. Measured: the
+   back chevron was 34×34 with a hand-rolled `radial-gradient` and NO blur and
+   NO shadow, next to a bottom-bar disc that is 44×44 wearing the host's
+   material. Two different objects doing the same job on the same screen.
+   Everything that floats over content now reads the same three host variables
+   the settings gear does, at the same size.
+
+   The button at the top right was not a circle either — same cause from the
+   other end: the width
+   came from one rule (34) and the height from another (40), so `border-radius:
+   50%` drew an ellipse. Both axes are set here, together. */
+body.is-phone .manuscript-studio-library .ms-phone-screen
+  :is(.ms-sheet-heading-title > .ms-mobile-structure-button,
+  .ms-sheet-heading-actions > button),
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project
+  .ms-project-close-corner,
+body.is-phone .ms-writing-leaf .view-header .view-actions
+  > .ms-sheet-more-toggle,
+body.is-phone .ms-writing-leaf .view-header .view-actions
+  > .clickable-icon[aria-label='More options'] {
+  /* 44, not 40. the back chevrons look like one control at two sizes, and
+     they were — the editor's is 44 and every library one was 40. The capsule
+     beside them is 44 too, so a 40 disc opposite a 44 pill is the same
+     mismatch seen from the other end. One floating-disc size for the phone. */
+  flex: 0 0 44px;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: var(--raised-background);
+  -webkit-backdrop-filter: var(--raised-blur);
+  backdrop-filter: var(--raised-blur);
+  box-shadow: var(--raised-shadow) !important;
+  color: var(--ms-phone-ink, var(--text-normal)) !important;
+}
+/* …and one glyph size with it: these were 20, the capsule's are 21 and the
+   editor's back chevron was 24. Three sizes for one chevron. */
+body.is-phone .manuscript-studio-library .ms-phone-screen
+  :is(.ms-sheet-heading-title > .ms-mobile-structure-button,
+  .ms-sheet-heading-actions > button) svg,
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project
+  .ms-project-close-corner svg,
+body.is-phone .ms-writing-leaf .view-header .mod-left-split-toggle svg,
+body.is-phone .ms-writing-leaf .view-header .view-actions
+  > .ms-sheet-more-toggle svg {
+  width: 21px;
+  height: 21px;
+}
+
+/* Pad only our own dialogs. Native sheets and Settings position themselves. */
+body.is-phone .modal-container:has(> .modal:where(.ms-writer-dialog,.ms-has-phone-commit,.ms-icon-picker-modal,.ms-symbol-browser,.ms-quick,.ms-theme-import,.ms-image-preview,.ms-kw-pop,.ms-phone-form,.manuscript-studio-migration-modal)) {
+  padding-top: calc(var(--safe-area-inset-top, 0px) + 8px);
+  padding-bottom: calc(var(--safe-area-inset-bottom, 0px) + 8px);
+  box-sizing: border-box;
+}
+body.is-phone .modal-container > .modal:where(.ms-writer-dialog,.ms-has-phone-commit,.ms-icon-picker-modal,.ms-symbol-browser,.ms-quick,.ms-theme-import,.ms-image-preview,.ms-kw-pop,.ms-phone-form,.manuscript-studio-migration-modal) {
+  max-height: 100% !important;
+}
+
+/* ── Phone: the editor's own discs are discs ───────────────────────────── */
+/* The discs along the editor's bottom were deformed — the same
+   width-from-one-rule,
+   height-from-another split that made the "…" an ellipse. Both axes together. */
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar
+  :is(.ms-phone-bar-slot > .clickable-icon, .ms-phone-bar-capsule > .clickable-icon),
+body.is-phone .ms-writing-leaf .document-search-close-button {
+  flex: 0 0 44px;
+  border-radius: 50%;
+}
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar
+  :is(.ms-phone-bar-slot > .clickable-icon, .ms-phone-bar-capsule > .clickable-icon) {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+/* ── Phone: the caret is the manuscript's ink ──────────────────────────── */
+/* The caret's purple line leaked Obsidian's own styling. The accent belongs to the host's
+   chrome; inside a manuscript the only colour is the writing. */
+body.is-phone .ms-writing-leaf {
+  --caret-color: var(--ms-phone-ink, var(--text-normal));
+}
+body.is-phone .ms-writing-leaf .cm-cursor,
+body.is-phone .ms-writing-leaf .cm-cursor-primary,
+body.is-phone .ms-writing-leaf .cm-dropCursor {
+  border-left-color: var(--ms-phone-ink, var(--text-normal));
+}
+
+/* Entering an archived Project still jumped twice. Killing the transition was
+   not enough and the reason is plain once you say it out loud: the repair
+   genuinely collapses the drawer and genuinely expands it 260ms later. That
+   quarter second is not a transition to suppress, it is a real layout state
+   held long enough to see. So the drawer is PINNED for the length of the
+   cycle — the host still flips its own bookkeeping underneath, which is the
+   whole point, but nothing on screen moves while it does. */
+body.is-phone.manuscript-studio-drawer-repair .workspace-drawer.mod-left,
+body.is-phone.manuscript-studio-drawer-repair .workspace-split.mod-root,
+body.is-phone .manuscript-studio-library > .ms-phone-bottom-bar {
+  translate: none;
+}
+body.is-phone.manuscript-studio-drawer-repair .workspace-drawer.mod-left,
+body.is-phone.manuscript-studio-drawer-repair .workspace-split.mod-root,
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-group-row, .ms-notes-project-row) > .ms-group-main::after,
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading.is-extras .ms-structure-heading-actions,
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading:not(.is-extras) .ms-structure-heading-actions,
+body.manuscript-light .ms-library-filter-button,
+body.manuscript-light .ms-library-filter-button:active,
+body.manuscript-light .ms-library-filter-button:hover {
+  transform: none !important;
+}
+body.is-phone.manuscript-studio-drawer-repair .workspace-drawer.mod-left,
+body.is-phone .manuscript-studio-library > .ms-phone-bottom-bar,
+body.is-phone .manuscript-studio-library
+  :is(.ms-sheet-actions, .ms-more-button, .ms-sheet-row-menu) {
+  opacity: 1;
+}
+body.is-phone.manuscript-studio-drawer-repair .workspace-drawer.mod-left,
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project
+  .ms-project-archive-status,
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project
+  .ms-project-archive-line,
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-list-empty {
+  display: flex;
+}
+body.is-phone.manuscript-studio-drawer-repair .workspace-drawer.mod-left {
+  width: 100%;
+  min-width: 100%;
+  max-width: none;
+  visibility: visible;
+}
+body.is-phone.manuscript-studio-drawer-repair :is(.workspace-drawer.mod-left,
+  .workspace-split, .workspace-drawer-backdrop, .workspace-drawer-inner) {
+  transition: none;
+}
+/* The manuscript must not slide either — the host pushes it by the drawer's
+   width, and that width is exactly what the cycle is changing. */
+
+/* ── Phone: the create sheet commits from its nav row ─────── */
+/* The reference's New Project and Edit Project sheets carry ✕ at the left of
+   the nav row, the title centred, and a filled ✓ disc at the right — and
+   nothing at the foot of the sheet. Ours put Obsidian's ✕ at the right and a
+   "Create Project" button below the icon grid, which on a phone is a scroll
+   away from the name you just typed.
+   The ✕ is the host's own control and stays the host's: it is already an
+   absolutely-positioned 44px glass disc at (12, 16), so this only sends it to
+   the other side. The ✓ is its twin at the opposite end. */
+body.is-phone .modal-container .modal.ms-has-phone-commit > .modal-header-button,
+body.is-phone .modal-container .modal.ms-has-phone-commit > .modal-close-button {
+  right: auto;
+  left: 16px;
+}
+/* Obsidian 1.12 sets `corner-shape: superellipse(1.33)` app-wide, which is
+   right for a rounded rectangle and wrong for a disc: a 50% radius under it
+   draws a squircle, and side by side with the reference's true circles it
+   reads as a rounded square. Asked the browser rather than guessing — the ✕
+   flipped to a circle the moment `corner-shape: round` was set on it live,
+   with the radius untouched. */
+/* Two comma parts, not one `:is()`: the cascade gate groups a rule by its
+   trailing class, and an `:is()` tail takes both discs out of their own
+   groups — which is how the phone "…" rule quietly unmasked an older
+   conflict earlier in this pass. */
+body.is-phone .modal-container .modal.ms-has-phone-commit > .modal-header-button,
+body.is-phone .modal-container .modal > .ms-modal-commit,
+body.is-phone .ms-writing-leaf .document-search-close-button {
+  corner-shape: round;
+}
+body.is-phone .modal-container .modal.ms-has-phone-commit > .modal-header-button,
+body.is-phone .modal-container .modal > .ms-modal-commit {
+  border-radius: 50%;
+}
+body.is-phone .modal-container .modal > .ms-modal-commit {
+  position: absolute;
+  z-index: 50;
+  top: 12px;
+  right: 16px;
+  left: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 4px;
+  border: 0;
+  border-radius: 50%;
+  /* The reference fills this one rather than frosting it: it is the commit,
+     and it is the only control on the sheet that is not glass. */
+  background: var(--text-normal);
+  color: var(--background-primary);
+  box-shadow: none;
+}
+body.is-phone .modal-container .modal > .ms-modal-commit .svg-icon {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.4px;
+}
+/* One commit per sheet. The footer button is what the ✓ replaces, and a phone
+   that shows both makes the reader choose between two identical actions. */
+/* Two 44px discs plus their 16px insets leave the title 258px between them —
+   enough for every heading these sheets carry, and centred on the sheet
+   rather than on what is left after one disc. */
+body.is-phone .modal-container .modal.ms-has-phone-commit .modal-header {
+  padding-right: 60px;
+  padding-left: 60px;
+}
+body.is-phone .modal.ms-phone-inspector .modal-title,
+body.is-phone .modal-container .modal.ms-has-phone-commit .modal-title {
+  text-align: center;
+}
+
+/* The create sheet drops the captions and keeps the word-goal field, and the date sheet wants the
+   same thing for the same reason, so the rule follows the ✓ rather than the
+   appearance card: any sheet that commits from its nav row has captions its
+   title has already spoken.
+   Originally for the create sheet: the fields lost their captions,
+   and the rule that used to separate one caption from the next now separates
+   nothing — it draws a hairline between two rounded pills, which is not a
+   grouping iOS makes. The empty info block goes with it. */
+body.is-phone .modal-container .modal.ms-has-phone-commit
+  .modal-content > .setting-item {
+  padding: 0 0 12px;
+  border-top: 0;
+}
+body.is-phone .modal-container .modal.ms-has-phone-commit
+  .modal-content > .setting-item > .setting-item-info,
+body.is-phone .modal-container .modal.ms-has-phone-commit .ms-modal-footer-commit {
+  display: none;
+}

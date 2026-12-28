@@ -1,0 +1,1194 @@
+/* ── Phone layout ──────────────────────────────────────────────────────── */
+/* Everything below is scoped to .is-phone. tests/desktop-untouched.test.ts
+   holds the desktop cascade still while this section grows. */
+
+/* Phone sheet rows | shared library defaults */
+body.is-phone .manuscript-studio-library .ms-sheet-row :is(.ms-more-button, .ms-sheet-row-menu) {
+  display: none;
+}
+body.is-phone .manuscript-studio-library .ms-sheet-title-line {
+  display: block;
+  overflow: visible;
+  font-size: 17px;
+  line-height: 1.35;
+}
+body.is-phone .manuscript-studio-library .ms-sheet-body-preview,
+body.is-phone .manuscript-studio-library .ms-sheet-title-line {
+  white-space: normal;
+}
+body.is-phone .manuscript-studio-library .ms-sheet-body-preview {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 15px !important;
+  line-height: 1.4 !important;
+}
+body.is-phone .manuscript-studio-library .ms-sheet-created-stamp {
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--text-faint);
+  margin-bottom: 4px;
+}
+body.is-phone .manuscript-studio-library .ms-sheet-row,
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list {
+  min-height: 0;
+  max-height: none;
+}
+body.is-phone .manuscript-studio-library .ms-sheet-row {
+  height: auto;
+  padding: 12px 4px;
+  width: 100% !important;
+  touch-action: pan-y !important;
+}
+body.is-phone .manuscript-studio-library .ms-sheet-row.is-active,
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row.is-active {
+  border-radius: 10px;
+}
+body.is-phone .manuscript-studio-library .ms-sheet-row.is-active {
+  background: color-mix(in srgb, var(--ms-ulysses-blue-selection, #007aff) 18%, transparent);
+}
+body.is-phone .manuscript-studio-library .ms-sheet-row + .ms-sheet-row {
+  border-top: 1px solid color-mix(in srgb, var(--text-normal) 9%, transparent);
+}
+
+/* A subgroup caption is a quiet label above its rows, not a second band. */
+body.is-phone .manuscript-studio-library .ms-sheet-group-heading,
+body.is-phone .manuscript-studio-library .ms-sheets .ms-sheet-subgroup-caption {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 0;
+  padding: 14px 4px 4px;
+}
+
+/* The sheets screen owns its own scrolling. Without a height and an overflow of
+   its own the list grew past the drawer and nothing scrolled at all. */
+body.is-phone .manuscript-studio-library .ms-phone-screen,
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheets {
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen {
+  flex-direction: column;
+  flex: 1 1 auto;
+  height: 100%;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheets {
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* Keep blank space in the same vertical scroller as the rows. The row
+   actions and leading-edge Back use touch events, not horizontal scroll. */
+body.is-phone .manuscript-studio-library .ms-library-shell :is(.ms-groups, .ms-sheet-list) {
+  overflow-x: hidden;
+  touch-action: pan-y pinch-zoom;
+  overscroll-behavior-x: none;
+}
+
+/* ── Phone editor ──────────────────────────────────────────────────────── */
+
+/* Not every desktop control belongs on a phone. Ulysses' phone editor carries a
+   back chevron and a "…" and nothing else; ours arrived with the sidebar
+   toggle, a back/forward capsule, share, the word pill and the Inspector
+   toggle — five clusters fighting over 402pt, touching each other. What stays:
+   the sidebar toggle, which IS the way back to the library in a drawer layout,
+   and the word count. Navigation history and share live in Obsidian's own
+   bottom bar and menu. */
+body.is-phone .ms-writing-leaf .view-header-nav-buttons,
+body.is-phone .ms-writing-leaf .view-actions > .ms-sheet-share-toggle,
+body.is-phone .ms-writing-leaf .view-actions > .ms-sheet-export-toggle,
+body.is-phone .manuscript-studio-library .ms-library-toolbar,
+body.manuscript-light .ms-writing-leaf .view-actions
+> .ms-dashboard-toggle.is-active {
+  display: none !important;
+}
+/* Room for the controls that remain, and nothing pressed against the edge. */
+body.is-phone .ms-writing-leaf .view-header,
+body.is-phone .manuscript-studio-library .ms-sheet-heading-title {
+  gap: 8px;
+}
+body.is-phone .ms-writing-leaf .view-header {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+/* In classic non-floating mode Obsidian puts the status bar inset in
+   padding. Our fixed-height header resets padding, so reserve that space
+   outside it as the floating mode does. Let the host collapse hidden bars. */
+body.is-phone.manuscript-light:not(.is-floating-nav,.has-native-chrome,.is-android,.is-sidebar-web-view,.is-native-sheet):where(:not(.is-hidden-nav),.auto-full-screen)
+  .ms-writing-leaf > .view-header {
+  margin-top: max(var(--view-header-top-offset, 0px), var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px));
+}
+/* The material stripe keeps the height it has everywhere else — the reference
+   shows the same bar on a phone, and re-declaring it here only made three
+   desktop contracts read a phone rule as their winner. */
+/* Obsidian floats its own toolbar over the bottom of the page; the manuscript
+   needs room to end above it instead of disappearing behind it. */
+
+/* The phone library names itself, iOS large-title style. */
+body.is-phone .manuscript-studio-library .ms-phone-screen-title {
+  margin: 2px 4px 10px;
+  padding: 0;
+  border: 0;
+}
+
+/* ── Phone polish ──────────────────────────────────────────────────────── */
+
+/* The new-folder glyph was floating alone above the title, orphaned and tiny.
+   Obsidian's own bottom bar already carries a "+", and Ulysses puts this in its
+   bottom bar rather than over the title. */
+/* Cards breathe from the edges the way an iOS grouped list does. */
+/* The title starts at the top of the screen now that nothing sits above it. */
+/* The manuscript starts where the eye expects it, not a screenful below the
+   bar: the desktop's generous top inset is a desktop luxury. */
+body.is-phone .ms-writing-leaf .markdown-source-view.mod-cm6 .cm-sizer,
+body.is-phone .ms-writing-leaf .markdown-preview-view .markdown-preview-sizer {
+  padding-top: 12px;
+}
+
+/* The Inspector comes off the phone for now. Ulysses does not put a sidebar
+   there at all — its statistics, keywords and outline arrive as small buttons
+   at the bottom that raise a sheet — so a right drawer full of desktop panels
+   is the wrong shape to keep around while that is built. */
+
+/* ── Phone full screen ─────────────────────────────────────────────────── */
+/* Ulysses' phone library IS the screen: tap a group and the sheet list takes
+   the screen, tap a sheet and the manuscript takes the screen. Ours was
+   Obsidian's left drawer — 84% of the width with the manuscript dimmed behind
+   it, the host's tab switcher and vault footer stacked under the list, and the
+   drawer's own 59px/34px inset bands framing our surface instead of it owning
+   them.
+
+   Geometry hangs off `manuscript-studio-library-mounted`, which the view puts
+   on the body in onOpen — BEFORE the drawer is ever revealed. Obsidian measures
+   the drawer's width to decide how far to push the manuscript, so a width that
+   arrives a frame late (as it does with `:has()`) is measured at the old 84%.
+   The two rules that hide the host's own chrome keep the `:has()` guard,
+   because those must not strip the vault footer off a file explorer sharing the
+   same drawer, and a frame of lag on a paint nobody can see costs nothing. */
+
+/* The restored root may paint New tab, the empty-sheet action or a
+   document. Keep it measurable and hit-testable until the drawer covers
+   it. Settings, lock screens and the Library are outside this split. */
+body.is-phone.ms-restoring-phone-library .workspace-split.mod-root,
+.ms-focus-exit-button {
+  opacity: 0 !important;
+}
+body.is-phone.ms-restoring-phone-library .workspace-split.mod-root {
+  transition: none;
+}
+
+/* The drawer is the screen. */
+body.is-phone.manuscript-studio-library-mounted .workspace-drawer.mod-left:where(:not(:has(.workspace-drawer-active-tab-container .workspace-leaf-content:not([data-type="manuscript-studio-library"])))) {
+  width: 100%;
+  max-width: none;
+  box-shadow: none;
+}
+/* Nothing is behind it any more, so the dimming film has nothing to dim. */
+body.is-phone.manuscript-studio-library-mounted .workspace:where(:has(.workspace-drawer.mod-left:not([style*="display: none"]) .workspace-drawer-active-tab-container .manuscript-studio-library)) .workspace-drawer-backdrop {
+  display: none;
+}
+/* The surface runs edge to edge; the CONTENT clears the notch and the home
+   indicator. A band of drawer grey above our own background is what made the
+   screen read as a panel sitting inside something else. */
+body.is-phone.manuscript-studio-library-mounted
+  .workspace-drawer.mod-left:where(:not(:has(.workspace-drawer-active-tab-container .workspace-leaf-content:not([data-type="manuscript-studio-library"])))) .workspace-drawer-inner {
+  padding-top: 0 !important;
+  padding-bottom: 0;
+}
+/* The pane's insets live HERE, in one place, for every phone screen. They were
+   appended to three times as the bar and the nav row arrived, and the cascade
+   gate is right that a later rule losing to an earlier one is a bug waiting to
+   happen: the last value you can see in the file is not the one that runs.
+     top     large-title screens clear the nav row the settings disc sits in;
+             the sheets screen has no large title, so its nav bar starts at the
+             safe-area line
+     bottom  the bottom bar's 60px, plus the home indicator */
+body.is-phone.manuscript-studio-library-mounted .manuscript-studio-library {
+  padding-top: calc(var(--safe-area-inset-top, 0px) + 52px);
+  padding-bottom: calc(var(--safe-area-inset-bottom, 0px) + 68px) !important;
+}
+/* On the sheets screen the LIST owns the scrolling, so the room for the home
+   indicator and the bar belongs INSIDE it. Left on the pane, it cut the list
+   short and the reader scrolled against dead space. */
+body.is-phone.manuscript-studio-library-mounted
+  .manuscript-studio-library:has(.ms-phone-screen),
+body.is-phone.manuscript-studio-library-mounted.manuscript-studio-notes-mode
+  .manuscript-studio-library:not(:has(.ms-phone-screen)) {
+  padding-bottom: 0 !important;
+}
+body.is-phone.manuscript-studio-library-mounted
+  .manuscript-studio-library:has(.ms-phone-screen) {
+  padding-top: calc(var(--safe-area-inset-top, 0px) + 4px);
+}
+/* The Library screen's large title lives inside its scroller, so the pane stops
+   reserving the nav row and the LIST reserves it instead — that is what lets
+   the cards travel up under the blurred bar the way the reference's do. */
+body.is-phone.manuscript-studio-library-mounted.manuscript-studio-notes-mode
+  .manuscript-studio-library:not(:has(.ms-phone-screen)) {
+  padding-top: max(4px, var(--safe-area-inset-top, 0px));
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-groups.ms-notes-groups {
+  padding-top: 56px;
+  /* The bottom search field should be a translucent overlay, not a solid plate. It WAS translucent
+     — over nothing. The pane reserved the bar's height, so the list stopped
+     above it and the glass had only black page to blur. The reservation belongs
+     inside the scroller: rows then travel UNDER the bar, which is what makes it
+     read as glass, and the last row can still be scrolled clear of it. */
+}
+/* A tab switcher naming the one screen you are looking at is drawer furniture.
+   Obsidian's own `file-explorer:open` / `global-search:open` commands still
+   reach the other drawer tabs from the palette, so nothing is stranded. */
+body.is-phone .workspace:has(.workspace-drawer.mod-left
+  .workspace-drawer-active-tab-container .manuscript-studio-library)
+  .workspace-drawer.mod-left .workspace-drawer-tab-options {
+  display: none;
+}
+/* Obsidian 1.16 separated the tab menu from the switcher. The active
+   iPhone Library owns its own menu. Its host bar can gain extra children
+   while switching out of native UI, before the search dock is repainted. */
+body.is-phone .workspace-drawer.mod-left
+  .workspace-drawer-active-tab-container:has(.manuscript-studio-library.ms-ios-library)
+  .workspace-drawer-tab-bar {
+  display: none !important;
+}
+/* Settings stays reachable, as the floating disc it already is — the vault name
+   and file count are sidebar furniture and go with the rest of it. Floating
+   rather than banded so it costs the list no height; the padding above pays for
+   the room it needs. */
+body.is-phone .workspace:has(.workspace-drawer.mod-left
+  .workspace-drawer-active-tab-container .manuscript-studio-library)
+  .workspace-drawer.mod-left .workspace-drawer-header {
+  position: absolute;
+  right: 12px;
+  left: auto;
+  min-height: 0;
+  padding: 0;
+  z-index: 6;
+}
+body.is-phone .workspace:has(.workspace-drawer.mod-left
+  .workspace-drawer-active-tab-container .manuscript-studio-library)
+  .workspace-drawer.mod-left .workspace-drawer-header-left {
+  display: none;
+}
+
+/* Entering a Project on a phone was a one-way door. 1.3.7 hid the whole library
+   toolbar to be rid of an orphaned "+" above the Notes title, and Close Project
+   lives in that same toolbar — so the Library screen became unreachable and the
+   only way out was the command palette. The Notes screen keeps the toolbar
+   hidden; the Project screen gets it back as its back control, and the sidebar
+   collapse toggle beside it stays hidden (it is already phone-hidden above: on
+   a phone the "sidebar" IS the screen, so there is nothing to collapse).
+
+   Only `display` and the alignment are re-declared: every other property of
+   this toolbar is written under `body:not(.is-mobile)` and has never reached a
+   phone, so a defensive `min-height: 0`/`padding: 0` here would add nothing
+   except a phone value on top of the desktop's own 48px contract. */
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project
+  .ms-library-toolbar {
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-start;
+  margin: 0 0 2px !important;
+}
+/* Same floating disc as the sheets screen's back chevron, so "back" reads the
+   same on every phone screen. */
+
+/* ── Phone: the Library screen ─────────────────────────────────────────── */
+/* Every number in this section is measured rather than guessed, expressed for
+   a 402pt viewport:
+
+     page              pure black, cards elevated on it (dark mode)
+     card              17.5pt side margins, ~10pt radius
+     large title       34pt bold, under a nav bar the gear sits in
+     nav bar           settings disc top-right, ~44pt, 16pt from the edge
+     section name      22pt BOLD white on the card's own left datum
+                       (EXTRAS inside a Project is the exception: small grey)
+     row               48pt tall, 20pt glyph 17.5pt inside the card,
+                       17pt label 35pt inside the card
+     separator         starts at the LABEL, not the card edge
+
+   Ours read as grey-on-grey because the pane painted a 94%-opaque #232325 and
+   then floated 7%-white cards on it: two greys a shade apart. iOS puts light
+   cards on a black page, and that contrast is most of what makes the reference
+   look like an app. */
+
+body.is-phone.manuscript-studio-library-mounted {
+  --ms-phone-surface: #f2f2f7;
+  --ms-phone-card: #ffffff;
+  --ms-phone-separator: rgba(60, 60, 67, 0.13);
+  --ms-phone-ink: #000000;
+  /* iOS secondary label on LIGHT. Without it the dark value leaked through the
+     fallback and every caption and body preview came out near-white on white. */
+  --ms-phone-secondary: rgba(60, 60, 67, 0.6);
+  --ms-phone-inset: 16px;
+  /* Where a row's label starts, measured from the card's left edge — the
+     glyph column plus its gutter. The separator and the nested indents both
+     hang off this one number. */
+  --ms-phone-label-inset: 56px;
+}
+body.is-phone.manuscript-studio-library-mounted.theme-dark {
+  --ms-phone-surface: #000000;
+  --ms-phone-card: #1c1c1e;
+  --ms-phone-separator: rgba(255, 255, 255, 0.12);
+  --ms-phone-ink: #ffffff;
+  /* iOS secondary label on dark: the colour a caption and a body preview share. */
+  --ms-phone-secondary: rgba(235, 235, 245, 0.6);
+}
+
+/* The page is one flat surface all the way down; the drawer under it must not
+   show a different grey through the insets. */
+body.is-phone.manuscript-studio-library-mounted .workspace-drawer.mod-left:where(:not(:has(.workspace-drawer-active-tab-container .workspace-leaf-content:not([data-type="manuscript-studio-library"])))),
+body.is-phone.manuscript-studio-library-mounted
+  .workspace-drawer.mod-left:where(:not(:has(.workspace-drawer-active-tab-container .workspace-leaf-content:not([data-type="manuscript-studio-library"])))) .workspace-drawer-inner,
+body.is-phone.manuscript-studio-library-mounted
+  .workspace-drawer.mod-left .workspace-drawer-active-tab-container:has(.manuscript-studio-library) {
+  background: var(--ms-phone-surface);
+}
+/* The pane itself needs the mode class and the :not() to out-specify the
+   four-pane rule that paints it `--ms-ulysses-structure` — that one is (0,4,1)
+   and !important, so a shorter phone selector loses however late it sits. */
+body.is-phone.manuscript-studio-library-mounted:is(.manuscript-studio-notes-mode,
+  .manuscript-studio-project-mode)
+  .manuscript-studio-library:not(.manuscript-studio-sheet-list) {
+  background: var(--ms-phone-surface);
+}
+
+/* One left datum for the title, the section names and the cards. The pane's
+   own 12px padding plus 4px got the cards to 16 and the text to 20 — a 4px
+   step that reads as a mistake at this size. */
+body.is-phone.manuscript-studio-library-mounted .manuscript-studio-library {
+  padding-left: var(--ms-phone-inset);
+  padding-right: var(--ms-phone-inset);
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen-title,
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* Match the project title and keep the large/compact title handoff aligned. */
+body.is-phone .manuscript-studio-library .ms-phone-screen-title {
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: -.4px;
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+/* Settings is the nav bar's only control, top right, where Ulysses puts it. */
+body.is-phone .workspace:has(.workspace-drawer.mod-left
+  .workspace-drawer-active-tab-container .manuscript-studio-library)
+  .workspace-drawer.mod-left .workspace-drawer-header {
+  top: calc(var(--safe-area-inset-top, 0px) + 2px);
+  bottom: auto;
+}
+
+/* Phone library | headings and disclosure controls */
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading {
+  padding: 0 4px 2px;
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading:not(.is-extras),
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading:not(.is-extras) > span:not(.ms-structure-heading-actions),
+body.is-phone .manuscript-studio-library .ms-project-card > button.ms-project-first-group,
+body.is-phone .manuscript-studio-library .ms-phone-screen-title {
+  color: var(--ms-phone-ink);
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading:not(.is-extras),
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading:not(.is-extras) > span:not(.ms-structure-heading-actions) {
+  letter-spacing: 0.35px;
+  font-size: 17px;
+  font-weight: 600;
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading:not(.is-extras) > span:not(.ms-structure-heading-actions) {
+  line-height: 1.2;
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading:not(.is-extras) {
+  padding: 0;
+  margin: 26px 0 8px;
+  text-transform: none;
+  min-height: 32px;
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading:not(.is-extras),
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading.is-extras {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading.is-extras {
+  min-height: 28px;
+}
+body.is-phone .manuscript-studio-library .ms-structure-heading.is-extras,
+body.is-phone .manuscript-studio-library
+  .ms-structure-heading.is-extras > span:not(.ms-structure-heading-actions) {
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  font-size: 13px;
+  font-weight: 500;
+}
+body.is-phone .manuscript-studio-library .ms-structure-heading.is-extras {
+  padding: 0;
+  margin: 22px 0 6px;
+}
+
+/* A row can open a list or expand its children. Both glyphs sit in the
+   trailing column. Only the disclosure button receives its own touches. */
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-group-row, .ms-notes-project-row) > .ms-group-disclosure,
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading.is-extras .ms-structure-heading-actions,
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading:not(.is-extras) .ms-structure-heading-actions,
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-group-row, .ms-notes-project-row) > .ms-group-main::after {
+  position: absolute;
+  translate: 0 -50% !important;
+  margin: 0;
+  top: 50% !important;
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading.is-extras .ms-structure-heading-actions,
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading:not(.is-extras) .ms-structure-heading-actions,
+body.is-phone .manuscript-studio-library .ms-sheet-heading-title {
+  display: flex;
+  align-items: center;
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-group-row, .ms-notes-project-row) > .ms-group-main::after {
+  content: '';
+  flex: 0 0 auto;
+  right: 18px;
+  border: 0;
+  rotate: none;
+  --ms-folder-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg transform='scale(1.7857)' fill='%23000'%3E%3Cpath d='M 18.6953 48.3672 C 19.2813 48.3672 19.7969 48.1328 20.2187 47.7344 L 38.7813 29.5703 C 39.2266 29.1250 39.4609 28.5859 39.4609 28.0000 C 39.4609 27.3906 39.2266 26.8281 38.7813 26.4297 L 20.2187 8.2890 C 19.8203 7.8672 19.2813 7.6328 18.6953 7.6328 C 17.4766 7.6328 16.5391 8.5703 16.5391 9.7890 C 16.5391 10.3515 16.7969 10.9141 17.1718 11.3125 L 34.2109 28.0000 L 17.1718 44.6875 C 16.7969 45.0859 16.5391 45.6250 16.5391 46.2109 C 16.5391 47.4297 17.4766 48.3672 18.6953 48.3672 Z'/%3E%3C/g%3E%3C/svg%3E");
+  -webkit-mask-image: var(--ms-folder-chevron);
+  mask-image: var(--ms-folder-chevron);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  background-color: color-mix(in srgb, var(--ms-phone-ink, #fff) 23%, transparent);
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-group-row, .ms-notes-project-row):has(.ms-group-count)
+  > .ms-group-main::after {
+  margin-left: 8px;
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-group-row, .ms-notes-project-row) > .ms-group-disclosure,
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading.is-extras .ms-structure-heading-actions,
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading:not(.is-extras) .ms-structure-heading-actions {
+  opacity: 1;
+  right: 0;
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-group-row, .ms-notes-project-row) > .ms-group-disclosure,
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading.is-extras .ms-structure-section-toggle {
+  color: color-mix(in srgb, var(--ms-phone-ink, #fff) 60%, transparent);
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-group-row, .ms-notes-project-row) > .ms-group-disclosure {
+  height: 44px;
+  min-height: 44px;
+  z-index: 1;
+  max-height: 44px;
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-group-row, .ms-notes-project-row) > .ms-group-disclosure svg {
+  opacity: .82;
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-group-count,
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-library-search-scope {
+  color: var(--text-muted);
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-group-count {
+  margin-left: auto;
+  flex: 0 0 auto;
+  padding-right: 0;
+  margin-right: 4px;
+}
+
+/* The 17px glyphs are centred vertically inside larger touch targets. */
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading.is-extras .ms-structure-section-toggle svg,
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-group-row, .ms-notes-project-row) > .ms-group-main::after,
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading .ms-structure-section-toggle svg,
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-group-row, .ms-notes-project-row) > .ms-group-disclosure svg,
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading:not(.is-extras) .ms-structure-section-toggle svg {
+  width: 17px;
+  height: 17px;
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading .ms-structure-section-toggle {
+  /* Touch screens have no initial hover to enable the desktop action. */
+  pointer-events: auto !important;
+  opacity: 1;
+  color: color-mix(in srgb, var(--ms-phone-ink, #fff) 55%, transparent);
+  width: 30px;
+  height: 30px;
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-group-row, .ms-notes-project-row) > .ms-group-disclosure,
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading:not(.is-extras) .ms-structure-section-toggle {
+  padding: 0 18px 0 4px !important;
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading.is-extras .ms-structure-section-toggle,
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-group-row, .ms-notes-project-row) > .ms-group-disclosure,
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading:not(.is-extras) .ms-structure-section-toggle {
+  justify-content: flex-end !important;
+  width: 44px !important;
+  min-width: 44px !important;
+}
+
+/* Extras keeps the smaller caption and a tighter trailing inset. */
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading.is-extras .ms-structure-section-toggle {
+  height: 28px;
+  padding: 0 14px 0 0 !important;
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading:not(.is-extras) .ms-structure-section-toggle {
+  color: var(--ms-phone-secondary);
+}
+
+/* Keep the desktop hover fill off both the control and its parent. */
+body.is-phone .manuscript-studio-library
+  .ms-structure-heading .ms-structure-section-toggle,
+body.is-phone .manuscript-studio-library
+  .ms-structure-heading .ms-structure-section-toggle:is(:hover, :active, .is-active,
+  .is-collapsed, [aria-expanded='false'], [aria-expanded='true']),
+body.is-phone .manuscript-studio-library
+  :is(.ms-structure-section-toggle, .ms-group-disclosure):is(:focus, :focus-visible,
+  :focus-within, :active, .is-active, .has-focus, .has-active-menu),
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-group-row, .ms-notes-project-row) > .ms-group-disclosure {
+  background: transparent !important;
+  box-shadow: none;
+}
+body.is-phone .manuscript-studio-library
+  .ms-structure-heading .ms-structure-section-toggle,
+body.is-phone .manuscript-studio-library
+  .ms-structure-heading .ms-structure-section-toggle:is(:hover, :active, .is-active,
+  .is-collapsed, [aria-expanded='false'], [aria-expanded='true']) {
+  border: 0;
+}
+body.is-phone .manuscript-studio-library
+  :is(.ms-structure-section-toggle, .ms-group-disclosure):is(:focus, :focus-visible,
+  :focus-within, :active, .is-active, .has-focus, .has-active-menu) {
+  border: 0;
+  outline: none;
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading.is-extras .ms-structure-heading-actions,
+body.is-phone .manuscript-studio-library .ms-structure-heading
+  .ms-structure-heading-actions,
+body.is-phone .manuscript-studio-library
+  .ms-structure-heading:is(:hover, :focus-within, :active)
+  .ms-structure-heading-actions {
+  background: none !important;
+  box-shadow: none;
+}
+
+/* Phone library | cards
+   The utility and section cards share a surface. Flat utility rows can
+   also appear outside a card while the library is mounting. */
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-section-content,
+body.is-phone .manuscript-studio-library .ms-utility-card {
+  overflow: hidden;
+  margin: 2px 0 18px;
+}
+body.is-phone .manuscript-studio-library .ms-utility-card {
+  background: color-mix(in srgb, var(--text-normal) 7%, transparent);
+  border-radius: 12px;
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-structure-section-content, .ms-utility-card),
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-library-search {
+  border-radius: 10px !important;
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-structure-section-content, .ms-utility-card) {
+  background: var(--ms-phone-card);
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list) .ms-groups
+  :is(.ms-structure-section-content, .ms-utility-card) {
+  corner-shape: round;
+  border-radius: 22px !important;
+}
+
+/* Only direct utility rows need a border. Inside cards an inset line
+   follows the label, including the indent of nested folders. */
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-section-content > :is(.ms-group-row, .ms-notes-project-row),
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-groups > .ms-utility-row,
+body.is-phone.manuscript-studio-library-mounted
+  .manuscript-studio-library .ms-sheet-row.is-active,
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project .ms-project-card > .ms-group-row,
+body.is-phone .manuscript-studio-library .ms-sheet-row {
+  border-radius: 0 !important;
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-section-content > :is(.ms-group-row, .ms-notes-project-row),
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-groups > .ms-utility-row {
+  min-height: 46px;
+  height: auto;
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-groups > .ms-utility-row,
+body.is-phone .manuscript-studio-library .ms-utility-card > .ms-group-row {
+  border-bottom: 1px solid color-mix(in srgb, var(--text-normal) 9%, transparent);
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-group-row, .ms-notes-project-row),
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-group-row, .ms-notes-project-row) > .ms-group-main,
+body.is-phone .manuscript-studio-library .ms-utility-card > .ms-group-row {
+  min-height: 48px;
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-utility-card, .ms-structure-section-content)
+  > :is(.ms-group-row, .ms-notes-project-row):not(:last-child)::after,
+body.is-phone .manuscript-studio-library .ms-phone-screen
+  .ms-sheet-row:not(:last-child)::after {
+  content: '' !important;
+  pointer-events: none !important;
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-utility-card, .ms-structure-section-content)
+  > :is(.ms-group-row, .ms-notes-project-row):not(:last-child)::after {
+  position: absolute;
+  left: calc(var(--ms-phone-label-inset) + var(--ms-depth, 0) * 22px);
+  right: 20px;
+  bottom: 0;
+  height: 1px;
+  background: var(--ms-phone-separator);
+}
+/* Collapsed children stay in the DOM with the hidden attribute. */
+
+/* Group labels and icons use the same columns in both views. */
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-group-row, .ms-notes-project-row) > .ms-group-main,
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project
+  .ms-project-card > .ms-group-row > .ms-group-main {
+  padding-left: calc(16px + var(--ms-depth, 0) * 22px) !important;
+  padding-right: 20px;
+  gap: 13px;
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-group-row, .ms-notes-project-row) .ms-group-icon svg,
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project
+  .ms-project-card > .ms-group-row .ms-group-icon svg {
+  width: 21px;
+  height: 21px;
+}
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-group-row, .ms-notes-project-row) > .ms-group-main {
+  line-height: 1.3;
+}
+
+/* Phone sheet navigation | the title stays centred when the list scrolls. */
+body.is-phone .manuscript-studio-library .ms-section-heading,
+body.is-phone .manuscript-studio-library .ms-utility-card > .ms-group-row:last-child,
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-utility-card, .ms-structure-section-content)
+  > :is(.ms-group-row, .ms-notes-project-row) {
+  border-bottom: 0 !important;
+}
+body.is-phone .manuscript-studio-library .ms-section-heading {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  padding: 4px 4px 8px;
+  min-height: 0;
+}
+body.is-phone .manuscript-studio-library .ms-sheet-heading-title {
+  min-height: 44px;
+}
+body.is-phone .manuscript-studio-library .ms-sheet-heading-title > span:last-child {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+body.is-phone .manuscript-studio-library .ms-mobile-structure-button {
+  display: inline-flex;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 0;
+  background:
+    radial-gradient(circle closest-side at 50% 50%,
+      color-mix(in srgb, var(--text-normal) 10%, transparent) 0 97%,
+      transparent 99%);
+}
+
+/* Keep the header out of the list's shrinking flex track. */
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-section-heading,
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-heading-title {
+  display: flex;
+  align-items: center !important;
+  justify-content: center;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-section-heading,
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  :is(.ms-utility-card, .ms-structure-section-content)
+  > :is(.ms-group-row, .ms-notes-project-row) {
+  position: relative;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-section-heading {
+  flex: 0 0 auto;
+  margin-bottom: 4px;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-heading-title {
+  width: 100%;
+  gap: 0;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen
+  .ms-sheet-heading-title > span:last-child {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  color: var(--ms-phone-ink, var(--text-normal));
+  text-align: center;
+  max-width: calc(100% - 120px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Anchor both controls to the same centre line. The shared floating
+   button rules below provide their material, target size and icon size. */
+body.is-phone .manuscript-studio-library .ms-phone-screen
+  .ms-sheet-heading-title > .ms-mobile-structure-button,
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-heading-actions {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%) !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen
+  .ms-sheet-heading-title > .ms-mobile-structure-button {
+  left: 0;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-heading-actions {
+  right: 0;
+  opacity: 1 !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen
+  .ms-sheet-heading-actions > button.ms-empty-trash-button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #ff453a;
+}
+body.is-phone .manuscript-studio-library .ms-phone-screen
+  .ms-sheet-heading-actions > button.ms-empty-trash-button svg {
+  width: 20px;
+  height: 20px;
+  color: #ffffff;
+}
+
+/* Settings belongs to the Library screen. One level in, the reference's
+   top-right control is the screen's own "…", which the header already has. */
+body.is-phone .workspace:has(.workspace-drawer.mod-left
+  .workspace-drawer-active-tab-container .manuscript-studio-library
+  .ms-phone-screen)
+  .workspace-drawer.mod-left .workspace-drawer-header {
+  display: none;
+}
+
+/* Phone dock | Library and editor
+   The floating shell lets touches pass through between its controls.
+   The native iOS drawer adapts the same shell below the vault switcher. */
+body.is-phone {
+  --ms-dock-target: 48px;
+  --ms-dock-input: 44px;
+  --ms-phone-dock-inset: max(clamp(12px, 3.3dvh, 28px), calc(var(--safe-area-inset-bottom, 0px) - 6px));
+}
+body.is-phone.ms-phone-keyboard-open { --ms-phone-dock-inset: 12px; }
+
+body.is-phone .manuscript-studio-library .ms-phone-bottom-bar,
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  padding: 8px 16px var(--ms-phone-dock-inset);
+}
+body.is-phone .manuscript-studio-library .ms-phone-bottom-bar {
+  /* A blurred ancestor can be a fraction narrower than the viewport. */
+  width: 100vw;
+  right: auto;
+  gap: 12px;
+}
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar {
+  right: 0;
+  justify-content: flex-end;
+}
+body.is-phone .manuscript-studio-library .ms-phone-bottom-bar.is-searching {
+  bottom: var(--ms-search-lift, 0px);
+}
+
+/* Shared surface. The library can hide an unused trailing slot. */
+body.is-phone .manuscript-studio-library .ms-phone-bar-slot,
+body.is-phone .manuscript-studio-library .ms-phone-bar-search,
+body.is-phone .manuscript-studio-library .ms-phone-bar-search.is-field {
+  display: flex;
+  background: var(--raised-background);
+}
+body.is-phone .manuscript-studio-library .ms-phone-bar-slot,
+body.is-phone .ms-writing-leaf .ms-phone-bar-slot {
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 var(--ms-dock-target);
+  border-radius: 50%;
+  backdrop-filter: var(--raised-blur);
+}
+body.is-phone .manuscript-studio-library .ms-phone-bottom-bar :is(.ms-phone-bar-slot,.ms-phone-bar-slot > button),
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar :is(.ms-phone-bar-slot,.ms-phone-bar-slot > .clickable-icon) {
+  flex-basis: var(--ms-dock-target);
+  width: var(--ms-dock-target);
+  height: var(--ms-dock-target);
+}
+body.is-phone .manuscript-studio-library .ms-phone-bar-slot:empty {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body.is-phone .manuscript-studio-library .ms-phone-bar-slot > button {
+  color: var(--ms-phone-ink, var(--text-normal));
+}
+
+/* Search keeps the same height when activated. The shorter input avoids
+   scrolling the sheet on focus. */
+body.is-phone .manuscript-studio-library .ms-phone-bar-search,
+body.is-phone .manuscript-studio-library .ms-phone-bar-search.is-field,
+body.is-phone .manuscript-studio-library .ms-phone-bar-slot,
+body.is-phone .ms-writing-leaf .ms-phone-bar-slot {
+  -webkit-backdrop-filter: var(--raised-blur);
+}
+body.is-phone .manuscript-studio-library .ms-phone-bar-search,
+body.is-phone .manuscript-studio-library .ms-phone-bar-search.is-field {
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  backdrop-filter: var(--raised-blur);
+}
+body.is-phone .manuscript-studio-library .ms-phone-bottom-bar .ms-phone-bar-search {
+  height: var(--ms-dock-target);
+  border-radius: calc(var(--ms-dock-target) / 2);
+  corner-shape: round;
+}
+body.is-phone .manuscript-studio-library .ms-phone-bar-search {
+  padding: 4px 16px;
+  cursor: pointer;
+  transition: background-color 120ms ease !important;
+}
+body.is-phone .manuscript-studio-library .ms-phone-bar-search.is-field {
+  padding: 0 16px;
+  box-sizing: border-box;
+  overflow: clip;
+}
+body.is-phone .manuscript-studio-library .ms-phone-bar-search,
+body.is-phone .manuscript-studio-library .ms-phone-bar-search.is-field,
+body.is-phone .manuscript-studio-library .ms-phone-bar-search-input {
+  flex: 1 1 auto;
+  border: 0;
+  box-shadow: none;
+}
+body.is-phone .manuscript-studio-library .ms-phone-bar-search,
+body.is-phone .manuscript-studio-library .ms-phone-bar-search-input {
+  min-width: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 20px;
+}
+body.is-phone .manuscript-studio-library .ms-phone-bar-search,
+body.is-phone .manuscript-studio-library .ms-phone-bar-search-input::placeholder,
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project .ms-structure-heading.is-extras {
+  color: var(--ms-phone-secondary, var(--text-muted));
+}
+body.is-phone .manuscript-studio-library .ms-phone-bar-search-icon,
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-heading.is-extras .ms-structure-section-toggle {
+  display: inline-flex;
+  align-items: center;
+}
+body.is-phone .manuscript-studio-library .ms-phone-bar-search-icon {
+  flex: 0 0 20px;
+  height: 20px;
+  line-height: 0;
+  color: var(--ms-phone-ink, #fff);
+}
+body.is-phone .manuscript-studio-library .ms-phone-bar-search-input,
+body.is-phone .manuscript-studio-library .ms-phone-bar-slot:empty {
+  background: transparent;
+}
+body.is-phone .manuscript-studio-library .ms-phone-bar-search-input {
+  width: 100%;
+  height: var(--ms-dock-input);
+  padding: 0;
+  border-radius: 0;
+}
+body.is-phone .manuscript-studio-library .ms-phone-bar-search-input::placeholder {
+  opacity: 1;
+}
+body.is-phone .manuscript-studio-library .ms-phone-bar-search-input::-webkit-search-cancel-button {
+  display: none;
+}
+body.is-phone .manuscript-studio-library .ms-phone-bar-search button.ms-search-clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 40px;
+  margin-right: -10px;
+  padding: 0;
+  flex: none;
+  box-shadow: none;
+  background: transparent;
+  color: var(--ms-phone-ink);
+}
+
+/* Glyphs keep their size on both sides, independent of the tap target. */
+body.is-phone .manuscript-studio-library .ms-phone-bar-slot > button svg,
+body.is-phone .manuscript-studio-library .ms-phone-bar-search-icon svg,
+body.is-phone .manuscript-studio-library .ms-phone-bar-slot.is-lead > button svg,
+body.is-phone .manuscript-studio-library .ms-phone-bar-slot.is-trail > button svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Editor actions share the dock sizing and the host's press feedback. */
+body.is-phone .ms-writing-leaf .ms-phone-bar-capsule {
+  align-items: center;
+  border-radius: 22px;
+}
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon,
+body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+  .ms-structure-section-content > :is(.ms-group-row, .ms-notes-project-row),
+body.is-phone .manuscript-studio-library .ms-phone-bar-slot > button,
+body.is-phone .manuscript-studio-library .ms-phone-screen
+  .ms-sheet-heading-title > .ms-mobile-structure-button,
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-heading-actions {
+  margin: 0 !important;
+}
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon {
+  width: 38px;
+  height: 38px;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 50%;
+  transition: background-color 120ms ease, color 120ms ease, transform 80ms ease !important;
+}
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon svg {
+  width: 21px;
+  height: 21px;
+}
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon:active {
+  background: color-mix(in srgb, var(--text-normal) 22%, transparent) !important;
+  transform: scale(0.94);
+}
+@media (prefers-reduced-motion: reduce) {
+  body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon {
+    transition: none !important;
+  }
+  body.is-phone .ms-writing-leaf .ms-phone-editor-bar .clickable-icon:active {
+    transform: none !important;
+  }
+}
+/* End phone dock */
+
+/* Phone project | header, groups and empty state */
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project {
+  position: relative;
+}
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project
+  :is(.ms-library-header, .ms-project-identity) {
+  padding-left: 0;
+  padding-right: 0;
+  margin-left: 0;
+}
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project
+  .ms-project-identity,
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project
+  .ms-project-identity > * {
+  font-size: 34px;
+  font-weight: 700;
+  color: var(--ms-phone-ink, var(--text-normal));
+}
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project
+  .ms-project-identity {
+  letter-spacing: 0.37px;
+  min-height: 0;
+}
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project .ms-project-title > h2 {
+  font-size: 26px;
+  line-height: 32px;
+  letter-spacing: -.4px;
+  overflow-wrap: anywhere;
+}
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project .ms-project-structure-column .ms-library-header {
+  padding-block: 16px 20px;
+}
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project .ms-project-structure-column .ms-groups {
+  padding-top: 18px;
+}
+body.is-phone .manuscript-studio-library .ms-project-card > .ms-group-row.is-active:not(.ms-phone-pressed),
+body.is-phone .manuscript-studio-library .ms-project-card > button.ms-project-first-group {
+  background: transparent !important;
+}
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project .ms-project-card > .ms-group-row,
+body.is-phone .manuscript-studio-library .ms-phone-bar-search-input {
+  margin: 0;
+}
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project .ms-project-card > .ms-group-row,
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project .ms-project-card > .ms-group-row > .ms-group-main {
+  min-height: 44px;
+  height: 44px;
+}
+body.is-phone .manuscript-studio-library .ms-project-card > button.ms-project-first-group {
+  width: 100%;
+  height: 44px;
+  border: 0;
+  font-size: 14px;
+  font-weight: 400;
+}
+body.is-phone .manuscript-studio-library .ms-project-card > button.ms-project-first-group:active {
+  background: color-mix(in srgb, var(--ms-phone-ink) 8%, transparent) !important;
+}
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project
+  .ms-groups > nav > .ms-structure-heading.is-extras {
+  margin-top: 24px;
+}
+body.is-phone .manuscript-studio-library .ms-library-shell.is-project .ms-structure-heading.is-extras {
+  margin: 18px 4px 0;
+  font-weight: 400;
+}
+
+/* A sticky header is the capsule's containing block, so `top: 0` landed it on
+   the TITLE's row rather than the nav row 36px above it. Nothing on a phone
+   scrolls under this header — the whole pane scrolls — so it can be static and
+   let the shell position the capsule. */
+/* …and the column above it is `relative` for the same desktop reason, so it
+   takes the containing block back. On a phone the shell is the frame the nav
+   row and the capsule share; nothing inside the column is positioned against
+   it. */
+/* The active Ulixes screen supplies its own toolbar. Leave the host
+   header alone on other tabs and when Ulixes has no matching controls. */
+body.is-phone .workspace:has(.workspace-drawer.mod-left
+  .workspace-drawer-active-tab-container .manuscript-studio-library
+  :is(.ms-library-shell.is-project, .ms-phone-library-tools, .ms-phone-list-more))
+  .workspace-drawer.mod-left .workspace-drawer-header {
+  display: none;
+}
+/* This is where the selected row used to get its blue slab back after the card
+   face painted over it. The selected state was removed from the phone
+   altogether — a row you tap is a door, not a choice — so the rule that
+   restored the blue is gone rather than left in the file saying the opposite
+   of the one below it. */
+
+/* ── Phone: the large title collapses into the nav bar ─────────────────── */
+/* Three of the reference frames are the scrolled state: "Library" centred at
+   17pt on a blurred bar, with the first card passing under it. The large title
+   and the nav title are two elements carrying the same words; scrolling
+   cross-fades them, as iOS does. */
+body.is-phone .manuscript-studio-library .ms-phone-nav-title,
+body.is-phone .manuscript-studio-library .ms-phone-bar-search-input {
+  box-sizing: border-box;
+  color: var(--ms-phone-ink, var(--text-normal));
+}
+body.is-phone .manuscript-studio-library .ms-phone-nav-title,
+body.is-phone .ms-writing-leaf .view-actions {
+  backdrop-filter: var(--raised-blur);
+}
+body.is-phone .manuscript-studio-library .ms-phone-nav-title {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 7;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: calc(var(--safe-area-inset-top, 0px) + 58px);
+  padding-bottom: 10px;
+  line-height: 44px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  background: color-mix(in srgb, var(--ms-phone-surface, #000) 72%, transparent);
+  -webkit-backdrop-filter: var(--raised-blur);
+  opacity: 0;
+  transition: none;
+}
+body.is-phone .manuscript-studio-library.is-scrolled .ms-phone-nav-title {
+  opacity: clamp(0, calc(var(--ms-title-progress,1) * 5 - 4), 1);
+}
+body.is-phone .manuscript-studio-library .ms-library-shell.is-notes .ms-phone-screen-title {
+  width: fit-content;
+  opacity: clamp(0, calc(5 - var(--ms-title-progress,0) * 5), 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  body.is-phone .manuscript-studio-library .ms-library-shell.is-notes .ms-phone-screen-title {
+    transform-origin: left center;
+    transform: translateX(calc((50vw - 16px - 50% * 17 / 26) * var(--ms-title-progress,0)))
+      scale(calc(1 - (1 - 17 / 26) * var(--ms-title-progress,0)));
+  }
+}
+/* ── Phone: the manuscript sits on black ───────────────────────────────── */
+/* The desktop's paper is a deliberate Ulysses match — a near-black sheet a
+   shade off the window. On an iPhone the reference has no window to sit in and
+   the manuscript is on the page itself, which iOS makes pure black. Same
+   token discipline as the library screens: the surface, not a hardcoded value,
+   so light mode gets the paper it should. */
+body.is-phone.theme-dark .ms-writing-leaf,
+body.is-phone.theme-dark .ms-writing-leaf .view-content,
+body.is-phone.theme-dark .ms-writing-leaf .view-header,
+body.is-phone.theme-dark .ms-writing-leaf .markdown-source-view,
+body.is-phone.theme-dark .ms-writing-leaf .markdown-preview-view {
+  background: #000000 !important;
+}

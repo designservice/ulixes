@@ -1,0 +1,1514 @@
+/* 0.7.46 — ABSOLUTE FINAL Ulysses interaction and chrome contract --------
+   Keep this block at the physical end of the file. Earlier release contracts
+   remain as migration documentation; these declarations are the one source of
+   truth for the current frame, focus hierarchy and Inspector rhythm. */
+body.manuscript-light {
+  --ms-ulysses-toolbar-height: 50px;
+  --ms-ulysses-control-size: 32px;
+  --ms-ulysses-blue-selection: var(--ms-system-blue, #007aff);
+  --ms-ulysses-soft-selection: color-mix(in srgb, var(--text-normal) 8%, transparent);
+  --ms-ulysses-hairline: color-mix(in srgb, var(--text-normal) 11%, transparent);
+  --ms-ulysses-control-shadow:
+    0 0 7px color-mix(in srgb, #000 8%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 48%, transparent);
+  --ms-ulysses-control-shadow-hover:
+    0 0 9px color-mix(in srgb, #000 11%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 56%, transparent);
+}
+
+body.theme-light.manuscript-light {
+  --ms-ulysses-structure: color-mix(in srgb, #f7f7f7 94%, transparent);
+  --ms-ulysses-list: #fff;
+  --ms-ulysses-underlay: #fff;
+  --ms-control-glass: color-mix(in srgb, #fff 86%, transparent);
+  --ms-control-glass-hover: color-mix(in srgb, #fff 94%, #000 6%);
+}
+
+body.theme-dark.manuscript-light {
+  --ms-ulysses-structure: color-mix(in srgb, #232325 94%, transparent);
+  --ms-ulysses-list: #1c1c1e;
+  --ms-ulysses-underlay: #1c1c1e;
+  --ms-control-glass: color-mix(in srgb, #38383b 78%, transparent);
+  --ms-control-glass-hover: color-mix(in srgb, #454549 86%, transparent);
+}
+
+/* Ulixes owns both navigator columns, so Obsidian's tab strip and its
+   imported date row cannot reappear through host theme CSS. */
+body:not(.is-mobile).manuscript-light
+.workspace-tabs:is(.ms-library-tabs, .ms-sheet-list-tabs):where(:not(.ms-native-front))
+> .workspace-tab-header-container {
+  display: none;
+}
+
+/* One floating navigator card, with clean paper continuing underneath it. */
+body:not(.is-mobile).manuscript-light
+.workspace-split:has(> .workspace-tabs.ms-library-tabs) {
+  overflow: visible;
+  background: var(--ms-ulysses-underlay);
+}
+
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs {
+  position: relative;
+  z-index: 2;
+  height: 100% !important;
+}
+
+body:not(.is-mobile).manuscript-light
+.workspace-tabs.ms-library-tabs :is(.workspace-tab-container, .workspace-leaf, .view-content),
+body:not(.is-mobile).manuscript-light
+.workspace-tabs.ms-library-tabs .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+> .ms-library-shell {
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+}
+
+body:not(.is-mobile).manuscript-light
+.workspace-split:has(> .workspace-tabs.ms-library-tabs)
+> .workspace-leaf-resize-handle,
+body:not(.is-mobile).manuscript-light
+.workspace-tabs.ms-library-tabs + .workspace-leaf-resize-handle {
+  z-index: 5;
+  width: 10px;
+  right: -5px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body:not(.is-mobile).manuscript-light
+.workspace-tabs.ms-library-tabs .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+> .ms-library-shell {
+  box-shadow: none;
+}
+
+/* All chrome shares the traffic-light axis and remains usable as a drag area. */
+body:not(.is-mobile) .ms-library-toolbar,
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar,
+body.manuscript-light .ms-writing-leaf .view-header,
+body.manuscript-light .ms-dashboard-toolbar,
+body.manuscript-light .ms-dashboard-tabs {
+  height: var(--ms-ulysses-toolbar-height) !important;
+  min-height: var(--ms-ulysses-toolbar-height);
+  max-height: var(--ms-ulysses-toolbar-height);
+  align-items: center;
+}
+
+body:not(.is-mobile) .ms-library-toolbar,
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar {
+  border: 0 !important;
+  box-shadow: none;
+}
+
+body:not(.is-mobile) .ms-library-toolbar,
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs
+  .workspace-tab-header-container {
+  -webkit-app-region: drag !important;
+}
+
+body:not(.is-mobile) .ms-library-toolbar {
+  width: calc(100% + 14px) !important;
+  margin: 0 -7px;
+  padding: 0 12px 0 70px;
+  background: transparent;
+  app-region: drag !important;
+}
+
+body:not(.is-mobile) .ms-library-toolbar :is(button, a, input, .clickable-icon, .ms-icon-button) {
+  -webkit-app-region: no-drag !important;
+  app-region: no-drag !important;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar {
+  padding: 0 12px;
+  background: var(--ms-ulysses-list);
+}
+
+body.manuscript-light .ms-writing-leaf .view-header
+:is(.view-header-nav-buttons, .view-actions) {
+  align-self: center;
+  align-items: center;
+}
+
+/* Quiet circular materials: no border, no fake dark rim, no clipped shadow. */
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
+> :is(.ms-sheet-toolbar-action, .ms-sheet-list-navigation-reveal),
+body.manuscript-light .ms-writing-leaf .view-actions
+> :is(.ms-sheet-export-toggle, .ms-sheet-find-toggle, .ms-hide-interface-toggle, .ms-dashboard-toggle) {
+  width: var(--ms-ulysses-control-size) !important;
+  min-width: var(--ms-ulysses-control-size) !important;
+  height: var(--ms-ulysses-control-size) !important;
+  min-height: var(--ms-ulysses-control-size) !important;
+  margin: 0 var(--ms-toolbar-button-margin, 3px) !important;
+  padding: 7px !important;
+  overflow: visible;
+  border: 0 !important;
+  border-radius: 50%;
+  color: var(--text-muted) !important;
+  background: var(--ms-control-glass) !important;
+  background-image: none;
+  box-shadow: var(--ms-ulysses-control-shadow) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.08) !important;
+  backdrop-filter: blur(20px) saturate(1.08) !important;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
+> :is(.ms-sheet-toolbar-action, .ms-sheet-list-navigation-reveal):is(:hover, :focus-visible),
+body.manuscript-light .ms-writing-leaf .view-actions
+> :is(.ms-sheet-export-toggle, .ms-sheet-find-toggle, .ms-hide-interface-toggle, .ms-dashboard-toggle)
+:is(:hover, :focus-visible) {
+  background: var(--ms-control-glass-hover) !important;
+  box-shadow: var(--ms-ulysses-control-shadow-hover) !important;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
+> :is(.ms-sheet-toolbar-action, .ms-sheet-list-navigation-reveal) svg,
+body.manuscript-light .ms-writing-leaf .view-actions
+> :is(.ms-sheet-export-toggle, .ms-sheet-find-toggle, .ms-hide-interface-toggle, .ms-dashboard-toggle) svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.75;
+}
+
+body.manuscript-light .ms-writing-leaf .view-header-nav-buttons {
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: var(--ms-control-glass);
+  box-shadow: var(--ms-ulysses-control-shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(1.08) !important;
+  backdrop-filter: blur(20px) saturate(1.08);
+}
+
+body.manuscript-light .ms-writing-leaf .view-header-nav-buttons
+> :is(.view-header-nav-button, .clickable-icon, button),
+body.manuscript-light .ms-writing-leaf .view-header-nav-buttons {
+  margin: 0;
+}
+
+body.manuscript-light .ms-writing-leaf .view-header-nav-buttons
+> :is(.view-header-nav-button, .clickable-icon, button) {
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 7px;
+  border: 0;
+  border-radius: 0;
+}
+
+body.manuscript-light .ms-writing-leaf .view-header-nav-buttons
+> :is(.view-header-nav-button, .clickable-icon, button) + :is(.view-header-nav-button, .clickable-icon, button) {
+  border-left: 1px solid color-mix(in srgb, var(--text-normal) 8%, transparent);
+}
+
+body.manuscript-light .ms-writing-leaf .view-header-nav-buttons svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* Ulysses selection contract. One block owns every selection colour, so a fill
+   and a text colour can never come from two different rules again.
+
+   Ulysses moves the strong blue to whichever pane the user last acted in:
+     source list focused  -> navigator row blue/white, sheet row quiet
+     sheet list focused   -> sheet row blue/white, navigator row quiet blue text
+     editor focused       -> sheet row quiet grey/ink, navigator row quiet blue
+   'Quiet' is always the same soft grey fill, so nothing moves or resizes as
+   focus travels between panes. */
+
+/* Geometry is unconditional: applying the inset only to the selected row made
+   its content jump right at the moment of selection. */
+body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+:is(.ms-group-row, .ms-notes-project-row) {
+  width: auto !important;
+  margin-inline: 6px !important;
+  border-radius: 8px !important;
+}
+
+/* --- navigator (left pane) ------------------------------------------------ */
+body.manuscript-light.ms-focus-zone-library
+.manuscript-studio-library:not(.manuscript-studio-sheet-list)
+:is(.ms-group-row.is-active, .ms-notes-project-row.is-active),
+body.manuscript-light.ms-focus-zone-sheet-list
+.manuscript-studio-sheet-list .ms-sheet-row.is-active {
+  color: #fff !important;
+  background: var(--ms-ulysses-blue-selection) !important;
+}
+
+body.manuscript-light:not(.ms-focus-zone-library)
+.manuscript-studio-library:not(.manuscript-studio-sheet-list)
+:is(.ms-group-row.is-active, .ms-notes-project-row.is-active) {
+  color: var(--ms-ink, #1c1c1e) !important;
+  background: var(--ms-ulysses-soft-selection) !important;
+}
+
+body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+:is(.ms-group-row.is-active, .ms-notes-project-row.is-active)
+:is(.ms-group-main, .ms-group-icon, .ms-group-disclosure, .ms-more-button, span) {
+  color: inherit;
+  background: transparent;
+}
+
+/* --- sheet list (middle pane) -------------------------------------------- */
+body.manuscript-light.ms-focus-zone-sheet-list
+.manuscript-studio-sheet-list .ms-sheet-row.is-active {
+  box-shadow: none;
+}
+
+body.manuscript-light:not(.ms-focus-zone-sheet-list)
+.manuscript-studio-sheet-list .ms-sheet-row.is-active {
+  color: var(--ms-ink, #1c1c1e) !important;
+  background: var(--ms-ulysses-soft-selection) !important;
+}
+
+/* Children follow the row in every state. The row itself is deliberately not in
+   this list: making it inherit would cancel the colour set just above. */
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row.is-active :is(
+  .ms-sheet-main, .ms-sheet-title, .ms-sheet-body-preview, .ms-sheet-preview,
+  .ms-sheet-meta, .ms-sheet-date, .ms-sheet-type, .ms-document-type-badge
+) {
+  color: inherit;
+}
+
+body:not(.is-mobile).manuscript-light .manuscript-studio-sheet-list .ms-sheet-actions {
+  display: none !important;
+  width: 0;
+}
+
+/* Project title is identity, not a dashboard. */
+body.manuscript-light .ms-project-structure-column .ms-project-meta {
+  display: none !important;
+}
+
+body.manuscript-light .ms-project-structure-column .ms-header-actions
+> :is(.ms-icon-button, button),
+body.manuscript-light .ms-writing-leaf .view-header-nav-buttons
+> :is(.view-header-nav-button, .clickable-icon, button) {
+  background: transparent;
+  box-shadow: none;
+}
+
+body.manuscript-light .ms-project-structure-column .ms-header-actions
+> :is(.ms-icon-button, button) {
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 5px;
+  border: 0;
+  border-radius: 50%;
+}
+
+body.manuscript-light .ms-project-structure-column .ms-header-actions
+> :is(.ms-icon-button, button):last-child {
+  background: color-mix(in srgb, var(--text-normal) 7%, transparent);
+}
+
+/* Goal is the small ring beside the word count, never a paper-wide line or
+   duplicate Inspector bar. */
+body.manuscript-light .ms-writing-leaf.ms-has-goal::before,
+body.manuscript-light .ms-writing-leaf.ms-has-goal::after {
+  width: 0;
+  height: 0;
+}
+
+body.manuscript-light .ms-writing-tracker,
+body.manuscript-light .ms-writing-leaf .view-header-nav-buttons {
+  min-height: 32px;
+  border-radius: 17px;
+}
+
+body.manuscript-light .ms-writing-tracker {
+  padding: 6px 13px;
+  background: color-mix(in srgb, var(--background-primary) 93%, transparent) !important;
+  box-shadow: 0 0 8px color-mix(in srgb, #000 6%, transparent) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.05) !important;
+  backdrop-filter: blur(18px) saturate(1.05) !important;
+}
+
+body.manuscript-light .ms-writing-goal-indicator {
+  width: 24px;
+  height: 24px;
+}
+
+body.manuscript-light .ms-writing-leaf.ms-has-goal .ms-writing-tracker {
+  right: 54px !important;
+}
+
+body.manuscript-light .ms-writing-leaf:has(.document-search-container:not(.is-hidden))
+.ms-writing-goal-indicator {
+  display: none !important;
+}
+
+/* Inspector: one material and one vertical rhythm across every tab. */
+body.manuscript-light .ms-dashboard-toolbar,
+body.manuscript-light .ms-dashboard-tabs,
+body.manuscript-light .ms-dashboard-panel {
+  background-color: var(--background-primary);
+}
+
+body.manuscript-light .ms-dashboard-tabs {
+  gap: 4px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--ms-ulysses-hairline);
+}
+
+body.manuscript-light .ms-dashboard-tabs > button.ms-dashboard-tab {
+  width: 32px !important;
+  min-width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  color: var(--text-muted);
+  background: transparent;
+}
+
+body.manuscript-light .ms-dashboard-tabs > button.ms-dashboard-tab svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.7;
+}
+
+body.manuscript-light .ms-dashboard-tabs
+> button.ms-dashboard-tab:is(.is-active, [aria-selected='true']) {
+  color: var(--ms-system-blue, #007aff) !important;
+}
+
+body.manuscript-light .ms-dashboard-panel .ms-dashboard-section {
+  margin: 0 14px;
+  padding: 13px 0 !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--text-normal) 12%, transparent);
+}
+
+body.manuscript-light .ms-dashboard-panel .ms-dashboard-section-heading,
+body.manuscript-light .ms-dashboard-panel .ms-dashboard-section > h3 {
+  min-height: 20px;
+  margin: 0 0 8px !important;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+body.manuscript-light .ms-dashboard-panel :is(
+  .ms-dashboard-section-action, .ms-dashboard-goal-button, .ms-dashboard-keywords-edit
+) {
+  width: 18px !important;
+  min-width: 18px !important;
+  height: 18px !important;
+  min-height: 18px !important;
+  padding: 2px !important;
+  border-radius: 50%;
+}
+
+body.manuscript-light .ms-dashboard-panel :is(
+  .ms-dashboard-section-action, .ms-dashboard-goal-button, .ms-dashboard-keywords-edit
+) svg {
+  width: 14px !important;
+  height: 14px !important;
+  stroke-width: 1.65 !important;
+}
+
+body.manuscript-light .ms-dashboard-goal-progress {
+  display: none !important;
+}
+
+body.manuscript-light .ms-dashboard-panel :is(
+  .ms-dashboard-metric, .ms-dashboard-stat-row, .ms-dashboard-reading-row
+) {
+  min-height: 24px !important;
+  font-size: 14px !important;
+  line-height: 20px;
+}
+
+body.manuscript-light .ms-dashboard-panel :is(
+  .ms-dashboard-outline-item, .ms-dashboard-link-item, .ms-dashboard-media-item, .ms-dashboard-attachment-item
+) {
+  min-height: 26px;
+  padding-top: 3px;
+  padding-bottom: 3px;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+body.manuscript-light .ms-dashboard-panel .ms-dashboard-notes-list {
+  display: grid;
+  gap: 7px;
+}
+
+body.manuscript-light .ms-dashboard-panel .ms-dashboard-notes-list
+> .ms-dashboard-source-note,
+body.manuscript-light .ms-writing-leaf .view-header-nav-buttons,
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar,
+body.manuscript-light .ms-writing-leaf .view-header,
+body.manuscript-light .ms-writing-leaf .view-header
+:is(.view-header-nav-buttons, .view-actions),
+body .modal.ms-icon-picker-modal:not(.is-catalogue) > .modal-content {
+  overflow: visible !important;
+}
+
+body.manuscript-light .ms-dashboard-panel .ms-dashboard-notes-list
+> .ms-dashboard-source-note,
+body.manuscript-light .ms-dashboard-toolbar > .ms-dashboard-close:is(:hover, :focus-visible) {
+  color: var(--text-normal) !important;
+}
+
+body.manuscript-light .ms-dashboard-panel .ms-dashboard-notes-list
+> .ms-dashboard-source-note {
+  height: auto;
+  min-height: 42px;
+  max-height: none !important;
+  padding: 9px 10px;
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere;
+  line-height: 1.35 !important;
+  border: 1px solid color-mix(in srgb, var(--text-normal) 12%, transparent);
+  border-radius: 9px !important;
+  background: color-mix(in srgb, var(--text-normal) 3%, transparent);
+}
+
+.ms-dashboard-empty-state {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 300px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.ms-dashboard-empty-state .ms-dashboard-empty-icon svg {
+  width: 34px;
+  height: 34px;
+  stroke-width: 1.4;
+}
+
+.ms-dashboard-empty-state strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.ms-dashboard-empty-state p {
+  max-width: 220px;
+  font-size: 12px;
+}
+
+/* Escape is the intentionally invisible focus-mode exit. */
+.ms-focus-exit-button {
+  display: none !important;
+}
+
+body.manuscript-studio-focus:not(.is-mobile) :is(
+  .workspace-ribbon,
+  .workspace-split.mod-left-split,
+  .workspace-split.mod-right-split,
+  .workspace-tabs.ms-library-tabs,
+  .workspace-tabs.ms-sheet-list-tabs,
+  .manuscript-studio-library,
+  .manuscript-studio-sheet-list,
+  .workspace-tab-header-container,
+  .ms-writing-leaf .view-header,
+  .workspace-tabs:has(.manuscript-studio-sheet-list, .manuscript-studio-library),
+  .status-bar
+) {
+  display: none;
+}
+
+body.manuscript-studio-focus:not(.is-mobile) .ms-writing-leaf.is-focus-target {
+  width: 100%;
+  max-width: none;
+}
+
+body.manuscript-studio-focus:not(.is-mobile) .ms-writing-leaf.is-focus-target .ms-writing-tracker {
+  position: fixed !important;
+  z-index: 21;
+  top: 18px;
+  right: 56px !important;
+}
+
+body.manuscript-studio-focus:not(.is-mobile) .ms-writing-leaf.is-focus-target .ms-writing-goal-indicator {
+  position: fixed !important;
+  z-index: 21;
+  top: 22px;
+  right: 20px;
+}
+/* 0.7.47 — PHYSICAL FINAL ULYSSES CONTRACT
+   This block must remain the physical end of styles.css. Historical release
+   blocks above it intentionally cannot override the current visual contract. */
+
+body.theme-light.manuscript-light {
+  --ms-ulysses-side-material: rgba(246, 248, 249, 0.82);
+  --ms-ulysses-list-material: rgba(255, 255, 255, 0.96);
+  --ms-ulysses-editor-material: var(--background-primary);
+  --ms-ulysses-hairline: rgba(60, 60, 67, 0.14);
+  --ms-ulysses-floating-shadow:
+    0 18px 48px rgba(58, 66, 76, 0.13),
+    0 2px 8px rgba(58, 66, 76, 0.07);
+}
+
+body.theme-dark.manuscript-light {
+  --ms-ulysses-side-material: rgba(39, 40, 43, 0.84);
+  --ms-ulysses-list-material: rgba(29, 30, 32, 0.96);
+  --ms-ulysses-editor-material: var(--background-primary);
+  --ms-ulysses-hairline: rgba(255, 255, 255, 0.12);
+  --ms-ulysses-floating-shadow:
+    0 20px 52px rgba(0, 0, 0, 0.34),
+    0 2px 8px rgba(0, 0, 0, 0.22);
+}
+
+body:not(.is-mobile).manuscript-light:has(.ms-library-tabs) .workspace {
+  overflow: hidden;
+}
+
+/* A continuous sidebar. Only the resizable seam separates it from sheets. */
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs,
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs .view-content.manuscript-studio-library {
+  overflow: hidden;
+}
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs,
+.ms-dashboard-empty-state p,
+body.manuscript-light .ms-writing-goal-indicator,
+body.manuscript-light .ms-dashboard-panel :is(
+  .ms-dashboard-metric, .ms-dashboard-stat-row, .ms-dashboard-reading-row
+),
+body.manuscript-light .ms-dashboard-panel :is(
+  .ms-dashboard-outline-item, .ms-dashboard-link-item, .ms-dashboard-media-item, .ms-dashboard-attachment-item
+),
+body.manuscript-light .ms-dashboard-panel :is(
+  .ms-dashboard-section-action, .ms-dashboard-goal-button, .ms-dashboard-keywords-edit
+),
+body.manuscript-light .ms-dashboard-panel .ms-dashboard-notes-list
+> .ms-dashboard-source-note,
+body.is-phone .ms-dashboard-panel .ms-dashboard-outline > li,
+body.is-phone .ms-dashboard-panel .ms-dashboard-links > li,
+body.is-phone .ms-dashboard-panel .ms-dashboard-incoming-links > li {
+  margin: 0 !important;
+}
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs {
+  align-self: stretch;
+  background: var(--ms-ulysses-side-material);
+  isolation: isolate;
+  -webkit-backdrop-filter: saturate(1.18) blur(24px);
+  backdrop-filter: saturate(1.18) blur(24px);
+}
+
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs::before,
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs::after,
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs
+  :is(.workspace-tab-header-container, .workspace-tab-container, .workspace-leaf, .view-content)::before,
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs
+  :is(.workspace-tab-header-container, .workspace-tab-container, .workspace-leaf, .view-content)::after {
+  content: none;
+  display: none;
+}
+
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs
+  :is(.workspace-tab-header-container, .workspace-tab-container, .workspace-leaf, .view-content),
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs
+  :is(.manuscript-studio-library, .ms-library-toolbar, .ms-library-body, .ms-library-footer),
+body.manuscript-light .ms-writing-leaf .view-header,
+body.manuscript-light .ms-writing-leaf .view-header::before,
+body.manuscript-light .ms-writing-leaf .view-header::after,
+body.manuscript-light .ms-writing-leaf .view-header,
+body.manuscript-light .ms-writing-leaf .view-header-title-container,
+body.manuscript-light .ms-writing-leaf .view-actions {
+  outline: 0;
+  box-shadow: none;
+}
+
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs
+  .workspace-tab-header-container {
+  min-height: 76px;
+}
+
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs
+  + .workspace-leaf-resize-handle,
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs
+  :is(.workspace-tab-header-container, .workspace-tab-container, .workspace-leaf, .view-content),
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs
+  :is(.manuscript-studio-library, .ms-library-toolbar, .ms-library-body, .ms-library-footer) {
+  border: 0;
+  background: transparent;
+}
+
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs
+  + .workspace-leaf-resize-handle {
+  opacity: 0;
+  width: 5px;
+}
+
+/* The sheet list remains a separate, quiet white column behind the floating
+   Library card. */
+body.manuscript-light .workspace-tabs.ms-sheet-list-tabs,
+body.manuscript-light .workspace-tabs.ms-sheet-list-tabs
+  :is(.workspace-tab-container, .workspace-leaf, .view-content),
+body.manuscript-light .manuscript-studio-sheet-list {
+  background: var(--ms-ulysses-list-material) !important;
+  box-shadow: none !important;
+}
+
+body.manuscript-light .workspace-tabs.ms-sheet-list-tabs
+  :is(.workspace-tab-header-container, .workspace-tab-container, .workspace-leaf, .view-content),
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs {
+  outline: 0;
+}
+
+body.manuscript-light .workspace-tabs.ms-sheet-list-tabs
+  :is(.workspace-tab-header-container, .workspace-tab-container, .workspace-leaf, .view-content) {
+  border-top: 0;
+}
+
+/* Editor chrome is part of the sheet canvas, not a grey tray. */
+/* Editor chrome is the same paper the manuscript is written on.
+   .markdown-source-view paints --ms-ulysses-paper across the writing surface,
+   so the chrome has to read that token too: --ms-ulysses-editor-material is the
+   white --background-primary, which left a white slab above a grey page. The
+   two controls are excluded — they carry their own material further down. */
+body.manuscript-light .ms-writing-leaf,
+body.manuscript-light .ms-writing-leaf .view-content,
+body.manuscript-light .ms-writing-leaf .view-header,
+body.manuscript-light .ms-writing-leaf .view-header-title-container {
+  background: var(--ms-ulysses-paper, var(--ms-paper)) !important;
+}
+
+body.manuscript-light .ms-writing-leaf .view-header,
+body.manuscript-light .ms-writing-leaf .view-header::before,
+body.manuscript-light .ms-writing-leaf .view-header::after,
+body.manuscript-light .ms-writing-tracker {
+  border: 0 !important;
+}
+
+body.manuscript-light .ms-writing-leaf .view-header::before,
+body.manuscript-light .ms-writing-leaf .view-header::after,
+body.manuscript-light .ms-writing-leaf .view-header::before,
+body.manuscript-light .ms-writing-leaf.ms-has-goal::before,
+body.manuscript-light .ms-writing-leaf.ms-has-goal::after {
+  content: none;
+}
+
+/* Search/filter is a transient toolbar above the title, like Ulysses. */
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-section-heading {
+  background: var(--ms-ulysses-list-material) !important;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-section-heading,
+body.manuscript-light .ms-library-header {
+  border-top: 0 !important;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-section-heading {
+  order: 1;
+  padding: 0 16px !important;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list {
+  order: 2 !important;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button {
+  min-width: 32px;
+  margin: 0;
+  color: var(--text-muted);
+  /* 402 — the keyword toggle no longer mirrors itself on hover. */
+  transform: none;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button:is(:hover, :focus-visible),
+body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button.is-active {
+  color: var(--interactive-accent);
+  background: transparent !important;
+}
+
+
+/* Ulysses sheet excerpts use one compact typographic scale. Titles are bold;
+   body is the same size and colour, never a smaller grey secondary label. */
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row {
+  margin: 0 12px !important;
+  border-radius: 0 !important;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-main {
+  display: flex;
+  min-height: 104px;
+  max-height: 104px;
+  padding: 13px 14px !important;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: 0;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-title-line {
+  min-height: 0;
+  line-height: 1.38;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list :is(
+  .ms-sheet-title,
+  .ms-sheet-preview,
+  .ms-sheet-body-preview
+),
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-title-line {
+  margin: 0;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list :is(
+  .ms-sheet-title,
+  .ms-sheet-preview,
+  .ms-sheet-body-preview
+) {
+  color: var(--text-normal);
+  font-size: 14px;
+  line-height: 1.38;
+  letter-spacing: 0;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list :is(.ms-sheet-preview, .ms-sheet-body-preview) {
+  font-weight: 400;
+  opacity: 1;
+  white-space: pre-line;
+  overflow: hidden;
+  display: -webkit-box;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-meta,
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-date {
+  display: none !important;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row:is(.is-active, [aria-current='page']),
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row:is(.is-active, [aria-current='page'])
+  .ms-sheet-main {
+  border-radius: 10px !important;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-state-icon.is-favorite {
+  color: #ffbf00;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-state-icon.is-favorite svg,
+body.manuscript-light .ms-sheet-state-icon.is-favorite svg {
+  fill: currentColor;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-state-icon.is-favorite svg {
+  stroke: currentColor;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-state-icon.is-material {
+  color: #ff2d55;
+}
+
+/* Inspector uses the same translucent material as the Library card. */
+body.manuscript-light .workspace-tabs:has(.ms-dashboard-view),
+body.manuscript-light .workspace-tabs:has(.ms-dashboard-view)
+  :is(.workspace-tab-container, .workspace-leaf, .view-content),
+body.manuscript-light :is(.ms-dashboard-view, .ms-dashboard-shell, .ms-dashboard-toolbar, .ms-dashboard-tabs, .ms-dashboard-panel) {
+  background: var(--ms-ulysses-side-material) !important;
+}
+
+body.manuscript-light .workspace-tabs:has(.ms-dashboard-view) {
+  -webkit-backdrop-filter: saturate(1.18) blur(24px);
+  backdrop-filter: saturate(1.18) blur(24px);
+}
+
+body.manuscript-light .ms-dashboard-toolbar > .ms-dashboard-close,
+body.manuscript-light .ms-dashboard-tabs > button.ms-dashboard-tab {
+  padding: 8px !important;
+}
+
+body.manuscript-light .ms-dashboard-toolbar > .ms-dashboard-close {
+  width: 38px;
+  min-width: 38px !important;
+  height: 38px;
+  margin: 10px 0 10px auto !important;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--background-primary) 78%, transparent);
+  box-shadow:
+    0 5px 14px rgba(0, 0, 0, 0.08),
+    0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+body.manuscript-light .ms-dashboard-toolbar > .ms-dashboard-close:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--background-primary) 92%, transparent) !important;
+}
+
+
+/* Ulysses list, Project header and keyword contract ------------------------
+   Grouped with the selection contract above rather than appended as another
+   competing release layer: every declaration here is the single owner of the
+   property it sets. */
+
+/* one type size for the whole row. Ulysses bolds the title and leaves the
+   body regular weight in the same size and the same near-black; it never shrinks
+   or greys the body into a caption. */
+body.manuscript-light .manuscript-studio-sheet-list :is(
+  .ms-sheet-title, .ms-sheet-body-preview, .ms-sheet-preview
+) {
+  font-size: var(--ms-sheet-row-size, 13.5px) !important;
+  opacity: 1;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-title {
+  font-weight: 600;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list :is(
+  .ms-sheet-body-preview, .ms-sheet-preview
+) {
+  font-weight: 400;
+}
+
+/* keywords read as rounded '#' pills under the preview. */
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-keywords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-keyword {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  /* Derived from the row's own colour so the pill stays legible in all three
+     selection states without a per-state override. */
+  color: color-mix(in srgb, currentColor 78%, transparent);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+/* Ulysses rows do not react to hover; only selection reads as a state. */
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row:hover:not(.is-active),
+body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button,
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-group-sort,
+body.manuscript-light .ms-writing-leaf .view-actions,
+body.manuscript-light .ms-dashboard-tabs
+> button.ms-dashboard-tab:is(.is-active, [aria-selected='true']),
+body.manuscript-light .ms-project-structure-column .ms-header-actions > .ms-more-button,
+body.manuscript-light .ms-project-structure-column .ms-header-actions > .ms-more-button:last-child,
+body.manuscript-light .manuscript-studio-library .ms-group-row .ms-more-button {
+  background: transparent !important;
+}
+
+/* one inset owns the column ---------------------------------------
+   Setting the rows' margin and the headings' padding to the same number does
+   NOT align them: each element already carries padding of its own, so the two
+   add up. Measured before this change, from the column's left edge: list title
+   8px, subgroup heading 16px, row text 34px. Everything below is driven from a
+   single value so they cannot drift apart again. */
+body.manuscript-light .manuscript-studio-sheet-list {
+  --ms-list-heading: var(--ms-secondary-height, 48px);
+  --ms-row-inset: 12px;
+  --ms-text-pad: 16px;
+}
+
+/* The list itself carries no side inset — the row and the heading each apply
+   the shared one, so their text starts on the same line. */
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list,
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list.has-group-headings {
+  padding-inline: 0;
+  /* The title band overlaps the scroller by its own height (negative margin
+     below), so the scroller pads by the same amount. Both declarations must
+     have one owner: a lower-specificity copy of this padding lost to this very
+     selector once before, hiding the first rows under the title. */
+  margin-top: calc(-1 * var(--ms-list-heading, 48px));
+  padding-top: var(--ms-list-heading, 48px) !important;
+  padding-bottom: 0;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row {
+  width: auto !important;
+  margin-inline: var(--ms-row-inset);
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row button.ms-sheet-main {
+  padding-inline: var(--ms-text-pad) !important;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list :is(.ms-section-heading, .ms-sheet-list-toolbar) {
+  padding-inline: calc(var(--ms-row-inset) + var(--ms-text-pad)) !important;
+}
+
+/* one near-black for both navigator and list headings; Ulysses runs the
+   list title a little larger than Ulixes did. */
+body.manuscript-light :is(
+  .manuscript-studio-sheet-list .ms-section-heading,
+  .manuscript-studio-sheet-list .ms-sheet-heading-title > span:last-child,
+  .manuscript-studio-sheet-list .ms-sheet-group-heading,
+  .manuscript-studio-library .ms-structure-heading,
+  .manuscript-studio-library .ms-structure-heading > span:first-child,
+  .manuscript-studio-library .ms-group-main
+) {
+  color: var(--ms-ink);
+}
+
+body.manuscript-light .manuscript-studio-sheet-list
+.ms-sheet-heading-title > span:last-child {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* the Project title is the largest thing in the source pane and sits on
+   the same baseline as the list's group heading. */
+body.manuscript-light .ms-project-title > h2,
+body.manuscript-light .manuscript-studio-sheet-list :is(
+  .ms-sheet-title, .ms-sheet-body-preview, .ms-sheet-preview
+) {
+  color: var(--ms-ink, #1c1c1e);
+}
+body.manuscript-light .ms-project-title > h2 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+/* Ulysses' More control is the dots inside a hairline ring. That
+   ring is part of the circle-ellipsis glyph now, so the button itself is a
+   plain transparent hit target: no border, no fill, no second ring. */
+body.manuscript-light .ms-project-structure-column .ms-header-actions > .ms-more-button,
+body.manuscript-light .ms-project-structure-column .ms-header-actions > .ms-more-button:last-child,
+body.manuscript-light .manuscript-studio-library .ms-group-row .ms-more-button {
+  border: 0;
+  box-shadow: none;
+}
+
+body.manuscript-light .ms-project-structure-column .ms-header-actions > .ms-more-button svg,
+body.manuscript-light .manuscript-studio-library .ms-group-row .ms-more-button svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.5;
+  color: color-mix(in srgb, var(--ms-ink) 55%, transparent);
+}
+
+/* the two archive conditions are separate lines, each with its icon. */
+body.manuscript-light .ms-project-archive-status {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+}
+
+body.manuscript-light .ms-project-archive-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: color-mix(in srgb, var(--ms-ink, #1c1c1e) 72%, transparent);
+}
+
+body.manuscript-light .ms-project-archive-line svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* every statistics row shares one rhythm; Slow/Average had a tighter gap
+   than the rows around them. */
+/* the separator row's padding was being taken out of the shared 25px
+   row height, so Slow sat 11px shorter than every other row and Slow/Average
+   read tighter than the pairs around them. Give that row the padding back. */
+body.manuscript-light .ms-project-statistics-popover .ms-project-statistics-row.is-reading-start {
+  min-height: 36px;
+}
+
+/* the missing-Project state offers a way back instead of trapping. */
+body.manuscript-light .ms-empty-state .ms-empty-action {
+  margin-top: 12px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  color: var(--ms-ulysses-blue-selection);
+  background: color-mix(in srgb, var(--ms-ulysses-blue-selection) 10%, transparent);
+}
+
+/* The row's title line is a flex container; it was centring its content, so a
+   sheet title sat centred above a left-aligned body. Ulysses left-aligns the
+   whole row. */
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-title-line,
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-main {
+  justify-content: flex-start;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-main,
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-title-line {
+  text-align: left;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-main {
+  align-items: flex-start;
+}
+
+/* Ulysses chrome contract -------------------------------------------------
+   Search row, Inspector, top bar and manuscript width. Each declaration is the
+   single owner of the property it sets. */
+
+/* the scope pill always shows its full label; truncating it to "ANYWH…"
+   hid which scope was active. */
+body.manuscript-light .ms-library-search .ms-library-search-scope {
+  max-width: none;
+  width: auto;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+body.manuscript-light .ms-library-search input[type='search'] {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+/* an engaged filter reads as a solid blue control, as in Ulysses. */
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-toolbar-action.is-active,
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-toolbar-action.is-active,
+body.manuscript-light .ms-sheet-heading-actions .ms-sheet-toolbar-action.is-active,
+body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button.is-active {
+  color: #fff !important;
+  background:
+    radial-gradient(circle closest-side at 50% 50%,
+      var(--ms-ulysses-blue-selection) 0 97%,
+      rgba(0, 0, 0, 0) 100%) !important;
+  border-radius: 50% !important;
+}
+
+/* Ulysses' tag is a bare tilted glyph, not a button pill. */
+body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button,
+body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button svg,
+body.manuscript-light .ms-library-controls > .ms-library-filter-button,
+body.manuscript-light .ms-library-filter-button {
+  transition: none;
+}
+body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button,
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-group-sort {
+  box-shadow: none;
+}
+body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button,
+body.manuscript-light .ms-library-search .ms-library-search-scope {
+  flex: 0 0 auto;
+}
+body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button.is-active {
+  color: var(--ms-ulysses-blue-selection, #007aff) !important;
+  background: transparent !important;
+}
+
+/* the Inspector is the same material as the navigator, including its
+   tab row. A white tab strip made the pane read as two stacked surfaces. */
+body.manuscript-light .ms-dashboard-view,
+body.manuscript-light .ms-dashboard-shell,
+body.manuscript-light .ms-dashboard-toolbar,
+body.manuscript-light .ms-dashboard-tabs,
+body.manuscript-light .ms-dashboard-panel {
+  border-bottom-color: transparent;
+}
+
+/* the collapse control keeps its circular pill. */
+body.manuscript-light .ms-dashboard-toolbar .ms-dashboard-close {
+  width: 28px !important;
+  height: 28px !important;
+}
+
+/* the target beside Progress/Counter/Reading Time is decoration: same
+   size in all three, and not a hit target. */
+body.manuscript-light .ms-dashboard-section-glyph {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  pointer-events: none;
+  color: color-mix(in srgb, var(--ms-ink, #1c1c1e) 28%, transparent);
+}
+
+body.manuscript-light .ms-dashboard-section-glyph svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* the empty Notes/Attachments panes offer Ulysses' quiet Add. */
+body.manuscript-light .ms-dashboard-empty-add {
+  margin-top: 2px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: color-mix(in srgb, var(--ms-ink, #1c1c1e) 38%, transparent);
+  background: transparent;
+}
+
+body.manuscript-light .ms-dashboard-empty-add:hover {
+  color: var(--ms-ulysses-blue-selection);
+  background: color-mix(in srgb, var(--ms-ulysses-blue-selection) 10%, transparent);
+}
+
+/* progress reads in system blue, not the theme's purple accent. */
+
+/* desktop navigator rows carry no hover affordance; the row menu is the
+   right-click menu. Section headings keep theirs. */
+body:not(.is-mobile).manuscript-light
+.manuscript-studio-library:not(.manuscript-studio-sheet-list)
+.ms-group-row .ms-more-button,
+body.manuscript-light .ms-library-header::before,
+body.manuscript-light .ms-writing-leaf .view-header::before,
+body.manuscript-light .ms-writing-leaf .view-header::after,
+.workspace-tabs.ms-sheet-list-tabs :is(
+  .workspace-tab-header-inner-close-button,
+  .workspace-tab-header-status-container,
+  .mod-close
+),
+body.manuscript-light .ms-writing-leaf.ms-has-goal::before,
+body.manuscript-light .ms-writing-leaf.ms-has-goal::after {
+  display: none;
+}
+
+/* a favourited sheet shows a solid star. */
+
+/* a subgroup heading reveals its sort control on hover, scaled to the
+   smaller heading. */
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-group-heading {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-group-sort {
+  opacity: 0;
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  min-height: 20px;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-group-sort svg {
+  width: 13px;
+  height: 13px;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list
+.ms-sheet-group-heading:hover .ms-sheet-group-sort {
+  opacity: 1;
+}
+
+/* Ulysses sets a noticeably narrower measure than Ulixes did. */
+
+/* the manuscript starts flush against its own background: no inner rule
+   and no separate header tint at the top of the sheet. */
+body.manuscript-light .ms-writing-leaf .view-header,
+body:not(.is-mobile).manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar {
+  backdrop-filter: none;
+}
+body.manuscript-light .ms-writing-leaf .view-header {
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* the word-count pill is a whisper: a very light, even shadow and
+   text that is not fully black. */
+body.manuscript-light .ms-writing-leaf .ms-writing-tracker,
+body.manuscript-light .ms-writing-leaf .ms-writing-tracker:is(:hover, :focus-visible) {
+  color: color-mix(in srgb, var(--ms-ink) 62%, transparent);
+  font-weight: 400;
+}
+
+/* with no goal ring beside it the pill sits close to the corner. That is
+   already the default (right: 16px); only .ms-has-goal moves it inwards, to
+   right: 54px. Restating the default changed nothing on screen, so the rule is
+   left out rather than kept as a layer that reads as if it did something. */
+
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs,
+body.manuscript-light .manuscript-studio-sheet-list .ms-library-search,
+body.manuscript-light
+.manuscript-studio-sheet-list .ms-library-controls input[type='search'],
+body.manuscript-light .ms-writing-leaf .view-actions,
+body.manuscript-light:not(.ms-focus-zone-sheet-list)
+.manuscript-studio-sheet-list .ms-sheet-row.is-active {
+  box-shadow: none !important;
+}
+
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs {
+  border: 0 !important;
+  border-inline-end: 1px solid var(--ms-ulysses-hairline) !important;
+  border-radius: 0 !important;
+  box-sizing: border-box;
+  inline-size: 100%;
+  margin-right: 0 !important;
+}
+
+body:not(.is-mobile).manuscript-light .workspace-tabs:where(:not(.ms-native-front)).ms-library-tabs
+> .workspace-tab-header-container,
+body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheet-row {
+  border-bottom: 0 !important;
+}
+
+body:not(.is-mobile).manuscript-light .workspace-tabs:where(:not(.ms-native-front)).ms-library-tabs
+> .workspace-tab-header-container {
+  box-shadow: none;
+  background: transparent;
+}
+
+/* One row shared by all four desktop panes. The editor lift, Find and the
+   material marker all reference the same height. */
+body:not(.is-mobile).manuscript-light {
+  --ms-ulysses-toolbar-height: 42px;
+  --ms-secondary-height: 44px;
+  --ms-editor-lift: var(--ms-ulysses-toolbar-height);
+  --ms-bar-inset: 6px;
+  --ms-topbar-control: 28px;
+}
+
+body:not(.is-mobile).manuscript-light :is(
+  .ms-library-toolbar, .ms-sheet-list-toolbar, .ms-dashboard-toolbar
+),
+body:not(.is-mobile).manuscript-light .ms-writing-leaf .view-header {
+  min-height: var(--ms-ulysses-toolbar-height);
+  height: var(--ms-ulysses-toolbar-height) !important;
+  align-items: center;
+}
+
+/* One circular control everywhere except the navigator, which the brief leaves
+   as it is. Back/forward were a joined capsule and read as a different system. */
+body:not(.is-mobile).manuscript-light :is(
+  .ms-sheet-list-toolbar > .ms-sheet-toolbar-action,
+  .ms-sheet-heading-actions > .ms-sheet-toolbar-action,
+  .ms-dashboard-toolbar > .ms-dashboard-close,
+  .ms-writing-leaf .view-actions > button
+),
+body.manuscript-light .ms-dashboard-keyword,
+body.manuscript-light .ms-dashboard-toolbar .ms-dashboard-close,
+body.manuscript-light .ms-writing-leaf .view-actions > :is(
+  .ms-sheet-share-toggle, .ms-sheet-export-toggle, .ms-sheet-find-toggle,
+  .ms-hide-interface-toggle, .ms-dashboard-toggle, button, a
+),
+body:not(.is-mobile) .ms-library-toolbar > .ms-icon-button,
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
+> :is(.ms-sheet-toolbar-action, .ms-sheet-list-navigation-reveal),
+body.manuscript-light .ms-keyword-strip .ms-keyword-chip,
+body.manuscript-light .ms-keyword-suggestions .ms-keyword-chip,
+.modal .ms-keyword-suggestions .ms-keyword-chip,
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
+> :is(.ms-sheet-toolbar-action, .ms-sheet-list-navigation-reveal),
+body.manuscript-light .ms-sheet-heading-actions > .ms-sheet-toolbar-action {
+  border-radius: 999px !important;
+}
+body:not(.is-mobile).manuscript-light :is(
+  .ms-sheet-list-toolbar > .ms-sheet-toolbar-action,
+  .ms-sheet-heading-actions > .ms-sheet-toolbar-action,
+  .ms-dashboard-toolbar > .ms-dashboard-close,
+  .ms-writing-leaf .view-actions > button
+),
+body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button,
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs .view-content.manuscript-studio-library,
+body:not(.is-mobile)
+.workspace-tabs.ms-library-tabs
+.manuscript-studio-library:not(.manuscript-studio-sheet-list)
+> .ms-library-shell {
+  padding: 0 !important;
+}
+body:not(.is-mobile).manuscript-light :is(
+  .ms-sheet-list-toolbar > .ms-sheet-toolbar-action,
+  .ms-sheet-heading-actions > .ms-sheet-toolbar-action,
+  .ms-dashboard-toolbar > .ms-dashboard-close,
+  .ms-writing-leaf .view-actions > button
+) {
+  box-sizing: border-box;
+  width: var(--ms-topbar-control);
+  min-width: var(--ms-topbar-control);
+  height: var(--ms-topbar-control);
+  min-height: var(--ms-topbar-control);
+}
+
+/* Sheet row geometry ------------------------------------------------------
+   Ulysses gives every row the same height and exactly four lines of text. The
+   height is computed from that, so it can never be a few pixels short again:
+   four lines, one gap between the title line and the preview, plus padding. */
+body.manuscript-light .manuscript-studio-sheet-list {
+  --ms-row-lines: 4;
+  --ms-row-line-height: 1.45;
+  --ms-row-gap: 2px;
+  --ms-row-padding-block: 12px;
+  --ms-row-base-height: calc(
+    var(--ms-row-lines) * var(--ms-sheet-row-size, 13.5px) * var(--ms-row-line-height)
+    + var(--ms-row-gap)
+    + 2 * var(--ms-row-padding-block)
+  );
+  --ms-row-height: var(--ms-row-base-height);
+}
+
+/* Keep the overlaid list heading clear of keyboard and history reveals. */
+body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheet-list {
+  scroll-padding-block-start: var(--ms-list-heading);
+}
+body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheet-list.has-group-headings {
+  scroll-padding-block-start: calc(var(--ms-list-heading) + 36px);
+}
+body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheet-group-heading > span {
+  white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheet-title {
+  display: -webkit-box;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+body.manuscript-light:not(.is-mobile) .ms-dashboard-panel button.ms-dashboard-outline-jump.ms-last-jump {
+  background: color-mix(in srgb, var(--text-normal) 9%, transparent);
+}
+body.manuscript-light:not(.is-mobile) .ms-dashboard-panel button.ms-dashboard-attachment.ms-last-jump {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 1px;
+}
+body.manuscript-light:not(.is-mobile) .ms-dashboard-panel button.ms-dashboard-outline-jump:active {
+  background: var(--ms-ulysses-blue-selection);
+  color: #fff;
+}
+body.manuscript-light:not(.is-mobile) .ms-dashboard-panel button.ms-dashboard-outline-jump:active .ms-dashboard-outline-label {
+  color: inherit;
+}
+body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list
+  .ms-sheet-row:not(.is-active):has(+ .ms-sheet-row:not(.is-active))::after {
+  content: '';
+  position: absolute;
+  inset: auto var(--ms-text-pad) 0;
+  height: 1px;
+  background: var(--ms-ulysses-hairline, var(--background-modifier-border));
+  pointer-events: none;
+}
+body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheet-row[data-ms-dated] {
+  --ms-row-height: calc(var(--ms-row-base-height) + 13px + var(--ms-row-gap));
+}
+body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheet-created-stamp {
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: inherit;
+  opacity: .68;
+  font-size: 11px;
+  line-height: 13px;
+}
+body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheet-title-line {
+  flex: none;
+  width: 100%;
+  align-items: flex-start;
+}
+body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheet-title-line > .ms-sheet-state-icon {
+  margin-top: 3px;
+}
+
+/* One or two title lines, plus an optional keyword strip, leave one to
+   three complete lines. Size containment keeps the excerpt from shrinking
+   the title and responds to split resizing without a JS measurement pass. */
+body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheet-preview-space {
+  container: ms-excerpt / size;
+  align-self: stretch;
+  min-height: 0;
+  flex: 1 1 0;
+  font-size: var(--ms-sheet-row-size, 13.5px);
+  overflow: hidden;
+}
+@container ms-excerpt (height < 3.6em) {
+  body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-preview-space > .ms-sheet-preview {
+    -webkit-line-clamp: 2 !important;
+  }
+  .ms-preview-break { display: none; }
+}
+@container ms-excerpt (height < 2.15em) {
+  body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-preview-space > .ms-sheet-preview {
+    -webkit-line-clamp: 1 !important;
+  }
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row,
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row button.ms-sheet-main {
+  min-height: var(--ms-row-height);
+  max-height: var(--ms-row-height);
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row {
+  height: var(--ms-row-height);
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row button.ms-sheet-main {
+  padding-block: var(--ms-row-padding-block) !important;
+  gap: var(--ms-row-gap);
+}
+
+body.manuscript-light .manuscript-studio-sheet-list :is(
+  .ms-sheet-title, .ms-sheet-body-preview, .ms-sheet-preview
+) {
+  line-height: var(--ms-row-line-height) !important;
+}
+
+body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheet-preview strong {
+  font-weight: 600;
+  color: inherit;
+}
+
+/* Sheet row text: four lines, clamped ------------------------------------
+   Measured against the running Ulysses: every row is the same height and holds
+   exactly four lines — title plus three of preview, or four of body when the
+   sheet has no title. The row height was already right; what was missing is the
+   clamp, so overflow:hidden sliced the last line through the middle of the
+   glyphs instead of ending it with an ellipsis. */
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-preview,
+body.manuscript-light .ms-note-sheets .ms-sheet-preview,
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-body-preview,
+body.manuscript-light .ms-note-sheets .ms-sheet-body-preview,
+body.manuscript-light .manuscript-studio-sheet-list :is(.ms-sheet-preview, .ms-sheet-body-preview),
+body.is-phone .manuscript-studio-library .ms-sheet-body-preview {
+  -webkit-box-orient: vertical;
+}
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-preview,
+body.manuscript-light .ms-note-sheets .ms-sheet-preview,
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-body-preview,
+body.manuscript-light .ms-note-sheets .ms-sheet-body-preview {
+  display: -webkit-box;
+  overflow: hidden;
+}
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-preview,
+body.manuscript-light .ms-note-sheets .ms-sheet-preview,
+body.manuscript-light .manuscript-studio-sheet-list :is(.ms-sheet-preview, .ms-sheet-body-preview) {
+  -webkit-line-clamp: 3 !important;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-body-preview,
+body.manuscript-light .ms-note-sheets .ms-sheet-body-preview,
+body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row .ms-sheet-body-preview {
+  -webkit-line-clamp: 4 !important;
+}
+
+/* Only the navigator toolbar changes material when scrolled. */
+body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list).is-scrolled
+.ms-library-toolbar {
+  position: relative;
+  background: var(--ms-ulysses-side, #f6f6f8);
+}
+
+body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list).is-scrolled
+.ms-library-toolbar::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 18px;
+  background: linear-gradient(to bottom, var(--ms-ulysses-side, #f6f6f8), transparent);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list).is-scrolled
+  .ms-library-toolbar {
+    background: var(--background-primary);
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}

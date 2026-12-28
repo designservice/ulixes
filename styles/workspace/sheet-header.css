@@ -1,0 +1,798 @@
+/* 0.7.52 — answers to the reviewed build --------------------------------- */
+
+/* the air below the list title scrolls away with the content, and the
+   subgroup heading pins to the very top of the scroller on its own material,
+   so nothing can show through above it. */
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-group-heading,
+body.manuscript-light .ms-note-sheets .ms-sheet-group-heading {
+  top: 0;
+  background: var(--ms-ulysses-list, var(--background-primary));
+}
+
+/* one material for every top-bar control. The editor's action buttons
+   and the Inspector's collapse are the same soft glass circle; nothing behind
+   them, no second surface. The paper-toned header  exposed square
+   backgrounds that white-on-white used to hide. */
+
+body.manuscript-light .ms-writing-leaf .view-actions > :is(
+  .ms-sheet-share-toggle, .ms-sheet-export-toggle, .ms-sheet-find-toggle,
+  .ms-hide-interface-toggle, .ms-dashboard-toggle, button, a
+),
+body.manuscript-light .ms-dashboard-toolbar .ms-dashboard-close {
+  background: var(--ms-control-glass, rgba(255, 255, 255, 0.92)) !important;
+  box-shadow: var(--ms-control-shadow, 0 1px 3px rgba(0, 0, 0, 0.07)) !important;
+}
+
+body.manuscript-light .ms-writing-leaf .view-actions > :is(
+  .ms-sheet-share-toggle, .ms-sheet-export-toggle, .ms-sheet-find-toggle,
+  .ms-hide-interface-toggle, .ms-dashboard-toggle, button, a
+)::before,
+body.manuscript-light .ms-writing-leaf .view-actions > :is(
+  .ms-sheet-share-toggle, .ms-sheet-export-toggle, .ms-sheet-find-toggle,
+  .ms-hide-interface-toggle, .ms-dashboard-toggle, button, a
+)::after {
+  content: none;
+}
+
+/* the Inspector's keyword chips read exactly like the list's. */
+body.manuscript-light .ms-dashboard-keywords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+body.manuscript-light .ms-dashboard-keyword {
+  padding: 1px 8px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: color-mix(in srgb, currentColor 78%, transparent);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+/* the Material rule sits on the content's own top edge. Every
+   header-based attempt was covered by one header repaint or another, so the
+   header is no longer involved at all. */
+
+body.manuscript-light .ms-writing-leaf.ms-material-sheet .view-content::before,
+body.is-phone .manuscript-studio-library .ms-phone-bottom-bar,
+body.is-phone .ms-writing-leaf .ms-phone-editor-bar {
+  pointer-events: none;
+}
+
+body.manuscript-light .ms-writing-leaf.ms-material-sheet .view-content::before {
+  content: '';
+  position: absolute;
+  z-index: 50;
+  right: 0;
+  left: 0;
+  height: 4px;
+  background: color-mix(in srgb, #ff2d55 48%, var(--background-primary));
+}
+
+/* 0.7.53 — verified live over CDP before shipping -------------------------- */
+
+/* the sheet row was still a grid whose first track was the 15px slot of
+   the deleted date: a (0,4,2) notes-mode rule outranked the (0,3,1) flex
+   contract, pushing every row's content down 17px and slicing the fourth line.
+   Same weight, declared last, on every container the grid rule could reach.
+   Measured after injection: all four lines fit, content starts at the top. */
+body.manuscript-light .manuscript-studio-library .ms-note-sheets button.ms-sheet-main,
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row button.ms-sheet-main,
+body.manuscript-light .ms-project-sheets-column .ms-sheet-row button.ms-sheet-main {
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+/* the pill is a whisper: no stroke, and a shadow one step lighter. */
+body.manuscript-light .ms-writing-leaf .ms-writing-tracker,
+body.manuscript-light .ms-writing-leaf .ms-writing-tracker:is(:hover, :focus-visible),
+body.manuscript-light .ms-writing-leaf.ms-material-sheet .view-header::after,
+body.manuscript-light .ms-writing-leaf .view-actions > :is(
+  .ms-sheet-share-toggle, .ms-sheet-export-toggle, .ms-sheet-find-toggle,
+  .ms-hide-interface-toggle, .ms-dashboard-toggle, button, a
+),
+body.manuscript-light .ms-dashboard-toolbar > .ms-dashboard-close,
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-main,
+body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button,
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
+> :is(.ms-sheet-toolbar-action, .ms-sheet-list-navigation-reveal),
+body:not(.is-mobile).manuscript-light :is(
+  .ms-sheet-list-toolbar > .ms-sheet-toolbar-action,
+  .ms-sheet-heading-actions > .ms-sheet-toolbar-action,
+  .ms-dashboard-toolbar > .ms-dashboard-close,
+  .ms-writing-leaf .view-actions > button
+) {
+  border: 0 !important;
+}
+body.manuscript-light .ms-writing-leaf .ms-writing-tracker,
+body.manuscript-light .ms-writing-leaf .ms-writing-tracker:is(:hover, :focus-visible) {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+}
+
+/* the subgroup heading occupies exactly the rows' box, so its sort
+   control ends on the same right edge the row text does (502 == 502 measured).
+   The gutters beside it only ever show the list's own background. */
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-group-heading,
+body.manuscript-light .ms-note-sheets .ms-sheet-group-heading {
+  margin-inline: var(--ms-row-inset, 10px);
+  padding-inline: var(--ms-text-pad, 14px);
+  width: auto !important;
+}
+
+/* leaving focus mode is announced at the top centre of the window,
+   with no motion of any kind; it simply appears and is removed. */
+body.manuscript-light > .ms-focus-tip {
+  position: fixed;
+  z-index: 9999;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  color: color-mix(in srgb, var(--ms-ink) 62%, transparent);
+  background: color-mix(in srgb, var(--background-primary) 96%, transparent);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.10);
+  pointer-events: none;
+}
+
+/* Keep the title opaque. Its paint ends at the divider, even while scrolling. */
+body.manuscript-light .manuscript-studio-sheet-list .ms-section-heading {
+  position: relative;
+  z-index: 6;
+}
+
+/* 0.7.55 — review batch ------------------------------------------------ */
+
+/* the list runs to the pane's bottom edge, as Ulysses lets it. */
+body.manuscript-light .manuscript-studio-sheet-list :is(.ms-sheets, .ms-library-body) {
+  padding-bottom: 0;
+}
+
+/* The scroller fills the pane exactly: flex accounts for the -64px overlap,
+   so the last row ends on the pane's bottom edge (765 == 765 measured). */
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheets {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list,
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list.has-group-headings {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+}
+
+/* Empty views stay in the visible area below the heading. */
+body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheet-list:has(> .ms-list-empty:only-child) {
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+body.manuscript-light .manuscript-studio-sheet-list .ms-list-empty {
+  margin: 8px 0 0;
+  padding-inline: calc(var(--ms-row-inset, 10px) + var(--ms-text-pad, 14px));
+}
+
+/* the type badge sits on the title's own line, not above it. */
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-title-line {
+  align-items: center;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-document-type-badge {
+  align-self: center;
+  margin-left: 6px;
+}
+
+/* the Project title may take two lines and hangs from the same
+   datum as the list's heading; the archived badges align to the left edge. */
+body.manuscript-light .ms-project-structure-column .ms-project-title > h2 {
+  white-space: normal;
+  line-height: 1.18;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+body.manuscript-light .ms-project-structure-column .ms-library-header {
+  align-content: flex-start;
+  padding-top: 14px;
+}
+
+body.manuscript-light .ms-project-archive-status {
+  align-items: flex-start;
+  margin-left: 0;
+}
+
+/* a structure heading always reads: disclosure, label, then actions at
+   the far end. Without actions (archived) space-between shoved the label right. */
+body.manuscript-light .ms-project-structure-column .ms-structure-heading {
+  justify-content: flex-start;
+  gap: 4px;
+}
+
+body.manuscript-light .ms-project-structure-column .ms-structure-heading .ms-structure-heading-actions {
+  margin-left: auto;
+}
+
+/* the keyword strip under the search row; a chip filters and reads blue
+   while engaged, exactly like Ulysses' tag rail. */
+body.manuscript-light .ms-keyword-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 2px calc(var(--ms-row-inset, 10px) + var(--ms-text-pad, 14px)) 8px;
+}
+
+body.manuscript-light .ms-keyword-strip .ms-keyword-chip {
+  padding: 1px 10px;
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--ms-ink) 62%, transparent);
+}
+
+/* a Canvas or Base opened from the library wears the same top chrome;
+   its own editor below is untouched. */
+body.manuscript-light .ms-native-document-leaf .view-header {
+  border-bottom: 0;
+  background: var(--ms-ulysses-paper);
+}
+
+/* The phone status area and native content use the host surface. Leave
+   the Canvas and Bases tools, including embedded views, to Obsidian. */
+body.is-phone.manuscript-light .ms-native-document-leaf > .view-header {
+  background: var(--background-primary);
+}
+
+/* 0.7.56 — icon and rhythm review ------------------------------------------ */
+
+/* The title, scroller padding and sticky subgroups share one edge. */
+body.manuscript-light .manuscript-studio-sheet-list .ms-section-heading {
+  height: var(--ms-list-heading, 48px) !important;
+  min-height: var(--ms-list-heading, 48px) !important;
+  align-items: flex-end !important;
+  padding-bottom: 9px !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--text-normal) 10%, transparent) !important;
+}
+
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list > :first-child:not(.ms-sheet-group-heading) {
+  margin-top: 10px !important;
+}
+
+/* every control in the list's top row is a true circle. */
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
+> :is(.ms-sheet-toolbar-action, .ms-sheet-list-navigation-reveal),
+body.manuscript-light .ms-sheet-heading-actions > .ms-sheet-toolbar-action {
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+}
+
+/* the project header flows top-down: a title that may wrap to two
+   lines, then the action row. The centred grid it replaces scattered the
+   buttons whenever the title wrapped. */
+body.manuscript-light .ms-project-structure-column .ms-library-header,
+body.manuscript-light .ms-project-structure-column .ms-header-actions {
+  display: flex;
+  gap: 8px;
+}
+body.manuscript-light .ms-project-structure-column .ms-library-header {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  height: auto;
+  min-height: 0 !important;
+  padding: 18px 16px 10px;
+}
+
+body.manuscript-light .ms-project-structure-column .ms-header-actions,
+body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.workspace-split
+> .workspace-tabs.ms-library-tabs
++ .workspace-leaf-resize-handle {
+  margin: 0 !important;
+}
+
+/* 0.7.57 — review batch ----------------------------------------------------- */
+
+/* a Canvas or Base from the library hides Obsidian's tab strip, like
+   the Markdown sheets do; the Ulysses header is the only chrome. */
+body.manuscript-light .workspace-tabs:not(.ms-native-front):has(> .workspace-tab-container > .workspace-leaf > .ms-native-document-leaf)
+> .workspace-tab-header-container,
+body.manuscript-light .workspace-tabs:not(.ms-native-front):has(.ms-native-document-leaf) > .workspace-tab-header-container {
+  display: none !important;
+}
+
+/* an engaged Find control keeps its glass pill and reads blue; the
+   accent-coloured, pill-less state is retired. */
+body.manuscript-light .ms-writing-leaf .view-actions > .ms-sheet-find-toggle.is-active {
+  color: var(--ms-ulysses-blue-selection, #007aff);
+  background: var(--ms-control-glass, rgba(255, 255, 255, 0.92)) !important;
+}
+
+/* one text line for the whole navigator: the utility rows, project
+   rows and note groups hang from the same left edge; the disclosure is small
+   and stays quiet even on a selected row. */
+body.manuscript-light .manuscript-studio-library .ms-group-disclosure,
+body.manuscript-light .manuscript-studio-library .ms-group-disclosure-spacer {
+  width: 18px !important;
+  min-width: 18px !important;
+  flex: 0 0 18px !important;
+}
+
+body.manuscript-light .manuscript-studio-library .ms-group-disclosure svg {
+  width: 11px;
+  height: 11px;
+}
+
+body.manuscript-light .manuscript-studio-library
+:is(.ms-group-row.is-active, .ms-notes-project-row.is-active) .ms-group-disclosure {
+  color: var(--text-faint);
+}
+
+/* the host theme's accent stops leaking into sheets and our dialogs:
+   links, block-quote bars and modal buttons read in Ulixes's own colours. */
+body.manuscript-light .ms-writing-leaf,
+body.manuscript-light .manuscript-studio-library,
+body.manuscript-light .ms-dashboard-view,
+body.manuscript-light .modal:has(.manuscript-studio-modal),
+body.manuscript-light .manuscript-studio-modal {
+  --interactive-accent: var(--ms-ulysses-blue-selection, #007aff);
+  --interactive-accent-hover: color-mix(in srgb, var(--ms-ulysses-blue-selection, #007aff) 88%, #000);
+  --link-color: var(--ms-ulysses-blue-selection, #007aff);
+  --link-external-color: var(--ms-ulysses-blue-selection, #007aff);
+  --link-unresolved-color: color-mix(in srgb, var(--ms-ulysses-blue-selection, #007aff) 55%, transparent);
+  --blockquote-border-color: color-mix(in srgb, var(--ms-ink, #1c1c1e) 18%, transparent);
+  --text-accent: var(--ms-ulysses-blue-selection, #007aff);
+  --text-accent-hover: color-mix(in srgb, var(--ms-ulysses-blue-selection, #007aff) 88%, #000);
+}
+
+/* the navigator scrolls to the very bottom edge of its card. */
+body.manuscript-light .manuscript-studio-library .ms-library-shell,
+body.manuscript-light .manuscript-studio-library .ms-structure-section-content:last-child,
+body.manuscript-light .manuscript-studio-library {
+  padding-bottom: 0 !important;
+}
+
+/* the project header's action row hangs from the title's left edge. */
+body.manuscript-light .ms-project-structure-column .ms-header-actions,
+body.manuscript-light .ms-group-row > :is(.ms-group-disclosure, .ms-group-disclosure-spacer) {
+  justify-content: flex-start !important;
+}
+body.manuscript-light .ms-project-structure-column .ms-header-actions {
+  align-self: flex-start;
+}
+
+/* the picker reads like Ulysses': a roomy sheet, nine columns, quiet
+   section dividers. */
+body.manuscript-light .manuscript-studio-modal .ms-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 6px;
+}
+
+body.manuscript-light .manuscript-studio-modal .ms-icon-group + .ms-icon-group {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--text-normal) 8%, transparent);
+}
+
+/* 0.7.57b — final review batch ---------------------------------------------- */
+
+/* one keyword pill everywhere: the list rows, the Inspector, the
+   filter rail and the edit dialog's suggestions all read identically. */
+body.manuscript-light .ms-keyword-strip .ms-keyword-chip,
+body.manuscript-light .ms-keyword-suggestions .ms-keyword-chip,
+.modal .ms-keyword-suggestions .ms-keyword-chip,
+body.manuscript-light .ms-native-document-leaf .view-header {
+  box-shadow: none;
+}
+body.manuscript-light .ms-keyword-strip .ms-keyword-chip,
+body.manuscript-light .ms-keyword-suggestions .ms-keyword-chip,
+.modal .ms-keyword-suggestions .ms-keyword-chip,
+body .ms-migration-shell.ms-doc-preview .ms-migration-target select,
+body.is-phone .manuscript-studio-library .ms-phone-search-caption button.ms-search-location {
+  appearance: none;
+}
+body.manuscript-light .ms-keyword-strip .ms-keyword-chip,
+body.manuscript-light .ms-keyword-suggestions .ms-keyword-chip,
+.modal .ms-keyword-suggestions .ms-keyword-chip {
+  width: auto;
+  height: auto;
+  padding: 1px 8px !important;
+  border: 0 !important;
+  font-size: 11.5px;
+  line-height: 1.5;
+  font-weight: 400;
+  color: color-mix(in srgb, var(--ms-ink, #1c1c1e) 62%, transparent) !important;
+  background: color-mix(in srgb, var(--text-normal) 8%, transparent) !important;
+  cursor: var(--cursor, pointer);
+}
+
+body.manuscript-light .ms-keyword-strip .ms-keyword-chip.is-active {
+  background: var(--ms-ulysses-blue-selection, #007aff) !important;
+}
+
+.modal .ms-keyword-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+/* 28px faces in 32px targets give a visible 8px edge with 6px padding. */
+body:not(.is-mobile).manuscript-light .ms-sheet-list-toolbar,
+body:not(.is-mobile).manuscript-light .ms-dashboard-toolbar {
+  gap: 2px;
+  padding-inline: var(--ms-bar-inset) !important;
+}
+
+/* Three targets occupy 100px. Leave room for macOS window controls only
+   when the collapsed navigator makes the sheet list the leading pane. */
+body.mod-macos.manuscript-light:not(.is-mobile,.is-fullscreen,.manuscript-studio-popout)
+.workspace-tabs.ms-sheet-list-tabs:has(.ms-sheet-list-navigation-reveal) {
+  min-inline-size: 192px;
+}
+
+body:not(.is-mobile).manuscript-light .ms-writing-leaf .view-header {
+  padding-inline: var(--ms-bar-inset);
+}
+
+body:not(.is-mobile).manuscript-light .ms-writing-leaf .view-actions {
+  gap: 2px;
+  /* margin: 0 here once swallowed margin-left: auto and sent the cluster to
+     the left end of the header. The auto margin IS the right-alignment. */
+  margin: 0 0 0 auto !important;
+}
+
+body:not(.is-mobile).manuscript-light .ms-writing-leaf .view-header-nav-buttons {
+  margin-right: 0;
+}
+
+/* History can also be a direct child of the header. */
+body:not(.is-mobile).manuscript-light .ms-writing-leaf :is(.view-header, .view-header-left):has(> .ms-quick-search-button) {
+  column-gap: 2px;
+}
+
+body:not(.is-mobile).manuscript-light .ms-sheet-heading-actions {
+  gap: 8px;
+}
+
+/* hover stays silent in the navigator and on the Inspector's tabs,
+   as it does in Ulysses; selection is the only state that reads. */
+body.manuscript-light .manuscript-studio-library .ms-group-row:hover:not(.is-active),
+body.manuscript-light .manuscript-studio-library .ms-group-row:hover:not(.is-active) .ms-group-main,
+body.manuscript-light .manuscript-studio-library .ms-notes-project-row:hover:not(.is-active),
+body.manuscript-light .ms-dashboard-tabs > .ms-dashboard-tab:hover:not(.is-active):not([aria-selected='true']),
+body.manuscript-light .ms-library-controls > .ms-library-filter-button,
+body.manuscript-light .ms-library-filter-button,
+body.manuscript-light .ms-library-filter-button:active {
+  background: transparent !important;
+}
+
+body.manuscript-light .ms-dashboard-tabs > .ms-dashboard-tab:hover:not(.is-active):not([aria-selected='true']) {
+  color: inherit !important;
+}
+
+/* the Inspector's tab row hangs from the same left and right edges as
+   the content below it. */
+body.manuscript-light .ms-dashboard-tabs {
+  justify-content: space-between;
+}
+
+body.manuscript-light .ms-dashboard-panel,
+body.manuscript-light .ms-dashboard-panel .ms-dashboard-section {
+  padding-inline: 16px !important;
+}
+
+body.manuscript-light .ms-dashboard-panel .ms-dashboard-section {
+  padding-inline: 0 !important;
+}
+
+/* (This originally landed on the sheet-list headings; the requirement was
+   the navigator top and the editor top, so that block moved — see the
+   round-2 gradient-frost contract at the end of the file.) */
+
+/* Later corrections ------------------------------------------------------ */
+
+/* Top-bar controls press as true circles: the navigator pair drops its 7px
+   corners, and the list-toolbar pair sheds the 1px border that stretched its
+   28px circle into a 30x28 oval. The back/forward capsule is intentionally a
+   shared pill and keeps its shape. */
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
+> :is(.ms-sheet-toolbar-action, .ms-sheet-list-navigation-reveal) {
+  width: 28px !important;
+  min-width: 28px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 5px !important;
+}
+
+/* The keyword filter toggle is a bare glyph: no ring, no glass, no motion.
+   Its engaged state stays a colour change only. */
+body.manuscript-light .ms-library-controls > .ms-library-filter-button,
+body.manuscript-light .ms-library-filter-button {
+  border: 0 !important;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Inspector: tab glyphs (not their invisible boxes) share the panel text's
+   left and right edges; the window-toolbar close glyph sits on that same
+   right line instead of drifting toward the pane border. */
+body.manuscript-light .ms-dashboard-tabs {
+  padding-inline: 8px;
+}
+body.manuscript-light .ms-dashboard-toolbar {
+  padding: 0 11px;
+}
+
+/* the gradient frost belongs to the navigator top and the editor
+   top (the middle column keeps its plain band). Content is pulled under each
+   band; the band paints through a masked pseudo-element so scrolled text
+   dissolves upward into blur instead of hitting an opaque edge. */
+body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+.ms-library-toolbar::before,
+body.manuscript-light .ms-writing-leaf .view-header::before {
+  z-index: -1;
+  pointer-events: none;
+}
+body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+.ms-library-toolbar::before,
+body.manuscript-light .ms-writing-leaf .view-header::before {
+  -webkit-mask-image: linear-gradient(to bottom, #000 58%, rgba(0, 0, 0, 0.4) 85%, transparent 100%);
+}
+body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+.ms-library-toolbar::before {
+  inset: 0 0 -12px 0;
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15) !important;
+  background: linear-gradient(to bottom, rgba(247, 247, 247, 0.96) 0%, rgba(247, 247, 247, 0.88) 58%, rgba(247, 247, 247, 0.30) 88%, rgba(247, 247, 247, 0) 100%);
+  mask-image: linear-gradient(to bottom, #000 58%, rgba(0, 0, 0, 0.4) 85%, transparent 100%);
+}
+
+body.manuscript-light .ms-writing-leaf .view-content {
+  margin-top: calc(-1 * var(--ms-editor-lift, 48px)) !important;
+}
+body.manuscript-light .ms-writing-leaf .cm-scroller {
+  padding-top: calc(var(--ms-editor-lift, 48px) + 32px) !important;
+}
+body.manuscript-light .ms-writing-leaf .view-header {
+  isolation: isolate;
+}
+body.manuscript-light .ms-writing-leaf .view-header::before {
+  inset: 0 0 -14px 0;
+  mask-image: linear-gradient(to bottom, #000 58%, rgba(0, 0, 0, 0.4) 85%, transparent 100%);
+}
+
+/* the disclosure column hangs in the gutter left of the icon, as in
+   Ulysses — it takes no horizontal space, so every level-0 row (utility rows,
+   Projects, Notes groups) shares one left inset and depth still steps 18px. */
+/* The chevron gutter lives INSIDE the scroller: every row reserves 14px on
+   its left for the disclosure column, so the chevron is visible and clickable
+   (the previous negative-margin version pushed it outside the scroll clip).
+   Icons still share one inset per depth. */
+body:not(.is-mobile).manuscript-light .ms-group-row.ms-group-row {
+  /* 301 — the selection pill reaches 8px past the chevron on both sides while
+     the chevron itself holds its column: the extra 8px of padding cancels the
+     8px the negative margins add, so the glyph does not move. */
+  padding-left: calc(22px + var(--ms-depth, 0) * 18px) !important;
+  margin-left: -5px;
+  margin-right: -5px;
+}
+body.manuscript-light .ms-group-row > :is(.ms-group-disclosure, .ms-group-disclosure-spacer) {
+  width: 14px !important;
+  min-width: 14px !important;
+  margin-left: -14px;
+  flex: 0 0 14px !important;
+  padding: 0 !important;
+}
+body.manuscript-light .ms-group-row > :is(.ms-group-disclosure, .ms-group-disclosure-spacer) svg {
+  width: 10px;
+  height: 10px;
+}
+body.manuscript-light .ms-group-row > .ms-group-main {
+  /* 301 — 5px from the chevron glyph's right edge to the row icon. */
+  padding-left: 1px !important;
+}
+
+/* Edit Group is Ulysses' compact sheet — name field, then one band
+   with the twelve colour dots (2 x 6) beside three large icon wells split by
+   a hairline. The catalogue only appears behind the "…" well. */
+body .modal.ms-icon-picker-modal:not(.is-catalogue) {
+  width: 560px;
+  max-width: 92vw;
+  height: auto;
+  max-height: none;
+}
+body .modal.ms-icon-picker-modal:not(.is-catalogue) > .modal-content {
+  padding: 4px 24px 20px;
+}
+body .modal.ms-icon-picker-modal .ms-group-name-editor > .ms-picker-label {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  margin: 0;
+}
+body .modal.ms-icon-picker-modal .ms-group-name-editor > input { min-width: 0; }
+body .modal.ms-icon-picker-modal .ms-group-name-editor {
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 18px;
+}
+body .modal.ms-icon-picker-modal .ms-eg-band {
+  align-items: flex-start;
+  gap: 18px;
+}
+body .modal.ms-icon-picker-modal .ms-eg-divider {
+  flex: 0 0 1px;
+  align-self: stretch;
+  background: color-mix(in srgb, var(--text-normal) 12%, transparent);
+}
+body .modal.ms-icon-picker-modal .ms-appearance-colors,
+body .modal.ms-icon-picker-modal .ms-eg-icons {
+  align-items: flex-start;
+  gap: 10px;
+}
+body .modal.ms-icon-picker-modal:not(.is-catalogue) .ms-color-palette {
+  display: grid;
+}
+body .modal.ms-icon-picker-modal:not(.is-catalogue) .ms-color-swatch,
+body .modal.ms-icon-picker-modal .ms-eg-icon-well {
+  padding: 0;
+  cursor: pointer;
+}
+/* the automatic dot is Ulysses' black ring with a white core */
+body .modal.ms-icon-picker-modal .ms-eg-icon-wells,
+body .modal.ms-icon-picker-modal .ms-appearance-colors,
+body .modal.ms-icon-picker-modal .ms-eg-icons,
+body .modal.ms-icon-picker-modal .ms-eg-band,
+body .modal.ms-icon-picker-modal .ms-group-name-editor {
+  display: flex;
+}
+body .modal.ms-icon-picker-modal .ms-eg-icon-wells {
+  gap: 14px;
+}
+body .modal.ms-icon-picker-modal .ms-eg-icon-well,
+body .modal.ms-icon-picker-modal .ms-icon-choice {
+  border: 0;
+  box-shadow: none;
+}
+body .modal.ms-icon-picker-modal .ms-eg-icon-well {
+  width: 56px;
+  height: 56px;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-normal);
+}
+body .modal.ms-icon-picker-modal .ms-eg-icon-well svg {
+  width: 26px;
+  height: 26px;
+}
+body .modal.ms-icon-picker-modal .ms-eg-well-badge,
+body .modal.ms-icon-picker-modal .ms-eg-icon-well,
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-keyword {
+  display: inline-flex;
+}
+body .modal.ms-icon-picker-modal .ms-eg-well-badge,
+body.manuscript-light .ms-writing-leaf .view-header::before,
+body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+.ms-library-toolbar::before {
+  position: absolute;
+}
+body .modal.ms-icon-picker-modal .ms-eg-well-badge {
+  align-items: center;
+  justify-content: center;
+}
+body .modal.ms-icon-picker-modal .ms-eg-back {
+  flex: 0 0 auto;
+  margin-right: 2px;
+}
+
+/* The Edit Group dialog uses the system blue, never the host theme accent. */
+body .modal.ms-icon-picker-modal {
+  --interactive-accent: #007aff;
+  --interactive-accent-hover: #0071e3;
+  --text-on-accent: #fff;
+  --background-modifier-border-focus: #007aff;
+  --checkbox-color: #007aff;
+}
+
+/* Closing a Project closes its book: the editor that held the manuscript
+   becomes a quiet blank page, not Obsidian's default call-to-action screen. */
+body.manuscript-light .workspace-leaf-content.ms-writing-leaf[data-type='empty'] {
+  background: var(--ms-ulysses-underlay, #fff) !important;
+}
+
+/* Later corrections ------------------------------------------------------ */
+
+
+/* (The sheet list keeps a plain title band. An earlier round put a gradient
+   frost here; besides being the wrong pane, it set position:relative, which
+   overrode the sticky positioning that keeps subgroup headings in place.) */
+
+/* The navigator scrolls to the very bottom edge of its card — no reserved
+   whitespace under the last row. */
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs
+.manuscript-studio-library:not(.manuscript-studio-sheet-list) .ms-library-shell > .ms-library-toolbar + * {
+  padding-bottom: 0;
+}
+
+/* The list-toolbar circles refused 28px because they are flex items and an
+   old `flex: 0 0 30px` basis outranks any width; the basis is the fix. */
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
+> :is(.ms-sheet-toolbar-action.ms-sheet-toolbar-action, .ms-sheet-list-navigation-reveal.ms-sheet-list-navigation-reveal),
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
+> :is(.ms-sheet-toolbar-action, .ms-sheet-list-navigation-reveal),
+body .modal.ms-icon-picker-modal:not(.is-catalogue) .ms-color-swatch:first-child {
+  box-sizing: border-box;
+}
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
+> :is(.ms-sheet-toolbar-action.ms-sheet-toolbar-action, .ms-sheet-list-navigation-reveal.ms-sheet-list-navigation-reveal) {
+  flex: 0 0 28px;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 5px;
+  border: 0;
+  border-radius: 999px;
+}
+
+/* The host theme decorates generic buttons with rounded-rectangle layers.
+   Circular controls own their shape: no pseudo-element chrome, round in
+   every state. */
+body .modal.ms-icon-picker-modal :is(.ms-color-swatch, .ms-eg-icon-well)::before,
+body .modal.ms-icon-picker-modal :is(.ms-color-swatch, .ms-eg-icon-well)::after,
+body .modal.ms-icon-picker-modal .ms-icon-choice::before,
+body .modal.ms-icon-picker-modal .ms-icon-choice::after,
+body.manuscript-light .manuscript-studio-library :is(.ms-icon-button, .ms-structure-heading-actions .clickable-icon, .ms-group-row .clickable-icon)::before,
+body.manuscript-light .manuscript-studio-library :is(.ms-icon-button, .ms-structure-heading-actions .clickable-icon, .ms-group-row .clickable-icon)::after {
+  display: none;
+  content: none;
+}
+body .modal.ms-icon-picker-modal :is(.ms-color-swatch, .ms-eg-icon-well):is(:hover, :focus-visible, :active) {
+  border-radius: 50%;
+  outline-offset: 2px;
+}
+body.manuscript-light .manuscript-studio-library :is(.ms-icon-button, .ms-structure-heading-actions .clickable-icon, .ms-group-row .clickable-icon),
+body .modal.ms-icon-picker-modal .ms-icon-choice {
+  border-radius: 999px !important;
+}
+
+/* Later corrections ------------------------------------------------------ */
+
+/* One Material rule below the header, compensated for the editor lift. */
+body.manuscript-light .ms-writing-leaf.ms-material-sheet .view-content::before {
+  top: var(--ms-editor-lift, 48px) !important;
+}
+body.manuscript-light .ms-writing-leaf.ms-material-sheet .view-header::after {
+  content: none;
+}
+
+/* The rounded-rectangle "leak" is Obsidian's own app.css:
+   `button:not(.clickable-icon) { background-color: var(--interactive-normal) }`
+   at (0,2,1), which outranks any single-class rule of ours. The icon
+   catalogue's tiles are plain <button>s, so all 104 of them wore a grey
+   rounded rectangle. Ulysses shows bare glyphs, a circular hover and a
+   circular filled selection — this selector is (0,3,1) and says so. */
+body .modal.ms-icon-picker-modal .ms-icon-choice {
+  background: transparent;
+  background-color: transparent !important;
+  transform: none;
+  transition: none;
+}
+body .modal.ms-icon-picker-modal .ms-icon-choice:is(:hover, :focus-visible) {
+  background-color: color-mix(in srgb, var(--text-normal) 9%, transparent) !important;
+  transform: none;
+}
+body .modal.ms-icon-picker-modal .ms-icon-choice.is-selected {
+  background-color: var(--interactive-accent) !important;
+}

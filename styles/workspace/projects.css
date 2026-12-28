@@ -1,0 +1,367 @@
+/* Project Mode ----------------------------------------------------------- */
+
+body.manuscript-studio-notes-mode:not(.is-mobile) .workspace-split.mod-left-split {
+  animation: ms-library-enter 180ms ease-out both;
+}
+
+body.manuscript-studio-notes-mode .manuscript-studio-library {
+  background: var(--ms-list, var(--background-secondary));
+}
+
+body.manuscript-studio-notes-mode .ms-library-shell.is-notes,
+body.manuscript-studio-project-mode .ms-library-shell.is-project {
+  height: 100%;
+  padding: 0 16px 16px;
+  overflow: hidden;
+}
+
+body.manuscript-studio-notes-mode :is(.ms-groups, .ms-sheets),
+body.manuscript-studio-project-mode :is(.ms-groups, .ms-sheets) {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+body.manuscript-studio-notes-mode .ms-project-structure-column {
+  padding-right: 14px;
+  border-right: 1px solid var(--background-modifier-border);
+}
+
+body.manuscript-studio-notes-mode .ms-project-sheets-column {
+  padding-left: 14px;
+}
+
+body.manuscript-studio-notes-mode .ms-library-header,
+body.manuscript-studio-notes-mode .ms-section-heading,
+body.manuscript-studio-project-mode .ms-library-header,
+body.manuscript-studio-project-mode .ms-section-heading {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  margin: 0;
+  border-bottom: 1px solid var(--ms-divider, var(--background-modifier-border));
+}
+
+body.manuscript-studio-notes-mode .ms-library-header,
+body.manuscript-studio-project-mode .ms-library-header {
+  min-height: 72px;
+}
+
+body.manuscript-studio-notes-mode .ms-section-heading,
+body.manuscript-studio-project-mode .ms-section-heading {
+  min-height: 56px;
+}
+
+.ms-library-shell.is-workspace-collection {
+  padding: 0 16px 24px;
+}
+
+.ms-collection-list {
+  display: grid;
+  margin-top: 8px;
+}
+
+.ms-collection-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  color: var(--text-muted);
+}
+
+.ms-collection-icon svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.7;
+}
+
+.ms-notes-project-row .ms-group-icon,
+.ms-workspace-shortcut .ms-group-icon {
+  color: var(--text-muted);
+}
+
+body:where(:not(.ms-native-workspace)).manuscript-studio-project-mode:not(.is-mobile) .workspace-ribbon {
+  display: none;
+}
+
+body.manuscript-studio-project-mode:not(.is-mobile) .workspace-split.mod-left-split {
+  animation: ms-project-enter 180ms ease-out both;
+}
+
+body.manuscript-studio-project-mode .manuscript-studio-library {
+  background: var(--ms-list, var(--background-secondary));
+}
+
+body.manuscript-studio-project-mode .ms-library-shell {
+  padding: 18px 16px 28px;
+}
+
+body.manuscript-studio-project-mode .ms-project-structure-column {
+  padding-right: 14px;
+  border-right: 1px solid var(--background-modifier-border);
+}
+
+body.manuscript-studio-project-mode .ms-project-sheets-column {
+  padding-left: 14px;
+}
+
+body.manuscript-studio-project-mode
+.ms-project-structure-column .ms-library-header {
+  margin-bottom: 0;
+}
+
+body.manuscript-studio-project-mode
+.ms-project-structure-column .ms-groups {
+  padding: 10px 0 0;
+}
+
+body.manuscript-studio-project-mode
+.ms-project-sheets-column .ms-library-controls {
+  padding: 6px 0 10px;
+}
+
+body.manuscript-studio-project-mode
+.ms-project-sheets-column .ms-sheets {
+  padding: 0;
+}
+
+body.manuscript-studio-project-mode
+.ms-project-sheets-column .ms-section-heading {
+  min-height: 56px;
+  padding: 0 2px 8px;
+}
+
+body.manuscript-studio-project-mode .ms-project-summary {
+  padding-top: 8px;
+}
+
+body.manuscript-studio-project-mode .ms-group-row {
+  min-height: 36px;
+}
+
+body.manuscript-studio-project-mode .workspace-split.mod-root {
+  background: var(--ms-canvas, var(--background-primary));
+}
+
+body.manuscript-studio-project-mode .manuscript-studio-status {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--background-secondary);
+}
+
+/* Cupertino-compatible Ulixes chrome ----------------------------------
+   The host theme owns the window. Ulixes adds one scoped, Ulysses-like
+   two-surface navigator: a quieter structure rail and a brighter sheet list.
+   Glass is reserved for sticky chrome and floating controls, never list rows. */
+body.manuscript-light :is(
+  .ms-writing-leaf .view-content,
+  .ms-writing-leaf .markdown-source-view,
+  .ms-writing-leaf .markdown-preview-view
+) {
+  background: var(--ms-paper, var(--background-primary));
+}
+
+body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.manuscript-studio-library {
+  background: transparent;
+}
+
+body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-library-shell:is(.is-notes, .is-project) {
+  box-sizing: border-box;
+  padding: 0;
+  background: transparent;
+  container-type: inline-size;
+}
+
+body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-project-structure-column {
+  padding: 0 12px 12px;
+  border-right: 0.5px solid var(--ms-shell-divider);
+}
+
+body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-project-sheets-column {
+  padding: 0 14px 12px;
+}
+
+body.manuscript-light.manuscript-studio-notes-mode
+.ms-project-sheets-column .ms-section-heading {
+  min-height: 72px;
+}
+
+body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-project-structure-column .ms-library-header,
+body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-project-structure-column .ms-section-heading {
+  border-color: var(--ms-shell-divider);
+  background: color-mix(in srgb, var(--ms-shell-structure) 86%, transparent);
+}
+
+body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-project-sheets-column .ms-library-header,
+body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-project-sheets-column .ms-section-heading {
+  border-color: var(--ms-shell-divider);
+  background: color-mix(in srgb, var(--ms-shell-list) 86%, transparent);
+}
+
+@supports ((-webkit-backdrop-filter: blur(2px)) or (backdrop-filter: blur(2px))) {
+  body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+  :is(.ms-library-header, .ms-section-heading) {
+    -webkit-backdrop-filter: var(--ms-raised-blur);
+    backdrop-filter: var(--ms-raised-blur);
+  }
+}
+
+body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-group-row:not(.is-active):hover {
+  background: color-mix(in srgb, var(--text-normal) 3%, transparent);
+}
+
+body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-sheet-list {
+  border-top-color: var(--ms-shell-divider);
+}
+
+body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-sheet-row {
+  border-bottom-color: var(--ms-shell-divider);
+}
+
+body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
+.ms-sheet-row.is-active {
+  border-bottom-color: transparent;
+}
+
+body.manuscript-light .ms-icon-button:is(:hover, :focus-visible),
+body.manuscript-light .ms-dashboard-toggle:is(:hover, :focus-visible) {
+  background: var(--ms-raised-surface);
+  box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.12);
+}
+
+body.theme-dark.manuscript-light {
+  --ms-shell-inner-highlight: color-mix(in srgb, white 9%, transparent);
+}
+
+body.manuscript-studio-focus:not(.is-mobile) .workspace-ribbon,
+body.manuscript-studio-focus:not(.is-mobile) .workspace-split.mod-left-split,
+body.manuscript-studio-focus:not(.is-mobile) .workspace-split.mod-right-split,
+body.manuscript-studio-focus:not(.is-mobile) .workspace-tab-header-container {
+  display: none;
+}
+
+body.manuscript-studio-focus:not(.is-phone) .ms-writing-leaf.is-focus-target {
+  --ms-editor-measure: var(--manuscript-focus-width);
+}
+
+body.manuscript-studio-focus .ms-writing-leaf.is-focus-target .markdown-source-view.mod-cm6 .cm-sizer,
+body.manuscript-studio-focus .ms-writing-leaf.is-focus-target .markdown-preview-view .markdown-preview-sizer {
+  max-width: var(--manuscript-focus-width);
+  margin-right: auto;
+  margin-left: auto;
+}
+
+body.manuscript-studio-focus .workspace-split.mod-root {
+  animation: ms-focus-in 150ms ease-out both;
+}
+
+@keyframes ms-rise {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ms-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ms-focus-in {
+  from { opacity: 0.9; }
+  to { opacity: 1; }
+}
+
+@keyframes ms-project-enter {
+  from { opacity: 0.82; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes ms-library-enter {
+  from { opacity: 0.72; transform: translateX(-5px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ms-group-row > .ms-more-button {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    right: 2px;
+    pointer-events: none;
+    transform: translateY(-50%);
+  }
+
+  .ms-group-row:hover > .ms-more-button,
+  .ms-group-row:focus-within > .ms-more-button {
+    pointer-events: auto;
+  }
+
+  .ms-sheet-actions {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    right: 2px;
+    padding-right: 0;
+    pointer-events: none;
+    transform: translateY(-50%);
+  }
+
+  .ms-sheet-row:hover .ms-sheet-actions,
+  .ms-sheet-row:focus-within .ms-sheet-actions {
+    pointer-events: auto;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .ms-sheet-actions {
+    opacity: 1;
+  }
+
+  .ms-sheet-actions :is(.ms-icon-button, .ms-sheet-action-button),
+.ms-group-row > .ms-more-button,
+.ms-library-header .ms-icon-button,
+.ms-section-heading .ms-icon-button,
+.ms-library-search .ms-icon-button,
+.ms-color-swatch {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .ms-group-row > .ms-more-button {
+    position: static;
+    width: 44px;
+    height: 44px;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+
+  .ms-group-row,
+  .ms-group-main {
+    min-height: 44px;
+  }
+
+  body.manuscript-studio-project-mode .ms-sheet-main {
+    min-height: 68px;
+  }
+
+  .ms-icon-choice {
+    min-height: 44px;
+  }
+
+  .ms-home-entry {
+    min-height: 44px;
+  }
+}

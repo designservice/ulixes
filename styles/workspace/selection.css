@@ -1,0 +1,833 @@
+/* Later corrections ------------------------------------------------------ */
+
+/* A control that must read as circular is clipped to a circle. border-radius
+   alone is not enough here: inside the navigator's composited, frosted pane
+   the browser rendered a 999px radius as a squircle (verified by magnifying
+   the paint against a reference circle). clip-path is geometric, not a hint. */
+body.manuscript-light :is(
+  .ms-library-toolbar > .ms-icon-button,
+  .manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-toolbar-action,
+  .manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-list-navigation-reveal,
+  .ms-sheet-heading-actions > .ms-sheet-toolbar-action,
+  .ms-writing-leaf .view-actions > button,
+  .ms-dashboard-toolbar > .ms-dashboard-close,
+  .ms-library-controls > .ms-library-filter-button
+),
+body .modal.ms-icon-picker-modal :is(.ms-eg-icon-well, .ms-icon-choice) {
+  clip-path: circle(50%) !important;
+}
+
+/* Ulysses keeps the ordinary arrow over its source list; the grab hand only
+   appears once a row is actually being dragged. */
+body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+:is(.ms-group-row, .ms-group-row *) {
+  cursor: default !important;
+}
+body.manuscript-light .manuscript-studio-library .ms-group-row.is-dragging,
+body.manuscript-light .manuscript-studio-library .ms-group-row.is-dragging * {
+  cursor: grabbing !important;
+}
+
+/* The navigator's two top controls sit as a tight pair against the right
+   edge, on the same line the rows end on (measured off Ulysses: the gap is
+   about 0.9 of a glyph, not 1.5). */
+body:not(.is-mobile).manuscript-light .ms-library-toolbar {
+  gap: 4px;
+}
+
+/* The keyword toggle does not move when pressed. */
+body.manuscript-light .ms-library-filter-button,
+body.manuscript-light .ms-library-filter-button:active,
+body.manuscript-light .ms-library-filter-button:hover,
+body.manuscript-light .ms-dashboard-panel,
+body.is-phone.manuscript-studio-drawer-repair :is(.workspace-drawer.mod-left,
+  .workspace-split, .workspace-drawer-backdrop, .workspace-drawer-inner),
+body.is-phone .ms-ios-menu-layer .ms-phone-menu-panel.ms-ios-plain-menu {
+  animation: none;
+}
+body.manuscript-light .ms-library-filter-button,
+body.manuscript-light .ms-library-filter-button:active,
+body.manuscript-light .ms-library-filter-button:hover {
+  transition: none;
+}
+
+/* The document's top band masks what scrolls beneath it. Making the content a
+   stacking context of its own confines every embed (PDF viewers and web
+   previews carry their own high z-indices) below the band, instead of letting
+   them surface over the toolbar. */
+body.manuscript-light .ms-writing-leaf .view-content,
+body.manuscript-light .ms-writing-leaf.ms-material-sheet .view-content,
+body.manuscript-light .ms-writing-leaf.ms-material-sheet .view-header,
+body .modal.ms-icon-picker-modal .ms-eg-icon-well,
+body.manuscript-light .ms-writing-leaf .view-header {
+  position: relative;
+}
+body.manuscript-light .ms-writing-leaf .view-content {
+  z-index: 1;
+  isolation: isolate !important;
+}
+body.manuscript-light .ms-writing-leaf .view-header {
+  z-index: 20;
+}
+
+/* Later corrections ------------------------------------------------------ */
+
+/* 403 — one material and one diameter for every pill in the top bars. The
+   reference is the back/forward capsule (32px tall, the same Ulysses glass);
+   the flex-basis is restated because an older basis outranks any width. The
+   navigator's two controls stay bare glyphs, as they are in Ulysses. */
+body:not(.is-mobile).manuscript-light :is(
+  .manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-toolbar-action.ms-sheet-toolbar-action,
+  .manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-list-navigation-reveal,
+  .ms-writing-leaf .view-actions > button,
+  .ms-writing-leaf .view-header button.ms-quick-search-button,
+  .ms-dashboard-toolbar > .ms-dashboard-close.ms-dashboard-close
+) {
+  box-sizing: border-box;
+  flex: 0 0 32px;
+  width: 32px !important;
+  min-width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  /* Material and shape live in one place: the disc rule further down. */
+}
+body:not(.is-mobile).manuscript-light :is(
+  .manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-toolbar-action.ms-sheet-toolbar-action,
+  .manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-list-navigation-reveal,
+  .ms-writing-leaf .view-actions > button,
+  .ms-writing-leaf .view-header button.ms-quick-search-button,
+  .ms-dashboard-toolbar > .ms-dashboard-close.ms-dashboard-close
+) svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* 406 — a row is four lines of text with an ellipsis, never a mid-character
+   crop. A long unbreakable token (a pasted URL) used to overflow the box
+   instead of wrapping, so the line was sliced at the pane's edge. */
+body.manuscript-light .manuscript-studio-sheet-list
+:is(.ms-sheet-body-preview, .ms-sheet-title-line, .ms-sheet-title, .ms-sheet-excerpt) {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* 405 — the catalogue's glyphs are Framework7 FILLED paths. An old rule
+   painted a stroke over them as well, which fattened every line and left the
+   edges ragged; the ink also went pure black. Fill only, at reading weight.
+   This stays blanket: a committed contract holds it at inline-important
+   priority because a host theme fights the picker for these two properties. */
+body .modal.ms-icon-picker-modal .ms-icon-choice :is(svg, svg *):not([data-odyssey-line], [data-odyssey-line] *),
+.ms-icon-grid .ms-icon-choice svg [stroke="none"] {
+  stroke: none !important;
+}
+body .modal.ms-icon-picker-modal .ms-icon-choice :is(svg, svg *):not([data-odyssey-line], [data-odyssey-line] *) {
+  fill: currentColor !important;
+}
+/* …but not every glyph here is a Framework7 one. The icon set was cut down
+   once on iOS and the desktop had not been updated — the DATA was already shared; both surfaces read
+   APPEARANCE_ICON_GROUPS through the same odysseyIcon(). What differed was the
+   paint. `PREFER_LUCIDE` deliberately sends about forty names to Obsidian's
+   OUTLINE glyphs, and the rule above filled those too: measured in the running
+   catalogue, a lucide path computed `fill: rgb(218,218,218); stroke: none` — a
+   solid silhouette of an outline drawing. That is the desktop's inexplicable
+   solid shape, and the phone band escaped it only by not being inside this modal.
+   The outline glyphs take their stroke back, selected by the class Obsidian
+   stamps on the rendered svg, and the hardening above is left intact. */
+body .modal.ms-icon-picker-modal .ms-icon-choice
+  :is(svg[class*='lucide-'], svg[class*='lucide-'] *),
+.ms-icon-grid .ms-icon-choice svg.ms-choice-fallback [fill="none"] {
+  stroke: currentColor !important;
+}
+body .modal.ms-icon-picker-modal .ms-icon-choice
+  :is(svg[class*='lucide-'], svg[class*='lucide-'] *),
+.ms-icon-grid .ms-icon-choice svg.ms-choice-fallback {
+  fill: none !important;
+}
+body .modal.ms-icon-picker-modal .ms-icon-choice {
+  color: color-mix(in srgb, var(--ms-ink, #1c1c1e) 82%, transparent);
+}
+body .modal.ms-icon-picker-modal .ms-icon-choice.is-selected,
+body.manuscript-light .ms-keyword-strip .ms-keyword-chip.is-active {
+  color: #fff !important;
+}
+
+/* 404a — the "automatic" swatch is a ring, drawn with an inset shadow rather
+   than a border: a border's inner edge follows border-radius, which does not
+   render round in these panes, so the white centre came out as a rectangle.
+   One clip-path plus an inset ring gives a clean circle inside a circle. */
+/* The automatic swatch's fill lives with the other painted circles, further
+   down: it is the same gradient with --ms-swatch set to the modal's ink. */
+
+/* 404b — the "…" badge sat outside the well and was sliced by the circular
+   clip into a stray wedge. It rides inside the circle's lower edge instead. */
+body .modal.ms-icon-picker-modal .ms-eg-well-badge {
+  border: 0;
+  line-height: 10px;
+}
+
+/* 409 — when a group's own captions are present, the list title stops drawing
+   its own rule; the full-bleed hairline belongs under the subgroup caption. */
+
+/* Later corrections ------------------------------------------------------ */
+
+/* Active toolbar controls share the circular face below, including the filter. */
+
+/* Keep Find below the same header when the content is lifted. */
+body.manuscript-light .ms-writing-leaf .document-search-container {
+  margin-top: var(--ms-editor-lift, 48px);
+  position: relative;
+  z-index: 5;
+}
+
+/* 412 — focus mode still needs a window handle. The document's top strip stays
+   as an invisible drag region even while its controls are hidden. */
+body.manuscript-studio-focus:not(.is-mobile) .ms-writing-leaf.is-focus-target::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 44px;
+  z-index: 19;
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+
+/* Keep the whole word count and goal ring above the drag strip, including
+   text and the inner ring. Electron handles window dragging before DOM clicks. */
+body.manuscript-studio-focus:not(.is-mobile) .ms-writing-leaf.is-focus-target
+:is(.ms-writing-tracker, .ms-writing-goal-indicator),
+body.manuscript-studio-popout .ms-writing-leaf .view-header :is(
+  button, .clickable-icon, .view-actions, .view-header-nav-buttons, input
+),
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs
+  :is(button, .clickable-icon, input, a) {
+  -webkit-app-region: no-drag !important;
+}
+body.manuscript-studio-focus:not(.is-mobile) .ms-writing-leaf.is-focus-target
+:is(.ms-writing-tracker, .ms-writing-goal-indicator) {
+  app-region: no-drag !important;
+  pointer-events: auto;
+}
+
+/* 408 — the navigator carried TWO nested backdrop-filter ancestors while the
+   editor carried one. Electron drops the draggable region of a subtree that is
+   composited this deeply, which is why the traffic-light strip would not move
+   the window. The card keeps the frost; the inner pane no longer repeats it. */
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs
+.view-content.manuscript-studio-library {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Later corrections ------------------------------------------------------ */
+
+/* 410 — the document's band is glass, not a lid: translucent enough that the
+   manuscript passing beneath it reads as blurred, while the controls on top
+   stay legible. An opaque gradient looked like nothing at all at rest. */
+body.manuscript-light .ms-writing-leaf .view-header::before {
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6) !important;
+}
+
+/* Later corrections ------------------------------------------------------ */
+
+/* DRAG — verified live: a `-webkit-app-region: drag` element that also carries
+   a backdrop-filter (on itself or on its own ::before) is dropped from
+   Electron's draggable region. The Inspector and the document header drag
+   because neither does; the navigator and the sheet list did not because both
+   did. The bands keep their translucent gradient; only the blur goes. */
+body:not(.is-mobile).manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar {
+  -webkit-backdrop-filter: none;
+}
+
+/* 423 — the list's captions, taken one requirement at a time:
+   (a) parent and child captions are one material — the same opaque list
+       colour, so neither reads as a mask over the other;
+   (b) neither is translucent, so nothing shows through either of them;
+   (c,d) both span the full width including the scrollbar gutter, and the
+       scroller reserves that gutter, so the scrollbar never runs into a
+       caption;
+   (e) the child's rule is the same full-bleed hairline the parent uses;
+   (f) the breathing space sits BELOW the caption, as it does on the parent —
+       it had ended up above the child instead. */
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list {
+  scrollbar-gutter: stable;
+}
+body.manuscript-light .manuscript-studio-sheet-list
+:is(.ms-section-heading, .ms-sheet-group-heading) {
+  background: var(--ms-ulysses-list, #fff) !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  z-index: 7;
+}
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-group-heading {
+  margin-top: 0;
+  margin-bottom: 6px;
+  border-top: 0;
+  border-bottom: 1px solid var(--ms-ulysses-hairline);
+}
+body.manuscript-light .manuscript-studio-sheet-list .ms-section-heading.has-subgroup-headings {
+  margin-bottom: 0;
+}
+
+/* Later corrections ------------------------------------------------------ */
+
+/* DRAG, the actual cause — proven by reading window.screenX/Y across a real
+   drag: the navigator's scrolling column was pulled 48px UP so rows could
+   travel under the toolbar's frost. An element painted over a drag region
+   punches it out in Electron's region calculation, and a higher z-index does
+   not save it. Dropping the lift restored dragging in a measured test.
+   Nothing is lost: the band's purpose here was to stop rows colliding with the
+   controls, and content that starts below the band cannot collide at all.
+   (The document pane keeps its lift — it drags via Obsidian's own header.) */
+body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+.ms-library-shell > .ms-library-toolbar + * {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+/* The veil that used to reach down over the first row is killed for every
+   platform in the mobile pass at the end of this file. */
+
+/* One continuous chrome row: the middle band no longer reads as a stray grey
+   patch because the document band beside it carries the same tone. */
+body.manuscript-light .ms-writing-leaf .view-header::before {
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(255, 255, 255, 0.88) 66%,
+    rgba(255, 255, 255, 0.35) 88%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+body:not(.is-mobile).manuscript-light .workspace-split
+.workspace-tabs.ms-library-tabs.ms-library-tabs {
+  background: var(--ms-sidebar-surface, #ececec) !important;
+}
+
+/* The document band masks with its OWN background. The previous version put the
+   mask on a ::before at z-index -1, which an embedded PDF/web viewer's own
+   toolbar simply painted over — the band appeared to do nothing. No
+   backdrop-filter here: this bar is Obsidian's drag region and a blur would
+   stop the window from moving. */
+body.manuscript-light .ms-writing-leaf .view-header {
+  background: var(--ms-ulysses-paper, var(--ms-paper));
+}
+body.manuscript-light .ms-writing-leaf .view-header::before,
+body.manuscript-light .workspace-leaf-content.ms-writing-leaf[data-type='empty'] :is(.empty-state-title, .empty-state-action-list, .empty-state-action),
+body .modal.ms-icon-picker-modal:not(.is-catalogue) .ms-color-swatch:first-child svg,
+body.manuscript-light .ms-writing-leaf.ms-material-sheet .view-header::after {
+  display: none !important;
+}
+
+/* The list title's sort control sits on the title's own centre line, and it is
+   a bare glyph — no hover plate behind it. */
+body:not(.is-mobile).manuscript-light .manuscript-studio-sheet-list
+.ms-sheet-heading-actions > .ms-sheet-toolbar-action,
+body:not(.is-mobile).manuscript-light .manuscript-studio-sheet-list
+.ms-sheet-heading-actions > .ms-sheet-toolbar-action:is(:hover, :focus-visible, :active),
+body:not(.is-mobile).manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar,
+body.manuscript-studio-focus:not(.is-mobile) .ms-writing-leaf.is-focus-target::before,
+body.is-phone .manuscript-studio-library .ms-section-heading,
+body.manuscript-light .ms-dashboard-view,
+body.manuscript-light .ms-dashboard-shell,
+body.manuscript-light .ms-dashboard-toolbar,
+body.manuscript-light .ms-dashboard-tabs,
+body.manuscript-light .ms-dashboard-panel,
+body:not(.is-mobile).manuscript-light .ms-writing-leaf .view-header-nav-buttons
+> :is(.clickable-icon, button, .view-header-nav-button):is(:hover, :focus-visible, :active),
+body:not(.is-mobile).manuscript-light .manuscript-studio-sheet-list
+.ms-mobile-structure-button:is(:hover, :focus-visible, :active) {
+  background: transparent !important;
+}
+body:not(.is-mobile).manuscript-light .manuscript-studio-sheet-list
+.ms-sheet-heading-actions > .ms-sheet-toolbar-action,
+body:not(.is-mobile).manuscript-light .manuscript-studio-sheet-list
+.ms-sheet-heading-actions > .ms-sheet-toolbar-action:is(:hover, :focus-visible, :active) {
+  align-self: center;
+  transform: translateY(4px);
+  box-shadow: none;
+  filter: none;
+}
+
+/* Controls that live inside a heading — the list title's sort control and the
+   navigator captions' "…" and collapse controls — are bare glyphs. They get no
+   plate on hover, and they sit on their heading's own centre line. */
+body:not(.is-mobile).manuscript-light :is(
+  .manuscript-studio-sheet-list .ms-sheet-heading-actions > .ms-sheet-toolbar-action.ms-sheet-toolbar-action,
+  .manuscript-studio-library .ms-structure-heading-actions > .clickable-icon,
+  .manuscript-studio-library .ms-structure-heading-actions > button
+),
+body:not(.is-mobile).manuscript-light :is(
+  .manuscript-studio-sheet-list .ms-sheet-heading-actions > .ms-sheet-toolbar-action.ms-sheet-toolbar-action,
+  .manuscript-studio-library .ms-structure-heading-actions > .clickable-icon,
+  .manuscript-studio-library .ms-structure-heading-actions > button
+):is(:hover, :focus-visible, :active) {
+  background: transparent;
+  background-image: none;
+  box-shadow: none;
+  filter: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body:not(.is-mobile).manuscript-light .manuscript-studio-sheet-list
+.ms-sheet-heading-actions.ms-sheet-heading-actions {
+  /* The title is bottom-aligned inside the 48px band; nudge the controls down
+     so their glyphs share the title's centre line rather than floating above it. */
+  align-items: center;
+  position: relative;
+  top: 3px;
+}
+
+/* Hover plates, swept: forcing :hover on every control in the three panes left
+   exactly three still painting a grey plate — the two buttons inside the
+   back/forward capsule (Obsidian's own .clickable-icon default, showing as a
+   block inside the white capsule) and the mobile back control. They are bare
+   glyphs on a material that already reads as a control. */
+body:not(.is-mobile).manuscript-light .ms-writing-leaf .view-header-nav-buttons
+> :is(.clickable-icon, button, .view-header-nav-button):is(:hover, :focus-visible, :active),
+body:not(.is-mobile).manuscript-light .manuscript-studio-sheet-list
+.ms-mobile-structure-button:is(:hover, :focus-visible, :active) {
+  background-image: none;
+  box-shadow: none;
+}
+
+/* The Inspector's section marker matches the add control's size. */
+body.manuscript-light .ms-dashboard-view :is(.ms-metric-heading, .ms-dashboard-section-title, h3) svg.f7-target,
+body.manuscript-light .ms-dashboard-view svg.f7-target {
+  width: 14px;
+  height: 14px;
+}
+
+/* A row shows one line of keywords, and each chip is a pill around its text.
+   Two bugs met here: wrapping let a heavily tagged sheet grow its chip block to
+   three lines and push the row's own text out of the card, and the row's flex
+   layout then squeezed the strip to 13.9px while a chip's line box is 17.25px,
+   so the text sat outside its own background. */
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-keywords {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  overflow: hidden;
+  max-height: 22px;
+  min-height: 18px;
+}
+body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-keyword {
+  flex: 0 0 auto;
+  align-items: center;
+  align-self: center;
+  height: 18px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* ── Round 12 ──────────────────────────────────────────────────────────── */
+
+/* Bare glyphs stay bare on hover. Obsidian paints .clickable-icon:hover with
+   --background-modifier-hover; on a section heading or a disclosure arrow that
+   reads as a stray grey plate, which is not how Ulysses answers a hover. */
+body:not(.is-mobile).manuscript-light :is(
+  .manuscript-studio-library .ms-more-button,
+  .manuscript-studio-library .ms-structure-section-toggle,
+  .manuscript-studio-library .ms-group-disclosure,
+  .manuscript-studio-library .ms-section-heading .clickable-icon,
+  .manuscript-studio-sheet-list .ms-section-heading .clickable-icon,
+  .manuscript-studio-sheet-list .ms-sheet-heading-actions > *,
+  .ms-writing-leaf .view-header-nav-buttons > *
+):is(:hover, :focus, :focus-visible, :active) {
+  background: transparent;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+}
+
+/* Ulysses boxes a URL: a quiet grey chip in the same grey as the Inspector's
+   link ring, with the surrounding prose left alone. Only the URL itself is
+   boxed — a markdown link's visible label stays ordinary text, exactly as in
+   the reference. */
+body.manuscript-light .ms-writing-leaf :is(.cm-url, .cm-string.cm-url),
+body.manuscript-light .ms-writing-leaf .markdown-preview-view :is(a.external-link, a.internal-link),
+body.manuscript-light .ms-writing-leaf .cm-content :is(a.external-link, a.internal-link) {
+  color: var(--ms-editor-link, #656565);
+  background: rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  border-radius: 3px;
+  padding: 0 3px;
+  font-weight: 600;
+  text-decoration: none;
+  -webkit-text-decoration: none;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* The two popovers live inside the writing leaf, so their <strong> numbers were
+   inheriting the manuscript's bold colour (--ms-editor-strong, magenta). These
+   are readouts, not prose: they read in the ordinary text colour. */
+body.manuscript-light .ms-writing-leaf :is(
+  .ms-writing-stats-popover,
+  .ms-writing-goal-popover
+) :is(strong, .cm-strong) {
+  color: var(--text-normal);
+}
+
+/* ── Round 13 ──────────────────────────────────────────────────────────── */
+
+/* Active glyphs sit above the selected face. */
+body:not(.is-mobile).manuscript-light :is(
+  .manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-toolbar-action.is-active,
+  .manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-list-navigation-reveal.is-active,
+  .ms-writing-leaf .view-actions > button.is-active
+),
+body.is-phone .manuscript-studio-library .ms-phone-screen
+  .ms-sheet-heading-actions > button.ms-empty-trash-button {
+  color: #ffffff !important;
+}
+body:not(.is-mobile).manuscript-light :is(
+  .manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-toolbar-action.is-active,
+  .manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-list-navigation-reveal.is-active,
+  .ms-writing-leaf .view-actions > button.is-active
+) :is(svg, .svg-icon) {
+  color: #ffffff;
+  stroke: currentColor;
+}
+
+/* Bare glyphs stay bare in EVERY state, not just hover: an open menu marks its
+   trigger too, and that was still painting a grey disc behind the ellipsis. */
+body:not(.is-mobile).manuscript-light :is(
+  .manuscript-studio-library .ms-more-button,
+  .manuscript-studio-library .ms-structure-section-toggle,
+  .manuscript-studio-library .ms-group-disclosure,
+  .manuscript-studio-library .ms-section-heading .clickable-icon,
+  .manuscript-studio-sheet-list .ms-section-heading .clickable-icon,
+  .manuscript-studio-sheet-list .ms-sheet-heading-actions > *
+):is(
+  :hover, :focus, :focus-visible, :active,
+  .is-active, .has-active-menu, .mod-active, .is-open,
+  [aria-expanded="true"]
+) {
+  background: transparent;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+}
+
+/* The navigator's list sits directly under its toolbar, and its rows carry less
+   left inset — the selected row's rounded bar does not need that much room
+   before the disclosure arrow. Section headings keep their own indent. */
+body:not(.is-mobile).manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+.ms-groups {
+  padding-top: 0;
+}
+
+/* No scrim behind the section actions, whichever earlier rule painted one. */
+body:not(.is-mobile).manuscript-light .manuscript-studio-library
+.ms-structure-heading-actions {
+  background: none !important;
+  background-image: none;
+}
+
+/* No scrollbar rule here on purpose: macOS overlay scrollbars ignore the
+   ::-webkit-scrollbar family entirely (measured — the track margin had no
+   effect and the width stole no layout), and overflow-y: overlay is gone from
+   Chromium. Insetting the thumb below the sticky group title would take a
+   hidden native scrollbar plus a drawn one; The request was dropped. */
+
+/* The disclosure arrow is structure, not selection: it stays the quiet grey it
+   has when the row is unselected, while the icon and label take the accent. */
+body:not(.is-mobile).manuscript-light:not(.ms-focus-zone-library)
+.manuscript-studio-library:not(.manuscript-studio-sheet-list)
+:is(.ms-group-row, .ms-notes-project-row):is(.is-active, .is-selected)
+.ms-group-disclosure {
+  color: var(--ms-writing-text, var(--text-muted));
+}
+
+/* A row was holding 24px at its end for the hover "…" button, so a title that
+   fits the visible width still truncated at rest — a two-word project name
+   lost its last three pixels. The button is a flex sibling that takes no width until it
+   appears, so the row only needs ordinary end padding; the label gives way on
+   hover, which is when the button is actually there. */
+body:not(.is-mobile).manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+:is(.ms-group-row, .ms-notes-project-row) {
+  padding-inline-end: 8px;
+}
+
+/* One shared left datum, nudged in: rows and section headings move together so
+   the arrow, the heading text and the labels keep their relationship. The
+   selection bar is unaffected — it still spans the row's own box. */
+body:not(.is-mobile).manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+:is(.ms-group-row, .ms-notes-project-row) {
+  /* The nesting step has to survive this inset: a flat padding here flattened
+     the tree, so a subgroup sat at its parent's datum. */
+  padding-inline-start: calc(20px + var(--ms-depth, 0) * 18px) !important;
+}
+body:not(.is-mobile).manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list)
+.ms-structure-heading {
+  padding-inline-start: 4px;
+}
+
+/* The Project header's action glyphs line up with the title, not with their own
+   button boxes: each button carries 5px of padding, which pushed the first
+   glyph 5px past the title's left edge. The row shifts back by that padding so
+   the buttons keep their hit area and the ink lines up. */
+body:not(.is-mobile).manuscript-light .ms-library-header .ms-header-actions {
+  /* -7px, measured: the button is 28px wide and centres a 15px glyph, so its
+     ink starts 6.5px in. The row shifts back by that much and the first glyph
+     lands on the title's datum, hit areas untouched. */
+  margin-inline-start: -7px !important;
+}
+
+/* Ulysses keeps the arrow over its chrome; the word-count pill and its goal
+   ring are readouts you can open, not links. */
+body.manuscript-light .ms-writing-leaf :is(.ms-writing-tracker, .ms-writing-goal-indicator),
+body.manuscript-light .ms-writing-leaf :is(.ms-writing-tracker, .ms-writing-goal-indicator) * {
+  cursor: default;
+}
+
+/* An archived project states its two conditions on their own lines. The glyph
+   sits on the text's optical centre and every glyph occupies the same box, so
+   "Archived" and "Read-Only" start at one left datum regardless of which icon
+   precedes them. */
+body.manuscript-light .ms-project-archive-status .ms-project-archive-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+body.manuscript-light .ms-project-archive-status .ms-project-archive-line > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  /* Left, not centred: the glyph column starts on the title's own datum. */
+  justify-content: flex-start;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+}
+body.manuscript-light .ms-project-archive-status .ms-project-archive-line > span:first-child svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* The Project header's actions are the same class of control as the Inspector's
+   tabs, so they carry the same ink: 15px glyphs in the Inspector's resting
+   grey. They were rendering at 18px and near-black. */
+body.manuscript-light .ms-library-header .ms-header-actions :is(button, .clickable-icon) svg {
+  width: 15px;
+  height: 15px;
+  /* --text-muted is what the Inspector tabs resolve to in both themes, which is
+     the whole point of matching them: rgb(92,92,92) light, rgb(179,179,179)
+     dark. The literal only matched the light one. */
+  color: var(--text-muted);
+}
+
+/* Inside a Project the navigator has one left datum, the way Ulysses draws it:
+   the title, the three action glyphs and every row's icon start on the same
+   line. The rows were 5px inside it. The Extras caption stays outdented, which
+   is also what the reference does. */
+body:not(.is-mobile).manuscript-light .ms-library-shell.is-project
+:is(.ms-group-row, .ms-notes-project-row) {
+  padding-inline-start: calc(15px + var(--ms-depth, 0) * 18px) !important;
+}
+
+/* One glyph colour for every top-bar control, light or dark. */
+body:not(.is-mobile).manuscript-light :is(
+  .manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-toolbar-action:not(.is-active),
+  .manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-list-navigation-reveal:not(.is-active),
+  .ms-writing-leaf .view-actions > button:not(.is-active),
+  .ms-writing-leaf .view-header-nav-buttons > *
+) :is(svg, .svg-icon) {
+  /* Engaged controls are excluded: their own rule paints the glyph white on the
+     blue disc, and without :not() this declaration could never win there. */
+  color: var(--ms-control-glyph, rgb(92, 92, 92));
+}
+
+/* An embed is a block in the manuscript, not a line of it: it needs the air a
+   paragraph gets. Measured at 0px between a heading's baseline box and the PDF
+   that followed it. */
+body.manuscript-light .ms-writing-leaf .cm-content :is(.internal-embed, .cm-embed-block),
+body.manuscript-light .ms-writing-leaf .markdown-preview-view :is(.internal-embed, .pdf-embed) {
+  margin-block: 12px !important;
+}
+
+/* A Ulysses comment carries no visible markup. Obsidian paints the %% fences in
+   its own olive formatting colour, which reads as a third kind of text in the
+   middle of the prose; here they recede to the comment's own grey, so the
+   comment looks like one quiet block. */
+body.manuscript-light .ms-writing-leaf .cm-content
+:is(.cm-comment.cm-formatting, .cm-comment-start, .cm-comment-end) {
+  color: var(--text-faint, #666666);
+  opacity: 0.55;
+  font-weight: 400;
+}
+/* Let the scrollbar follow the pane edge. Only the list contents are inset. */
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs .ms-project-structure-column > .ms-groups {
+  box-sizing: border-box;
+  padding-inline: 10px !important;
+  padding-bottom: 24px;
+  scrollbar-width: thin;
+}
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs .ms-project-structure-column > .ms-notes-groups {
+  padding-top: 6px;
+}
+body:not(.is-mobile).manuscript-light .ms-library-toolbar:has(.ms-project-close-corner, .ms-structure-corner-add) {
+  width: 100% !important;
+  margin: 0;
+  padding-inline: 74px calc(var(--ms-bar-inset) + 1px) !important;
+  justify-content: flex-end;
+  gap: clamp(0px, 3%, 4px);
+}
+body:not(.is-mobile).manuscript-light .ms-library-toolbar > .ms-icon-button svg {
+  width: 19px !important;
+  height: 19px;
+}
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs .ms-library-toolbar > :is(.ms-project-close-corner, .ms-structure-corner-add, .ms-structure-corner-toggle) {
+  padding: 4px !important;
+  color: var(--ms-ink) !important;
+}
+body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs .ms-library-toolbar > :is(.ms-project-close-corner, .ms-structure-corner-add, .ms-structure-corner-toggle):hover {
+  --ms-toolbar-face: var(--background-primary);
+}
+body:not(.is-mobile).manuscript-light .ms-project-structure-column .ms-library-header {
+  flex: 0 0 auto;
+  gap: 10px;
+  margin-inline: 10px;
+  padding: 10px 16px 10px;
+}
+body:not(.is-mobile).manuscript-light .ms-project-structure-column .ms-library-header .ms-header-actions {
+  gap: 3px;
+}
+body:not(.is-mobile).manuscript-light .ms-project-structure-column .ms-library-header + .ms-groups {
+  padding-top: 9px;
+}
+body:not(.is-mobile).manuscript-light .ms-structure-heading + .ms-structure-section-content {
+  padding-top: 0;
+  margin-top: 0;
+}
+body:not(.is-mobile).manuscript-light .manuscript-studio-library .ms-group-row > .ms-group-main > .ms-group-icon {
+  margin-right: 6px;
+}
+body:not(.is-mobile).manuscript-light .ms-notes-project-row.is-archived .ms-group-main {
+  opacity: 1;
+}
+body:not(.is-mobile).manuscript-light .ms-notes-project-row.is-archived .ms-project-lock {
+  opacity: .62;
+}
+body:not(.is-mobile).manuscript-light .ms-dashboard-tabs > button.ms-dashboard-tab svg {
+  width: 16px;
+  height: 16px;
+}
+body:not(.is-mobile).manuscript-light .ms-dashboard-panel .ms-dashboard-outline-bullet {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+}
+/* Desktop sidebar and inspector. Selection keeps its weight as focus moves. */
+body.theme-dark.manuscript-light:not(.is-mobile) {
+  --ms-sidebar-surface: #28282b;
+}
+body.manuscript-light:not(.is-mobile) .manuscript-studio-library:not(.manuscript-studio-sheet-list) {
+  --ms-ulysses-soft-selection: color-mix(in srgb, var(--ms-ink) 10%, transparent);
+}
+body.manuscript-light:not(.is-mobile) .ms-library-toolbar:has(.ms-structure-corner-add) > .ms-project-close-corner {
+  margin-right: 0 !important;
+}
+body.manuscript-light:not(.is-mobile) .manuscript-studio-library .ms-structure-heading,
+body.manuscript-light:not(.is-mobile) .manuscript-studio-library .ms-structure-heading > span:first-child {
+  font-weight: 600;
+  color: color-mix(in srgb, var(--ms-ink) 52%, transparent);
+}
+body.manuscript-light:not(.is-mobile) .manuscript-studio-library .ms-structure-heading {
+  min-height: 22px;
+  margin-bottom: 0;
+  padding-block: 0;
+}
+body.manuscript-light:not(.is-mobile) .manuscript-studio-library .ms-structure-heading-actions .ms-more-button svg {
+  width: 15px;
+  height: 15px;
+}
+body.manuscript-light:not(.is-mobile) .manuscript-studio-library .ms-group-row .ms-group-icon {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+}
+body.manuscript-light:not(.is-mobile) .manuscript-studio-library .ms-group-row .ms-group-icon svg {
+  width: 20px;
+  height: 20px;
+}
+body.manuscript-light:not(.is-mobile) .manuscript-studio-library .ms-group-row .ms-group-main {
+  gap: 0;
+}
+body.manuscript-light:not(.is-mobile) .manuscript-studio-library .ms-group-row.is-active .ms-group-main,
+body.manuscript-light:not(.is-mobile) .manuscript-studio-library .ms-group-row.is-active .ms-group-main > span {
+  font-weight: 650;
+}
+body.manuscript-light:not(.is-mobile) .manuscript-studio-library .ms-group-row .ms-group-main > .ms-group-count {
+  opacity: .55;
+}
+body.manuscript-light:not(.is-mobile) .ms-dashboard-panel .ms-dashboard-metric {
+  min-height: 20px !important;
+}
+body.manuscript-light:not(.is-mobile) .ms-dashboard-panel .ms-dashboard-section-heading > h3,
+body.manuscript-light:not(.is-mobile) .ms-dashboard-panel .ms-dashboard-section > h3,
+body.manuscript-light:not(.is-mobile) .manuscript-studio-library .ms-structure-heading,
+body.manuscript-light:not(.is-mobile) .manuscript-studio-library .ms-structure-heading > span:first-child {
+  font-size: 11px;
+}
+body.manuscript-light:not(.is-mobile) .ms-dashboard-panel .ms-dashboard-empty-section {
+  text-align: center;
+}
+body.manuscript-light:not(.is-mobile) .ms-dashboard-panel .ms-dashboard-empty-section h3 {
+  text-align: left;
+}
+body.manuscript-light:not(.is-mobile) .ms-dashboard-panel .ms-dashboard-empty-section .ms-dashboard-empty-add:not(:hover) {
+  background: transparent;
+  box-shadow: none;
+  font-size: 12px;
+}
+body:not(.is-mobile) .ms-project-statistics-popover {
+  width: min(230px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  padding: 4px 8px 18px;
+  background: color-mix(in srgb, var(--ms-sidebar-surface, #ececec) 92%, transparent);
+}
+body.theme-dark:not(.is-mobile) .ms-project-statistics-popover { background: #28282bf0; }
+body:not(.is-mobile) .ms-project-statistics-heading {
+  position: relative;
+  justify-content: center;
+  min-height: 23px;
+  margin-bottom: 10px;
+}
+body:not(.is-mobile) .ms-project-statistics-heading button {
+  position: absolute;
+  left: -4px;
+  color: var(--text-faint);
+}
+body:not(.is-mobile) .ms-project-statistics-heading strong {
+  margin: 0 20px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+body:not(.is-mobile) .ms-project-statistics-heading strong,
+body:not(.is-mobile) .ms-project-statistics-row,
+body:not(.is-mobile) .ms-project-statistics-row strong {
+  font-size: 11px;
+  line-height: 19px;
+  font-weight: 500;
+}
+body:not(.is-mobile) .ms-project-statistics-popover .ms-project-statistics-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  min-height: 19px;
+  overflow-wrap: anywhere;
+  padding: 0;
+  border: 0;
+}
+body:not(.is-mobile) .ms-project-statistics-row > span {
+  color: var(--text-muted);
+  text-align: right;
+}
+body:not(.is-mobile) .ms-project-statistics-row:is(.is-block-start, .is-reading-start) {
+  margin-top: 19px;
+}

@@ -1,0 +1,291 @@
+/* Icon catalogue only. Keep the editing form mounted underneath this sheet. */
+body.is-phone .modal-container .modal.ms-icon-picker-modal.is-catalogue {
+  --ms-symbol-gutter: 16px;
+  width: min(100vw, 540px);
+  max-width: 100vw;
+  height: min(92dvh, 100%);
+  max-height: 100%;
+  padding: 0 var(--ms-symbol-gutter) 0;
+  background: var(--background-primary);
+  box-sizing: border-box;
+}
+body.is-phone .modal.ms-icon-picker-modal.is-catalogue > .ms-icon-picker {
+  margin: 0;
+  overflow: visible !important;
+}
+body.is-phone .modal.ms-symbol-browser .ms-symbol-back,
+body.is-phone .modal.ms-icon-picker-modal.is-catalogue button.ms-icon-choice {
+  display: grid;
+  place-items: center;
+  border-radius: 50% !important;
+  corner-shape: round;
+}
+body.is-phone .modal.ms-symbol-browser .ms-symbol-back {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  margin: 12px 0;
+  color: var(--text-normal);
+  background: color-mix(in srgb,var(--background-primary) 88%,var(--ms-fill));
+  box-sizing: border-box;
+  box-shadow: 0 2px 10px #00000008;
+}
+body.is-phone .modal.ms-icon-picker-modal.is-catalogue .ms-icon-groups {
+  flex: 1 1 0;
+  max-height: none;
+  min-height: 0;
+  margin: 0 calc(-1 * var(--ms-symbol-gutter));
+  padding: 4px 10px 16px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+body.is-phone .modal.ms-icon-picker-modal.is-catalogue .ms-icon-groups section + section {
+  margin: 20px 0 0;
+}
+body.is-phone .modal.ms-icon-picker-modal.is-catalogue .ms-icon-groups section + section::before {
+  content: "";
+  display: block;
+  margin: 0 18px 16px;
+  height: 1px;
+  background: var(--menu-divider-color,var(--background-modifier-border));
+}
+body.is-phone .modal.ms-icon-picker-modal.is-catalogue .ms-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(44px, 1fr));
+  justify-items: center;
+  gap: clamp(4px, 4vw, 16px) 0;
+  padding: 4px 0;
+}
+@media (max-width: 295px) {
+  body.is-phone .modal.ms-icon-picker-modal.is-catalogue .ms-icon-grid {
+    grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+  }
+}
+body.is-phone .modal.ms-icon-picker-modal.is-catalogue button.ms-icon-choice {
+  margin: 0;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+}
+body.is-phone .modal.ms-icon-picker-modal.is-catalogue button.ms-icon-choice.is-selected {
+  background: color-mix(in srgb, currentColor 7%, transparent) !important;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+body.is-phone .modal.ms-icon-picker-modal.is-catalogue button.ms-icon-choice:active,
+body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel :is(.ms-dashboard-outline,.ms-dashboard-links) > li:not(:last-child)::after {
+  background: var(--ms-fill);
+}
+body.is-phone .modal.ms-icon-picker-modal.is-catalogue .ms-icon-choice-symbol svg {
+  width: 22px;
+  height: 22px;
+}
+body.is-phone .modal.ms-icon-picker-modal.is-catalogue .ms-icon-search {
+  flex: 0 0 48px;
+  background: var(--ms-fill);
+  border-radius: 24px;
+  margin: 8px 12px 12px;
+  padding-inline: 16px;
+  color: var(--text-normal);
+}
+body.is-phone .modal.ms-icon-picker-modal.is-catalogue .ms-icon-search input[type=search] {
+  width: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+  height: 44px;
+  padding-inline: 10px;
+  font-size: 16px;
+}
+
+body.is-phone .modal.ms-symbol-browser.is-catalogue .ms-icon-groups {
+  padding-bottom: calc(64px + var(--ms-symbol-bottom));
+  scroll-padding-bottom: calc(60px + var(--ms-symbol-bottom));
+}
+body.is-phone .modal.ms-icon-picker-modal.ms-symbol-browser {
+  --ms-symbol-bottom: max(16px, 3.3dvh, calc(var(--safe-area-inset-bottom, 0px) - 6px));
+  justify-content: flex-start;
+}
+body.is-phone .modal.ms-symbol-browser.is-catalogue .ms-icon-search,
+body.is-phone .modal.ms-symbol-browser .ms-symbol-back {
+  border: 1px solid var(--background-modifier-border);
+}
+body.is-phone .modal.ms-symbol-browser.is-catalogue .ms-icon-search {
+  z-index: 1;
+  margin-top: calc(-48px - var(--ms-symbol-bottom));
+  margin-bottom: var(--ms-symbol-bottom);
+  background: color-mix(in srgb, var(--background-primary) 90%, transparent);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-sizing: border-box;
+  box-shadow: 0 3px 16px #00000009;
+}
+body.is-phone .modal.ms-symbol-browser .ms-icon-search svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* The native type badge and file name share a line at any pane width. */
+body .ms-sheet-row.is-native-document .ms-sheet-main .ms-sheet-title-line > .ms-native-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Only touch the outer desktop header. Keep the host's buttons, history,
+   title editing fallback and hit areas intact when the host layout changes. */
+body.manuscript-light:not(.is-mobile) .ms-native-document-leaf > .view-header:has(.ms-quick-search-button) {
+  min-height: var(--ms-ulysses-toolbar-height);
+  padding-inline: var(--ms-bar-inset);
+  background: var(--background-primary) !important;
+}
+body.manuscript-light:not(.is-mobile) .ms-native-document-leaf.ms-native-info-visible > .view-header:has(.ms-quick-search-button) .view-header-title-container {
+  visibility: hidden;
+}
+body.manuscript-light:not(.is-mobile) .ms-native-document-leaf > .view-header :is(.view-header-nav-buttons > .clickable-icon, .ms-quick-search-button, .view-action) {
+  width: 32px;
+  height: 32px;
+  justify-content: center;
+  -webkit-app-region: no-drag;
+}
+
+.ms-dashboard-panel.ms-native-info dl {
+  margin: 0;
+  user-select: text;
+}
+.ms-dashboard-panel.ms-native-info dt {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  margin-top: 14px;
+}
+.ms-dashboard-panel.ms-native-info dd {
+  margin: 3px 0 0;
+  overflow-wrap: anywhere;
+  font-size: var(--font-ui-small);
+}
+
+.modal.ms-theme-import {
+  width: min(460px, 100%);
+}
+.ms-theme-import :is(.modal-title, p) {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+:is(.ms-theme-import,.ms-theme-page) .ms-theme-samples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  gap: 12px;
+}
+:is(.ms-theme-import,.ms-theme-page) .ms-theme-paper {
+  background:var(--ms-paper);
+  color:var(--ms-writing-text);
+  margin-top: 6px;
+  border-radius: 12px;
+  padding: 16px;
+  line-height: 1.7;
+  font-family: var(--font-text);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--background-modifier-border);
+}
+.ms-theme-paper .ms-sample-strong { color:var(--ms-editor-strong); font-weight:700; }
+.ms-theme-paper .ms-sample-em { color:var(--ms-editor-emphasis); font-style:italic; }
+.ms-theme-paper .ms-sample-link { color:var(--ms-editor-link); text-decoration:underline; margin-top:10px; }
+.ms-theme-paper .ms-sample-title {
+  color:var(--ms-editor-accent);
+  font-weight:700;
+  font-size: 1.25em;
+  margin-bottom: 6px;
+}
+.manuscript-studio-settings .ms-theme-setting button.ms-theme-open {
+  min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere;
+  height:auto; min-height:var(--input-height); padding:4px 0; gap:6px;
+  color:var(--text-normal); background:none; box-shadow:none; text-align:end;
+}
+.ms-theme-setting .ms-theme-open > span {display:flex;color:var(--text-muted);flex-shrink:0}
+.manuscript-studio-settings .ms-theme-page {min-width:0}
+.manuscript-studio-settings .ms-theme-page select.ms-theme-select {
+  box-sizing:border-box;
+  width:100%;max-width:100%;min-height:36px;margin-bottom:18px;
+  text-align:start;text-overflow:ellipsis;
+  color:var(--text-normal);
+  background-color:var(--background-primary);
+  border:1px solid var(--background-modifier-border-hover);
+  border-radius:10px;
+}
+.manuscript-studio-settings .ms-theme-page select.ms-theme-select:focus-visible {
+  outline:2px solid var(--interactive-accent);
+  outline-offset:2px;
+}
+.ms-theme-page .ms-theme-samples {grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr))}
+.ms-theme-page .ms-theme-paper {padding:20px;font-size:var(--font-text-size,16px)}
+.ms-theme-page .ms-theme-actions {display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:20px}
+.ms-theme-page .ms-theme-actions:empty {display:none}
+.ms-theme-page .ms-theme-name {
+  display:flex;align-items:center;gap:12px;margin-bottom:18px;
+  font-size:var(--font-ui-small);flex-wrap:wrap;
+}
+.ms-theme-page .ms-theme-name input[type="text"] {
+  flex:1 1 180px;min-width:0;max-width:100%;height:36px;
+  background-color:var(--background-primary);border:1px solid var(--background-modifier-border-hover);
+}
+.ms-theme-page .ms-theme-name-error:not(:empty) {
+  margin:-10px 0 14px;color:var(--text-error);font-size:var(--font-ui-small);
+}
+.ms-theme-page .ms-theme-actions button.ms-theme-remove {
+  color:var(--text-error);background-color:transparent;box-shadow:none;margin-inline-end:auto;
+}
+body.is-mobile .ms-theme-page .ms-theme-actions button.ms-theme-remove {min-height:44px}
+.ms-theme-page .ms-theme-colors {margin-top:10px}
+.ms-theme-colors .ms-theme-swatch {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  min-height:36px;font-size:var(--font-ui-small);color:var(--text-normal);
+}
+/* Obsidian adds a focus ring outside the swatch. Reserve room inside the native input on both axes. */
+.ms-theme-page .ms-theme-swatch input[type="color"] {
+  --ms-swatch-space:max(2px,var(--input-border-width-focus,2px));
+  flex-shrink:0;
+  width:calc(var(--swatch-width,22px) + 2 * var(--ms-swatch-space));
+  height:calc(var(--swatch-height,22px) + 2 * var(--ms-swatch-space));
+}
+.ms-theme-page .ms-theme-swatch input[type="color"]::-webkit-color-swatch-wrapper {
+  padding:var(--ms-swatch-space);
+}
+.ms-theme-colors .ms-theme-swatch + .ms-theme-swatch {border-top:1px solid var(--background-modifier-border)}
+body.is-mobile .ms-theme-setting button.ms-theme-open,
+body.is-mobile .ms-theme-page .ms-theme-select {min-height:44px}
+.ms-theme-import .modal-button-container {
+  flex-wrap: wrap;
+}
+.manuscript-studio-settings .ms-preference-group {margin-block-end:16px}
+.manuscript-studio-settings .ms-theme-links {
+  display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;
+}
+.manuscript-studio-settings .ms-theme-links :is(.ms-theme-pick,a) {
+  display:inline-flex;align-items:center;justify-content:flex-start;
+  font:inherit;color:var(--text-accent);text-decoration:none;
+  box-shadow:none;background:none;border:0;padding:0;height:auto;width:auto;
+}
+.manuscript-studio-settings .ms-theme-links :is(.ms-theme-pick,a):hover {text-decoration:underline}
+body.is-mobile .manuscript-studio-settings .ms-theme-links :is(.ms-theme-pick,a) {min-height:44px}
+body.is-phone .manuscript-studio-settings .ms-choice-row:not([hidden]) {
+  flex-direction:row;align-items:center;gap:8px;flex-wrap:nowrap;
+}
+body.is-phone .manuscript-studio-settings .ms-choice-row:not([hidden]) > .setting-item-info,
+body.is-phone .manuscript-studio-settings .ms-choice-row > :is(.setting-item-control) {width:auto;margin:0;
+}
+body.is-phone .manuscript-studio-settings .ms-choice-row:not([hidden]) > .setting-item-info {
+  flex:1 1 auto;min-width:0;
+}
+body.is-phone .manuscript-studio-settings .ms-choice-row > :is(.setting-item-control) {
+  flex:0 1 auto;max-width:58%;min-width:0;justify-content:flex-end;
+}
+body.is-phone .manuscript-studio-settings .ms-choice-row > .setting-item-control > :is(select) {
+  max-width:100%;min-width:0;text-overflow:ellipsis;
+}
+.manuscript-studio-settings .ms-theme-setting .setting-item-control {
+  flex-wrap: wrap;
+}
+.manuscript-studio-settings .ms-theme-setting select {
+  min-width: 0;
+  max-width: 100%;
+}
