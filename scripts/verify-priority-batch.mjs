@@ -12,6 +12,7 @@ const cwd = new URL('../', import.meta.url);
 const read = file => readFileSync(new URL(file, cwd), 'utf8');
 const at = commit => file => execFileSync('git', ['show', commit + ':' + file],
   {cwd, encoding: 'utf8'});
+const component413 = at('d590b2f46b0c092ba26c1b1e48d795572c4892f0');
 const cascade480 = at('376e54305598b5ee5fa22378034153d1ff52a638');
 const cascade49 = at('8fc4c721d350d7e6f40f829b170d4f48a6877779');
 const cascade137 = at('d07723015b8ab264782de451fe88149feb93d582');
@@ -84,4 +85,39 @@ assert.equal(priorities(trial).length, originalRows.length - selected.size);
 assert.deepEqual(additions(trial, inventory), []);
 console.log('Inventory reconciled:', inventory.length, 'Remaining:', priorities(trial).length);
 
-verifyComponents(cascade480, read);
+verifyComponents(cascade480, component413);
+
+// The Mac pointer pass only adds scoped hover rules after the audited CSS.
+const baseCSS = component413('styles.css');
+const css = read('styles.css');
+assert.ok(css.startsWith(baseCSS));
+const hover = parseStylesheet(css.slice(baseCSS.length));
+assert.ok(hover.stats.balanced);
+assert.equal(hover.rules.length, 6);
+for (const {selector, context, declarations} of hover.rules) {
+  assert.deepEqual(context, ['@media (hover: hover) and (pointer: fine)']);
+  assert.match(selector, /^body\.mod-macos\.manuscript-light(?:\.theme-dark)?:not\(\.is-mobile\)/);
+  for (const d of declarations.filter(d => d.important)) {
+    assert.equal(d.property, 'background');
+    assert.ok(d.value.includes('var(--ms-toolbar-hover)'));
+  }
+  if (!declarations.every(d => d.property === '--ms-toolbar-hover')) {
+    assert.ok(selector.includes(':enabled:hover:not('));
+  }
+}
+assert.equal(read('docs/component-passes.json'), component413('docs/component-passes.json'));
+const prior = JSON.parse(component413('docs/priority-inventory.json'));
+const current = JSON.parse(read('docs/priority-inventory.json'));
+const extra = additions(css, prior);
+assert.equal(extra.length, 1);
+const [{line, property, signature}] = extra;
+assert.deepEqual(current, [...prior, [prior.length + 1, line, property, 'theme', signature]]);
+assert.deepEqual(additions(css, current), []);
+const fixture = 'tests/fixtures/desktop-cascade-baseline.json';
+const old = JSON.parse(component413(fixture));
+const delta = compareToBaseline(css, old);
+assert.deepEqual(delta.changed, []);
+assert.deepEqual(delta.removed, []);
+assert.equal(delta.added.length, 16);
+assert.deepEqual(JSON.parse(read(fixture)), Object.fromEntries(desktopWinners(css)));
+console.log('Verified Mac hover additions:', delta.added.length, 'Unchanged desktop entries:', Object.keys(old).length);

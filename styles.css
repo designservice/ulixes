@@ -20919,3 +20919,52 @@ body .ms-awaiting-history .ms-review-icon {color:var(--text-muted)}
 body .ms-awaiting-history .ms-review-action {
   background:var(--background-primary);border-color:var(--background-modifier-border);color:var(--text-accent)
 }
+
+/* Mac pointer feedback belongs on the 28px face, not the larger hit area.
+   Leave selected, disabled, pressed and keyboard-focused controls alone. */
+@media (hover: hover) and (pointer: fine) {
+  body.mod-macos.manuscript-light:not(.is-mobile) {
+    --ms-toolbar-hover: #18182017;
+  }
+  body.mod-macos.manuscript-light.theme-dark:not(.is-mobile) {
+    --ms-toolbar-hover: #ffffff25;
+  }
+
+  /* Keep the original glass under the tint on the Library buttons too. */
+  body.mod-macos.manuscript-light:not(.is-mobile) .workspace-tabs.ms-library-tabs .ms-library-toolbar
+  > button.ms-icon-button:enabled:hover:not(:active,:focus-visible,.is-disabled,.is-active,[aria-disabled=true],[aria-pressed=true]) {
+    --ms-toolbar-face: inherit;
+  }
+  /* Each command in a capsule gets its own highlight. */
+  body.mod-macos.manuscript-light:not(.is-mobile) .ms-writing-leaf .view-header .ms-visit-nav
+  > button:enabled:hover:not(:active,:focus-visible,.is-disabled,.is-active,[aria-disabled=true],[aria-pressed=true])::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: var(--ms-toolbar-size);
+    height: var(--ms-toolbar-size);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: -1;
+    background: var(--ms-toolbar-hover);
+  }
+  body.mod-macos.manuscript-light:not(.is-mobile) .ms-writing-leaf .view-header .ms-format-bar
+  > button:enabled:hover:not(:active,:focus-visible,.is-disabled,.is-active,[aria-disabled=true],[aria-pressed=true]) {
+    --ms-toolbar-face: transparent;
+  }
+
+  /* Some themes force a background on toolbar buttons or their glass.
+     Keep this one override local to the enabled, hovered face. */
+  body.mod-macos.manuscript-light:not(.is-mobile) :is(
+    .ms-library-toolbar > button.ms-icon-button,
+    .manuscript-studio-sheet-list .ms-sheet-list-toolbar > button:is(.ms-sheet-toolbar-action,.ms-sheet-list-navigation-reveal),
+    .ms-writing-leaf .view-header .view-actions > button:is(.ms-sheet-export-toggle,.ms-sheet-find-toggle,.ms-hide-interface-toggle,.ms-dashboard-toggle),
+    .ms-writing-leaf .view-header button.ms-quick-search-button,
+    .ms-dashboard-toolbar > button.ms-dashboard-close
+  ):enabled:hover:not(:active,:focus-visible,.is-disabled,.is-active,[aria-disabled=true],[aria-pressed=true])::before,
+  body.mod-macos.manuscript-light:not(.is-mobile) .ms-writing-leaf .view-header .ms-format-bar
+  > button:enabled:hover:not(:active,:focus-visible,.is-disabled,.is-active,[aria-disabled=true],[aria-pressed=true]) {
+    background: linear-gradient(var(--ms-toolbar-hover) 0 0), var(--ms-toolbar-face) !important;
+  }
+}
