@@ -187,8 +187,9 @@ import {
 import { ODYSSEY_F7_ICONS } from './icons';
 import { extrasTint, projectIcon } from './appearance-icons';
 import { WRITER_GLYPHS } from './writer-glyphs';
-import { guideDefaultTheme, hasCommunityTheme } from './views/default-theme-guide';
+import { guideDefaultTheme, communityThemeName } from './views/default-theme-guide';
 import { guideNativeInterface } from './views/native-interface-guide';
+import { settingsHost } from './views/settings-guide';
 import { applyWritingTheme, removeWritingTheme } from './themes/writing-appearance';
 import { MATERIAL_ICON } from './material-icon';
 
@@ -468,7 +469,11 @@ export default class ManuscriptStudioPlugin extends Plugin {
 
   private watchWritingSync(): void {
     const resume = () => {
-      if (this.mainDocument.hidden || this.unloading || this.lock?.isLocked()) return;
+      if (this.mainDocument.hidden) {
+        this.stopSetupGuides();
+        return;
+      }
+      if (this.unloading || this.lock?.isLocked()) return;
       if (!this.themeChecked) this.showNativeAdvice();
       void this.writingSync?.sync();
       this.history.resumeSharing();
@@ -477,17 +482,7 @@ export default class ManuscriptStudioPlugin extends Plugin {
     this.registerDomEvent(window,'focus',()=>void this.writingSync?.sync());
     if (Platform.isPhone && Platform.isIosApp) {
       const recheck = () => this.showNativeAdvice();
-      this.registerDomEvent(this.mainDocument, 'visibilitychange', () => {
-        if (this.mainDocument.hidden) {
-          // A dismissal lasts only for this foreground visit. Normal focus and
-          // layout changes must never bring the same prompt back.
-          this.clearNativeGuide?.();
-          this.clearNativeGuide = undefined;
-          this.nativeAdviceShown = false;
-          return;
-        }
-        recheck();
-      });
+      this.registerDomEvent(this.mainDocument, 'visibilitychange', recheck);
       this.registerDomEvent(window, 'focus', recheck);
       this.registerEvent(this.app.workspace.on('layout-change', recheck));
     }
@@ -530,8 +525,6 @@ export default class ManuscriptStudioPlugin extends Plugin {
     if (this.drawerRepairTimer !== null) window.clearTimeout(this.drawerRepairTimer);
     if (this.drawerRepairInFlight) this.mainDocument.body.removeClass('manuscript-studio-drawer-repair');
     if (Platform.isPhone) PhoneMenu.dismiss(this.mainDocument);
-    this.clearNativeGuide?.();
-    this.clearNativeGuide = undefined;
     this.searchReveal.cancel();
     this.writingSync?.dispose();
     this.history?.dispose();
@@ -4941,9 +4934,7 @@ export default class ManuscriptStudioPlugin extends Plugin {
 
   cancelPrivateRequests(): void {
     this.lockEpoch++;
-    this.themeCheck = undefined;
-    this.themeGuide?.hide();
-    this.themeGuide = undefined;
+    this.stopSetupGuides();
     if (Platform.isPhone) PhoneMenu.dismissAll();
     this.searchRequest++;
     this.openingSearch = false;
@@ -6674,31 +6665,57 @@ export default class ManuscriptStudioPlugin extends Plugin {
 
   private themeChecked = false;
   private themeCheck?: Promise<void>;
-  private themeGuide?: Notice;
+  private clearThemeGuide?: () => void;
+
+  private stopThemeGuide(): void {
+    if (this.clearThemeGuide && !this.seenHere('default-theme-checked')) this.themeChecked = false;
+    this.themeCheck = undefined;
+    this.clearThemeGuide?.();
+    this.clearThemeGuide = undefined;
+  }
+
+  private stopSetupGuides(): void {
+    this.stopThemeGuide();
+    this.clearNativeGuide?.();
+    this.clearNativeGuide = undefined;
+    this.nativeAdviceShown = false;
+  }
 
   // A one-time, device-local check. Give the lock, welcome flow and native
   // interface guide precedence. A delayed read must never reopen a closed UI.
-  private checkEntryTheme(): void {
+  private checkEntryTheme(afterSwitch = false): void {
     if (this.themeChecked || this.themeCheck || !this.seenHere('library-opened')) return;
     const key = 'default-theme-checked';
     if (this.seenHere(key)) { this.themeChecked = true; return; }
     const epoch = this.lockEpoch;
-    this.themeCheck = hasCommunityTheme(this.app).then(custom => {
-      if (epoch !== this.lockEpoch || this.unloading) return;
+    const host = settingsHost(this.app);
+    const wasOpen = host?.isOpen;
+    const priorPage = host?.activeTab;
+    const cancelled = () => epoch !== this.lockEpoch || this.unloading || !!this.lock?.isLocked()
+      || this.mainDocument.hidden || !!this.migrationModal;
+    const pending = communityThemeName(this.app).then(name => {
+      if (this.themeCheck !== pending) return;
       this.themeCheck = undefined;
-      if (this.lock?.isLocked() || this.mainDocument.hidden || this.migrationModal || this.nativeAdviceShown) return;
+      if (cancelled() || (this.nativeAdviceShown && !afterSwitch)) return;
+      // Opening Settings can itself trigger a layout event. Reserve this
+      // visit first, and leave alone any page the user switched to meanwhile.
       this.themeChecked = true;
-      if (custom === undefined) return;
-      if (custom) this.themeGuide = guideDefaultTheme(this);
-      this.rememberHere(key);
+      if (name === undefined) return;
+      if (!name) return this.rememberHere(key);
+      if (wasOpen !== host?.isOpen || priorPage !== host?.activeTab) return;
+      if (afterSwitch && (host?.isOpen === false ||
+        (priorPage && priorPage.id !== 'interface' && priorPage.id !== 'appearance'))) return;
+      this.clearThemeGuide = guideDefaultTheme(this.app, name, (zh,en) => this.t(zh,en),
+        cancelled, () => this.rememberHere(key));
     });
+    this.themeCheck = pending;
   }
 
   // Check the actual interface on this launch. An earlier acknowledgement
   // cannot tell us whether the user subsequently switched it back on.
   private showNativeAdvice(): void {
     if (!this.entryReady || this.unloading || this.lock?.isLocked()
-      || this.migrationModal || this.mainDocument.hidden) return;
+      || this.migrationModal || this.mainDocument.hidden || !this.seenHere('library-opened')) return;
     if (!Platform.isPhone || !Platform.isIosApp) return this.checkEntryTheme();
     const chrome = (this.app as typeof this.app & {nativeChrome?: {isShown?(): boolean}}).nativeChrome;
     const native = chrome?.isShown?.() ?? (this.mainDocument.body.classList.contains('has-native-chrome')
@@ -6708,14 +6725,14 @@ export default class ManuscriptStudioPlugin extends Plugin {
         return doc && doc !== this.mainDocument && nativePhoneUI(doc);
       }));
     if (!native) {
+      const afterSwitch = this.nativeAdviceShown;
       this.nativeAdviceShown = false;
       this.clearNativeGuide?.();
       this.clearNativeGuide = undefined;
-      return this.checkEntryTheme();
+      return this.checkEntryTheme(afterSwitch);
     }
     if (this.nativeAdviceShown) return;
-    this.themeGuide?.hide();
-    this.themeGuide = undefined;
+    this.stopThemeGuide();
     this.nativeAdviceShown = true;
     this.releaseRestoredEditor?.();
     this.returnToPhoneLibrary = this.phoneRestoredPath !== undefined ||
@@ -6723,7 +6740,8 @@ export default class ManuscriptStudioPlugin extends Plugin {
         this.app.workspace.leftSplit?.collapsed === false &&
         !!leaf.view?.containerEl?.closest?.('.workspace-drawer-active-tab-container'));
     this.clearNativeGuide = guideNativeInterface(this.app, (zh, en) => this.t(zh, en),
-      () => this.unloading || this.mainDocument.hidden || !!this.lock?.isLocked());
+      () => this.unloading || this.mainDocument.hidden || !!this.lock?.isLocked(),
+      () => this.checkEntryTheme(true));
   }
 
   private offerLibraryEntry(firstLibrary:boolean): void {

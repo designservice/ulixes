@@ -325,16 +325,17 @@ assert.deepEqual(JSON.parse(paneState(fixture)), Object.fromEntries(desktop));
 console.log('PaneState: zero relational selectors, unchanged declaration values, priorities and desktop property values.');
 
 // Phone group boundaries and the attachment overlay are the only UI changes.
-const stickySheet = read('styles.css');
-assert.ok(stickySheet === readStyles(), 'Compiled CSS differs from the component sources');
+const stickyGroups = modular('cd6d9c095a5f8f1ec8db260e283f17c3e20e63f7',
+  '0ee3ab743bc6885b27e176e8fcbffb4c5533089556ea2038bd0f098ff7424879');
+const stickySheet = stickyGroups('styles.css');
 const stickyRules = parseStylesheet(stickySheet).rules;
 assert.equal(relationCount(stickyRules), 0);
 assert.deepEqual(signatures(stickySheet), signatures(paneSheet));
 const stickyRows = priorities(stickySheet);
-assert.deepEqual(JSON.parse(read('docs/priority-inventory.json')),
+assert.deepEqual(JSON.parse(stickyGroups('docs/priority-inventory.json')),
   priorLedger.map(([i,,...rest]) => [i, stickyRows[i-1].line, ...rest]));
 assert.deepEqual(cascadeValues(stickySheet), cascadeValues(paneSheet));
-assert.equal(read('tests/fixtures/css-cascade-allowlist.json'), paneState('tests/fixtures/css-cascade-allowlist.json'));
+assert.equal(stickyGroups('tests/fixtures/css-cascade-allowlist.json'), paneState('tests/fixtures/css-cascade-allowlist.json'));
 // Resolve the shared inset before checking the unchanged list padding.
 const resolvedInset = stickySheet.replace('--ms-phone-list-top: 5px;\n  padding-top: var(--ms-phone-list-top);', 'padding-top: 5px;');
 assert.notEqual(resolvedInset, stickySheet);
@@ -350,5 +351,25 @@ assert.deepEqual(media.added, []);
 assert.deepEqual(media.removed.map(m => m.id).sort(),
   ['position','inset','background','padding','border-radius','pointer-events']
     .map(property => '.ms-reference-label {' + property + '}').sort());
-assert.deepEqual(JSON.parse(read(fixture)), Object.fromEntries(desktopWinners(stickySheet)));
+assert.deepEqual(JSON.parse(stickyGroups(fixture)), Object.fromEntries(desktopWinners(stickySheet)));
 console.log('StickyGroups: only phone subgroup captions and the thumbnail label changed.');
+
+// Adding the theme guide may only introduce selectors scoped to its temporary row.
+const guideSheet = read('styles.css');
+assert.ok(guideSheet === readStyles(), 'Compiled CSS differs from the component sources');
+const guideRules = parseStylesheet(guideSheet).rules;
+assert.equal(relationCount(guideRules), 0);
+assert.deepEqual(signatures(guideSheet), signatures(stickySheet));
+const guideRows = priorities(guideSheet);
+assert.deepEqual(JSON.parse(read('docs/priority-inventory.json')),
+  priorLedger.map(([i,,...rest]) => [i, guideRows[i-1].line, ...rest]));
+assert.deepEqual(cascadeValues(guideSheet), cascadeValues(stickySheet));
+assert.equal(read('tests/fixtures/css-cascade-allowlist.json'), stickyGroups('tests/fixtures/css-cascade-allowlist.json'));
+const outsideThemeGuide = rules => rules.flatMap(rule => splitSelectorList(rule.selector)
+  .filter(s => !s.includes('.ms-theme-target')).map(s => [s, ...declarations(rule)]));
+assert.deepEqual(outsideThemeGuide(guideRules), outsideThemeGuide(stickyRules));
+const beforeGuide = compareToBaseline(guideSheet, Object.fromEntries(desktopWinners(stickySheet)));
+assert.deepEqual(beforeGuide.changed, []);
+assert.deepEqual(beforeGuide.removed, []);
+assert.deepEqual(JSON.parse(read(fixture)), Object.fromEntries(desktopWinners(guideSheet)));
+console.log('AppearanceGuide: all selectors and declarations outside the highlighted theme row preserved.');

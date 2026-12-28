@@ -1,11 +1,12 @@
-/* iPhone setup. The highlighted control and its input remain entirely host-owned. */
+/* First-use setup. The highlighted control and its input remain entirely host-owned. */
 /* Keep the focus shape independent of the host's first / last row corners. */
 body.is-phone .setting-item.ms-native-target,
 body.is-phone .modal.ms-version-browser .ms-restore-bar button:is(.ms-restore-copy,.ms-restore-original),
 body.is-phone .modal-container .modal.ms-history-dialog.ms-version-browser {
   border-radius:22px;
 }
-body.is-phone .setting-item.ms-native-target {
+body.is-phone .setting-item.ms-native-target,
+body:not(.is-phone) .setting-item.ms-theme-target {
   --ms-tip-blue:#0765d8;
   position:relative;
   z-index:2;
@@ -34,11 +35,13 @@ body.is-phone .modal-container .modal.ms-private-modal-covered[inert],
 .ms-private-modal-covered {
   display:none !important;
 }
-body.is-phone .setting-item.ms-native-target .ms-native-toggle {
+body.is-phone .setting-item.ms-native-target .ms-native-toggle,
+body:not(.is-phone) .setting-item.ms-theme-target .ms-native-toggle {
   outline:2px solid #0973ef;
   outline-offset:4px;
 }
-body.is-phone .setting-item.ms-native-target > .ms-native-tip {
+body.is-phone .setting-item.ms-native-target > .ms-native-tip,
+body:not(.is-phone) .setting-item.ms-theme-target > .ms-native-tip {
   position:absolute;
   top:calc(100% + 9px);
   left:var(--ms-tip-left,0);
@@ -57,14 +60,51 @@ body.is-phone .setting-item.ms-native-target > .ms-native-tip {
   box-shadow:0 5px 16px #13396820;
   pointer-events:none;
 }
-body.is-phone .ms-native-tip.is-entering { visibility:hidden; }
-body.is-phone .ms-native-tip > strong {display:block;font-size:1.14em;font-weight:600;color:inherit;margin-top:3px;line-height:1.35}
-body.is-phone .ms-native-tip::before,body.is-phone .ms-native-tip::after {
+body.is-phone .ms-native-tip.is-entering,
+body:not(.is-phone) .ms-theme-target > .ms-native-tip.is-entering { visibility:hidden; }
+body.is-phone .ms-native-tip > strong,
+body:not(.is-phone) .ms-theme-target > .ms-native-tip > strong {display:block;font-size:1.14em;font-weight:600;color:inherit;margin-top:3px;line-height:1.35}
+body.is-phone .ms-native-tip::before,body.is-phone .ms-native-tip::after,
+body:not(.is-phone) .ms-theme-target > .ms-native-tip::before,
+body:not(.is-phone) .ms-theme-target > .ms-native-tip::after {
   content:""; position:absolute; left:var(--ms-tip-anchor);
   background:var(--ms-tip-blue); pointer-events:none;
 }
-body.is-phone .ms-native-tip::before {bottom:100%;width:2px;margin-left:-1px;height:var(--ms-tip-stem)}
-body.is-phone .ms-native-tip::after {top:-7px;width:16px;height:16px;margin-left:-8px;border-top-left-radius:4px;transform:rotate(45deg)}
+body.is-phone .ms-native-tip::before,
+body:not(.is-phone) .ms-theme-target > .ms-native-tip::before {bottom:100%;width:2px;margin-left:-1px;height:var(--ms-tip-stem)}
+body.is-phone .ms-native-tip::after,
+body:not(.is-phone) .ms-theme-target > .ms-native-tip::after {top:-7px;width:16px;height:16px;margin-left:-8px;border-top-left-radius:4px;transform:rotate(45deg)}
+
+/* Only the highlighted setting changes while the guide is visible. */
+body:not(.is-phone) .setting-item.ms-theme-target {
+  border-radius: 13px;
+  align-items: center;
+}
+body:not(.is-phone) .setting-item.ms-theme-target > .ms-native-tip {
+  border-radius: 12px;
+  padding: 10px 15px;
+  font-size: max(13px, var(--font-ui-smaller, 13px));
+}
+body.is-phone .modal .setting-item.ms-theme-target.ms-native-target {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 12px;
+}
+body.is-phone .modal .setting-item.ms-theme-target > .setting-item-info {
+  align-self: center;
+}
+body.is-phone .modal .setting-item.ms-theme-target.ms-native-target > .setting-item-control {
+  justify-content: flex-end;
+  width: auto;
+  max-inline-size: 100%;
+  gap: 14px;
+}
+body.is-phone .modal .setting-item.ms-theme-target .setting-item-control > :is(.ms-native-toggle, button) {
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+}
 
 /* The preview is replaced on completion. Share the same palette across
    every Ulixes settings subpage, dialogs and the standalone result screen. */

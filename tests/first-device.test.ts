@@ -4,16 +4,14 @@ import Plugin from '../src/main';
 import { nativeSwitchRow, nativeToggleOn } from '../src/views/native-interface-guide';
 
 const notices=vi.hoisted(()=>vi.fn());
-const buttons:MockElement[]=[];
 vi.mock('obsidian',async original=>({
   ...await original<typeof import('obsidian')>(),
   requireApiVersion:()=>true,
-  Notice:class { messageEl=new MockElement();
-    constructor(text:unknown,duration:number){notices(text,duration);buttons.push(this.messageEl);} hide(){} },
+  Notice:class {
+    constructor(text:unknown,duration:number){notices(text,duration);} hide(){} },
 }));
 const defaults={...Platform};
 afterEach(()=>{
-  buttons.length=0;
   vi.clearAllMocks();
   vi.useRealTimers();
   vi.unstubAllGlobals();
@@ -274,25 +272,66 @@ function appearance(phone=false,native=false) {
   const state=device(phone,native);
   const adapter={exists:vi.fn(async()=>true),read:vi.fn(async()=>JSON.stringify({cssTheme:'Community'})),write:vi.fn()};
   state.plugin.app.vault={configDir:'.custom',adapter};
-  return {...state,adapter};
+  vi.useFakeTimers();
+  vi.stubGlobal('window',globalThis);
+  const tips:MockElement[]=[];
+  const owner={defaultView:{
+    performance,innerWidth:390,cancelAnimationFrame:vi.fn(),
+    getComputedStyle:()=>({visibility:'visible'}),
+    ResizeObserver:class {observe(){} disconnect(){}},
+  },importNode:(tip:MockElement)=>Object.assign(tip,{
+    classList:{toggle:vi.fn()},style:{setProperty:vi.fn()},scrollIntoView:vi.fn(),
+  })};
+  function element(left:number,width:number){
+    const classes=new Set<string>();
+    return {
+      ownerDocument:owner,isConnected:true,
+      classList:{add:(v:string)=>classes.add(v),remove:(v:string)=>classes.delete(v),contains:(v:string)=>classes.has(v)},
+      getBoundingClientRect:()=>({left,width,right:left+width,bottom:60}),
+    };
+  }
+  const picker={...element(160,100),tagName:'SELECT',selectedIndex:1,
+    options:[{value:'',label:'Default'},{value:'Community',label:'Community'}]};
+  const toggle=element(270,50);
+  toggle.classList.add('checkbox-container');
+  toggle.classList.add('is-enabled');
+  const settings=state.settings;
+  settings.open.mockImplementation(()=>{settings.isOpen=true;});
+  settings.openTabById.mockImplementation((id:string)=>{
+    const row={...element(10,340),style:{setProperty:vi.fn(),removeProperty:vi.fn()},
+      appendChild:(tip:MockElement)=>tips.push(tip),scrollIntoView:vi.fn(),
+      querySelector:(selector:string)=>{
+        if(selector==='.setting-item-name')return {textContent:id==='interface'?'Native interface':'Themes'};
+        if(selector==='.setting-item-control')return {querySelectorAll:()=>[picker]};
+        if(selector.includes('.checkbox-container'))return toggle;
+      }};
+    const tab={id,containerEl:{querySelectorAll:()=>[row],contains:()=>true}};
+    Object.assign(settings,{activeTab:tab});
+    return tab;
+  });
+  return {...state,adapter,tips,picker,toggle};
 }
 
 it.each([true,false])('offers the default host theme once per device without writing settings, phone=%s',async phone=>{
-  const {start,plugin,settings,adapter,prefs}=appearance(phone);
+  const {start,plugin,settings,adapter,prefs,tips,picker}=appearance(phone);
   await start();await plugin.themeCheck;
   expect(adapter.read).toHaveBeenCalledExactlyOnceWith('.custom/appearance.json');
-  expect(notices).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('Default'),0);
-  expect(settings.open).not.toHaveBeenCalled();
-  const button=buttons[0]!.children.at(-1)!;
-  expect(button.textContent).toBe('Open appearance settings');
-  button.click();button.click();
+  expect(notices).not.toHaveBeenCalled();
+  expect(settings.open).toHaveBeenCalledOnce();
+  expect(tips[0]?.children.map(child=>child.textContent)).toEqual([
+    'For Ulixes to display correctly,','switch your theme to Default.']);
+  expect(picker.classList.contains('ms-native-toggle')).toBe(true);
+  picker.selectedIndex=0;
+  vi.advanceTimersByTime(260);
+  expect(tips[0]?.isConnected).toBe(false);
+  expect(picker.classList.contains('ms-native-toggle')).toBe(false);
   expect(settings.openTabById).toHaveBeenCalledExactlyOnceWith('appearance');
   expect(adapter.write).not.toHaveBeenCalled();
   const next=appearance(phone);
   for(const [key,value] of prefs)next.prefs.set(key,value);
   await next.start();
   expect(next.adapter.exists).not.toHaveBeenCalled();
-  expect(notices).toHaveBeenCalledTimes(1);
+  expect(next.settings.open).not.toHaveBeenCalled();
 });
 
 it.each(['{}','{"cssTheme":"","theme":"obsidian","enabledCssSnippets":["A"]}',
@@ -313,9 +352,8 @@ it('does not prompt on unreadable appearance preferences or interrupt startup',a
   expect(notices).not.toHaveBeenCalled();
 });
 
-it('waits for welcome and the native switch before checking the theme',async()=>{
-  vi.useFakeTimers();vi.stubGlobal('window',globalThis);
-  const {start,plugin,settings,classes,adapter}=appearance(true,true);
+it.each([true,false])('finishes native setup first, even if chrome lags, layout first=%s',async layoutFirst=>{
+  const {start,plugin,settings,classes,adapter,toggle,tips}=appearance(true,true);
   plugin.settings.language='zh-CN';
   plugin.offerFirstImport.mockImplementation(()=>{plugin.migrationModal={};});
   await start(true);
@@ -323,14 +361,21 @@ it('waits for welcome and the native switch before checking the theme',async()=>
   plugin.onMigrationFlowClosed(plugin.migrationModal);
   expect(settings.openTabById).toHaveBeenCalledExactlyOnceWith('interface');
   expect(adapter.exists).not.toHaveBeenCalled();
+  expect(tips[0]?.children[1]?.textContent).toBe('请关闭「原生界面」');
+  toggle.classList.remove('is-enabled');
+  if(!layoutFirst)await vi.advanceTimersByTimeAsync(255);
   classes.clear();
   plugin.showNativeAdvice();plugin.showNativeAdvice();await plugin.themeCheck;
-  expect(notices).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('整个库'),0);
+  expect(settings.open).toHaveBeenCalledOnce();
+  expect(settings.openTabById.mock.calls).toEqual([['interface'],['appearance']]);
+  expect(tips[0]?.isConnected).toBe(false);
+  expect(tips[1]?.children.map(child=>child.textContent)).toEqual(['为使 Ulixes 正常显示，','请将主题切换为「默认」']);
+  expect(notices).not.toHaveBeenCalled();
   expect(adapter.read).toHaveBeenCalledTimes(1);
 });
 
 it('discards delayed theme reads after locking, then checks again on unlock',async()=>{
-  const {start,plugin,adapter}=appearance();
+  const {start,plugin,adapter,tips}=appearance();
   let release!:(value:string)=>void;
   adapter.read.mockReturnValueOnce(new Promise<string>(done=>{release=done;}));
   await start();
@@ -339,5 +384,41 @@ it('discards delayed theme reads after locking, then checks again on unlock',asy
   release('{"cssTheme":"Stale"}');await check;
   expect(notices).not.toHaveBeenCalled();
   await plugin.finishFirstEntry();await plugin.themeCheck;
-  expect(notices).toHaveBeenCalledTimes(1);
+  expect(tips).toHaveLength(1);
+});
+
+it.each(['close','leave','lock'])('removes an active highlight on %s without reopening settings',async action=>{
+  const {start,plugin,tips,settings,picker}=appearance();
+  await start();await plugin.themeCheck;
+  if(action==='close')settings.isOpen=false;
+  if(action==='leave')Object.assign(settings,{activeTab:{id:'other'}});
+  if(action==='lock')plugin.cancelPrivateRequests();
+  vi.advanceTimersByTime(3000);
+  plugin.showNativeAdvice();
+  expect(tips[0]?.isConnected).toBe(false);
+  expect(picker.classList.contains('ms-native-toggle')).toBe(false);
+  expect(settings.openTabById).toHaveBeenCalledOnce();
+  expect(notices).not.toHaveBeenCalled();
+});
+
+it('does not reopen Appearance after the user leaves during a delayed read',async()=>{
+  const {start,plugin,settings,adapter,toggle}=appearance(true,true);
+  let finish!:(value:string)=>void;
+  adapter.read.mockReturnValueOnce(new Promise<string>(resolve=>{finish=resolve;}));
+  await start();
+  toggle.classList.remove('is-enabled');
+  vi.advanceTimersByTime(255);
+  await Promise.resolve();
+  settings.isOpen=false;
+  finish('{"cssTheme":"Community"}');await plugin.themeCheck;
+  expect(settings.openTabById.mock.calls).toEqual([['interface']]);
+});
+
+it('uses a manual path without guessing if the host cannot show a picker',async()=>{
+  const {start,plugin,settings,tips}=appearance();
+  settings.openTabById.mockReturnValue(undefined);
+  await start();await plugin.themeCheck;
+  vi.advanceTimersByTime(2500);
+  expect(tips).toHaveLength(0);
+  expect(notices).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('Settings → Appearance → Themes'),10000);
 });
