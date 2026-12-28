@@ -284,7 +284,7 @@ body.manuscript-light .ms-dashboard-view {
 
 /* The OS clips the actual window. A second radius exposes the underlay. */
 body:not(.is-mobile).manuscript-light:has(.ms-library-tabs) :is(.app-container, .workspace) {
-  border-radius: 0 !important;
+  border-radius: 0;
 }
 
 /* The editor chrome and canvas form one unbroken surface. */
@@ -299,7 +299,7 @@ body.manuscript-light .ms-writing-leaf .view-actions {
 body.manuscript-light .manuscript-studio-sheet-list .ms-library-controls {
   display: flex;
   align-items: center;
-  gap: 7px !important;
+  gap: 7px;
   margin: 0;
   padding: 8px 12px 6px;
   border: 0;
@@ -628,7 +628,7 @@ body:not(.is-mobile) .workspace-tabs.ms-library-tabs .ms-library-toolbar {
   align-items: center;
   justify-content: flex-end;
   flex: 0 0 var(--ms-ulysses-toolbar-height);
-  width: 100% !important;
+  width: 100%;
   height: var(--ms-ulysses-toolbar-height);
   min-height: var(--ms-ulysses-toolbar-height);
   padding: 0 7px 0 70px;
@@ -662,8 +662,8 @@ body.manuscript-light .ms-writing-leaf .ms-writing-goal-indicator {
 
 body.manuscript-light .ms-writing-leaf .ms-writing-goal-indicator-ring {
   flex: 0 0 16px;
-  max-width: 16px !important;
-  max-height: 16px !important;
+  max-width: 16px;
+  max-height: 16px;
 }
 
 /* 37 — One Inspector vertical system across Overview, Statistics, Outline,
@@ -738,7 +738,7 @@ body.manuscript-light .ms-dashboard-panel :is(
   .ms-dashboard-incoming-links
 ) {
   display: flex;
-  gap: 0 !important;
+  gap: 0;
   margin: 0;
   padding: 0;
 }
@@ -788,8 +788,8 @@ body.manuscript-light .ms-dashboard-panel .ms-dashboard-source-note {
    so host-theme button minimums cannot squash it into an oval. */
 body.manuscript-light .ms-writing-leaf .ms-writing-goal-indicator,
 body.manuscript-light .ms-writing-leaf .ms-writing-goal-indicator-ring {
-  aspect-ratio: 1 / 1 !important;
-  border-radius: 50% !important;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
 }
 body.manuscript-light .ms-writing-leaf .ms-writing-goal-indicator {
   position: absolute;
@@ -800,10 +800,10 @@ body.manuscript-light .ms-writing-leaf .ms-writing-goal-indicator {
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: 22px !important;
+  width: 22px;
   min-width: 22px;
   max-width: 22px;
-  height: 22px !important;
+  height: 22px;
   min-height: 22px;
   max-height: 22px;
   margin: 0;
@@ -819,9 +819,9 @@ body.manuscript-light .ms-dashboard-panel .ms-dashboard-source-note {
 }
 
 body.manuscript-light .ms-writing-leaf .ms-writing-goal-indicator-ring {
-  width: 18px !important;
+  width: 18px;
   min-width: 18px;
-  height: 18px !important;
+  height: 18px;
   min-height: 18px;
   background: conic-gradient(
     var(--ms-ulysses-blue-selection, #007aff) var(--ms-goal-progress, 0%),
@@ -850,7 +850,7 @@ body.manuscript-light .ms-writing-leaf .ms-writing-goal-indicator-ring {
 }
 
 body.manuscript-light .ms-dashboard-panel > section.ms-dashboard-section {
-  padding: 10px 0 9px !important;
+  padding: 10px 0 9px;
 }
 
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-section > h3,
@@ -864,7 +864,7 @@ body.manuscript-light .ms-dashboard-panel .ms-dashboard-section > h3,
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-section-heading {
   display: flex;
   width: 100%;
-  height: 18px !important;
+  height: 18px;
   max-height: 18px;
 }
 
@@ -883,13 +883,13 @@ body.manuscript-light .ms-dashboard-panel .ms-dashboard-section-heading > h3 {
 
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-metric {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto !important;
+  grid-template-columns: minmax(0, 1fr) auto;
   width: 100%;
   height: 20px;
   min-height: 20px;
   max-height: 20px;
   gap: 6px;
-  line-height: 20px !important;
+  line-height: 20px;
 }
 
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-metric > :is(span, strong, button),
@@ -920,8 +920,8 @@ body.manuscript-light .ms-dashboard-panel .ms-dashboard-metric-value-action > st
 
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-dates {
   display: block;
-  margin: 6px 0 0 !important;
-  padding: 6px 0 0 !important;
+  margin: 6px 0 0;
+  padding: 6px 0 0;
   border-top: 1px solid var(--ms-ulysses-divider, var(--background-modifier-border));
 }
 
@@ -942,7 +942,7 @@ body.manuscript-light .ms-dashboard-panel :is(
 body.manuscript-light .ms-dashboard-panel button.ms-dashboard-outline-jump,
 body.manuscript-light .ms-dashboard-panel :is(.ms-dashboard-link, .ms-dashboard-incoming-link) {
   box-sizing: border-box;
-  min-height: 20px !important;
+  min-height: 20px;
   max-height: 20px;
 }
 
@@ -959,13 +959,13 @@ body.manuscript-light .ms-dashboard-panel :is(
 
 body.manuscript-light .ms-dashboard-panel button.ms-dashboard-outline-jump,
 body.manuscript-light .ms-dashboard-panel :is(.ms-dashboard-link, .ms-dashboard-incoming-link) {
-  display: grid !important;
-  grid-template-columns: 8px minmax(0, 1fr) !important;
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr);
   align-items: center;
   width: 100%;
-  height: 20px !important;
-  padding: 1px 2px 1px calc(1px + var(--ms-outline-depth, 0) * 11px) !important;
-  gap: 6px !important;
+  height: 20px;
+  padding: 1px 2px 1px calc(1px + var(--ms-outline-depth, 0) * 11px);
+  gap: 6px;
   font-size: 11.5px;
   line-height: 18px;
 }
@@ -1145,7 +1145,7 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
 body:not(.is-mobile)
 .workspace-tabs:is(.ms-library-tabs, .ms-sheet-list-tabs) {
   min-width: 176px;
-  max-width: none !important;
+  max-width: none;
 }
 
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
@@ -1184,7 +1184,7 @@ body:not(.is-mobile)
 .workspace-tabs.ms-library-tabs
 .manuscript-studio-library:not(.manuscript-studio-sheet-list)
 > .ms-library-shell::before {
-  height: 48px !important;
+  height: 48px;
   border-bottom: 1px solid var(--ms-ulysses-hairline);
   background: transparent;
   box-shadow: none;
@@ -1198,8 +1198,8 @@ body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-proje
      out past the chevron; the row's padding puts the glyph back on its line. */
   width: 100% !important;
   min-height: 32px;
-  margin-inline: 0 !important;
-  border-radius: 7px !important;
+  margin-inline: 0;
+  border-radius: 7px;
 }
 
 body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
@@ -1223,7 +1223,7 @@ body:not(.is-mobile)
 }
 
 body.manuscript-light .manuscript-studio-sheet-list .ms-project-sheets-column {
-  padding: 0 !important;
+  padding: 0;
 }
 
 body.manuscript-light :is(
@@ -1300,7 +1300,7 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row:is(
 ) {
   border-color: transparent;
   border-radius: 8px !important;
-  background: color-mix(in srgb, var(--text-normal) 14%, transparent) !important;
+  background: color-mix(in srgb, var(--text-normal) 14%, transparent);
   box-shadow: none;
 }
 
@@ -1365,7 +1365,7 @@ body.manuscript-light .ms-dashboard-toolbar {
   z-index: 8;
   display: flex;
   justify-content: flex-end;
-  width: 100% !important;
+  width: 100%;
   margin: 0;
   /* 14px matches the measured spacing of every other top-bar cluster. */
   gap: 14px;
@@ -1398,7 +1398,7 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
   justify-content: center;
   box-sizing: border-box;
   min-height: 30px;
-  margin-block: 0 !important;
+  margin-block: 0;
   padding: 6px;
   border: 0 !important;
   border-radius: 7px;
@@ -1419,7 +1419,7 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar
 > :is(.ms-sheet-toolbar-action, .ms-sheet-list-navigation-reveal) {
   width: 30px !important;
   min-width: 30px;
-  height: 30px !important;
+  height: 30px;
 }
 
 body.manuscript-light :is(
@@ -1509,9 +1509,9 @@ body.manuscript-light .ms-writing-leaf.ms-material-sheet::before {
 
 body.manuscript-light .ms-writing-leaf.ms-material-sheet .view-header::after {
   right: 0;
-  bottom: -4px !important;
+  bottom: -4px;
   left: 0;
-  height: 4px !important;
+  height: 4px;
   background: color-mix(in srgb, #ff2d55 48%, var(--background-primary));
   pointer-events: none;
 }
@@ -1528,7 +1528,7 @@ body.manuscript-light .ms-writing-leaf:is(.ms-find-open, :has(.document-search-c
 body.manuscript-light .ms-writing-leaf:has(.ms-writing-goal-indicator:not([hidden]))
 .ms-writing-tracker,
 body.manuscript-light .ms-writing-leaf.ms-has-goal .ms-writing-tracker {
-  right: 52px !important;
+  right: 52px;
 }
 
 body.manuscript-light .ms-writing-leaf .view-actions {
@@ -1548,8 +1548,8 @@ body.manuscript-light .ms-writing-leaf .view-actions {
 
 body.manuscript-light .ms-writing-leaf .view-header-nav-buttons {
   display: grid;
-  grid-template-columns: repeat(2, 32px) !important;
-  width: 66px !important;
+  grid-template-columns: repeat(2, 32px);
+  width: 66px;
   min-width: 66px;
   max-width: 66px;
   max-height: 32px;
@@ -1621,7 +1621,7 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row:is(
 
 .ms-notes-project-row .ms-group-main > .ms-project-lock {
   display: inline-flex;
-  flex: 0 0 13px !important;
+  flex: 0 0 13px;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
@@ -1698,11 +1698,11 @@ body:not(.is-mobile) .ms-library-toolbar,
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar,
 body.manuscript-light .ms-writing-leaf .view-header,
 body.manuscript-light .ms-dashboard-toolbar {
-  flex: 0 0 var(--ms-ulysses-toolbar-height) !important;
+  flex: 0 0 var(--ms-ulysses-toolbar-height);
 }
 
 body:not(.is-mobile) .ms-library-toolbar {
-  border-bottom: 0 !important;
+  border-bottom: 0;
 }
 
 body.manuscript-light .workspace-tabs.ms-sheet-list-tabs,
@@ -1757,11 +1757,11 @@ body.manuscript-studio-focus:not(.is-mobile) :is(
 }
 
 .ms-focus-exit-button.is-revealed {
-  opacity: .78 !important;
+  opacity: .78;
   pointer-events: auto;
   transform: translateY(0) scale(1);
 }
 
 .ms-focus-exit-button.is-revealed:is(:hover, :focus-visible) {
-  opacity: 1 !important;
+  opacity: 1;
 }

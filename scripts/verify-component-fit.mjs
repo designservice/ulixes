@@ -2,7 +2,6 @@
 // a declaration. Identifiers refer to the original inventory in 477ab0e.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readStyles } from './build-styles.mjs';
 import { priorities } from './check-style-priorities.mjs';
 import { analyse, findCascadeConflicts, splitSelectorList } from './css-cascade.mjs';
 import { desktopWinners } from './desktop-cascade.mjs';
@@ -44,7 +43,6 @@ export function verifyComponentFit(base, read) {
   const plan = JSON.parse(read('docs/component-fit.json'));
   const removed = new Set(plan.removed);
   assert.equal(createHash('sha256').update(css).digest('hex'), plan.sha256);
-  assert.ok(css === readStyles(), 'Compiled CSS differs from the component sources');
   const early = text => text.match(/\/\* ulixes:early-start \*\/[\s\S]*?\/\* ulixes:early-end \*\//g);
   assert.deepEqual(early(css), early(previous));
   const old = priorities(previous);

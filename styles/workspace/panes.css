@@ -210,7 +210,7 @@ body:not(.is-phone):is(.manuscript-studio-notes-mode, .manuscript-studio-project
   left: 8px;
   bottom: 8px;
   z-index: 8;
-  display: inline-flex !important;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 28px;
@@ -263,8 +263,8 @@ body:not(.is-phone):is(.manuscript-studio-notes-mode, .manuscript-studio-project
 @media (hover: none), (pointer: coarse) {
   .ms-library-shell > .ms-structure-corner-toggle,
   .ms-sheet-list-navigation-reveal {
-    opacity: 1 !important;
-    pointer-events: auto !important;
+    opacity: 1;
+    pointer-events: auto;
   }
 }
 
@@ -304,7 +304,7 @@ body:not(.is-phone):is(.manuscript-studio-notes-mode, .manuscript-studio-project
 body:not(.is-mobile) .ms-dashboard-tabs > .ms-dashboard-close,
 body.manuscript-light
 .ms-writing-leaf .view-header-title-container {
-  display: none !important;
+  display: none;
 }
 
 .manuscript-studio-sheet-list .ms-sheet-title-line.is-body-led {
@@ -947,7 +947,7 @@ body.manuscript-light {
 body.manuscript-light .ms-writing-leaf .markdown-source-view.mod-cm6 .cm-content,
 body.manuscript-light .ms-writing-leaf .markdown-source-view.mod-cm6 .cm-line,
 body.manuscript-light .ms-writing-leaf .markdown-preview-view {
-  font-size: 15px !important;
+  font-size: 15px;
   line-height: 1.66;
 }
 
@@ -980,7 +980,7 @@ body.manuscript-light .ms-writing-leaf .markdown-preview-view {
 }
 
 .ms-dashboard-panel > .ms-dashboard-empty:first-child {
-  margin-top: 11px !important;
+  margin-top: 11px;
 }
 
 .ms-dashboard-panel .ms-dashboard-section > h3,
@@ -1079,8 +1079,8 @@ body.manuscript-light .ms-writing-leaf .view-header,
 
 .manuscript-studio-sheet-list .ms-sheet-row.is-active {
   border-bottom-color: transparent;
-  background: #0a84ff !important;
-  box-shadow: none !important;
+  background: #0a84ff;
+  box-shadow: none;
 }
 
 .manuscript-studio-sheet-list .ms-sheet-row.is-active
@@ -1105,5 +1105,5 @@ body.manuscript-light .ms-writing-leaf .view-header,
 
 .manuscript-studio-sheet-list .ms-sheet-row.is-active
 .ms-sheet-main:focus-visible {
-  outline-color: color-mix(in srgb, #fff 78%, transparent) !important;
+  outline-color: color-mix(in srgb, #fff 78%, transparent);
 }

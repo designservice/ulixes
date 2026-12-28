@@ -2,9 +2,17 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { analyse, groupKey, winningDeclaration } from '../scripts/css-cascade.mjs';
+import { scopedStyles } from './scoped-styles';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const styles = readFileSync(path.join(root, 'styles.css'), 'utf8');
+const cascade = analyse(styles);
+
+// Scope the competition to one selector when phone, hover or Project rules
+// share its element key. Entries are ordered by priority, specificity and order.
+const expectScoped = scopedStyles(cascade);
+
 const libraryView = readFileSync(path.join(root, 'src/views/library-view.ts'), 'utf8');
 const canonicalStyles = styles.slice(styles.indexOf('canonical Cupertino compatibility'));
 
@@ -20,6 +28,8 @@ describe('Cupertino layout regression contract', () => {
     expect(styles).toMatch(
       /\.workspace-leaf-content:has\(>\s*\.view-content\.manuscript-studio-sheet-list\)[\s\S]*>\s*\.view-header\s*\{[^}]*display:\s*none\s*!important/s,
     );
+    // Pin the actual leaf header too. A later iOS header also matches the broad pattern.
+    expectScoped('.workspace-leaf-content:has(> .view-content.manuscript-studio-sheet-list) > .view-header', 'display', 'none');
     expect(styles).toMatch(
       /\.manuscript-studio-library:not\(\.manuscript-studio-sheet-list\)[\s\S]*>\s*\.ms-library-shell/s,
     );
@@ -67,8 +77,21 @@ describe('Cupertino layout regression contract', () => {
 
   it('keeps disclosure gutters compact without shrinking their pointer target', () => {
     expect(canonicalStyles).toMatch(
-      /:is\(\.ms-group-disclosure,\s*\.ms-group-disclosure-spacer\)\s*\{[^}]*flex:\s*0 0 14px\s*!important;[^}]*width:\s*14px\s*!important/s,
+      /:is\(\.ms-group-disclosure,\s*\.ms-group-disclosure-spacer\)\s*\{[^}]*flex:\s*0 0 14px;[^}]*width:\s*14px;/s,
     );
+    const disclosure = 'body.manuscript-light .ms-group-row > :is(.ms-group-disclosure, .ms-group-disclosure-spacer)';
+    expect(winningDeclaration(cascade, groupKey(disclosure), 'flex')).toMatchObject({
+      selector: disclosure,
+      value: '0 0 14px', important: false, context: [],
+    });
+    expect(winningDeclaration(cascade, groupKey(disclosure), 'width')).toMatchObject({
+      selector: disclosure,
+      value: '14px', important: false, context: [],
+    });
+    expect(winningDeclaration(cascade, groupKey(disclosure), 'min-width')).toMatchObject({
+      selector: disclosure,
+      value: '14px', important: false, context: [],
+    });
     expect(styles).toMatch(
       /\.ms-group-disclosure::before\s*\{[^}]*inset:\s*0 -5px/s,
     );
@@ -76,8 +99,20 @@ describe('Cupertino layout regression contract', () => {
 
   it('forces Lucide icons to remain visible inside the picker under Cupertino', () => {
     expect(styles).toMatch(
-      /\.ms-icon-picker-modal\s+\.ms-icon-choice svg\s*\{[^}]*display:\s*block\s*!important;[^}]*opacity:\s*1\s*!important;[^}]*visibility:\s*visible\s*!important;[^}]*stroke:\s*currentColor\s*!important/s,
+      /\.ms-icon-picker-modal\s+\.ms-icon-choice svg\s*\{[^}]*display:\s*block;[^}]*opacity:\s*1;[^}]*visibility:\s*visible\s*!important;[^}]*stroke:\s*currentColor;/s,
     );
+    expect(winningDeclaration(cascade, '.ms-icon-choice svg', 'display')).toMatchObject({
+      selector: '.ms-icon-picker-modal .ms-icon-choice svg',
+      value: 'block', important: false, context: [],
+    });
+    expect(winningDeclaration(cascade, '.ms-icon-choice svg', 'opacity')).toMatchObject({
+      selector: '.ms-icon-picker-modal .ms-icon-choice svg',
+      value: '1', important: false, context: [],
+    });
+    expect(winningDeclaration(cascade, '.ms-icon-choice svg', 'stroke')).toMatchObject({
+      selector: '.ms-icon-picker-modal .ms-icon-choice svg',
+      value: 'currentColor', important: false, context: [],
+    });
   });
 
   it('hides only the tab strip that contains the active Ulixes document', () => {
@@ -97,10 +132,22 @@ describe('Cupertino layout regression contract', () => {
 
   it('docks native document Find and Replace to the Ulixes writing surface', () => {
     expect(styles).toMatch(
-      /\.ms-writing-leaf \.document-search-container\s*\{[^}]*width:\s*100%;[^}]*margin:\s*0;[^}]*border-top:\s*1px solid[^;]+;[^}]*border-bottom:\s*1px solid[^;]+;[^}]*background:[^;]+!important;[^}]*box-shadow:\s*none !important/s,
+      /\.ms-writing-leaf \.document-search-container\s*\{[^}]*width:\s*100%;[^}]*margin:\s*0;[^}]*border-top:\s*1px solid[^;]+;[^}]*border-bottom:\s*1px solid[^;]+;[^}]*background:[^;]+;[^}]*box-shadow:\s*none;/s,
     );
+    expectScoped('body.manuscript-light .ms-writing-leaf .document-search-container', 'background', 'var(--ms-paper, var(--background-primary))');
+    expectScoped('body.manuscript-light .ms-writing-leaf .document-search-container', 'box-shadow', 'none');
     expect(styles).toMatch(
-      /\.document-search-container\s+:is\(\.document-search-input,\s*\.document-replace-input,\s*input\[type='text'\],\s*input\[type='search'\]\)\s*\{[^}]*border:\s*1px solid[^;]+!important;[^}]*border-radius:\s*8px !important;[^}]*box-shadow:\s*none !important/s,
+      /\.document-search-container\s+:is\(\.document-search-input,\s*\.document-replace-input,\s*input\[type='text'\],\s*input\[type='search'\]\)\s*\{[^}]*border:\s*1px solid[^;]+;[^}]*border-radius:\s*8px;[^}]*box-shadow:\s*none;/s,
     );
+    const findInput = "body.manuscript-light .ms-writing-leaf .document-search-container :is(.document-search-input, .document-replace-input, input[type='text'], input[type='search'])";
+    expect(winningDeclaration(cascade, groupKey(findInput), 'border')).toMatchObject({
+      selector: findInput,
+      value: '1px solid var(--ms-shell-divider, var(--background-modifier-border))', important: false, context: [],
+    });
+    expect(winningDeclaration(cascade, groupKey(findInput), 'border-radius')).toMatchObject({
+      selector: findInput,
+      value: '8px', important: false, context: [],
+    });
+    expectScoped(findInput, 'box-shadow', 'none');
   });
 });

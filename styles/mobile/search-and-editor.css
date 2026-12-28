@@ -8,12 +8,12 @@
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-library-controls {
   order: 2;
   display: flex;
-  gap: 8px !important;
+  gap: 8px;
   margin: 0 0 6px;
   padding: 0;
 }
 body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list {
-  order: 3 !important;
+  order: 3;
 }
 /* One iOS search field: the scope reads as a quiet leading label inside it,
    and the keyword toggle is the trailing control rather than a second row. */
@@ -332,7 +332,7 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   .ms-group-disclosure-spacer,
 body.is-phone .ms-writing-leaf .view-actions:empty,
 body.is-phone.manuscript-studio-document-active:not(.has-native-chrome) .mobile-navbar {
-  display: none !important;
+  display: none;
 }
 
 /* ── Phone: pushing and popping between screens ────────────────────────── */
@@ -715,8 +715,8 @@ body.is-phone .ms-writing-leaf .view-header .view-actions
   height: 44px;
   min-height: 44px;
   padding: 0;
-  border: 0 !important;
-  border-radius: 50% !important;
+  border: 0;
+  border-radius: 50%;
   background: var(--raised-background);
   -webkit-backdrop-filter: var(--raised-blur);
   backdrop-filter: var(--raised-blur);
@@ -801,7 +801,7 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
 body.manuscript-light .ms-library-filter-button,
 body.manuscript-light .ms-library-filter-button:active,
 body.manuscript-light .ms-library-filter-button:hover {
-  transform: none !important;
+  transform: none;
 }
 body.is-phone.manuscript-studio-drawer-repair .workspace-drawer.mod-left,
 body.is-phone .manuscript-studio-library > .ms-phone-bottom-bar,

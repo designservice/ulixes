@@ -360,9 +360,9 @@ body.manuscript-studio-project-mode
 @media (hover: none), (pointer: coarse) {
   .ms-group-disclosure,
   .ms-group-disclosure-spacer {
-    flex-basis: 16px !important;
-    width: 16px !important;
-    min-width: 16px !important;
+    flex-basis: 16px;
+    width: 16px;
+    min-width: 16px;
     height: 34px;
     min-height: 34px;
   }
@@ -489,7 +489,7 @@ body.manuscript-studio-notes-mode
 
 body.manuscript-studio-notes-mode
 .ms-note-sheets .ms-sheet-list.has-group-headings {
-  padding-top: 0 !important;
+  padding-top: 0;
 }
 
 body.manuscript-studio-notes-mode .ms-note-sheets .ms-sheet-group-heading.is-primary {
@@ -540,7 +540,7 @@ body:not(.is-phone):is(.manuscript-studio-notes-mode, .manuscript-studio-project
   body:not(.is-mobile)
   .ms-library-workspace {
     display: grid;
-    grid-template-columns: minmax(142px, 0.82fr) minmax(178px, 1.18fr) !important;
+    grid-template-columns: minmax(142px, 0.82fr) minmax(178px, 1.18fr);
   }
 
   body:not(.is-mobile)
@@ -714,10 +714,10 @@ body.manuscript-studio-notes-mode
 .manuscript-studio-library
 .ms-note-sheets
 button.ms-sheet-main {
-  display: grid !important;
+  display: grid;
   grid-template-rows: 15px minmax(0, auto) minmax(0, 1fr);
   align-content: stretch;
-  height: 100% !important;
+  height: 100%;
   min-height: 0;
   row-gap: 4px;
   padding: 11px 10px 10px;
@@ -789,18 +789,18 @@ body.manuscript-light .ms-writing-leaf .document-search-container {
   padding: 8px 12px;
   border-top: 1px solid var(--ms-shell-divider, var(--background-modifier-border));
   border-bottom: 1px solid var(--ms-shell-divider, var(--background-modifier-border));
-  background: var(--ms-paper, var(--background-primary)) !important;
+  background: var(--ms-paper, var(--background-primary));
   box-sizing: border-box;
-  box-shadow: none !important;
+  box-shadow: none;
 }
 
 body.manuscript-light .ms-writing-leaf .document-search-container
 :is(.document-search-input, .document-replace-input, input[type='text'], input[type='search']) {
-  border: 1px solid var(--ms-shell-divider, var(--background-modifier-border)) !important;
-  border-radius: 8px !important;
+  border: 1px solid var(--ms-shell-divider, var(--background-modifier-border));
+  border-radius: 8px;
   background: var(--background-primary);
   outline: none;
-  box-shadow: none !important;
+  box-shadow: none;
 }
 
 body.manuscript-light .ms-writing-leaf .document-search-container
@@ -809,7 +809,7 @@ body.manuscript-light .ms-writing-leaf .document-search-container
     in srgb,
     var(--text-normal) 24%,
     var(--ms-shell-divider, var(--background-modifier-border))
-  ) !important;
+  );
   outline: none;
   box-shadow: none;
 }

@@ -14,7 +14,7 @@ body.manuscript-light :is(
   .ms-library-controls > .ms-library-filter-button
 ),
 body .modal.ms-icon-picker-modal :is(.ms-eg-icon-well, .ms-icon-choice) {
-  clip-path: circle(50%) !important;
+  clip-path: circle(50%);
 }
 
 /* Ulysses keeps the ordinary arrow over its source list; the grab hand only
@@ -64,7 +64,7 @@ body.manuscript-light .ms-writing-leaf .view-header {
 }
 body.manuscript-light .ms-writing-leaf .view-content {
   z-index: 1;
-  isolation: isolate !important;
+  isolation: isolate;
 }
 body.manuscript-light .ms-writing-leaf .view-header {
   z-index: 20;
@@ -86,10 +86,10 @@ body:not(.is-mobile).manuscript-light :is(
   box-sizing: border-box;
   flex: 0 0 32px;
   width: 32px !important;
-  min-width: 32px !important;
-  height: 32px !important;
-  min-height: 32px !important;
-  padding: 0 !important;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
   border: 0 !important;
   /* Material and shape live in one place: the disc rule further down. */
 }
@@ -120,10 +120,10 @@ body.manuscript-light .manuscript-studio-sheet-list
    priority because a host theme fights the picker for these two properties. */
 body .modal.ms-icon-picker-modal .ms-icon-choice :is(svg, svg *):not([data-odyssey-line], [data-odyssey-line] *),
 .ms-icon-grid .ms-icon-choice svg [stroke="none"] {
-  stroke: none !important;
+  stroke: none;
 }
 body .modal.ms-icon-picker-modal .ms-icon-choice :is(svg, svg *):not([data-odyssey-line], [data-odyssey-line] *) {
-  fill: currentColor !important;
+  fill: currentColor;
 }
 /* …but not every glyph here is a Framework7 one. The icon set was cut down
    once on iOS and the desktop had not been updated — the DATA was already shared; both surfaces read
@@ -139,13 +139,13 @@ body .modal.ms-icon-picker-modal .ms-icon-choice :is(svg, svg *):not([data-odyss
 body .modal.ms-icon-picker-modal .ms-icon-choice
   :is(svg[class*='lucide-'], svg[class*='lucide-'] *),
 .ms-icon-grid .ms-icon-choice svg.ms-choice-fallback [fill="none"] {
-  stroke: currentColor !important;
+  stroke: currentColor;
 }
 .ms-icon-picker-modal .ms-icon-choice svg,
 body .modal.ms-icon-picker-modal .ms-icon-choice
   :is(svg[class*='lucide-'], svg[class*='lucide-'] *),
 .ms-icon-grid .ms-icon-choice svg.ms-choice-fallback {
-  fill: none !important;
+  fill: none;
 }
 body .modal.ms-icon-picker-modal .ms-icon-choice {
   color: color-mix(in srgb, var(--ms-ink, #1c1c1e) 82%, transparent);
@@ -206,11 +206,11 @@ body.manuscript-studio-popout .ms-writing-leaf .view-header :is(
 ),
 body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs
   :is(button, .clickable-icon, input, a) {
-  -webkit-app-region: no-drag !important;
+  -webkit-app-region: no-drag;
 }
 body.manuscript-studio-focus:not(.is-mobile) .ms-writing-leaf.is-focus-target
 :is(.ms-writing-tracker, .ms-writing-goal-indicator) {
-  app-region: no-drag !important;
+  app-region: no-drag;
   pointer-events: auto;
 }
 
@@ -563,7 +563,7 @@ body:not(.is-mobile).manuscript-light .manuscript-studio-library:not(.manuscript
 :is(.ms-group-row, .ms-notes-project-row) {
   /* The nesting step has to survive this inset: a flat padding here flattened
      the tree, so a subgroup sat at its parent's datum. */
-  padding-inline-start: calc(20px + var(--ms-depth, 0) * 18px) !important;
+  padding-inline-start: calc(20px + var(--ms-depth, 0) * 18px);
 }
 body:not(.is-mobile).manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list)
 .ms-structure-heading {
@@ -578,7 +578,7 @@ body:not(.is-mobile).manuscript-light .ms-library-header .ms-header-actions {
   /* -7px, measured: the button is 28px wide and centres a 15px glyph, so its
      ink starts 6.5px in. The row shifts back by that much and the first glyph
      lands on the title's datum, hit areas untouched. */
-  margin-inline-start: -7px !important;
+  margin-inline-start: -7px;
 }
 
 /* Ulysses keeps the arrow over its chrome; the word-count pill and its goal
@@ -629,7 +629,7 @@ body.manuscript-light .ms-library-header .ms-header-actions :is(button, .clickab
    is also what the reference does. */
 body:not(.is-mobile).manuscript-light .ms-library-shell.is-project
 :is(.ms-group-row, .ms-notes-project-row) {
-  padding-inline-start: calc(15px + var(--ms-depth, 0) * 18px) !important;
+  padding-inline-start: calc(15px + var(--ms-depth, 0) * 18px);
 }
 
 /* One glyph colour for every top-bar control, light or dark. */
@@ -665,7 +665,7 @@ body.manuscript-light .ms-writing-leaf .cm-content
 /* Let the scrollbar follow the pane edge. Only the list contents are inset. */
 body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs .ms-project-structure-column > .ms-groups {
   box-sizing: border-box;
-  padding-inline: 10px !important;
+  padding-inline: 10px;
   padding-bottom: 24px;
   scrollbar-width: thin;
 }
@@ -673,9 +673,9 @@ body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs .ms-projec
   padding-top: 6px;
 }
 body:not(.is-mobile).manuscript-light .ms-library-toolbar:has(.ms-project-close-corner, .ms-structure-corner-add) {
-  width: 100% !important;
+  width: 100%;
   margin: 0;
-  padding-inline: 74px calc(var(--ms-bar-inset) + 1px) !important;
+  padding-inline: 74px calc(var(--ms-bar-inset) + 1px);
   justify-content: flex-end;
   gap: clamp(0px, 3%, 4px);
 }
@@ -684,7 +684,7 @@ body:not(.is-mobile).manuscript-light .ms-library-toolbar > .ms-icon-button svg 
   height: 19px;
 }
 body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs .ms-library-toolbar > :is(.ms-project-close-corner, .ms-structure-corner-add, .ms-structure-corner-toggle) {
-  padding: 4px !important;
+  padding: 4px;
   color: var(--ms-ink) !important;
 }
 body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs .ms-library-toolbar > :is(.ms-project-close-corner, .ms-structure-corner-add, .ms-structure-corner-toggle):hover {

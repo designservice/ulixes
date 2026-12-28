@@ -54,14 +54,14 @@ describe('0.7.34 quieter Ulysses source list', () => {
 
     const borderRight = winningDeclaration(sheet, '.manuscript-studio-library', 'border-right');
     expect(borderRight?.value).toBe('0');
-    expect(borderRight?.important).toBe(true);
+    expect(borderRight?.important).toBe(false);
     expect(borderRight?.selector).toContain(
       '.manuscript-studio-library:not(.manuscript-studio-sheet-list)',
     );
 
     const shadow = winningDeclaration(sheet, '.manuscript-studio-library', 'box-shadow');
     expect(shadow?.value).toBe('none');
-    expect(shadow?.important).toBe(true);
+    expect(shadow?.important).toBe(false);
     expect(shadow?.selector).toContain(
       '.manuscript-studio-library:not(.manuscript-studio-sheet-list)',
     );

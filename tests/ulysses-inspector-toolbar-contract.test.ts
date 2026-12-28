@@ -2,10 +2,12 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { compareSpecificity, winningDeclaration, winningValue } from '../scripts/css-cascade.mjs';
+import { analyse, compareSpecificity, winningDeclaration, winningValue } from '../scripts/css-cascade.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const styles = readFileSync(path.join(root, 'styles.css'), 'utf8');
+const cascade = analyse(styles);
+
 const dashboardSource = readFileSync(path.join(root, 'src/views/dashboard-view.ts'), 'utf8');
 const mainSource = readFileSync(path.join(root, 'src/main.ts'), 'utf8');
 const finalInspector = styles.slice(
@@ -33,12 +35,19 @@ describe('Ulysses Inspector and toolbar contract', () => {
       expect(winningValue(styles, key, 'line-height')).toBe('20px');
       expect(winningValue(styles, key, 'padding')).toBe('0');
       // This group mixes the `margin` shorthand with the `margin-bottom` longhand.
-      // The winning rule uses the shorthand at !important, so the longhand — which
-      // is only ever written at normal priority — can never own the bottom gap.
+      // Both declarations have normal priority. Check that the shorthand
+      // outranks the earlier bottom gap for each type of heading.
       const margin = winningDeclaration(styles, key, 'margin');
       expect(margin?.value).toBe('0 0 8px');
-      expect(margin?.important).toBe(true);
+      expect(margin).toMatchObject({
+        selector: key === '.ms-dashboard-section h3'
+          ? 'body.manuscript-light .ms-dashboard-panel .ms-dashboard-section > h3'
+          : 'body.manuscript-light .ms-dashboard-panel .ms-dashboard-section-heading',
+        important: false, context: [],
+      });
       expect(winningDeclaration(styles, key, 'margin-bottom')?.important).toBe(false);
+      const bottom = winningDeclaration(styles, key, 'margin-bottom');
+      expect(compareSpecificity(margin?.specificity, bottom?.specificity)).toBeGreaterThan(0);
     }
     // "the same first-row geometry" is the actual claim: both keys land on one value.
     for (const property of ['height', 'min-height', 'max-height', 'line-height', 'margin', 'padding']) {
@@ -47,14 +56,17 @@ describe('Ulysses Inspector and toolbar contract', () => {
       );
     }
     // The first section opens the panel on a 12px top pad. The same group also
-    // carries a `padding` shorthand at !important, so specificity is what decides:
+    // carries a normal-priority padding shorthand. Specificity decides which wins.
     // the :first-child rule outranks it and the 12px is what a first section gets.
     const firstChildPad = winningDeclaration(styles, '.ms-dashboard-section', 'padding-top');
     expect(firstChildPad?.value).toBe('12px');
-    expect(firstChildPad?.important).toBe(true);
+    expect(firstChildPad).toMatchObject({
+      selector: 'body.manuscript-light .ms-dashboard-panel > .ms-dashboard-section:first-child',
+      context: [], important: false,
+    });
     expect(firstChildPad?.selector).toContain(':first-child');
     const sectionPadding = winningDeclaration(styles, '.ms-dashboard-section', 'padding');
-    expect(sectionPadding?.important).toBe(true);
+    expect(sectionPadding).toMatchObject({ value: '10px 0 9px', selector: 'body.manuscript-light .ms-dashboard-panel > section.ms-dashboard-section', context: [], important: false });
     expect(
       compareSpecificity(firstChildPad?.specificity, sectionPadding?.specificity),
     ).toBeGreaterThan(0);
@@ -62,8 +74,13 @@ describe('Ulysses Inspector and toolbar contract', () => {
 
   it('aligns Created and Modified with one fixed label column', () => {
     expect(finalInspector).toMatch(
-      /\.ms-dashboard-dates \.ms-dashboard-metric\s*\{[^}]*grid-template-columns:\s*62px minmax\(0, 1fr\)\s*!important/s,
+      /\.ms-dashboard-dates \.ms-dashboard-metric\s*\{[^}]*grid-template-columns:\s*62px minmax\(0, 1fr\);/s,
     );
+    // The fixed-width fallback above is superseded in the mounted Inspector.
+    expect(winningDeclaration(cascade, '.ms-dashboard-metric', 'grid-template-columns')).toMatchObject({
+      selector: 'body.manuscript-light .ms-dashboard-panel .ms-dashboard-metric',
+      value: 'minmax(0, 1fr) auto', important: false, context: [],
+    });
     expect(finalInspector).toMatch(
       /\.ms-dashboard-dates \.ms-dashboard-metric > :first-child\s*\{[^}]*justify-self:\s*start;[^}]*text-align:\s*left/s,
     );
@@ -100,10 +117,16 @@ describe('Ulysses Inspector and toolbar contract', () => {
     // Outline rows are a two-column grid: a bullet gutter and the label.
     const jumpDisplay = winningDeclaration(styles, '.ms-dashboard-outline-jump', 'display');
     expect(jumpDisplay?.value).toBe('grid');
-    expect(jumpDisplay?.important).toBe(true);
+    expect(jumpDisplay).toMatchObject({
+      selector: 'body.manuscript-light .ms-dashboard-panel button.ms-dashboard-outline-jump',
+      context: [], important: false,
+    });
     const jumpColumns = winningDeclaration(styles, '.ms-dashboard-outline-jump', 'grid-template-columns');
     expect(jumpColumns?.value).toBe('8px minmax(0, 1fr)');
-    expect(jumpColumns?.important).toBe(true);
+    expect(jumpColumns).toMatchObject({
+      selector: 'body.manuscript-light .ms-dashboard-panel button.ms-dashboard-outline-jump',
+      context: [], important: false,
+    });
     // The bullet is a square dot sized to that gutter.
     expect(winningValue(styles, '.ms-dashboard-outline-bullet', 'width')).toBe('9px');
     expect(winningValue(styles, '.ms-dashboard-outline-bullet', 'height')).toBe('9px');
@@ -124,7 +147,10 @@ describe('Ulysses Inspector and toolbar contract', () => {
     for (const [property, value] of note) {
       const decl = winningDeclaration(styles, '.ms-dashboard-source-note', property);
       expect(decl?.value).toBe(value);
-      expect(decl?.important).toBe(true);
+      expect(decl?.important).toBe(property === 'overflow');
+      expect(decl?.selector).toBe(property === 'overflow'
+        ? 'body.manuscript-light .ms-dashboard-panel .ms-dashboard-notes-list > .ms-dashboard-source-note'
+        : 'body.manuscript-light .ms-dashboard-panel .ms-dashboard-notes-list > button.ms-dashboard-source-note');
     }
   });
 
@@ -143,11 +169,19 @@ describe('Ulysses Inspector and toolbar contract', () => {
 
   it('owns one shared document bar with Ulysses actions', () => {
     expect(finalInspector).toMatch(
-      /\.ms-writing-leaf \.view-header\s*\{[^}]*height:\s*var\(--ms-ulysses-toolbar-height\)\s*!important/s,
+      /\.ms-writing-leaf \.view-header\s*\{[^}]*height:\s*var\(--ms-ulysses-toolbar-height\);/s,
     );
+    expect(winningDeclaration(cascade, '.view-header', 'height')).toMatchObject({
+      selector: 'body:not(.is-mobile).manuscript-light .ms-writing-leaf .view-header',
+      value: 'var(--ms-ulysses-toolbar-height)', important: false, context: [],
+    });
     expect(finalInspector).toMatch(
-      /\.ms-writing-leaf \.view-header-title-container\s*\{[^}]*display:\s*none\s*!important/s,
+      /\.ms-writing-leaf \.view-header-title-container\s*\{[^}]*display:\s*none;/s,
     );
+    expect(winningDeclaration(cascade, '.view-header-title-container', 'display')).toMatchObject({
+      selector: 'body.manuscript-light .ms-writing-leaf .view-header-title-container',
+      value: 'none', important: false, context: [],
+    });
     expect(finalInspector).toContain('.ms-sheet-share-toggle');
     expect(finalInspector).toContain('.ms-sheet-find-toggle');
     expect(finalInspector).toContain('.ms-dashboard-toggle');
@@ -163,12 +197,18 @@ describe('Ulysses Inspector and toolbar contract', () => {
     // Created and Modified resolve to one shared metric grid.
     const metric = winningDeclaration(styles, '.ms-dashboard-metric', 'grid-template-columns');
     expect(metric?.value).toBe('minmax(0, 1fr) auto');
-    expect(metric?.important).toBe(true);
+    expect(metric).toMatchObject({
+      selector: 'body.manuscript-light .ms-dashboard-panel .ms-dashboard-metric',
+      context: [], important: false,
+    });
     // One shared document bar, and the min-height that keeps the var-based
     // max-height from shrinking it.
     const headerHeight = winningDeclaration(styles, '.view-header', 'height');
     expect(headerHeight?.value).toBe('var(--ms-ulysses-toolbar-height)');
-    expect(headerHeight?.important).toBe(true);
+    expect(headerHeight).toMatchObject({
+      selector: 'body:not(.is-mobile).manuscript-light .ms-writing-leaf .view-header',
+      context: [], important: false,
+    });
     expect(headerHeight?.selector).toContain('.ms-writing-leaf');
     expect(winningValue(styles, '.view-header', 'min-height')).toBe('var(--ms-ulysses-toolbar-height)');
     expect(styles.trimEnd().endsWith('}')).toBe(true);

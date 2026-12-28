@@ -1,3 +1,4 @@
+import { verifyComponentDefaults } from './verify-component-defaults.mjs';
 import { verifyComponentFit } from './verify-component-fit.mjs';
 import { verifyVisualStyles } from './verify-visual-styles.mjs';
 import { verifyComponents } from './verify-components.mjs';
@@ -145,11 +146,19 @@ const withPhoneSettings = file => file === 'styles.css' ? component691(file) + p
 verifyComponents(withPhoneSettings, themeGuide, 'docs/theme-priorities.json', 995);
 assert.equal(read('docs/theme-priorities.json'), themeGuide('docs/theme-priorities.json'));
 // The modular baseline stores the build order and its input files, not styles.css.
-const visualFiles = at('477ab0e0fa3a3f51cf1fe9b9846120b6df108d53');
-const visualSheet = Array.from(visualFiles('scripts/build-styles.mjs').matchAll(/^  '([^']+\.css)',/gm),
-  ([, name]) => visualFiles('styles/' + name)).join('\n');
-assert.equal(createHash('sha256').update(visualSheet).digest('hex'), 'b34b9260c71ca347c9e9bc5a62b1e516fbfb7ff72e554fd4a6f61c574825b480');
-const visualBase = file => file === 'styles.css' ? visualSheet : visualFiles(file);
+function modular(commit, sha256) {
+  const files = at(commit);
+  const sheet = Array.from(files('scripts/build-styles.mjs').matchAll(/^  '([^']+\.css)',/gm),
+    ([, name]) => files('styles/' + name)).join('\n');
+  assert.equal(createHash('sha256').update(sheet).digest('hex'), sha256);
+  return file => file === 'styles.css' ? sheet : files(file);
+}
+const visualBase = modular('477ab0e0fa3a3f51cf1fe9b9846120b6df108d53',
+  'b34b9260c71ca347c9e9bc5a62b1e516fbfb7ff72e554fd4a6f61c574825b480');
 verifyVisualStyles(themeGuide, visualBase);
 assert.equal(read('docs/visual-priorities.json'), visualBase('docs/visual-priorities.json'));
-verifyComponentFit(visualBase, read);
+const componentFit = modular('3f0a9f6a9551c52649f4b327c65de96874bf6372',
+  '006c4c0cb2569187fa57e38523b31f76ab69f73266f6377adfa344be90a691fe');
+verifyComponentFit(visualBase, componentFit);
+assert.equal(read('docs/component-fit.json'), componentFit('docs/component-fit.json'));
+verifyComponentDefaults(componentFit, read);

@@ -133,7 +133,7 @@ body.is-mobile.is-phone .modal-container .modal:is(.ms-confirm-dialog,.ms-writer
 body.is-phone .ms-ios-menu-layer .ms-phone-menu-panel button {
   box-shadow: none;
   text-shadow: none;
-  background-image: none !important;
+  background-image: none;
 }
 body.is-mobile .ms-migration-shell {
   --ms-import-blue: #0068d9;

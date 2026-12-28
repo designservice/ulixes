@@ -58,7 +58,7 @@ describe('0.7.31 Ulysses structure and Inspector acceptance', () => {
           literal 52px this release is named for. */
     const header = winningDeclaration(styles, '.view-header', 'height');
     expect(header?.selector).toContain('.ms-writing-leaf .view-header');
-    expect(header?.important).toBe(true);
+    expect(header?.important).toBe(false);
     expect(header?.value).toBe('var(--ms-ulysses-toolbar-height)');
     expect(winningValue(styles, '.view-header', 'min-height')).toBe('var(--ms-ulysses-toolbar-height)');
 

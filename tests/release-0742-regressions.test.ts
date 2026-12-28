@@ -50,12 +50,12 @@ describe('0.7.42 toolbar, goal, focus and source material regressions', () => {
     const bottom = winningDeclaration(styles, '.view-header::after', 'bottom');
     expect(bottom?.selector).toBe(materialSelector);
     expect(bottom?.value).toBe('-4px');
-    expect(bottom?.important).toBe(true);
+    expect(bottom).toMatchObject({ important: false, context: [] });
 
     const height = winningDeclaration(styles, '.view-header::after', 'height');
     expect(height?.selector).toBe(materialSelector);
     expect(height?.value).toBe('4px');
-    expect(height?.important).toBe(true);
+    expect(height).toMatchObject({ important: false, context: [] });
 
     // The legacy whole-leaf Material bar is retired: `.ms-material-sheet::before`
     // only ever ships as `.ms-writing-leaf.ms-material-sheet::before`, which is
@@ -86,7 +86,10 @@ describe('0.7.42 toolbar, goal, focus and source material regressions', () => {
     );
     expect(trackerRight?.selector).toContain(':has(.ms-writing-goal-indicator:not([hidden]))');
     expect(trackerRight?.value).toBe('52px');
-    expect(trackerRight?.important).toBe(true);
+    expect(trackerRight).toMatchObject({
+      selector: 'body.manuscript-light .ms-writing-leaf:has(.ms-writing-goal-indicator:not([hidden])) .ms-writing-tracker',
+      important: false, context: [],
+    });
 
     // Find open: both controls are removed, and the rule that removes them is
     // the one that wins display for each.
@@ -107,11 +110,13 @@ describe('0.7.42 toolbar, goal, focus and source material regressions', () => {
 
     const navWidth = winningDeclaration(styles, '.view-header-nav-buttons', 'width');
     expect(navWidth?.value).toBe('66px');
-    expect(navWidth?.important).toBe(true);
+    expect(navWidth?.important).toBe(false);
+    expect(navWidth?.selector).toBe('body.manuscript-light .ms-writing-leaf .view-header-nav-buttons');
 
     const navColumns = winningDeclaration(styles, '.view-header-nav-buttons', 'grid-template-columns');
     expect(navColumns?.value).toBe('repeat(2, 32px)');
-    expect(navColumns?.important).toBe(true);
+    expect(navColumns?.important).toBe(false);
+    expect(navColumns?.selector).toBe('body.manuscript-light .ms-writing-leaf .view-header-nav-buttons');
     /* The immersive popout hides this capsule entirely; this contract is about
        the ordinary window, so read the strongest non-popout rule. */
     const navDisplay = strongestWhere(

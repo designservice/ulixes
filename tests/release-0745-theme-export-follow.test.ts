@@ -32,8 +32,8 @@ describe('0.7.45 theme, export, Inspector and source-card regressions', () => {
 
   it('finishes the source list as a borderless elevated material', () => {
     expect(styles.lastIndexOf(marker)).toBeGreaterThan(styles.lastIndexOf('0.7.44 — ABSOLUTE FINAL'));
-    expect(release).toMatch(/\.workspace-tabs\.ms-library-tabs\s*\{[^}]*border:\s*0\s*!important/s);
+    expect(release).toMatch(/\.workspace-tabs\.ms-library-tabs\s*\{[^}]*border:\s*0\s*;/s);
     expect(release).not.toContain('inset 0 0 0 1px');
-    expect(release).toMatch(/\.ms-library-toolbar\s*\{[^}]*border-bottom:\s*0\s*!important/s);
+    expect(release).toMatch(/\.ms-library-toolbar\s*\{[^}]*border-bottom:\s*0\s*;/s);
   });
 });

@@ -40,22 +40,22 @@ describe('0.7.38 exact Favorites colour and Inspector rhythm', () => {
        same selector and importance sets `0 0 8px`, so 8px is what the browser
        uses. The old text assertion matched the dead 6px declaration. */
     expect(winningValue(styles, '.ms-dashboard-section h3', 'height')).toBe('18px');
-    expect(winningDeclaration(styles, '.ms-dashboard-section h3', 'height')?.important).toBe(true);
+    expect(winningDeclaration(styles, '.ms-dashboard-section h3', 'height')?.important).toBe(false);
     expect(winningValue(styles, '.ms-dashboard-section h3', 'margin')).toBe('0 0 8px');
-    expect(winningDeclaration(styles, '.ms-dashboard-section h3', 'margin')?.important).toBe(true);
+    expect(winningDeclaration(styles, '.ms-dashboard-section h3', 'margin')?.important).toBe(false);
 
     /* Every information row shares one 20px rhythm. */
     expect(winningValue(styles, '.ms-dashboard-metric', 'line-height')).toBe('20px');
-    expect(winningDeclaration(styles, '.ms-dashboard-metric', 'line-height')?.important).toBe(true);
+    expect(winningDeclaration(styles, '.ms-dashboard-metric', 'line-height')?.important).toBe(false);
 
     /* Outline, links and incoming links are flush lists, not airy grids. */
     expect(winningValue(styles, OUTLINE_LISTS, 'gap')).toBe('0');
-    expect(winningDeclaration(styles, OUTLINE_LISTS, 'gap')?.important).toBe(true);
+    expect(winningDeclaration(styles, OUTLINE_LISTS, 'gap')?.important).toBe(false);
     expect(winningValue(styles, '.ms-dashboard-outline', 'gap')).toBe('0');
 
     /* Outline rows keep the same 20px datum and add no margin of their own. */
     expect(winningValue(styles, '.ms-dashboard-outline-jump', 'min-height')).toBe('20px');
-    expect(winningDeclaration(styles, '.ms-dashboard-outline-jump', 'min-height')?.important).toBe(true);
+    expect(winningDeclaration(styles, '.ms-dashboard-outline-jump', 'min-height')?.important).toBe(false);
     expect(winningValue(styles, '.ms-dashboard-outline-jump', 'margin')).toBe('0');
     expect(winningDeclaration(styles, '.ms-dashboard-outline-jump', 'margin')?.important).toBe(true);
 

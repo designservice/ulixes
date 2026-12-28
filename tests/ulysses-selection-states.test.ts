@@ -59,8 +59,8 @@ describe('Ulysses selection states', () => {
     // The inset is applied to every row, not only the active one: applying it on
     // selection made the row's content jump to the right when clicked.
     const geometry = ruleFor(':is(.ms-group-row, .ms-notes-project-row)');
-    expect(geometry).toContain('margin-inline: 6px !important');
-    expect(geometry).toContain('border-radius: 8px !important');
+    expect(geometry).toContain('margin-inline: 6px;');
+    expect(geometry).toContain('border-radius: 8px;');
   });
 
   it('derives the keyword pill from the row colour rather than per-state rules', () => {

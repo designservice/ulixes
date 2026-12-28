@@ -88,7 +88,7 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar,
 body.manuscript-light .ms-writing-leaf .view-header,
 body.manuscript-light .ms-dashboard-toolbar,
 body.manuscript-light .ms-dashboard-tabs {
-  height: var(--ms-ulysses-toolbar-height) !important;
+  height: var(--ms-ulysses-toolbar-height);
   min-height: var(--ms-ulysses-toolbar-height);
   max-height: var(--ms-ulysses-toolbar-height);
   align-items: center;
@@ -107,7 +107,7 @@ body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs
 }
 
 body:not(.is-mobile) .ms-library-toolbar {
-  width: calc(100% + 14px) !important;
+  width: calc(100% + 14px);
   margin: 0 -7px;
   padding: 0 12px 0 70px;
   background: transparent;
@@ -116,7 +116,7 @@ body:not(.is-mobile) .ms-library-toolbar {
 
 body:not(.is-mobile) .ms-library-toolbar :is(button, a, input, .clickable-icon, .ms-icon-button) {
   -webkit-app-region: no-drag !important;
-  app-region: no-drag !important;
+  app-region: no-drag;
 }
 
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar {
@@ -137,9 +137,9 @@ body.manuscript-light .ms-writing-leaf .view-actions
 > :is(.ms-sheet-export-toggle, .ms-sheet-find-toggle, .ms-hide-interface-toggle, .ms-dashboard-toggle) {
   width: var(--ms-ulysses-control-size) !important;
   min-width: var(--ms-ulysses-control-size);
-  height: var(--ms-ulysses-control-size) !important;
+  height: var(--ms-ulysses-control-size);
   min-height: var(--ms-ulysses-control-size);
-  margin: 0 var(--ms-toolbar-button-margin, 3px) !important;
+  margin: 0 var(--ms-toolbar-button-margin, 3px);
   padding: 7px;
   overflow: visible;
   border: 0;
@@ -223,8 +223,8 @@ body.manuscript-light .ms-writing-leaf .view-header-nav-buttons svg {
 body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list)
 :is(.ms-group-row, .ms-notes-project-row) {
   width: auto;
-  margin-inline: 6px !important;
-  border-radius: 8px !important;
+  margin-inline: 6px;
+  border-radius: 8px;
 }
 
 /* --- navigator (left pane) ------------------------------------------------ */
@@ -334,7 +334,7 @@ body.manuscript-light .ms-writing-goal-indicator {
 }
 
 body.manuscript-light .ms-writing-leaf.ms-has-goal .ms-writing-tracker {
-  right: 54px !important;
+  right: 54px;
 }
 
 body.manuscript-light .ms-writing-leaf:has(.document-search-container:not(.is-hidden))
@@ -377,14 +377,14 @@ body.manuscript-light .ms-dashboard-tabs
 
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-section {
   margin: 0 14px;
-  padding: 13px 0 !important;
+  padding: 13px 0;
   border-bottom: 1px solid color-mix(in srgb, var(--text-normal) 12%, transparent);
 }
 
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-section-heading,
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-section > h3 {
   min-height: 20px;
-  margin: 0 0 8px !important;
+  margin: 0 0 8px;
   padding: 0;
   font-size: 12px;
   font-weight: 600;
@@ -458,13 +458,13 @@ body.manuscript-light .ms-dashboard-panel .ms-dashboard-notes-list
 > .ms-dashboard-source-note {
   height: auto;
   min-height: 42px;
-  max-height: none !important;
+  max-height: none;
   padding: 9px 10px;
-  white-space: pre-wrap !important;
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
   line-height: 1.35;
   border: 1px solid color-mix(in srgb, var(--text-normal) 12%, transparent);
-  border-radius: 9px !important;
+  border-radius: 9px;
   background: color-mix(in srgb, var(--text-normal) 3%, transparent);
 }
 
@@ -525,7 +525,7 @@ body.manuscript-studio-focus:not(.is-mobile) .ms-writing-leaf.is-focus-target .m
   position: fixed !important;
   z-index: 21;
   top: 18px;
-  right: 56px !important;
+  right: 56px;
 }
 
 body.manuscript-studio-focus:not(.is-mobile) .ms-writing-leaf.is-focus-target .ms-writing-goal-indicator {
@@ -584,7 +584,7 @@ body.manuscript-light .ms-dashboard-panel .ms-dashboard-notes-list
 body.is-phone .ms-dashboard-panel .ms-dashboard-outline > li,
 body.is-phone .ms-dashboard-panel .ms-dashboard-links > li,
 body.is-phone .ms-dashboard-panel .ms-dashboard-incoming-links > li {
-  margin: 0 !important;
+  margin: 0;
 }
 body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs {
   align-self: stretch;
@@ -701,11 +701,11 @@ body.manuscript-light .ms-library-header {
 
 body.manuscript-light .manuscript-studio-sheet-list .ms-section-heading {
   order: 1;
-  padding: 0 16px !important;
+  padding: 0 16px;
 }
 
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list {
-  order: 2 !important;
+  order: 2;
 }
 
 body.manuscript-light .manuscript-studio-sheet-list .ms-library-filter-button {
@@ -823,7 +823,7 @@ body.manuscript-light .ms-dashboard-toolbar > .ms-dashboard-close {
   width: 38px;
   min-width: 38px;
   height: 38px;
-  margin: 10px 0 10px auto !important;
+  margin: 10px 0 10px auto;
   border-radius: 50%;
   background: color-mix(in srgb, var(--background-primary) 78%, transparent);
   box-shadow:
@@ -929,7 +929,7 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-row button.ms-shee
 }
 
 body.manuscript-light .manuscript-studio-sheet-list :is(.ms-section-heading, .ms-sheet-list-toolbar) {
-  padding-inline: calc(var(--ms-row-inset) + var(--ms-text-pad)) !important;
+  padding-inline: calc(var(--ms-row-inset) + var(--ms-text-pad));
 }
 
 /* one near-black for both navigator and list headings; Ulysses runs the
@@ -1168,7 +1168,7 @@ body.manuscript-light .ms-writing-leaf.ms-has-goal::after {
 /* a subgroup heading reveals its sort control on hover, scaled to the
    smaller heading. */
 body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-group-heading {
-  display: flex !important;
+  display: flex;
   align-items: center;
   justify-content: space-between;
 }
@@ -1228,12 +1228,12 @@ body.manuscript-light:not(.ms-focus-zone-sheet-list)
 }
 
 body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs {
-  border: 0 !important;
-  border-inline-end: 1px solid var(--ms-ulysses-hairline) !important;
-  border-radius: 0 !important;
+  border: 0;
+  border-inline-end: 1px solid var(--ms-ulysses-hairline);
+  border-radius: 0;
   box-sizing: border-box;
   inline-size: 100%;
-  margin-right: 0 !important;
+  margin-right: 0;
 }
 
 body:not(.is-mobile).manuscript-light .workspace-tabs:where(:not(.ms-native-front)).ms-library-tabs
@@ -1263,7 +1263,7 @@ body:not(.is-mobile).manuscript-light :is(
 ),
 body:not(.is-mobile).manuscript-light .ms-writing-leaf .view-header {
   min-height: var(--ms-ulysses-toolbar-height);
-  height: var(--ms-ulysses-toolbar-height) !important;
+  height: var(--ms-ulysses-toolbar-height);
   align-items: center;
 }
 

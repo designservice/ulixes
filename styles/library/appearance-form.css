@@ -320,7 +320,7 @@ body.is-phone .ms-dashboard-panel .ms-dashboard-outline > li,
 body.is-phone .ms-dashboard-panel .ms-dashboard-links > li,
 body.is-phone .ms-dashboard-panel .ms-dashboard-incoming-links > li {
   position: relative;
-  height: auto !important;
+  height: auto;
   max-height: none;
   padding: 11px 14px;
 }
@@ -424,8 +424,8 @@ body.is-phone .ms-dashboard-panel .ms-dashboard-links > li > .ms-dashboard-link 
      row's data rhythm is untouched and the hit box reaches 44. */
   box-sizing: content-box;
   max-height: none;
-  padding-top: 12px !important;
-  padding-bottom: 12px !important;
+  padding-top: 12px;
+  padding-bottom: 12px;
 }
 /* The row's own vertical padding goes, or a 42px row becomes an 86px one. */
 body.is-phone .ms-dashboard-panel .ms-dashboard-outline > li,

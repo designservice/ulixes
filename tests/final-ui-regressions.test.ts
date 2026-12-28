@@ -3,7 +3,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TFolder, WorkspaceLeaf } from 'obsidian';
-import { winningDeclaration, winningValue } from '../scripts/css-cascade.mjs';
+import { analyse, winningDeclaration, winningValue } from '../scripts/css-cascade.mjs';
+import { scopedStyles } from './scoped-styles';
 
 import { WriterLibraryView } from '../src/views/library-view';
 import type { LibraryDocumentRecord } from '../src/types';
@@ -11,6 +12,12 @@ import { MockElement } from './mocks/obsidian';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const styles = readFileSync(path.join(root, 'styles.css'), 'utf8');
+const cascade = analyse(styles);
+
+// Scope the competition to one selector when phone, hover or Project rules
+// share its element key. Entries are ordered by priority, specificity and order.
+const expectScoped = scopedStyles(cascade);
+
 const librarySource = readFileSync(path.join(root, 'src/views/library-view.ts'), 'utf8');
 const dashboardSource = readFileSync(path.join(root, 'src/views/dashboard-view.ts'), 'utf8');
 const mainSource = readFileSync(path.join(root, 'src/main.ts'), 'utf8');
@@ -244,7 +251,11 @@ describe('final library interaction regressions', () => {
     expect(finalContract).toBeGreaterThan(oldFinalContract);
     expect(styles.slice(finalContract)).toContain('.ms-sheet-body-preview');
     expect(styles.slice(finalContract)).toContain('.ms-project-lock');
-    expect(styles.slice(finalContract)).toContain('flex: 0 0 13px !important');
+    expect(styles.slice(finalContract)).toContain('flex: 0 0 13px;');
+    expect(winningDeclaration(cascade, '.ms-project-lock', 'flex')).toMatchObject({
+      selector: '.ms-notes-project-row .ms-group-main > .ms-project-lock',
+      value: '0 0 13px', important: false, context: [],
+    });
   });
 
   it('reapplies Ulixes leaf styling after Obsidian finishes reusing a Markdown leaf', () => {
@@ -306,7 +317,10 @@ describe('final Ulixes Inspector regressions', () => {
     expect(sectionTop).toBe('12px');
     expect(emptyTop).toBe('12px');
     expect(emptyTop).toBe(sectionTop);
-    expect(winningDeclaration(styles, '.ms-dashboard-section', 'padding-top')?.important).toBe(true);
+    expect(winningDeclaration(cascade, '.ms-dashboard-section', 'padding-top')).toMatchObject({
+      selector: 'body.manuscript-light .ms-dashboard-panel > .ms-dashboard-section:first-child',
+      context: [], important: false,
+    });
     expect(winningDeclaration(styles, '.ms-dashboard-empty', 'margin-top')?.important).toBe(true);
   });
 
@@ -324,14 +338,30 @@ describe('final Ulixes writing chrome regressions', () => {
   it('uses one blue selected-sheet state instead of a theme focus ring plus grey selection', () => {
     const acceptanceStyles = styles.slice(styles.lastIndexOf('0.7.18 — consolidated acceptance overrides'));
     expect(acceptanceStyles).toMatch(
-      /\.manuscript-studio-sheet-list\s+\.ms-sheet-row\.is-active\s*\{[^}]*background:\s*#0a84ff\s*!important;[^}]*box-shadow:\s*none\s*!important/s,
+      /\.manuscript-studio-sheet-list\s+\.ms-sheet-row\.is-active\s*\{[^}]*background:\s*#0a84ff;[^}]*box-shadow:\s*none;/s,
     );
+    expectScoped('.manuscript-studio-sheet-list .ms-sheet-row.is-active', 'background', '#0a84ff');
+    expectScoped('.manuscript-studio-sheet-list .ms-sheet-row.is-active', 'box-shadow', 'none');
+    // Focus selects the blue token, while an inactive list keeps the softer tint.
+    const rows = cascade.groups.get('.is-active.ms-sheet-row {background}').entries;
+    for (const [state, value] of [
+      ['.ms-focus-zone-sheet-list', 'var(--ms-ulysses-blue-selection)'],
+      [':not(.ms-focus-zone-sheet-list)', 'var(--ms-ulysses-soft-selection)'],
+    ] as const) {
+      const selector = `body.manuscript-light${state} .manuscript-studio-sheet-list .ms-sheet-row.is-active`;
+      expect(rows.filter((d: { selector: string }) => d.selector === selector).at(-1))
+        .toMatchObject({ value, important: true, context: [] });
+    }
     expect(acceptanceStyles).not.toMatch(
       /body:is\(\.manuscript-studio-notes-mode,\s*\.manuscript-studio-project-mode\)\s*\.manuscript-studio-sheet-list\s+\.ms-sheet-row\.is-active/s,
     );
     expect(acceptanceStyles).toMatch(
-      /\.ms-sheet-row\.is-active[\s\S]*?\.ms-sheet-main:focus-visible\s*\{[^}]*outline-color:\s*color-mix\(in srgb,\s*#fff 78%,\s*transparent\)\s*!important/s,
+      /\.ms-sheet-row\.is-active[\s\S]*?\.ms-sheet-main:focus-visible\s*\{[^}]*outline-color:\s*color-mix\(in srgb,\s*#fff 78%,\s*transparent\);/s,
     );
+    expect(winningDeclaration(cascade, '.ms-sheet-main', 'outline-color')).toMatchObject({
+      selector: '.manuscript-studio-sheet-list .ms-sheet-row.is-active .ms-sheet-main:focus-visible',
+      value: 'color-mix(in srgb, #fff 78%, transparent)', important: false, context: [],
+    });
   });
 
   it('keeps prose at the quieter Ulysses scale in both editor modes', () => {
@@ -340,20 +370,32 @@ describe('final Ulixes writing chrome regressions', () => {
 
     // "Both editor modes" is the real contract: Live Preview (.cm-content and
     // .cm-line) and Reading view (.markdown-preview-view) must resolve to ONE
-    // prose size, and it must be !important so a host theme cannot reset it.
+    // prose size under the same writing leaf, at normal priority.
     const prose = winningValue(styles, '.cm-content', 'font-size');
     expect(prose).toBe('15px');
     expect(winningValue(styles, '.cm-line', 'font-size')).toBe(prose);
     expect(winningValue(styles, '.markdown-preview-view', 'font-size')).toBe(prose);
-    expect(winningDeclaration(styles, '.cm-content', 'font-size')?.important).toBe(true);
-    expect(winningDeclaration(styles, '.cm-line', 'font-size')?.important).toBe(true);
-    expect(winningDeclaration(styles, '.markdown-preview-view', 'font-size')?.important).toBe(true);
+    expect(winningDeclaration(cascade, '.cm-content', 'font-size')).toMatchObject({
+      selector: 'body.manuscript-light .ms-writing-leaf .markdown-source-view.mod-cm6 .cm-content',
+      context: [], important: false,
+    });
+    expect(winningDeclaration(cascade, '.cm-line', 'font-size')).toMatchObject({
+      selector: 'body.manuscript-light .ms-writing-leaf .markdown-source-view.mod-cm6 .cm-line',
+      context: [], important: false,
+    });
+    expect(winningDeclaration(cascade, '.markdown-preview-view', 'font-size')).toMatchObject({
+      selector: 'body.manuscript-light .ms-writing-leaf .markdown-preview-view',
+      context: [], important: false,
+    });
 
     // Hide the file label and retain the manuscript's own H1 styling.
     expect(winningValue(styles, '.inline-title', 'display')).toBe('none');
     expect(winningDeclaration(styles, '.inline-title', 'display')?.important).toBe(true);
     expect(winningValue(styles, '.HyperMD-header-1', 'font-size')).toBe('18px');
-    expect(winningDeclaration(styles, '.HyperMD-header-1', 'font-size')?.important).toBe(true);
+    expect(winningDeclaration(cascade, '.HyperMD-header-1', 'font-size')).toMatchObject({
+      selector: 'body.manuscript-light .ms-writing-leaf .markdown-source-view.mod-cm6 .HyperMD-header-1',
+      context: [], important: false,
+    });
   });
 
   it('adds a safe leading inset to the library tree', () => {
@@ -385,8 +427,16 @@ describe('final Ulixes writing chrome regressions', () => {
     const acceptanceStyles = styles.slice(styles.lastIndexOf('0.7.21 — persistent identity'));
     expect(librarySource).toContain("this.iconButton('f7-square-pen'");
     expect(acceptanceStyles).toMatch(
-      /\.ms-sheet-list-toolbar[\s\S]*?>\s*\.ms-sheet-toolbar-action\s*\{[^}]*display:\s*inline-flex\s*!important;[^}]*visibility:\s*visible\s*!important;[^}]*opacity:\s*1\s*!important/s,
+      /\.ms-sheet-list-toolbar[\s\S]*?>\s*\.ms-sheet-toolbar-action\s*\{[^}]*display:\s*inline-flex;[^}]*visibility:\s*visible\s*!important;[^}]*opacity:\s*1;/s,
     );
+    expect(winningDeclaration(cascade, '.ms-sheet-toolbar-action', 'display')).toMatchObject({
+      selector: '.manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-toolbar-action',
+      value: 'inline-flex', important: false, context: [],
+    });
+    expect(winningDeclaration(cascade, '.ms-sheet-toolbar-action', 'opacity')).toMatchObject({
+      selector: '.manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-toolbar-action',
+      value: '1', important: false, context: [],
+    });
   });
 
   it('keeps the mounted writing leaf and uses a CM6 scroll fallback for Outline jumps', () => {

@@ -194,14 +194,14 @@
 }
 
 .ms-icon-picker-modal .ms-icon-choice svg {
-  display: block !important;
+  display: block;
   width: 20px;
   height: 20px;
-  opacity: 1 !important;
+  opacity: 1;
   visibility: visible !important;
   color: inherit;
-  stroke: currentColor !important;
-  stroke-width: 1.8 !important;
+  stroke: currentColor;
+  stroke-width: 1.8;
 }
 
 .ms-icon-picker-modal .ms-icon-choice svg * {

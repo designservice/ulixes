@@ -111,7 +111,7 @@ body.manuscript-light
   text-align: left;
   text-overflow: clip;
   -webkit-box-orient: initial;
-  -webkit-line-clamp: unset !important;
+  -webkit-line-clamp: unset;
 }
 
 body.manuscript-light
@@ -119,7 +119,7 @@ body.manuscript-light
 body.manuscript-light
 .ms-dashboard-notes-list .ms-dashboard-source-note:is(:hover, :focus-visible) {
   border-bottom-color: var(--ms-ulysses-divider, var(--background-modifier-border));
-  border-radius: 0 !important;
+  border-radius: 0;
   background: color-mix(in srgb, var(--text-normal) 4%, transparent);
 }
 
@@ -369,7 +369,7 @@ body.manuscript-light
   border-right: 0;
   border-left: 0;
   border-radius: 0;
-  background: transparent !important;
+  background: transparent;
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -414,9 +414,9 @@ body:not(.is-mobile)
 body.manuscript-light .ms-writing-leaf .markdown-preview-view h2,
 body.manuscript-light .ms-writing-leaf
 .markdown-source-view.mod-cm6 .HyperMD-header-2 {
-  font-size: var(--ms-editor-font-size, 14.5px) !important;
+  font-size: var(--ms-editor-font-size, 14.5px);
   font-weight: 700;
-  line-height: 1.62 !important;
+  line-height: 1.62;
 }
 
 /* Inspector geometry is intentionally one compact system. Older compatibility
@@ -433,7 +433,7 @@ body.manuscript-light .ms-dashboard-panel button.ms-dashboard-section-action {
   min-width: 22px;
   height: 22px;
   min-height: 22px;
-  margin: -2px -4px -2px auto !important;
+  margin: -2px -4px -2px auto;
   padding: 4px;
 }
 
@@ -491,7 +491,7 @@ body.manuscript-light
   padding: 7px 8px;
   overflow: visible;
   border: 1px solid color-mix(in srgb, var(--text-normal) 8%, transparent);
-  border-radius: 6px !important;
+  border-radius: 6px;
   background: color-mix(in srgb, var(--text-normal) 3%, transparent);
   box-shadow: none;
   font-weight: 400;
@@ -569,7 +569,7 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
 }
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 .ms-library-shell > .ms-structure-corner-toggle {
-  inset: 12px 13px auto auto !important;
+  inset: 12px 13px auto auto;
   width: 28px;
   min-width: 28px;
   height: 28px;
@@ -632,7 +632,7 @@ body.manuscript-light :is(.ms-dashboard-view, .ms-dashboard-shell, .ms-dashboard
 }
 
 body.manuscript-light .ms-dashboard-dates .ms-dashboard-metric {
-  grid-template-columns: 58px minmax(0, 1fr) !important;
+  grid-template-columns: 58px minmax(0, 1fr);
   gap: 6px;
 }
 
@@ -725,7 +725,7 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 .workspace-tabs.ms-library-tabs
 .manuscript-studio-library:not(.manuscript-studio-sheet-list) {
-  border-right: 0 !important;
+  border-right: 0;
   box-shadow: none;
 }
 
@@ -821,12 +821,12 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
 .ms-library-shell > :is(.ms-structure-corner-add, .ms-structure-corner-toggle),
 body.manuscript-light .manuscript-studio-sheet-list .ms-library-search,
 body.manuscript-light .ms-dashboard-panel .ms-dashboard-source-note {
-  border-radius: 7px !important;
+  border-radius: 7px;
 }
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 .ms-library-shell > :is(.ms-structure-corner-add, .ms-structure-corner-toggle) {
   position: absolute;
-  inset-block: 8px auto !important;
+  inset-block: 8px auto;
   z-index: 10;
   display: inline-flex;
   align-items: center;
@@ -838,7 +838,7 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
   min-height: 28px;
   margin: 0;
   padding: 5px;
-  opacity: .72 !important;
+  opacity: .72;
   pointer-events: auto;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -851,7 +851,7 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
 
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 .ms-library-shell > .ms-structure-corner-toggle {
-  inset-inline: auto 9px !important;
+  inset-inline: auto 9px;
 }
 
 /* Toolbar controls share one hover and keyboard focus background. */

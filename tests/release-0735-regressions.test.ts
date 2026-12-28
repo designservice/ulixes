@@ -27,31 +27,31 @@ describe('0.7.35 measured Ulysses four-pane chrome', () => {
   it('aligns the full-height sidebar with the sheet column', () => {
     expect(winningDeclaration(css, LIBRARY_TABS, 'margin')).toMatchObject({
       value: '0',
-      important: true,
+      important: false,
     });
     expect(winningDeclaration(css, LIBRARY_TABS, 'border-radius')).toMatchObject({
       value: '0',
-      important: true,
+      important: false,
     });
 
     // Its titlebar band is the 48px datum this release measured.
     expect(winningDeclaration(css, LIBRARY_BAND, 'height')).toMatchObject({
       value: '48px',
-      important: true,
+      important: false,
     });
 
     // All four pane headers read one shared token.
     expect(winningDeclaration(css, SHEET_TOOLBAR, 'height')).toMatchObject({
       value: 'var(--ms-ulysses-toolbar-height)',
-      important: true,
+      important: false,
     });
     expect(winningDeclaration(css, DASHBOARD_TABS, 'height')).toMatchObject({
       value: 'var(--ms-ulysses-toolbar-height)',
-      important: true,
+      important: false,
     });
     expect(winningDeclaration(css, WRITING_HEADER, 'height')).toMatchObject({
       value: 'var(--ms-ulysses-toolbar-height)',
-      important: true,
+      important: false,
     });
     expect(winningValue(css, '.manuscript-light', '--ms-ulysses-toolbar-height')).toBe('42px');
   });

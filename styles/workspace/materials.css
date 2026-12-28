@@ -60,8 +60,8 @@ body.manuscript-light .ms-writing-leaf
   .markdown-preview-view li,
   .markdown-preview-view blockquote
 ) {
-  font-size: 14.5px !important;
-  line-height: var(--ms-user-spacing, 1.65) !important;
+  font-size: 14.5px;
+  line-height: var(--ms-user-spacing, 1.65);
 }
 
 .ms-dashboard-panel {
@@ -173,11 +173,11 @@ body .manuscript-studio-library:not(.manuscript-studio-sheet-list)
    toolbar actions: filter and compose. */
 .manuscript-studio-sheet-list .ms-sheet-list-toolbar
 > .ms-sheet-toolbar-action {
-  display: inline-flex !important;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   visibility: visible !important;
-  opacity: 1 !important;
+  opacity: 1;
   color: var(--text-muted);
 }
 
@@ -425,7 +425,7 @@ body.manuscript-light .ms-dashboard-panel {
 
 body.manuscript-light
 .ms-dashboard-panel > .ms-dashboard-section:first-child {
-  padding-top: 12px !important;
+  padding-top: 12px;
 }
 
 body.manuscript-light
@@ -625,7 +625,7 @@ body.manuscript-light
 body.manuscript-light
 .ms-dashboard-panel > :is(.ms-dashboard-section, .ms-dashboard-empty):first-child {
   margin-top: 0 !important;
-  padding-top: 12px !important;
+  padding-top: 12px;
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -648,7 +648,7 @@ body .modal.ms-icon-picker-modal .ms-icon-choice,
 .ms-focus-exit-button:is(:hover, :focus-visible),
 .ms-icon-grid .ms-icon-choice svg.ms-choice-fallback,
 .ms-icon-grid .ms-icon-choice svg.ms-choice-fallback * {
-  opacity: 1 !important;
+  opacity: 1;
 }
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 .ms-library-shell > .ms-structure-corner-toggle,
@@ -694,7 +694,7 @@ body:has(.manuscript-studio-library:not(.manuscript-studio-sheet-list))
 .manuscript-studio-sheet-list
 .ms-sheet-list-toolbar
 > .ms-sheet-list-navigation-reveal {
-  position: static !important;
+  position: static;
   inset: auto;
   flex: 0 0 32px;
   display: inline-flex;
@@ -704,7 +704,7 @@ body:has(.manuscript-studio-library:not(.manuscript-studio-sheet-list))
   min-width: 32px;
   height: 32px;
   min-height: 32px;
-  margin: 0 1px 0 auto !important;
+  margin: 0 1px 0 auto;
   padding: 6px;
   border: 0;
   border-radius: 50%;
@@ -769,24 +769,24 @@ body:not(.is-mobile)
 body.manuscript-light .ms-writing-leaf .markdown-preview-view h1,
 body.manuscript-light .ms-writing-leaf
 .markdown-source-view.mod-cm6 .HyperMD-header-1 {
-  font-size: 18px !important;
+  font-size: 18px;
   font-weight: 700;
-  line-height: 1.36 !important;
+  line-height: 1.36;
 }
 
 body.manuscript-light .ms-writing-leaf .markdown-preview-view h3,
 body.manuscript-light .ms-writing-leaf
 .markdown-source-view.mod-cm6 .HyperMD-header-3 {
-  font-size: 15.5px !important;
+  font-size: 15.5px;
   font-weight: 650;
-  line-height: 1.48 !important;
+  line-height: 1.48;
 }
 
 body.manuscript-light .ms-writing-leaf .markdown-preview-view :is(h4, h5, h6),
 body.manuscript-light .ms-writing-leaf .markdown-source-view.mod-cm6
 :is(.HyperMD-header-4, .HyperMD-header-5, .HyperMD-header-6) {
-  font-size: 14.5px !important;
-  line-height: 1.55 !important;
+  font-size: 14.5px;
+  line-height: 1.55;
 }
 
 /* Obsidian themes often give tables an independent interface-size token,
@@ -807,7 +807,7 @@ body.manuscript-light .ms-writing-leaf .markdown-source-view.mod-cm6
   .cm-table-widget th,
   .cm-table-widget td
 ) {
-  font-size: 13.25px !important;
+  font-size: 13.25px;
   line-height: 1.45;
 }
 
@@ -815,7 +815,7 @@ body.manuscript-light .ms-writing-leaf .markdown-preview-view
 :is(th, td),
 body.manuscript-light .ms-writing-leaf .markdown-source-view.mod-cm6
 .cm-table-widget :is(th, td) {
-  padding: 5px 7px !important;
+  padding: 5px 7px;
 }
 
 body.manuscript-light .ms-writing-leaf .markdown-preview-view th,

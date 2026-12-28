@@ -17,7 +17,7 @@ body.is-phone .modal.ms-symbol-browser .ms-symbol-back,
 body.is-phone .modal.ms-icon-picker-modal.is-catalogue button.ms-icon-choice {
   display: grid;
   place-items: center;
-  border-radius: 50% !important;
+  border-radius: 50%;
   corner-shape: round;
 }
 body.is-phone .modal.ms-symbol-browser .ms-symbol-back {
@@ -68,7 +68,7 @@ body.is-phone .modal.ms-icon-picker-modal.is-catalogue button.ms-icon-choice {
   min-height: 44px;
 }
 body.is-phone .modal.ms-icon-picker-modal.is-catalogue button.ms-icon-choice.is-selected {
-  background: color-mix(in srgb, currentColor 7%, transparent) !important;
+  background: color-mix(in srgb, currentColor 7%, transparent);
   box-shadow: inset 0 0 0 2px currentColor;
 }
 body.is-phone .modal.ms-icon-picker-modal.is-catalogue button.ms-icon-choice:active,

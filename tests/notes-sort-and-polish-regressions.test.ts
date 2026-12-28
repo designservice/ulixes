@@ -3,7 +3,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { Menu, TFile, WorkspaceLeaf } from 'obsidian';
-import { groupKey, winningDeclaration, winningValue } from '../scripts/css-cascade.mjs';
+import { analyse, groupKey, winningDeclaration, winningValue } from '../scripts/css-cascade.mjs';
+import { scopedStyles } from './scoped-styles';
 
 import type { LibraryDocumentRecord, NotesSortPreference } from '../src/types';
 import { WriterLibraryView } from '../src/views/library-view';
@@ -12,6 +13,11 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const librarySource = readFileSync(path.join(root, 'src/views/library-view.ts'), 'utf8');
 const appearanceSource = readFileSync(path.join(root, 'src/modals/folder-appearance-modal.ts'), 'utf8');
 const styles = readFileSync(path.join(root, 'styles.css'), 'utf8');
+const cascade = analyse(styles);
+
+// Scope the competition to one selector when phone, hover or Project rules
+// share its element key. Entries are ordered by priority, specificity and order.
+const expectScoped = scopedStyles(cascade);
 
 type SortTestView = WriterLibraryView & {
   selectedGroupPath: string | null;
@@ -191,7 +197,7 @@ describe('final visual polish contracts', () => {
     expect(librarySource).toContain("odysseyIcon('arrow-up-down')");
   });
 
-  it('hardens picker icons against Cupertino at inline-important priority', () => {
+  it('keeps picker glyphs visible and uses the picker ink for filled paths', () => {
     expect(appearanceSource).toContain("button.createSpan({ cls: 'ms-icon-choice-symbol' })");
     expect(appearanceSource).toContain('setIcon(symbol, odysseyIcon(icon))');
     expect(appearanceSource).toContain('this.stabilizeChoiceIcon(button');
@@ -199,9 +205,8 @@ describe('final visual polish contracts', () => {
     expect(styles).toContain('svg.ms-choice-fallback [fill="none"]');
 
     // The stylesheet half of the same contract, asked of the cascade instead of
-    // the file: every glyph inside a picker choice is forced visible and painted
-    // in the host's own ink at author-!important priority, so a Cupertino theme
-    // cannot blank it or repaint it.
+    // the file: visibility remains protected. Opacity and fill take
+    // their values from normal-priority picker rules.
     const glyphs = groupKey('body .modal.ms-icon-picker-modal .ms-icon-choice :is(svg, svg *)');
     expect(winningDeclaration(styles, glyphs, 'visibility')).toMatchObject({
       value: 'visible',
@@ -209,7 +214,7 @@ describe('final visual polish contracts', () => {
     });
     expect(winningDeclaration(styles, glyphs, 'opacity')).toMatchObject({
       value: '1',
-      important: true,
+      selector: 'body .modal.ms-icon-picker-modal .ms-icon-choice :is(svg, svg *)', context: [], important: false,
     });
     // Release 405 moved the ink from stroke to fill (the catalogue glyphs are
     // filled paths), so `currentColor` is what the browser resolves for fill and
@@ -218,7 +223,7 @@ describe('final visual polish contracts', () => {
     const filled = groupKey('body .modal.ms-icon-picker-modal .ms-icon-choice :is(svg, svg *):not([data-odyssey-line], [data-odyssey-line] *)');
     expect(winningDeclaration(styles, filled, 'fill')).toMatchObject({
       value: 'currentColor',
-      important: true,
+      selector: 'body .modal.ms-icon-picker-modal .ms-icon-choice :is(svg, svg *):not([data-odyssey-line], [data-odyssey-line] *)', context: [], important: false,
     });
     expect(winningValue(styles, filled, 'stroke')).toBe('none');
     // The older, less specific `.ms-icon-choice svg` rules land in their own
@@ -231,8 +236,12 @@ describe('final visual polish contracts', () => {
 
   it('keeps both library columns visible in a common resized desktop split', () => {
     expect(styles).toMatch(
-      /@container \(min-width: 340px\) and \(max-width: 459px\)[\s\S]*body:not\(\.is-mobile\)[\s\S]*grid-template-columns:\s*minmax\(142px, 0\.82fr\) minmax\(178px, 1\.18fr\)\s*!important/s,
+      /@container \(min-width: 340px\) and \(max-width: 459px\)[\s\S]*body:not\(\.is-mobile\)[\s\S]*grid-template-columns:\s*minmax\(142px, 0\.82fr\) minmax\(178px, 1\.18fr\);/s,
     );
+    expect(winningDeclaration(cascade, '.ms-library-workspace', 'grid-template-columns')).toMatchObject({
+      selector: 'body:not(.is-mobile) .ms-library-workspace',
+      value: 'minmax(142px, 0.82fr) minmax(178px, 1.18fr)', important: false, context: ['@container (min-width: 340px) and (max-width: 459px)'],
+    });
   });
 
   it('groups aggregated Notes sheets under sticky directory headings', () => {
@@ -251,8 +260,9 @@ describe('final visual polish contracts', () => {
       /\.ms-note-sheets \.ms-sheet-group-heading\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0/s,
     );
     expect(styles).toMatch(
-      /\.ms-note-sheets \.ms-sheet-list\.has-group-headings\s*\{[^}]*padding-top:\s*0\s*!important/s,
+      /\.ms-note-sheets \.ms-sheet-list\.has-group-headings\s*\{[^}]*padding-top:\s*0;/s,
     );
+    expectScoped('body.manuscript-studio-notes-mode .ms-note-sheets .ms-sheet-list.has-group-headings', 'padding-top', '0');
   });
 
   it('renders untitled sheets as quiet body copy instead of inventing a bold title', () => {
@@ -296,8 +306,9 @@ describe('final visual polish contracts', () => {
       /\.ms-library-shell\s*>\s*\.ms-structure-corner-toggle\s*\{[^}]*position:\s*absolute;[^}]*left:\s*8px;[^}]*bottom:\s*8px/s,
     );
     expect(styles).toMatch(
-      /\.ms-library-shell\s*>\s*\.ms-structure-corner-toggle\s*\{[^}]*display:\s*inline-flex\s*!important;[^}]*width:\s*28px;[^}]*height:\s*28px/s,
+      /\.ms-library-shell\s*>\s*\.ms-structure-corner-toggle\s*\{[^}]*display:\s*inline-flex;[^}]*width:\s*28px;[^}]*height:\s*28px/s,
     );
+    expectScoped('body:not(.is-phone):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .ms-library-shell > .ms-structure-corner-toggle', 'display', 'inline-flex');
   });
 
   it('preserves Obsidian PDF viewer flex layout so rendered pages remain visible', () => {
@@ -318,8 +329,10 @@ describe('final visual polish contracts', () => {
       /\.ms-note-sheets \.ms-sheet-row\s*\{[^}]*height:\s*104px;[^}]*min-height:\s*104px;[^}]*max-height:\s*104px;[^}]*overflow:\s*hidden/s,
     );
     expect(styles).toMatch(
-      /\.ms-note-sheets\s+button\.ms-sheet-main\s*\{[^}]*display:\s*grid\s*!important;[^}]*grid-template-rows:\s*15px minmax\(0, auto\) minmax\(0, 1fr\);[^}]*height:\s*100%\s*!important/s,
+      /\.ms-note-sheets\s+button\.ms-sheet-main\s*\{[^}]*display:\s*grid;[^}]*grid-template-rows:\s*15px minmax\(0, auto\) minmax\(0, 1fr\);[^}]*height:\s*100%;/s,
     );
+    expectScoped('body.manuscript-studio-notes-mode .manuscript-studio-library .ms-note-sheets button.ms-sheet-main', 'display', 'grid');
+    expectScoped('body.manuscript-studio-notes-mode .manuscript-studio-library .ms-note-sheets button.ms-sheet-main', 'height', '100%');
     expect(styles).toMatch(
       /\.ms-project-sheets-column \.ms-sheet-row\s*\{[^}]*height:\s*76px;[^}]*min-height:\s*76px;[^}]*max-height:\s*76px/s,
     );

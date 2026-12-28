@@ -45,36 +45,42 @@ describe('0.7.40 project appearance and geometry regressions', () => {
     // Source-text assertion by nature: the release comment is not a cascade fact.
     expect(styles.lastIndexOf(releaseMarker)).toBeGreaterThan(-1);
 
-    expect(wins(libraryTabs, 'margin')).toBe('0 !important');
-    expect(wins(libraryTabs, 'margin-right')).toBe('0 !important');
+    const tabsScope = { selector: 'body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs', context: [], important: false };
+    expect(declaration(libraryTabs, 'margin')).toMatchObject({ value: '0', ...tabsScope });
+    expect(declaration(libraryTabs, 'margin-right')).toMatchObject({ value: '0', ...tabsScope });
     expect(wins(libraryTabs, 'height')).toBe('100% !important');
     expect(wins(leftSplit, 'background')).toBe('var(--ms-ulysses-list) !important');
 
     // 37 — direct h3 headings and wrapped headings share one header geometry.
     for (const key of sectionHeadings) {
-      expect(wins(key, 'height')).toBe('18px !important');
-      expect(wins(key, 'margin')).toBe('0 0 8px !important');
+      const selector = key === '.ms-dashboard-section h3'
+        ? 'body.manuscript-light .ms-dashboard-panel .ms-dashboard-section > h3'
+        : 'body.manuscript-light .ms-dashboard-panel .ms-dashboard-section-heading';
+      expect(declaration(key, 'height')).toMatchObject({ value: '18px', selector, context: [], important: false });
+      expect(declaration(key, 'margin')).toMatchObject({ value: '0 0 8px', selector, context: [], important: false });
     }
     // …and every Outline row keeps the same 20px data rhythm.
-    expect(wins('.ms-dashboard-outline-jump', 'height')).toBe('20px !important');
+    expect(declaration('.ms-dashboard-outline-jump', 'height')).toMatchObject({ value: '20px', selector: 'body.manuscript-light .ms-dashboard-panel button.ms-dashboard-outline-jump', context: [], important: false });
   });
 
   it('renders a true goal ring independently from host button geometry', () => {
     expect(main).toContain("cls: 'ms-writing-goal-indicator-ring'");
 
     // The outer element is only the hit target: a square, circular button.
-    expect(wins('.ms-writing-goal-indicator', 'width')).toBe('22px !important');
-    expect(wins('.ms-writing-goal-indicator', 'height')).toBe('22px !important');
-    expect(wins('.ms-writing-goal-indicator', 'aspect-ratio')).toBe('1 / 1 !important');
+    const goalScope = { selector: 'body.manuscript-light .ms-writing-leaf .ms-writing-goal-indicator', context: [], important: false };
+    expect(declaration('.ms-writing-goal-indicator', 'width')).toMatchObject({ value: '22px', ...goalScope });
+    expect(declaration('.ms-writing-goal-indicator', 'height')).toMatchObject({ value: '22px', ...goalScope });
+    expect(declaration('.ms-writing-goal-indicator', 'aspect-ratio')).toMatchObject({ value: '1 / 1', ...goalScope });
 
     // The inner element owns the shape, at its own size, independent of the
     // host button. width/height win at 18px while max-width/max-height still
     // win at 16px, so the painted ring is the smaller of the two.
-    expect(wins('.ms-writing-goal-indicator-ring', 'width')).toBe('18px !important');
-    expect(wins('.ms-writing-goal-indicator-ring', 'max-width')).toBe('16px !important');
-    expect(wins('.ms-writing-goal-indicator-ring', 'height')).toBe('18px !important');
-    expect(wins('.ms-writing-goal-indicator-ring', 'max-height')).toBe('16px !important');
-    expect(wins('.ms-writing-goal-indicator-ring', 'border-radius')).toBe('50% !important');
+    const ringScope = { selector: 'body.manuscript-light .ms-writing-leaf .ms-writing-goal-indicator-ring', context: [], important: false };
+    expect(declaration('.ms-writing-goal-indicator-ring', 'width')).toMatchObject({ value: '18px', ...ringScope });
+    expect(declaration('.ms-writing-goal-indicator-ring', 'max-width')).toMatchObject({ value: '16px', ...ringScope });
+    expect(declaration('.ms-writing-goal-indicator-ring', 'height')).toMatchObject({ value: '18px', ...ringScope });
+    expect(declaration('.ms-writing-goal-indicator-ring', 'max-height')).toMatchObject({ value: '16px', ...ringScope });
+    expect(declaration('.ms-writing-goal-indicator-ring', 'border-radius')).toMatchObject({ value: '50%', ...ringScope });
   });
 
   it('persists independent Favorites and Trash appearances', () => {

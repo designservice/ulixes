@@ -48,7 +48,7 @@ describe('0.7.39 Ulysses toolbar topology', () => {
     for (const host of ['.ms-sheet-list-toolbar',
       '.view-actions >', '.ms-dashboard-toolbar']) expect(rule?.[1]).toContain(host);
     for (const declaration of ['width: var(--ms-toolbar-size)', 'height: var(--ms-toolbar-size)', 'border-radius: 50%', 'corner-shape: round',
-      'pointer-events: none', 'display: block !important']) expect(rule?.[2]).toContain(declaration);
+      'pointer-events: none', 'display: block;']) expect(rule?.[2]).toContain(declaration);
     expect(release).toMatch(/\.view-header \.view-header-nav-buttons\s*\{[^}]*border: 1px solid transparent !important;[^}]*background: transparent !important;/u);
     expect(release).toContain('> .ms-dashboard-toggle.is-active');
     expect(styles.trimEnd().endsWith('}')).toBe(true);

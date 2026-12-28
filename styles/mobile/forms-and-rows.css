@@ -203,7 +203,7 @@ body.manuscript-light:not(.is-mobile) :is(
   .ms-writing-leaf .view-header button.ms-quick-search-button,
   .ms-dashboard-toolbar > button.ms-dashboard-close
 ) {
-  clip-path: none !important;
+  clip-path: none;
 }
 body.is-phone .ms-writing-leaf .view-header .mod-left-split-toggle,
 body.is-phone .modal.ms-phone-form .modal-content.ms-fe-content,
@@ -222,7 +222,7 @@ body.is-phone .ms-writing-leaf .document-search-container .document-search,
 body.is-phone .manuscript-studio-library .ms-phone-library-tools > button.ms-icon-button,
 body.is-phone .manuscript-studio-library .ms-phone-search-caption button.ms-search-location,
 body.is-phone .setting-item.ms-native-target {
-  border: 0 !important;
+  border: 0;
 }
 body.is-phone .ms-writing-leaf .view-header .mod-left-split-toggle,
 body.manuscript-light:not(.is-mobile) .ms-sheet-editor .view-actions .ms-format-bar > button {
@@ -471,7 +471,7 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-row > button
 }
 body.is-phone.manuscript-light .ms-writing-leaf .document-search-container .document-search .document-search-input,
 body.is-phone.manuscript-light .ms-writing-leaf .document-search-container .document-search .document-search-input input {
-  border-radius: 22px !important;
+  border-radius: 22px;
 }
 body.is-phone.manuscript-light .ms-writing-leaf .document-search-container .document-search .document-search-input {
   height: 44px;

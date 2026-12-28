@@ -117,7 +117,7 @@
 }
 
 .ms-dashboard-dates .ms-dashboard-metric {
-  grid-template-columns: 62px minmax(0, 1fr) !important;
+  grid-template-columns: 62px minmax(0, 1fr);
   margin: 0;
   padding: 0;
   font-size: 12px;
@@ -466,7 +466,7 @@ body.manuscript-light .ms-dashboard-panel .ms-dashboard-source-note {
 /* Inspector bullets reuse the semantic editor palette instead of a second,
    hard-coded accent system. */
 body.manuscript-light .ms-dashboard-outline-bullet {
-  border-color: var(--ms-outline-color, var(--ms-editor-accent)) !important;
+  border-color: var(--ms-outline-color, var(--ms-editor-accent));
 }
 
 body.manuscript-light .ms-dashboard-link {

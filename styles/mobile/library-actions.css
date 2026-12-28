@@ -12,7 +12,7 @@ body.is-phone .manuscript-studio-library .ms-phone-search-caption button.ms-sear
 }
 body.is-phone .manuscript-studio-library .ms-local-shortcut button.ms-smart-menu,
 body.is-phone.manuscript-light .ms-writing-leaf .document-search-container .document-search .document-search-input {
-  border: none !important;
+  border: none;
 }
 body.is-phone .manuscript-studio-library .ms-local-shortcut button.ms-smart-menu {
   align-items: center;

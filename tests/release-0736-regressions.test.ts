@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { winningDeclaration } from '../scripts/css-cascade.mjs';
+import { desktopWinners } from '../scripts/desktop-cascade.mjs';
 
 const styles = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
 const finalStyles = styles.slice(styles.lastIndexOf('0.7.36 — stable source controls and semantic Inspector dots'));
@@ -24,13 +26,19 @@ describe('0.7.36 source controls and Inspector semantics', () => {
     expect(dashboard).toContain('--ms-outline-color:var(--h${headingLevel}-color,var(--ms-editor-accent))');
     expect(dashboard).toContain("cls: 'ms-dashboard-link-bullet'");
     expect(dashboard).toContain("cls: 'ms-dashboard-attachment-bullet'");
-    expect(finalStyles).toContain('border-color: var(--ms-outline-color, var(--ms-editor-accent)) !important');
+    expect(finalStyles).toContain('border-color: var(--ms-outline-color, var(--ms-editor-accent));');
     expect(finalStyles).toContain('border-color: var(--ms-editor-link, var(--text-muted))');
     expect(finalStyles).toContain('border-color: var(--ms-editor-strong, var(--ms-magenta))');
   });
 
   it('owns note height and cancels the doubled section-action translation', () => {
-    expect(finalStyles).toMatch(/\.ms-dashboard-source-note\s*\{[\s\S]*?height:\s*auto\s*!important;/);
-    expect(finalStyles).toMatch(/\.ms-structure-heading-actions\s*\{[\s\S]*?translate:\s*none\s*!important;[\s\S]*?transform:\s*translateY\(-50%\)\s*!important;/);
+    expect(winningDeclaration(styles, '.ms-dashboard-source-note', 'height')).toMatchObject({
+      selector: 'body.manuscript-light .ms-dashboard-panel .ms-dashboard-notes-list > .ms-dashboard-source-note',
+      value: 'auto',
+      important: false,
+    });
+    const desktop = desktopWinners(styles);
+    expect(desktop.get('.ms-structure-heading-actions {translate}')).toBe('none !important');
+    expect(desktop.get('.ms-structure-heading-actions {transform}')).toBe('translateY(-50%)');
   });
 });

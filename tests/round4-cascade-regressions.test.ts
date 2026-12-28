@@ -1,8 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { winningDeclaration, winningValue } from '../scripts/css-cascade.mjs';
+import { analyse, groupKey, winningDeclaration, winningValue } from '../scripts/css-cascade.mjs';
+import { scopedStyles } from './scoped-styles';
 
 const styles = readFileSync('styles.css', 'utf8');
+const cascade = analyse(styles);
+
+// Scope the competition to one selector when phone, hover or Project rules
+// share its element key. Entries are ordered by priority, specificity and order.
+const expectScoped = scopedStyles(cascade);
 
 /**
  * Four rounds of fixes failed because a later, weaker rule was appended instead
@@ -21,8 +27,12 @@ describe('the cascade fixes stay fixed', () => {
 
   it('suppresses the Project identity glass without depending on the mode class', () => {
     expect(styles).toMatch(
-      /body\.manuscript-light\n\.manuscript-studio-library:not\(\.manuscript-studio-sheet-list\)\n\.ms-project-structure-column \.ms-library-header \{[^}]*background: transparent !important;/su,
+      /body\.manuscript-light\n\.manuscript-studio-library:not\(\.manuscript-studio-sheet-list\)\n\.ms-project-structure-column \.ms-library-header \{[^}]*background: transparent;/su,
     );
+    expect(winningDeclaration(cascade, '.ms-library-header', 'background')).toMatchObject({
+      selector: 'body.manuscript-light .manuscript-studio-library:not(.manuscript-studio-sheet-list) .ms-project-structure-column .ms-library-header',
+      value: 'transparent', important: false, context: [],
+    });
     expect(styles).not.toContain('body.manuscript-light.manuscript-studio-project-mode\n.manuscript-studio-library');
   });
 
@@ -78,8 +88,12 @@ describe('the cascade fixes stay fixed', () => {
   it('offsets the material bar by the same lift the editor frost applies', () => {
     expect(styles).toMatch(/\.ms-writing-leaf \.view-content \{\s*margin-top: calc\(-1 \* var\(--ms-editor-lift, 48px\)\) !important;\s*\}/u);
     expect(styles).toMatch(
-      /\.ms-writing-leaf\.ms-material-sheet \.view-content::before \{\s*top: var\(--ms-editor-lift, 48px\) !important;\s*\}/u,
+      /\.ms-writing-leaf\.ms-material-sheet \.view-content::before \{\s*top: var\(--ms-editor-lift, 48px\);\s*\}/u,
     );
+    expect(winningDeclaration(cascade, '.view-content::before', 'top')).toMatchObject({
+      selector: 'body.manuscript-light .ms-writing-leaf.ms-material-sheet .view-content::before',
+      value: 'var(--ms-editor-lift, 48px)', important: false, context: [],
+    });
     expect(styles).toMatch(
       /\.ms-writing-leaf\.ms-material-sheet \.view-header::after \{\s*display: none !important;/u,
     );
@@ -87,16 +101,22 @@ describe('the cascade fixes stay fixed', () => {
 
   it('answers Obsidian\'s button:not(.clickable-icon) rule for the icon catalogue', () => {
     expect(styles).toMatch(
-      /body \.modal\.ms-icon-picker-modal \.ms-icon-choice \{[^}]*background-color: transparent !important;[^}]*\}/su,
+      /body \.modal\.ms-icon-picker-modal \.ms-icon-choice \{[^}]*background-color: transparent;[^}]*\}/su,
     );
+    expectScoped('body .modal.ms-icon-picker-modal .ms-icon-choice', 'background-color', 'transparent');
     expect(styles).toMatch(
-      /body \.modal\.ms-icon-picker-modal \.ms-icon-choice \{[^}]*border-radius: 999px !important;/su,
+      /body \.modal\.ms-icon-picker-modal \.ms-icon-choice \{[^}]*border-radius: 999px;/su,
     );
+    expectScoped('body .modal.ms-icon-picker-modal .ms-icon-choice', 'border-radius', '999px');
   });
 
   it('uses the native window shape and only one divider below Inspector tabs', () => {
     expect(winningValue(styles, '.workspace', 'border-radius')).not.toBe('24px');
-    expect(styles).toContain(':is(.app-container, .workspace) {\n  border-radius: 0 !important;');
+    expect(styles).toContain(':is(.app-container, .workspace) {\n  border-radius: 0;');
+    expect(winningDeclaration(cascade, '.manuscript-light *:is(.app-container,.workspace)', 'border-radius')).toMatchObject({
+      selector: 'body:not(.is-mobile).manuscript-light:has(.ms-library-tabs) :is(.app-container, .workspace)',
+      value: '0', important: false, context: [],
+    });
     expect(winningValue(styles, '.ms-dashboard-toolbar', 'border-bottom')).toBe('0');
     expect(winningValue(styles, '.ms-dashboard-tabs', 'border-top')).toBe('0');
     expect(winningValue(styles, '.ms-dashboard-tabs', 'border-bottom')).toBe('1px solid var(--ms-ulysses-hairline)');
@@ -105,9 +125,21 @@ describe('the cascade fixes stay fixed', () => {
   it('gives the navigator rows the pill that reaches past the chevron', () => {
     // The pill fills its scroller exactly (overflowing it clipped the rounded
     // corners); padding belongs to the scroller so the scrollbar stays at the edge.
-    expect(styles).toMatch(/width: 100% !important;[\s\S]{0,120}margin-inline: 0 !important;/u);
-    expect(styles).toMatch(/padding-left: calc\(22px \+ var\(--ms-depth, 0\) \* 18px\) !important;/u);
-    expect(styles).toMatch(/\.ms-project-structure-column > \.ms-groups \{[^}]*padding-inline: 10px !important;/su);
+    expect(styles).toMatch(/width: 100% !important;[\s\S]{0,120}margin-inline: 0;/u);
+    expect(winningDeclaration(cascade, '.ms-group-row', 'margin-inline')).toMatchObject({
+      selector: 'body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .manuscript-studio-library:not(.manuscript-studio-sheet-list) .ms-group-row',
+      value: '0', important: false, context: [],
+    });
+    expect(styles).toMatch(/padding-left: calc\(22px \+ var\(--ms-depth, 0\) \* 18px\);/u);
+    expect(winningDeclaration(cascade, '.ms-group-row.ms-group-row', 'padding-left')).toMatchObject({
+      selector: 'body:not(.is-mobile).manuscript-light .ms-group-row.ms-group-row',
+      value: 'calc(22px + var(--ms-depth, 0) * 18px)', important: false, context: [],
+    });
+    expect(styles).toMatch(/\.ms-project-structure-column > \.ms-groups \{[^}]*padding-inline: 10px;/su);
+    expect(winningDeclaration(cascade, '.ms-groups', 'padding-inline')).toMatchObject({
+      selector: 'body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs .ms-project-structure-column > .ms-groups',
+      value: '10px', important: false, context: [],
+    });
     expect(styles).not.toMatch(/width: calc\(100% \+ 10px\) !important;/u);
   });
 
@@ -117,7 +149,11 @@ describe('the cascade fixes stay fixed', () => {
 
   it('shares the toolbar inset with the Inspector collapse button', () => {
     expect(styles).not.toContain('margin: 10px 12px 10px auto !important;');
-    expect(styles).toMatch(/\.ms-dashboard-toolbar \{[^}]*padding-inline: var\(--ms-bar-inset\) !important;/u);
+    expect(styles).toMatch(/\.ms-dashboard-toolbar \{[^}]*padding-inline: var\(--ms-bar-inset\);/u);
+    expect(winningDeclaration(cascade, '.ms-dashboard-toolbar', 'padding-inline')).toMatchObject({
+      selector: 'body:not(.is-mobile).manuscript-light .ms-dashboard-toolbar',
+      value: 'var(--ms-bar-inset)', important: false, context: [],
+    });
   });
 });
 
@@ -126,7 +162,17 @@ describe('round 5 — shape, cursor and scope', () => {
   const dashboard = readFileSync('src/views/dashboard-view.ts', 'utf8');
 
   it('clips every circular control to a real circle', () => {
-    expect(styles).toMatch(/clip-path: circle\(50%\) !important;/u);
+    expect(styles).toMatch(/clip-path: circle\(50%\);/u);
+    const pickerControls = 'body .modal.ms-icon-picker-modal :is(.ms-eg-icon-well, .ms-icon-choice)';
+    expect(winningDeclaration(cascade, groupKey(pickerControls), 'clip-path')).toMatchObject({
+      selector: pickerControls,
+      value: 'circle(50%)', important: false, context: [],
+    });
+    const toolbarControls = 'body.manuscript-light :is( .ms-library-toolbar > .ms-icon-button, .manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-toolbar-action, .manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-list-navigation-reveal, .ms-sheet-heading-actions > .ms-sheet-toolbar-action, .ms-writing-leaf .view-actions > button, .ms-dashboard-toolbar > .ms-dashboard-close, .ms-library-controls > .ms-library-filter-button )';
+    expect(winningDeclaration(cascade, groupKey(toolbarControls), 'clip-path')).toMatchObject({
+      selector: toolbarControls,
+      value: 'circle(50%)', important: false, context: [],
+    });
     expect(styles).toMatch(/\.ms-library-toolbar > \.ms-icon-button,[\s\S]{0,600}clip-path: circle\(50%\)/u);
   });
 
@@ -150,6 +196,10 @@ describe('round 5 — shape, cursor and scope', () => {
   });
 
   it('confines editor content beneath the document top band', () => {
-    expect(styles).toMatch(/\.ms-writing-leaf \.view-content \{[^}]*isolation: isolate !important;/su);
+    expect(styles).toMatch(/\.ms-writing-leaf \.view-content \{[^}]*isolation: isolate;/su);
+    expect(winningDeclaration(cascade, '.view-content', 'isolation')).toMatchObject({
+      selector: 'body.manuscript-light .ms-writing-leaf .view-content',
+      value: 'isolate', important: false, context: [],
+    });
   });
 });

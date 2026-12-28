@@ -74,13 +74,10 @@ describe('0.7.37 authoritative Ulysses workbench', () => {
   });
 
   it('uses one aligned sheet-list surface and no hover menu gutter', () => {
-    /* One surface: the sheet column contributes no padding of its own, so the
-       list inside it owns the whole inset. The shorthand is what wins here —
-       the earlier padding-left/padding-right longhands (8px !important, same
-       specificity) are outranked by this later `padding: 0 !important`. */
+    // The later zero shorthand supersedes the earlier 8px side insets at equal specificity.
     const columnPadding = winningDeclaration(cascade, '.ms-project-sheets-column', 'padding');
     expect(columnPadding?.value).toBe('0');
-    expect(columnPadding?.important).toBe(true);
+    expect(columnPadding?.important).toBe(false);
 
     /* 0.7.37 aligned the group heading by bleeding it past the list padding
        (width: calc(100% + 24px); margin: 0 -12px). Both declarations are dead:
@@ -90,7 +87,7 @@ describe('0.7.37 authoritative Ulysses workbench', () => {
        thing worth asserting. */
     const headingWidth = winningDeclaration(cascade, '.ms-sheet-group-heading', 'width');
     expect(headingWidth?.value).toBe('auto');
-    expect(headingWidth?.important).toBe(true);
+    expect(headingWidth?.important).toBe(false);
     /* Inline margin, not the `margin` shorthand: margin-inline is written later
        at equal specificity, so it is the longhand the browser uses. */
     expect(winningDeclaration(cascade, '.ms-sheet-group-heading', 'margin-inline')?.value)
@@ -110,7 +107,7 @@ describe('0.7.37 authoritative Ulysses workbench', () => {
        never wins in any state the list distinguishes. */
     const selectedRow = winnerWhen('.ms-sheet-row', 'background', selected);
     expect(selectedRow?.value).toBe('color-mix(in srgb, var(--text-normal) 14%, transparent)');
-    expect(selectedRow?.important).toBe(true);
+    expect(selectedRow?.important).toBe(false);
     for (const state of [resting, hovered, selected]) {
       const paint = winnerWhen('.ms-sheet-row', 'background', state);
       expect(paint).not.toBeNull();

@@ -137,7 +137,7 @@ body.is-phone.manuscript-studio-library-mounted.manuscript-studio-notes-mode
   .manuscript-studio-library:not(.manuscript-studio-sheet-list):has(.ms-notes-groups) {
   padding-inline: 0;
   border-inline: 0;
-  box-shadow: none !important;
+  box-shadow: none;
   overflow: hidden;
 }
 body.is-phone .manuscript-studio-library .ms-library-shell.is-notes .ms-notes-structure-column {

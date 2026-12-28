@@ -98,19 +98,19 @@ body.manuscript-light .ms-dashboard-panel .ms-dashboard-notes-list
 }
 body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel :is(.ms-dashboard-outline,.ms-dashboard-links) > li > button,
 body.is-phone .manuscript-studio-library .ms-phone-library-tools > button.ms-icon-button {
-  height: 44px !important;
+  height: 44px;
 }
 body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel :is(.ms-dashboard-outline,.ms-dashboard-links) > li > button {
-  grid-template-columns: 9px minmax(0, 1fr) !important;
-  padding: 0 18px 0 calc(18px + var(--ms-indent)) !important;
-  gap: 11px !important;
+  grid-template-columns: 9px minmax(0, 1fr);
+  padding: 0 18px 0 calc(18px + var(--ms-indent));
+  gap: 11px;
 }
 body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel :is(.ms-dashboard-outline,.ms-dashboard-links) > li:not(:last-child)::after {
   left: calc(38px + var(--ms-indent));
   pointer-events: none;
 }
 body.is-phone .modal.ms-phone-inspector .ms-dashboard-panel.is-outline .ms-dashboard-section {
-  padding-block: 0 !important;
+  padding-block: 0;
   margin: 0 0 20px;
 }
 body.is-phone .modal.ms-phone-inspector .is-outline .ms-dashboard-section > h3 {
@@ -125,7 +125,7 @@ body.is-phone .modal.ms-phone-inspector .is-outline .ms-dashboard-section :is(.m
 body.is-phone .modal.ms-phone-inspector .is-outline .ms-dashboard-section :is(.ms-dashboard-outline-bullet,.ms-dashboard-link-bullet) {
   height: 9px;
   width: 9px;
-  border: 0 !important;
+  border: 0;
   background: var(--ms-fill);
 }
 body.is-phone .modal.ms-phone-inspector .is-outline .ms-dashboard-section .ms-dashboard-link-bullet {

@@ -28,7 +28,7 @@ describe('0.7.29 Ulysses search and host chrome', () => {
     expect(winningValue(styles, '.ms-library-controls', 'align-items')).toBe('center');
     /* Desktop contract: a phone puts the keyword toggle beside the field
        rather than under it, on its own gap. */
-    expect(desktopWinners(styles).get('.ms-library-controls {gap}')).toBe('7px !important');
+    expect(desktopWinners(styles).get('.ms-library-controls {gap}')).toBe('7px');
 
     /* Scope and query share ONE bordered field — the border and the clipped
        corners belong to the wrapper, never to the two controls inside it.
@@ -38,7 +38,7 @@ describe('0.7.29 Ulysses search and host chrome', () => {
     expect(desktopWinners(styles).get('.ms-library-search {border}')).toBe(
       '1px solid color-mix(in srgb, var(--text-normal) 22%, transparent) !important',
     );
-    expect(desktopWinners(styles).get('.ms-library-search {border-radius}')).toBe('7px !important');
+    expect(desktopWinners(styles).get('.ms-library-search {border-radius}')).toBe('7px');
     expect(winningValue(styles, '.ms-library-search', 'overflow')).toBe('hidden');
 
     /* Inside that field the scope is fenced off from the query by a single

@@ -2,11 +2,13 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { groupKey, winningDeclaration, winningValue } from '../scripts/css-cascade.mjs';
-import { desktopWinners } from '../scripts/desktop-cascade.mjs';
+import { analyse, groupKey, winningDeclaration, winningValue } from '../scripts/css-cascade.mjs';
+import { desktopWinners, reachesDesktop } from '../scripts/desktop-cascade.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const styles = readFileSync(path.join(root, 'styles.css'), 'utf8');
+const cascade = analyse(styles);
+
 const sheetListView = readFileSync(path.join(root, 'src/views/sheet-list-view.ts'), 'utf8');
 const libraryView = readFileSync(path.join(root, 'src/views/library-view.ts'), 'utf8');
 const main = readFileSync(path.join(root, 'src/main.ts'), 'utf8');
@@ -35,8 +37,14 @@ describe('live Ulysses four-pane acceptance', () => {
     expect(winningValue(styles, '.ms-sheet-list-toolbar', 'flex')).toBe('0 0 var(--ms-ulysses-toolbar-height)');
     expect(winningValue(styles, '.ms-sheet-list-toolbar', 'height')).toBe('var(--ms-ulysses-toolbar-height)');
     expect(winningValue(styles, '.ms-sheet-list-toolbar', 'min-height')).toBe('var(--ms-ulysses-toolbar-height)');
-    expect(importantWin('.ms-sheet-list-toolbar', 'flex')).toBe(true);
-    expect(importantWin('.ms-sheet-list-toolbar', 'height')).toBe(true);
+    expect(winningDeclaration(cascade, '.ms-sheet-list-toolbar', 'flex')).toMatchObject({
+      selector: 'body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar',
+      context: [], important: false,
+    });
+    expect(winningDeclaration(cascade, '.ms-sheet-list-toolbar', 'height')).toMatchObject({
+      selector: 'body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list-toolbar',
+      context: [], important: false,
+    });
     // …and the token resolves to one number for the whole chrome.
     expect(winningValue(styles, '.manuscript-light', '--ms-ulysses-toolbar-height')).toBe('42px');
   });
@@ -50,7 +58,10 @@ describe('live Ulysses four-pane acceptance', () => {
     expect(winningValue(styles, '.ms-library-toolbar', 'min-height')).toBe('var(--ms-ulysses-toolbar-height)');
     expect(winningValue(styles, '.ms-library-toolbar', 'padding')).toBe('0 7px 0 70px');
     expect(winningValue(styles, '.ms-library-toolbar', 'border-bottom')).toBe('0');
-    expect(importantWin('.ms-library-toolbar', 'height')).toBe(true);
+    expect(winningDeclaration(cascade, '.ms-library-toolbar', 'height')).toMatchObject({
+      selector: 'body:not(.is-mobile) .workspace-tabs.ms-library-tabs .ms-library-toolbar',
+      context: [], important: false,
+    });
     // The shell no longer reserves the row itself: its winning padding is the
     // shorthand, so the top edge is 0 and the earlier padding-top: 46px is dead.
     expect(winningValue(styles, '.ms-library-shell', 'padding')).toBe('0');
@@ -81,8 +92,14 @@ describe('live Ulysses four-pane acceptance', () => {
     expect(winningValue(styles, '.ms-structure-corner-toggle', 'inset')).toBe('12px 13px auto auto');
     expect(winningValue(styles, '.ms-structure-corner-toggle', 'inset-inline')).toBe('auto 9px');
     expect(winningValue(styles, '.ms-structure-corner-toggle', 'opacity')).toBe('1');
-    expect(importantWin('.ms-structure-corner-toggle', 'inset')).toBe(true);
-    expect(importantWin('.ms-structure-corner-toggle', 'opacity')).toBe(true);
+    expect(winningDeclaration(cascade, '.ms-structure-corner-toggle', 'inset')).toMatchObject({
+      selector: 'body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .ms-library-shell > .ms-structure-corner-toggle',
+      context: [], important: false,
+    });
+    expect(winningDeclaration(cascade, '.ms-structure-corner-toggle', 'opacity')).toMatchObject({
+      selector: 'body:not(.is-phone):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .ms-library-shell:is(:hover, :focus-within) > .ms-structure-corner-toggle',
+      context: [], important: false,
+    });
   });
 
   it('keeps library selection inset and Inspector dates on one shared grid', () => {
@@ -94,18 +111,28 @@ describe('live Ulysses four-pane acceptance', () => {
     /* Desktop contract: a phone Project draws its rows as one card and squares
        the corners of every row but the run's ends, so a flat cascade query
        reads the phone's 0 as the winner. */
-    expect(desktopWinners(styles).get('.ms-group-row {border-radius}')).toBe('7px !important');
+    expect(desktopWinners(styles).get('.ms-group-row {border-radius}')).toBe('7px');
+    expect(cascade.groups.get('.ms-group-row {border-radius}').entries.filter(reachesDesktop).at(-1)).toMatchObject({
+      selector: 'body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .manuscript-studio-library:not(.manuscript-studio-sheet-list) .ms-group-row',
+      value: '7px', important: false, context: [],
+    });
     expect(winningValue(styles, '.ms-library-shell', 'padding')).toBe('0');
 
     // The Inspector's tab strip sits on the same toolbar datum as the panes.
     expect(winningValue(styles, '.ms-dashboard-tabs', 'height')).toBe('var(--ms-ulysses-toolbar-height)');
     expect(winningValue(styles, '.ms-dashboard-tabs', 'min-height')).toBe('var(--ms-ulysses-toolbar-height)');
-    expect(importantWin('.ms-dashboard-tabs', 'height')).toBe(true);
+    expect(winningDeclaration(cascade, '.ms-dashboard-tabs', 'height')).toMatchObject({
+      selector: 'body.manuscript-light .ms-dashboard-tabs',
+      context: [], important: false,
+    });
 
     // One metric grid: a single grid-template-columns wins for every
     // .ms-dashboard-metric, so Created and Modified split identically.
     expect(winningValue(styles, '.ms-dashboard-metric', 'grid-template-columns')).toBe('minmax(0, 1fr) auto');
-    expect(importantWin('.ms-dashboard-metric', 'grid-template-columns')).toBe(true);
+    expect(winningDeclaration(cascade, '.ms-dashboard-metric', 'grid-template-columns')).toMatchObject({
+      selector: 'body.manuscript-light .ms-dashboard-panel .ms-dashboard-metric',
+      context: [], important: false,
+    });
   });
 
   it('keeps the collapsed library recoverable from the visible sheet toolbar', () => {
@@ -116,8 +143,16 @@ describe('live Ulysses four-pane acceptance', () => {
     expect(sheetListView).toContain("host.querySelector<HTMLElement>('.ms-sheet-list-toolbar') ?? host");
     expect(sheetListView).toContain('toolbar.insertBefore(button, toolbar.firstChild)');
     expect(styles).toMatch(
-      /\.ms-sheet-list-toolbar[\s\S]*?> \.ms-sheet-list-navigation-reveal\s*\{[^}]*position:\s*static\s*!important;[^}]*margin:\s*0 1px 0 auto\s*!important;[^}]*pointer-events:\s*auto\s*!important;/s,
+      /\.ms-sheet-list-toolbar[\s\S]*?> \.ms-sheet-list-navigation-reveal\s*\{[^}]*position:\s*static;[^}]*margin:\s*0 1px 0 auto;[^}]*pointer-events:\s*auto\s*!important;/s,
     );
+    expect(winningDeclaration(cascade, '.ms-sheet-list-navigation-reveal', 'position')).toMatchObject({
+      selector: '.manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-list-navigation-reveal',
+      value: 'static', important: false, context: [],
+    });
+    expect(winningDeclaration(cascade, '.ms-sheet-list-navigation-reveal', 'margin')).toMatchObject({
+      selector: '.manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-list-navigation-reveal',
+      value: '0 1px 0 auto', important: false, context: [],
+    });
     expect(libraryView).toContain("':scope > .ms-sheet-list-navigation-reveal'");
     expect(libraryView).toContain('...(navigationReveal ? [navigationReveal] : [])');
     expect(libraryView).toContain('toolbar.dataset.actionCount = String(toolbarActions.length)');
@@ -133,7 +168,10 @@ describe('live Ulysses four-pane acceptance', () => {
     // 0.7.23 block asked for; the rule that wins covers both marked containers.
     expect(winningValue(styles, '.workspace-tabs', 'min-width')).toBe('176px');
     expect(winningValue(styles, '.workspace-tabs', 'max-width')).toBe('none');
-    expect(importantWin('.workspace-tabs', 'max-width')).toBe(true);
+    expect(winningDeclaration(cascade, '.workspace-tabs', 'max-width')).toMatchObject({
+      selector: 'body:not(.is-mobile) .workspace-tabs:is(.ms-library-tabs, .ms-sheet-list-tabs)',
+      context: [], important: false,
+    });
     const width = winningDeclaration(styles, '.workspace-tabs', 'min-width');
     expect(width?.selector).toContain('.ms-library-tabs');
     expect(width?.selector).toContain('.ms-sheet-list-tabs');
@@ -160,9 +198,18 @@ describe('live Ulysses four-pane acceptance', () => {
     expect(winningValue(styles, '.HyperMD-header-2', 'font-size')).toBe('var(--ms-editor-font-size, 14.5px)');
     expect(winningValue(styles, '.markdown-preview-view h3', 'font-size')).toBe('15.5px');
     expect(winningValue(styles, '.HyperMD-header-3', 'font-size')).toBe('15.5px');
-    expect(importantWin('.HyperMD-header-1', 'font-size')).toBe(true);
-    expect(importantWin('.HyperMD-header-2', 'font-size')).toBe(true);
-    expect(importantWin('.HyperMD-header-3', 'font-size')).toBe(true);
+    expect(winningDeclaration(cascade, '.HyperMD-header-1', 'font-size')).toMatchObject({
+      selector: 'body.manuscript-light .ms-writing-leaf .markdown-source-view.mod-cm6 .HyperMD-header-1',
+      context: [], important: false,
+    });
+    expect(winningDeclaration(cascade, '.HyperMD-header-2', 'font-size')).toMatchObject({
+      selector: 'body.manuscript-light .ms-writing-leaf .markdown-source-view.mod-cm6 .HyperMD-header-2',
+      context: [], important: false,
+    });
+    expect(winningDeclaration(cascade, '.HyperMD-header-3', 'font-size')).toMatchObject({
+      selector: 'body.manuscript-light .ms-writing-leaf .markdown-source-view.mod-cm6 .HyperMD-header-3',
+      context: [], important: false,
+    });
 
     // Tables follow the body scale in both modes. These rules end in :is(...),
     // so ask the analyser for the key rather than guessing it.
@@ -174,8 +221,14 @@ describe('live Ulysses four-pane acceptance', () => {
     );
     expect(winningValue(styles, previewTables, 'font-size')).toBe('13.25px');
     expect(winningValue(styles, liveTables, 'font-size')).toBe('13.25px');
-    expect(importantWin(previewTables, 'font-size')).toBe(true);
-    expect(importantWin(liveTables, 'font-size')).toBe(true);
+    expect(winningDeclaration(cascade, previewTables, 'font-size')).toMatchObject({
+      selector: 'body.manuscript-light .ms-writing-leaf .markdown-preview-view :is(table, thead, tbody, tr, th, td)',
+      context: [], important: false,
+    });
+    expect(winningDeclaration(cascade, liveTables, 'font-size')).toMatchObject({
+      selector: 'body.manuscript-light .ms-writing-leaf .markdown-source-view.mod-cm6 :is( .HyperMD-table-row, .cm-table-widget, .cm-table-widget table, .cm-table-widget thead, .cm-table-widget tbody, .cm-table-widget tr, .cm-table-widget th, .cm-table-widget td )',
+      context: [], important: false,
+    });
 
     const previewCells = groupKey('body.manuscript-light .ms-writing-leaf .markdown-preview-view :is(th, td)');
     const widgetCells = groupKey(
@@ -183,15 +236,24 @@ describe('live Ulysses four-pane acceptance', () => {
     );
     expect(winningValue(styles, previewCells, 'padding')).toBe('5px 7px');
     expect(winningValue(styles, widgetCells, 'padding')).toBe('5px 7px');
-    expect(importantWin(previewCells, 'padding')).toBe(true);
-    expect(importantWin(widgetCells, 'padding')).toBe(true);
+    expect(winningDeclaration(cascade, previewCells, 'padding')).toMatchObject({
+      selector: 'body.manuscript-light .ms-writing-leaf .markdown-preview-view :is(th, td)',
+      context: [], important: false,
+    });
+    expect(winningDeclaration(cascade, widgetCells, 'padding')).toMatchObject({
+      selector: 'body.manuscript-light .ms-writing-leaf .markdown-source-view.mod-cm6 .cm-table-widget :is(th, td)',
+      context: [], important: false,
+    });
   });
 
   it('locks the final writing chrome to one quiet Ulysses toolbar datum', () => {
     // The writing header uses the same desktop height for all constraints.
     expect(winningValue(styles, '.view-header', 'height')).toBe('var(--ms-ulysses-toolbar-height)');
     expect(winningValue(styles, '.view-header', 'min-height')).toBe('var(--ms-ulysses-toolbar-height)');
-    expect(importantWin('.view-header', 'height')).toBe(true);
+    expect(winningDeclaration(cascade, '.view-header', 'height')).toMatchObject({
+      selector: 'body:not(.is-mobile).manuscript-light .ms-writing-leaf .view-header',
+      context: [], important: false,
+    });
     expect(winningValue(styles, '.view-header', 'max-height')).toBe('var(--ms-ulysses-toolbar-height)');
     expect(winningValue(styles, '.ms-dashboard-tabs', 'height')).toBe('var(--ms-ulysses-toolbar-height)');
     expect(winningValue(styles, '.manuscript-light', '--ms-ulysses-toolbar-height')).toBe('42px');
@@ -204,7 +266,10 @@ describe('live Ulysses four-pane acceptance', () => {
     expect(winningValue(styles, toggles, 'width')).toBe('30px');
     expect(winningValue(styles, toggles, 'height')).toBe('30px');
     expect(importantWin(toggles, 'width')).toBe(true);
-    expect(importantWin(toggles, 'height')).toBe(true);
+    expect(winningDeclaration(cascade, toggles, 'height')).toMatchObject({
+      selector: 'body.manuscript-light .ms-writing-leaf .view-actions > :is(.ms-sheet-share-toggle, .ms-sheet-find-toggle, .ms-dashboard-toggle)',
+      context: [], important: false,
+    });
 
     expect(main).toContain("'aria-pressed': 'false'");
     expect(main).toContain("inspectorToggle.setAttribute('aria-pressed', String(dashboardOpen))");

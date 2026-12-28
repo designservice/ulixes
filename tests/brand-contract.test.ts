@@ -172,7 +172,7 @@ describe('Ulixes release contract', () => {
     expect(winningValue(styles, '.ms-section-heading', 'order')).toBe('1');
     /* Desktop contract: the phone slots its search row between the heading and
        the list, so the list is one further down there. */
-    expect(desktopWinners(styles).get('.ms-sheet-list {order}')).toBe('2 !important');
+    expect(desktopWinners(styles).get('.ms-sheet-list {order}')).toBe('2');
     expect(winningValue(styles, '.ms-sheet-list-toolbar', 'order')).toBeNull();
     /* Desktop contract: the phone gives this heading its own geometry, and a
        flat cascade query cannot tell the two platforms apart. */
@@ -182,11 +182,11 @@ describe('Ulixes release contract', () => {
     // The winning rule writes the `padding` shorthand, then a later rule on the
     // same selector re-writes only the bottom longhand — assert both, or the
     // measured 9px gap under the title can drift unnoticed.
-    expect(desktop.get('.ms-section-heading {padding}')).toBe('0 16px !important');
-    expect(desktop.get('.ms-section-heading {padding-bottom}')).toBe('9px !important');
+    expect(desktop.get('.ms-section-heading {padding}')).toBe('0 16px');
+    expect(desktop.get('.ms-section-heading {padding-bottom}')).toBe('9px');
     /* Also a desktop contract: the phone centres this heading, because there it
        is a nav bar rather than a caption sitting on the list's top edge. */
-    expect(desktop.get('.ms-section-heading {align-items}')).toBe('flex-end !important');
+    expect(desktop.get('.ms-section-heading {align-items}')).toBe('flex-end');
   });
 
   it('separates the inspector window control from its compact five-tab ribbon', () => {
@@ -229,7 +229,7 @@ describe('Ulixes release contract', () => {
     expect(main).toContain("'.ms-sheet-find-toggle'");
     expect(main).toContain("'.ms-dashboard-toggle'");
     expect(styles).toMatch(
-      /\.ms-writing-leaf \.view-header-title-container\s*\{[^}]*display:\s*none\s*!important/s,
+      /\.ms-writing-leaf \.view-header-title-container\s*\{[^}]*display:\s*none\s*;/s,
     );
   });
 
