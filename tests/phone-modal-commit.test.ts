@@ -28,7 +28,7 @@ describe('the phone create sheet commits from its nav row', () => {
     // The desktop keeps its footer button; tests/desktop-untouched holds those pixels.
     expect(promptSource).toMatch(/mountPhoneCommit\([\s\S]{0,400}?if \(!Platform\.isPhone/);
     expect(promptSource).toContain("setIcon(button, 'f7-check')");
-    expect(promptSource).toContain("this.modalEl.addClass('ms-has-phone-commit')");
+    expect(promptSource).toContain("this.setSheetClasses('ms-has-phone-commit')");
     // Both create sheets from the reference, plus the date sheet.
     const calls = promptSource.match(/this\.mountPhoneCommit\(/g) ?? [];
     expect(calls.length).toBeGreaterThanOrEqual(3);

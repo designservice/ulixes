@@ -1,3 +1,4 @@
+import { watchSettingsHeader } from './modals/phone-host';
 import { nativePhoneUI } from './views/phone-menu';
 import { reservedChoice, overlaps as pathsOverlap } from './library-paths';
 import { PrivateSuggestModal as SuggestModal } from './private-modal';
@@ -48,6 +49,12 @@ export function revealSettingsSection(section: 'library' | 'general' | 'writing'
     - panel.getBoundingClientRect().top - offset);
   heading.classList.add('ms-settings-arrival');
   view.setTimeout(() => heading.classList.remove('ms-settings-arrival'), 1800);
+}
+
+// A row without a description centers its label beside the control. All
+// descriptions (including the live ones) are populated during the render.
+function alignSettingLabel(info: HTMLElement) {
+  info.classList?.toggle('ms-label-only', !info.querySelector?.('.setting-item-description:not(:empty)'));
 }
 
 // ToggleComponent.setValue can synchronously fire onChange. A rollback,
@@ -178,6 +185,7 @@ export class ManuscriptStudioSettingTab extends PluginSettingTab {
       revealSettingsSection(section === 'touch' ? 'privacy' : section, panel);
     });
   }
+  private stopHeader?: () => void;
   private stopDetailBack?: () => void;
   private stopPolicy?: () => void;
   private stopHistoryStatus?: () => void;
@@ -188,6 +196,8 @@ export class ManuscriptStudioSettingTab extends PluginSettingTab {
   }
 
   private leavePage(): void {
+    this.stopHeader?.();
+    this.stopHeader = undefined;
     this.refreshTheme = undefined;
     this.stopDetailBack?.();
     this.stopDetailBack = undefined;
@@ -264,12 +274,14 @@ export class ManuscriptStudioSettingTab extends PluginSettingTab {
             this.filePage = false;
             this.leavePage();
             containerEl.addClass('manuscript-studio-settings');
+            if (Platform.isPhone) this.stopHeader = watchSettingsHeader(containerEl);
           }
           if (id === 'privacy' && containerEl.ownerDocument !== workspaceDocument(this.app?.workspace) && containerEl.ownerDocument?.defaultView) {
             this.plugin.lock.watchSettings(containerEl.ownerDocument);
           }
         }
         render(setting,host);
+        if (setting.infoEl) alignSettingLabel(setting.infoEl);
         if (id === 'library') this.revealWhenVisible();
       }});
     };
@@ -681,6 +693,7 @@ export class ManuscriptStudioSettingTab extends PluginSettingTab {
     this.stopDetailBack?.();
     this.stopDetailBack = Platform.isPhone ? this.phoneDetailBack(back, done) : undefined;
     render(done);
+    panel.querySelectorAll?.<HTMLElement>('.setting-item-info').forEach(alignSettingLabel);
     panel.scrollTop = 0;
     title.focus({preventScroll:true});
   }
@@ -1300,27 +1313,38 @@ export class ManuscriptStudioSettingTab extends PluginSettingTab {
 
 export class LibraryFolderPicker extends SuggestModal<string> {
   private readonly folders: string[];
+  private readonly keys: string[];
+  private readonly existing: Set<string>;
   constructor(app: App, private readonly t: (zh: string, en: string) => string,
     private readonly choose: (path: string) => Promise<void>,
     private readonly roots?: { notesFolder: string; rootFolder: string }) {
     super(app);
     this.folders = app.vault.getAllFolders(false).map(folder => folder.path)
       .filter(path => !reservedChoice(path, roots)).sort();
+    // The picker can search the whole vault. Fold paths once per opening,
+    // retaining the original strings for display and case-sensitive lookup.
+    this.keys = this.folders.map(path => path.toLowerCase());
+    this.existing = new Set(this.folders);
   }
   getSuggestions(query: string): string[] {
     const raw = query.trim();
     if (!raw) return this.folders;
     const path = normalizePath(raw);
     const key = path.toLowerCase();
-    const matches = this.folders.filter(folder => folder.toLowerCase().includes(key));
+    const matches: string[] = [];
+    let exact = false;
+    this.keys.forEach((name, index) => {
+      if (name === key) exact = true;
+      if (name.includes(key)) matches.push(this.folders[index]!);
+    });
     if (!reservedChoice(path, this.roots) && !raw.startsWith('/') && !raw.includes(':') && !raw.includes('\\')
       && path.split('/').every(part => part && !part.startsWith('.'))
-      && !matches.some(folder => folder.toLowerCase() === key)
+      && !exact
       && !this.app.vault.getAbstractFileByPath(path)) matches.push(path);
     return matches;
   }
   renderSuggestion(path: string, el: HTMLElement): void {
-    el.setText(this.folders.includes(path) ? path : this.t(`使用新文件夹「${path}」`, `Use new folder “${path}”`));
+    el.setText(this.existing.has(path) ? path : this.t(`使用新文件夹「${path}」`, `Use new folder “${path}”`));
   }
   onChooseSuggestion(path: string): void {
     if (reservedChoice(normalizePath(path), this.roots)) return;

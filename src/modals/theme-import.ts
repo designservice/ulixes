@@ -101,7 +101,7 @@ export class ThemeImportModal extends Modal {
 
   onOpen(): void {
     const {theme, existing, t, contentEl} = this;
-    this.modalEl.addClass('ms-theme-import');
+    this.setSheetClasses('ms-theme-import');
     this.titleEl.setText(theme.displayName);
     renderThemeSamples(contentEl, theme, t);
     if (this.enableStyling) contentEl.createEl('p',{text:t('应用主题将启用 Ulixes 排版。','Applying this theme enables Ulixes layout styling.')});

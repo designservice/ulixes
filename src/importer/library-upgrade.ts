@@ -1,3 +1,4 @@
+import { orderedLibraryMarkdown } from '../library-index';
 import { importValue } from '../import-properties';
 import { type App, MarkdownView, TFile, TFolder } from 'obsidian';
 import { PROP_ATTACHMENTS, PROP_ID, PROP_IMPORT_HASH, PROP_SOURCE_ID, PROJECT_FILE } from '../constants';
@@ -34,11 +35,14 @@ const internal = new Set(['_assets', '_exports', '_migration', '_ulixes import',
 const folderFor = (scope: UpgradeScope) => joinPath(scope.notes, '_migration', 'odyssey-1.4');
 const filename = /^upgrade-\d{4}-\d{2}-\d{2}-\d{6}-[a-f0-9]{64}\.json$/;
 
+function excluded(path: string): boolean {
+  return path.includes('\\') || path.split('/').some(part =>
+    !part || part.startsWith('.') || internal.has(part.toLowerCase()));
+}
+
 function eligible(path: string, scope: UpgradeScope): boolean {
-  const parts = path.split('/');
-  return [scope.notes, scope.projects].some(root => root && isWithinPath(path, root))
-    && !parts.some(part => !part || part.startsWith('.') || internal.has(part.toLowerCase()))
-    && !path.includes('\\') && path.endsWith('.md') && parts[parts.length - 1] !== PROJECT_FILE;
+  return path.endsWith('.md') && !excluded(path) && path.slice(path.lastIndexOf('/') + 1) !== PROJECT_FILE
+    && [scope.notes, scope.projects].some(root => root && isWithinPath(path, root));
 }
 
 function editing(app: App, file: TFile, text: string): boolean {
@@ -117,8 +121,11 @@ function markVersion(text: string, media: string[]): string {
 
 export async function previewUpgrade(app: App, scope: UpgradeScope): Promise<UpgradePlan> {
   const plan: UpgradePlan = { scope: { ...scope }, changes: [], skipped: [], current: 0 };
-  for (const file of app.vault.getMarkdownFiles()) {
-    if (!eligible(file.path, scope)) continue;
+  const files = orderedLibraryMarkdown(app.vault, [scope.notes, scope.projects],
+    path => eligible(path, scope), folder => excluded(folder.path));
+  for (const file of files) {
+    // Obsidian may move or replace a file during an earlier read.
+    if (!eligible(file.path, scope) || app.vault.getAbstractFileByPath(file.path) !== file) continue;
     try {
       const before = await app.vault.read(file);
       const props = propertiesOf(before);

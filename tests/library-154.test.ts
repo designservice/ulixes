@@ -207,6 +207,30 @@ it.each([null,'Projects/Book'])('uses the same search box when switching locatio
   expect(view.expandedSearchFrom).toBeUndefined();
 });
 
+it('waits through staggered indexing and verifies new copies before relinking', () => {
+  const { store, files, add, pending, indexed } = session();
+  const old = add('A','alpha');
+  store.remember(old);
+  files.delete(old.path);
+  store.removed(old.path);
+  const moved = add('B','alpha');
+  const cold = Array.from({ length: 60 }, (_, i) => add(String(i)));
+  for (const file of cold) pending.add(file);
+  for (const file of cold) {
+    expect(store.recoverIfNeeded()).toBe(false);
+    pending.delete(file);
+  }
+  expect(indexed).toHaveBeenCalledOnce();
+  const twin = add('Twin','alpha');
+  expect(store.recoverIfNeeded()).toBe(false);
+  expect(store.opened()).toHaveLength(0);
+  expect(indexed).toHaveBeenCalledTimes(2);
+  files.delete(twin.path);
+  store.removed(twin.path);
+  expect(store.recoverIfNeeded()).toBe(true);
+  expect(store.opened()[0]?.file).toBe(moved);
+});
+
 it('avoids repeated scans for permanently missing ids and retries on a matching metadata update', () => {
   const { togglePin, files, store, add, indexed } = session();
   const old = add('A','alpha');

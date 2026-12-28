@@ -40,7 +40,7 @@ describe('the phone chrome paints one shape per control', () => {
   });
 
   it('limits the native header mask fix to the mounted Ulixes settings page', () => {
-    const scope = '.modal.mod-settings:has(.manuscript-studio-settings > :is(.setting-group,.ms-file-header))';
+    const scope = '.modal.mod-settings[data-ms-settings-panel][data-ms-settings-page]';
     expect(styles).toContain(scope + '\n  > .modal-header .modal-setting-back-button::after');
     expect(styles).toContain(scope + '\n  > :is(.modal-header-button,.modal-close-button)::after');
   });

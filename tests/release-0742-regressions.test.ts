@@ -25,7 +25,7 @@ const strongestWhere = (key: string, property: string, matches: (selector: strin
   competing(key, property).filter((entry) => matches(entry.selector)).at(-1) ?? null;
 
 const findState = (selector: string) =>
-  selector.includes('ms-find-open') || selector.includes('document-search-container');
+  selector.includes('ms-find-open') || selector.includes('ms-find-mounted');
 
 describe('0.7.42 toolbar, goal, focus and source material regressions', () => {
   it('ships the new release after the physical final cascade marker', () => {
@@ -75,7 +75,7 @@ describe('0.7.42 toolbar, goal, focus and source material regressions', () => {
     expectWinner(hiddenGoal, 'body.manuscript-light .ms-writing-leaf .ms-writing-goal-indicator[hidden]', 'none');
 
     // Word tracker steps aside for the goal ring. The winner is the
-    // `:has(.ms-writing-goal-indicator:not([hidden]))` half of the 0.7.42
+    // `.ms-goal-mounted.ms-has-goal` half of the 0.7.42
     // comma list; its `.ms-has-goal` twin is outranked by it.
     /* Focus mode places the tracker with its own, now leaf-scoped rule; this
        contract is about the ordinary editor, so read the strongest rule that is
@@ -85,10 +85,10 @@ describe('0.7.42 toolbar, goal, focus and source material regressions', () => {
       'right',
       (selector) => !selector.includes('manuscript-studio-focus'),
     );
-    expect(trackerRight?.selector).toContain(':has(.ms-writing-goal-indicator:not([hidden]))');
+    expect(trackerRight?.selector).toContain('.ms-goal-mounted.ms-has-goal');
     expect(trackerRight?.value).toBe('52px');
     expect(trackerRight).toMatchObject({
-      selector: 'body.manuscript-light .ms-writing-leaf:has(.ms-writing-goal-indicator:not([hidden])) .ms-writing-tracker',
+      selector: 'body.manuscript-light .ms-writing-leaf.ms-goal-mounted.ms-has-goal .ms-writing-tracker',
       important: false, context: [],
     });
 
@@ -96,13 +96,13 @@ describe('0.7.42 toolbar, goal, focus and source material regressions', () => {
     // desktop Find rules here. The phone has its own coverage.
     const trackerDuringFind = strongestWhere('.ms-writing-tracker', 'display', s => !s.includes('.is-phone'));
     expect(findState(String(trackerDuringFind?.selector))).toBe(true);
-    expect(trackerDuringFind?.selector).toContain(':is(.ms-find-open, :has(.document-search-container))');
-    expectWinner(trackerDuringFind, 'body.manuscript-light .ms-writing-leaf:is(.ms-find-open, :has(.document-search-container)) .ms-writing-tracker', 'none');
+    expect(trackerDuringFind?.selector).toContain(':is(.ms-find-open, .ms-find-mounted)');
+    expectWinner(trackerDuringFind, 'body.manuscript-light .ms-writing-leaf:is(.ms-find-open, .ms-find-mounted) .ms-writing-tracker', 'none');
     expect(trackerDuringFind?.value).toBe('none');
 
     const goalDuringFind = winningDeclaration(styles, '.ms-writing-goal-indicator', 'display');
     expect(findState(String(goalDuringFind?.selector))).toBe(true);
-    expectWinner(goalDuringFind, 'body.manuscript-light .ms-writing-leaf:has(.document-search-container:not(.is-hidden)) .ms-writing-goal-indicator', 'none');
+    expectWinner(goalDuringFind, 'body.manuscript-light .ms-writing-leaf.ms-find-mounted.ms-find-visible .ms-writing-goal-indicator', 'none');
     expect(goalDuringFind?.value).toBe('none');
 
     expect(main).toContain("leaf.view.containerEl.toggleClass('ms-find-open', findOpen)");

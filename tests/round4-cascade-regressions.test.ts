@@ -112,7 +112,7 @@ describe('the cascade fixes stay fixed', () => {
     expect(winningValue(styles, '.workspace', 'border-radius')).not.toBe('24px');
     expect(styles).toContain(':is(.app-container, .workspace) {\n  border-radius: 0;');
     expect(winningDeclaration(cascade, '.manuscript-light *:is(.app-container,.workspace)', 'border-radius')).toMatchObject({
-      selector: 'body:not(.is-mobile).manuscript-light:has(.ms-library-tabs) :is(.app-container, .workspace)',
+      selector: 'body:not(.is-mobile).manuscript-light[data-ms-layout~="library-tabs"] :is(.app-container, .workspace)',
       value: '0', important: false, context: [],
     });
     expect(winningValue(styles, '.ms-dashboard-toolbar', 'border-bottom')).toBe('0');

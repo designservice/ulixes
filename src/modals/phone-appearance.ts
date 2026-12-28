@@ -8,9 +8,9 @@ import { startPhoneSheet } from './phone-sheet';
  * Persist through the same rename/appearance transaction as desktop. */
 export class PhoneAppearanceModal extends FolderAppearanceModal {
   onOpen(): void {
-    this.modalEl.addClass('ms-has-phone-commit');
+    this.setSheetClasses('ms-has-phone-commit');
     this.titleEl.setText(this.t(...this.labels.title));
-    this.contentEl.addClass('manuscript-studio-modal','ms-create-with-appearance');
+    this.setPromptContent('ms-create-with-appearance');
     const name = this.editableName ? this.contentEl.createEl('input', { type:'text', cls:'ms-phone-edit-name',
       attr:{'aria-label':this.t(...this.labels.name)} }) : null;
     if (name) name.value = this.editedName;

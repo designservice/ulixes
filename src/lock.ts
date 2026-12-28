@@ -787,6 +787,7 @@ export class OdysseyLock {
       this.updateTouch = () => {
         const ready = this.touchAvailable();
         retry.toggleAttribute('hidden', !ready);
+        fields.toggleClass('ms-touch-ready', ready);
         if (ready && this.autoPrompt && dialog.open && !dialog.ownerDocument.hidden
           && dialog.ownerDocument.hasFocus() && !old?.value) void prompt();
       };

@@ -48,11 +48,11 @@ export class SheetHistoryModal extends Modal {
   private heading!:HTMLElement;
 
   onOpen(): void {
-    const {t,contentEl:el,modalEl:root}=this;
+    const {t,contentEl:el}=this;
     this.titleEl.addClass('ms-version-title');
     this.titleEl.parentElement?.addClass('ms-version-header');
     this.heading=this.titleEl.createSpan({text:t('历史版本','Version History')});
-    root.addClass('ms-writer-dialog','ms-history-dialog','ms-version-browser');
+    this.setSheetClasses('ms-writer-dialog','ms-history-dialog','ms-version-browser');
     el.addClass('ms-version-panel');
     this.title=this.titleEl.createSpan({cls:'ms-history-sheet'});
     this.back=this.icon('chevron-left',t('返回历史版本','Back to versions'),'ms-history-back',()=>{
@@ -523,6 +523,7 @@ export class SheetHistoryModal extends Modal {
         }
         drawMergePreview(scroll,parts,labels,plain,plan,choices,t);
       } else if (merging) {
+        scroll.addClass('ms-manual-merge');
         drawComparison(scroll,other.body,current.body,labels,false,false,t);
         const hint=t('请根据上面的差异编辑合并结果。','Edit the combined text using the differences above.');
         scroll.createEl('p',{text:hint});
@@ -610,7 +611,7 @@ class KeepVersion extends Modal {
   constructor(app:App,private t:Translator,private done:(value:string|null)=>void) {super(app);}
   onOpen():void {
     const {t,contentEl:el}=this;
-    this.modalEl.addClass('ms-writer-dialog','ms-version-name');
+    this.setSheetClasses('ms-writer-dialog','ms-version-name');
     this.titleEl.setText(t('保存当前版本','Save Current Version'));
     el.createEl('p',{text:t('保留当前文稿的正文，不受自动版本数量限制。','Keep the current sheet text beyond the automatic version limit.')});
     const label=t('版本名（可选）','Version name (optional)');

@@ -173,7 +173,7 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-list.has-group-hea
 }
 
 /* Empty views stay in the visible area below the heading. */
-body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheet-list:has(> .ms-list-empty:only-child) {
+body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list .ms-sheets > .ms-sheet-list[data-ms-empty] {
   display: grid;
   place-items: center;
   text-align: center;
@@ -310,9 +310,9 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
 
 /* a Canvas or Base from the library hides Obsidian's tab strip, like
    the Markdown sheets do; the Ulysses header is the only chrome. */
-body.manuscript-light .workspace-tabs:not(.ms-native-front):has(> .workspace-tab-container > .workspace-leaf > .ms-native-document-leaf)
+body.manuscript-light .workspace-tabs:not(.ms-native-front)[data-ms-layout~="native"][data-ms-layout~="tab-container"][data-ms-layout~="direct"]
 > .workspace-tab-header-container,
-body.manuscript-light .workspace-tabs:not(.ms-native-front):has(.ms-native-document-leaf) > .workspace-tab-header-container {
+body.manuscript-light .workspace-tabs:not(.ms-native-front)[data-ms-layout~="native"] > .workspace-tab-header-container {
   display: none;
 }
 
@@ -350,7 +350,7 @@ body.manuscript-light .manuscript-studio-library
 body.manuscript-light .ms-writing-leaf,
 body.manuscript-light .manuscript-studio-library,
 body.manuscript-light .ms-dashboard-view,
-body.manuscript-light .modal:has(.manuscript-studio-modal),
+body.manuscript-light .modal[data-ms-prompt],
 body.manuscript-light .manuscript-studio-modal {
   --interactive-accent: var(--ms-ulysses-blue-selection, #007aff);
   --interactive-accent-hover: color-mix(in srgb, var(--ms-ulysses-blue-selection, #007aff) 88%, #000);
@@ -445,7 +445,7 @@ body:not(.is-mobile).manuscript-light .ms-dashboard-toolbar {
 /* Three targets occupy 100px. Leave room for macOS window controls only
    when the collapsed navigator makes the sheet list the leading pane. */
 body.mod-macos.manuscript-light:not(.is-mobile,.is-fullscreen,.manuscript-studio-popout)
-.workspace-tabs.ms-sheet-list-tabs:has(.ms-sheet-list-navigation-reveal) {
+.workspace-tabs.ms-sheet-list-tabs[data-ms-layout~="reveal"] {
   min-inline-size: 192px;
 }
 
@@ -468,7 +468,7 @@ body:not(.is-mobile).manuscript-light .ms-writing-leaf .view-header-nav-buttons 
 }
 
 /* History can also be a direct child of the header. */
-body:not(.is-mobile).manuscript-light .ms-writing-leaf :is(.view-header, .view-header-left):has(> .ms-quick-search-button) {
+body:not(.is-mobile).manuscript-light .ms-writing-leaf :is(.view-header, .view-header-left).ms-quick-search-host {
   column-gap: 2px;
 }
 

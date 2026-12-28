@@ -495,11 +495,11 @@
       "lastWritten": "L5444 .manuscript-studio-sheet-list .ms-project-sheets-column → flex"
     },
     {
-      "id": ".workspace-leaf | animation | body:not(.is-mobile) .workspace-leaf:has(.view-content.manuscript-studio-sheet-list) | none",
+      "id": ".workspace-leaf | animation | body:not(.is-mobile) .workspace-leaf[data-ms-layout~=\"view\"][data-ms-layout~=\"sheets\"] | none",
       "key": ".workspace-leaf",
       "property": "animation",
-      "winner": "L2857 body.manuscript-light .workspace-leaf:has(.workspace-leaf-content > .view-content.manuscript-studio-library) → none",
-      "lastWritten": "L5514 body:not(.is-mobile) .workspace-leaf:has(.view-content.manuscript-studio-sheet-list) → none"
+      "winner": "L2857 body.manuscript-light .workspace-leaf[data-ms-layout~=\"auxiliary\"][data-ms-layout~=\"view\"][data-ms-layout~=\"collection\"] → none",
+      "lastWritten": "L5512 body:not(.is-mobile) .workspace-leaf[data-ms-layout~=\"view\"][data-ms-layout~=\"sheets\"] → none"
     },
     {
       "id": ".ms-sheet-body-preview | color | .manuscript-studio-sheet-list .ms-sheet-body-preview | var(--text-muted)",
@@ -817,11 +817,11 @@
       "lastWritten": "L7212 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .ms-library-shell > .ms-structure-corner-toggle → auto"
     },
     {
-      "id": ".workspace-tab-container | height | body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .workspace-tabs:has(> .workspace-leaf-container .ms-writing-leaf) > .workspace-tab-container | 100%",
+      "id": ".workspace-tab-container | height | body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .workspace-tabs[data-ms-layout~=\"leaf-container\"][data-ms-layout~=\"writing\"] > .workspace-tab-container | 100%",
       "key": ".workspace-tab-container",
       "property": "height",
-      "winner": "L7239 body:has(.manuscript-studio-library:not(.manuscript-studio-sheet-list)) .workspace-split.mod-left-split > .workspace-tabs:where(:not(.ms-native-front)):has(.manuscript-studio-library:not(.manuscript-studio-sheet-list)) > .workspace-tab-container → 100%",
-      "lastWritten": "L7774 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .workspace-tabs:has(> .workspace-leaf-container .ms-writing-leaf) > .workspace-tab-container → 100%"
+      "winner": "L7237 body[data-ms-layout~=\"collection\"][data-ms-layout~=\"library\"] .workspace-split.mod-left-split > .workspace-tabs:where(:not(.ms-native-front))[data-ms-layout~=\"collection\"][data-ms-layout~=\"library\"] > .workspace-tab-container → 100%",
+      "lastWritten": "L7770 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .workspace-tabs[data-ms-layout~=\"leaf-container\"][data-ms-layout~=\"writing\"] > .workspace-tab-container → 100%"
     },
     {
       "id": ".workspace-leaf-resize-handle | margin-left | body:not(.is-mobile) .workspace-tabs.ms-library-tabs + .workspace-leaf-resize-handle | -1px",
@@ -1181,11 +1181,11 @@
       "lastWritten": "L12032 body.manuscript-light .ms-sheet-heading-actions > .ms-sheet-toolbar-action → 0"
     },
     {
-      "id": ".workspace-tab-header-container | display | body.manuscript-light .workspace-tabs:not(.ms-native-front):has(> .workspace-tab-container > .workspace-leaf > .ms-native-document-leaf) > .workspace-tab-header-container | none",
+      "id": ".workspace-tab-header-container | display | body.manuscript-light .workspace-tabs:not(.ms-native-front)[data-ms-layout~=\"native\"][data-ms-layout~=\"tab-container\"][data-ms-layout~=\"direct\"] > .workspace-tab-header-container | none",
       "key": ".workspace-tab-header-container",
       "property": "display",
-      "winner": "L6041 body.manuscript-studio-document-active:not(.is-mobile) .workspace-split.mod-root > .workspace-tabs:where(:not(.ms-native-front)):has(> .workspace-leaf-container .ms-writing-leaf) > .workspace-tab-header-container → none",
-      "lastWritten": "L12067 body.manuscript-light .workspace-tabs:not(.ms-native-front):has(> .workspace-tab-container > .workspace-leaf > .ms-native-document-leaf) > .workspace-tab-header-container → none"
+      "winner": "L6039 body.manuscript-studio-document-active:not(.is-mobile) .workspace-split.mod-root > .workspace-tabs:where(:not(.ms-native-front))[data-ms-layout~=\"leaf-container\"][data-ms-layout~=\"writing\"] > .workspace-tab-header-container → none",
+      "lastWritten": "L12061 body.manuscript-light .workspace-tabs:not(.ms-native-front)[data-ms-layout~=\"native\"][data-ms-layout~=\"tab-container\"][data-ms-layout~=\"direct\"] > .workspace-tab-header-container → none"
     },
     {
       "id": ".ms-header-actions | justify-content | body.manuscript-light .ms-project-structure-column .ms-header-actions | flex-start",

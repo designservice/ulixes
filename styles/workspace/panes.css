@@ -132,7 +132,7 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
 }
 
 body:not(.is-mobile)
-.workspace-leaf:has(.view-content.manuscript-studio-sheet-list) {
+.workspace-leaf[data-ms-layout~="view"][data-ms-layout~="sheets"] {
   /* The enclosing workspace tabs own the minimum, including during drag. */
   min-width: 0;
   max-width: none;
@@ -145,7 +145,7 @@ body:not(.is-mobile)
    column appears fixed under some themes. */
 
 body:not(.is-mobile)
-.workspace-leaf:has(.view-content.manuscript-studio-sheet-list)
+.workspace-leaf[data-ms-layout~="view"][data-ms-layout~="sheets"]
 > .workspace-leaf-content {
   height: 100%;
 }
@@ -159,7 +159,7 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
 .workspace-split.mod-left-split
 > .workspace-leaf-resize-handle,
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
-.workspace-split:has(> .workspace-tabs.ms-sheet-list-tabs)
+.workspace-split[data-ms-layout~="pane-parent"][data-ms-layout~="sheet-tabs"]
 > .workspace-leaf-resize-handle,
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 .workspace-split
@@ -167,7 +167,7 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
 + .workspace-leaf-resize-handle,
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 .workspace-split
-> .workspace-leaf-resize-handle:has(+ .workspace-tabs.ms-sheet-list-tabs) {
+> .workspace-leaf-resize-handle[data-ms-layout~="before-pane"][data-ms-layout~="sheet-tabs"] {
   display: block;
   inset-inline-end: -4px;
   top: 0;
@@ -187,7 +187,7 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
   .workspace-split.mod-left-split
   > .workspace-leaf-resize-handle:hover,
   body:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
-  .workspace-split:has(> .workspace-tabs.ms-sheet-list-tabs)
+  .workspace-split[data-ms-layout~="pane-parent"][data-ms-layout~="sheet-tabs"]
   > .workspace-leaf-resize-handle:hover,
   body:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
   .workspace-split
@@ -195,7 +195,7 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
   + .workspace-leaf-resize-handle:hover,
   body:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
   .workspace-split
-  > .workspace-leaf-resize-handle:hover:has(+ .workspace-tabs.ms-sheet-list-tabs) {
+  > .workspace-leaf-resize-handle:hover[data-ms-layout~="before-pane"][data-ms-layout~="sheet-tabs"] {
     border-color: var(--divider-color-hover);
     background: color-mix(in srgb, var(--divider-color-hover) 22%, transparent);
   }
@@ -527,7 +527,7 @@ body.mod-macos:not(.is-fullscreen)
    sheet list and inspector remain quiet supporting surfaces. */
 
 body:not(.is-mobile)
-.workspace-split.mod-right-split:has(.ms-dashboard-view) {
+.workspace-split.mod-right-split[data-ms-layout~="dashboard"] {
   max-width: min(310px, 30vw);
 }
 
@@ -650,7 +650,7 @@ button.ms-dashboard-source-note,
    Obsidian's generic ItemView header is therefore duplicate chrome (the
    back/forward/ellipsis strip visible above “All” in the 0.7.14 screenshot). */
 
-.workspace-leaf-content:has(> .view-content.manuscript-studio-sheet-list)
+.workspace-leaf-content[data-ms-layout~="view"][data-ms-layout~="sheets"]
 > .view-content.manuscript-studio-sheet-list {
   height: 100%;
 }
@@ -661,14 +661,14 @@ button.ms-dashboard-source-note,
    Ulysses-style document toolbar. Other Obsidian editor splits are untouched. */
 body.manuscript-studio-document-active:not(.is-mobile)
 .workspace-split.mod-root
-> .workspace-tabs:where(:not(.ms-native-front)):has(> .workspace-leaf-container .ms-writing-leaf)
+> .workspace-tabs:where(:not(.ms-native-front))[data-ms-layout~="leaf-container"][data-ms-layout~="writing"]
 > .workspace-tab-header-container {
   display: none;
 }
 
 body.manuscript-studio-document-active:not(.is-mobile)
 .workspace-split.mod-root
-> .workspace-tabs:has(> .workspace-leaf-container .ms-writing-leaf)
+> .workspace-tabs[data-ms-layout~="leaf-container"][data-ms-layout~="writing"]
 > .workspace-tab-container {
   height: 100%;
 }
@@ -1041,10 +1041,10 @@ body:not(.is-mobile)
 > .workspace-tab-header-container,
 body.manuscript-studio-document-active:not(.is-mobile)
 .workspace-split.mod-root
-> .workspace-tabs:where(:not(.ms-native-front)):has(.ms-writing-leaf)
+> .workspace-tabs:where(:not(.ms-native-front))[data-ms-layout~="writing"]
 > .workspace-tab-header-container,
-.workspace-leaf-content:has(> .view-content.ms-dashboard-view) > .view-header,
-.workspace-leaf-content:has(> .view-content.manuscript-studio-sheet-list)
+.workspace-leaf-content[data-ms-layout~="view"][data-ms-layout~="dashboard"] > .view-header,
+.workspace-leaf-content[data-ms-layout~="view"][data-ms-layout~="sheets"]
 > .view-header {
   display: none;
 }
@@ -1054,7 +1054,7 @@ body:not(.is-mobile)
 > .workspace-tab-container,
 body.manuscript-studio-document-active:not(.is-mobile)
 .workspace-split.mod-root
-> .workspace-tabs:has(.ms-writing-leaf)
+> .workspace-tabs[data-ms-layout~="writing"]
 > .workspace-tab-container {
   height: 100%;
 }

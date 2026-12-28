@@ -69,6 +69,8 @@ function highlight(row: HTMLElement, toggle: HTMLElement, t: Translate): () => v
     row.style.setProperty('--ms-tip-space', (tip.offsetHeight + 20) + 'px');
   };
   const resize = new ResizeObserver(measure);
+  const firstGroup = row.classList.contains('mod-first') ? row.parentElement : null;
+  firstGroup?.classList.add('ms-native-first');
   row.classList.add('ms-native-target');
   toggle.classList.add('ms-native-toggle');
   row.appendChild(tip);
@@ -79,6 +81,7 @@ function highlight(row: HTMLElement, toggle: HTMLElement, t: Translate): () => v
     row.style.removeProperty('--ms-tip-space');
     toggle.classList.remove('ms-native-toggle');
     row.classList.remove('ms-native-target');
+    firstGroup?.classList.remove('ms-native-first');
   };
   try {
     measure();

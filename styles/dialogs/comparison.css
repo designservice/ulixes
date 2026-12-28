@@ -61,7 +61,7 @@ body .modal.ms-version-browser .ms-change-bar button.ms-copy-change:hover {backg
 }
 .ms-version-browser .ms-merge-text .ms-source-line {margin-bottom:6px}
 .ms-version-browser .ms-pair-scroll textarea {min-height:12em;white-space:pre-wrap;padding:12px}
-.ms-version-browser:not(.ms-history-compact) .ms-pair-scroll:not(:has(textarea)) .ms-compare-columns {min-height:100%}
+.ms-version-browser:not(.ms-history-compact) div.ms-pair-scroll:where(:not(.ms-manual-merge)) .ms-compare-columns {min-height:100%}
 .ms-version-browser .ms-pair-footer {
   justify-content:flex-end;flex-wrap:wrap;border-top:1px solid var(--pair-divider);
   background:var(--ms-panel,var(--background-primary-alt));max-height:36vh;overflow:auto
@@ -108,13 +108,13 @@ body .modal.ms-version-browser.ms-history-compact .ms-pair-footer button {flex:1
 body .modal.ms-version-browser.ms-history-compact .ms-pair-footer button.mod-cta {flex-basis:100%}
 body .modal.ms-version-browser.ms-history-compact .ms-copy-change {min-height:44px}
 
-body.is-phone .ms-writing-leaf.ms-sheet-navigation:not(:has(> .view-header)) > button.ms-review-edits {
+body.is-phone .ms-writing-leaf.ms-sheet-navigation.ms-nav-no-header > button.ms-review-edits {
   margin-top:calc(var(--safe-area-inset-top,0px) + 50px)
 }
 body.is-phone.has-native-chrome .ms-writing-leaf.ms-sheet-navigation > button.ms-review-edits {
   margin-top:calc(var(--safe-area-inset-top,0px) + 96px)
 }
-:root body.is-phone .ms-writing-leaf.ms-sheet-navigation:not(:has(> .view-header)) > button.ms-review-edits + .view-content,
+:root body.is-phone .ms-writing-leaf.ms-sheet-navigation.ms-nav-no-header > button.ms-review-edits + .view-content,
 :root body.is-phone.has-native-chrome .ms-writing-leaf.ms-sheet-navigation > button.ms-review-edits + .view-content {
   margin-top:0;
 }

@@ -63,10 +63,10 @@ describe('0.7.29 Ulysses search and host chrome', () => {
 
   it('hides redundant Obsidian footer chrome only while Ulixes is mounted', () => {
     const inRelease = scopedStyles(analyse(release));
-    inRelease('body:has(.manuscript-studio-library:not(.manuscript-studio-sheet-list)):where(:not(.ms-native-workspace)) .workspace-sidedock-vault-profile', 'display', 'none');
-    inRelease('body:has(.manuscript-studio-library:not(.manuscript-studio-sheet-list)):where(:not(.ms-native-workspace)) .status-bar', 'display', 'none');
-    expectScoped('body:has(.manuscript-studio-library:not(.manuscript-studio-sheet-list)):where(:not(.ms-native-workspace)) .workspace-sidedock-vault-profile', 'display', 'none');
-    expectScoped('body:has(.manuscript-studio-library:not(.manuscript-studio-sheet-list)):where(:not(.ms-native-workspace)) .status-bar', 'display', 'none');
+    inRelease('body[data-ms-layout~="collection"][data-ms-layout~="library"]:where(:not(.ms-native-workspace)) .workspace-sidedock-vault-profile', 'display', 'none');
+    inRelease('body[data-ms-layout~="collection"][data-ms-layout~="library"]:where(:not(.ms-native-workspace)) .status-bar', 'display', 'none');
+    expectScoped('body[data-ms-layout~="collection"][data-ms-layout~="library"]:where(:not(.ms-native-workspace)) .workspace-sidedock-vault-profile', 'display', 'none');
+    expectScoped('body[data-ms-layout~="collection"][data-ms-layout~="library"]:where(:not(.ms-native-workspace)) .status-bar', 'display', 'none');
   });
 
   it('makes empty toolbar areas draggable without swallowing control clicks', () => {

@@ -126,7 +126,10 @@ export class PhoneMenu {
       panel.addClass('ms-ios-plain-menu');
       layer.addClass('ms-ios-menu-layer');
     }
-    if (toolbar) panel.addClass('ms-toolbar-options');
+    if (toolbar) {
+      panel.addClass('ms-toolbar-options');
+      doc.body.addClass('ms-toolbar-menu-open');
+    }
     const listName = target.closest('.ms-section-heading')?.querySelector<HTMLElement>('[data-ms-sheet-name]')?.dataset.msSheetName;
     if (listName) panel.addClass('ms-list-options');
     const stack: PhoneMenu[] = [this];
@@ -135,6 +138,7 @@ export class PhoneMenu {
       if (dismissed) return;
       dismissed = true;
       layer.remove();
+      if (toolbar) doc.body.removeClass('ms-toolbar-menu-open');
       activeMenus.delete(doc);
       win.removeEventListener('resize',close);
       doc.removeEventListener('keydown',key,true);

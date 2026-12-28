@@ -1,11 +1,12 @@
+import { observePhoneDrawers, syncPhoneDrawers } from './phone-drawers';
 import { isCompositionKey, isComposingInput } from '../ime';
 import { createDetachedEl, domType, workspaceDocument } from '../windows';
 import { privacyLockLabel } from '../password-copy';
 import { localKey } from '../storage-profile';
 import { isObjectRecord } from '../record';
 import { userMessage } from '../user-message';
-import { PhoneAllPreviews, PreviewChanged } from './phone-all-previews';
-import { mountSheetWindow, revealWindowRow, syncSheetWindow } from './desktop-sheet-window';
+import { needsPhonePreviews, PhoneAllPreviews, PreviewChanged } from './phone-all-previews';
+import { mountSheetWindow, revealWindowRow, syncSheetDivider, syncSheetWindow } from './desktop-sheet-window';
 import { localeForSorting } from '../i18n';
 import { libraryTrash, safeRoots } from '../library-paths';
 import { RemovalPlan } from '../removal-plan';
@@ -355,6 +356,13 @@ export class WriterLibraryView extends ItemView {
   async onOpen(): Promise<void> {
     this.closed = false;
     watchReviewDots(this,this.plugin);
+    if (Platform.isPhone && this.app.vault?.on) {
+      const invalidate = () => { this.largePhoneLibrary = undefined; };
+      invalidate();
+      this.registerEvent(this.app.vault.on('create', invalidate));
+      this.registerEvent(this.app.vault.on('delete', invalidate));
+      this.registerEvent(this.app.vault.on('rename', invalidate));
+    }
     const leftSplit = this.app.workspace.leftSplit;
     this.structureCollapsed = 'collapsed' in leftSplit ? leftSplit.collapsed : false;
     this.restoreFolds();
@@ -369,6 +377,7 @@ export class WriterLibraryView extends ItemView {
       }));
     }
     this.contentEl.addClass('manuscript-studio-library');
+    this.containerEl.classList?.add('ms-library-host');
     if (this.isPhoneLayout()) {
       // The side gutters and the space above the dock belong to the view,
       // outside the shell that is replaced on navigation.
@@ -380,14 +389,14 @@ export class WriterLibraryView extends ItemView {
     this.containerEl
       .closest<HTMLElement>('.workspace-tabs')
       ?.addClass('ms-library-tabs');
-    /* The phone's full-width drawer cannot wait for a `:has()` to start
-       matching: Obsidian MEASURES the drawer to decide how far to push the
+    /* Apply full width before the phone drawer opens: Obsidian MEASURES the drawer to decide how far to push the
        manuscript, and a width that arrives a frame late is measured at the old
        84%. This class is on the body before the leaf is ever revealed. */
     this.owner.body.addClass('manuscript-studio-library-mounted');
     if (iosPhoneInterface()) {
       this.contentEl.addClass('ms-ios-library');
       this.syncPhoneWindow();
+      syncPhoneDrawers(this.owner);
       this.register(this.containerEl.onWindowMigrated(() => this.syncPhoneWindow()));
       this.register(() => this.releasePhoneWindow?.());
     }
@@ -403,6 +412,13 @@ export class WriterLibraryView extends ItemView {
     else await this.restoreEditorSelection();
   }
 
+  // The outgoing screen is a sibling. Only the mounted list sets the
+  // paper colour behind the safe-area insets, including local search renders.
+  private syncPhonePaper(): void {
+    const list = this.contentEl.querySelector<HTMLElement>('.ms-phone-screen .ms-sheet-list');
+    this.owner?.body?.classList?.toggle('ms-phone-list-paper', !!list && !list.hasClass('ms-search-results'));
+  }
+
   private resetPhoneGestures?: () => void;
   private phoneWindow?: Document;
   private releasePhoneWindow?: () => void;
@@ -416,18 +432,21 @@ export class WriterLibraryView extends ItemView {
       this.releasePhoneWindow?.();
       this.phoneWindow = doc;
       const clearance = observeDrawerClearance(this.contentEl);
+      const drawers = observePhoneDrawers(doc);
       const find = doc !== workspaceDocument(this.app.workspace) ? observePhoneFind(doc) : undefined;
       this.releasePhoneWindow = () => {
         clearance();
+        drawers();
         find?.();
         if (!doc.querySelector('.manuscript-studio-library')) {
           doc.body?.classList.remove('manuscript-studio-library-mounted',
-            'manuscript-studio-notes-mode', 'manuscript-studio-project-mode');
+            'manuscript-studio-notes-mode', 'manuscript-studio-project-mode', 'ms-phone-list-paper');
         }
         this.phoneWindow = undefined;
         this.releasePhoneWindow = undefined;
       };
     }
+    this.syncPhonePaper();
     const classes = doc.body.classList;
     if (!classes.contains('manuscript-studio-library-mounted')) classes.add('manuscript-studio-library-mounted');
     const shell = this.contentEl.querySelector('.ms-library-shell');
@@ -511,12 +530,15 @@ export class WriterLibraryView extends ItemView {
     if (this.searchTimer !== null) window.clearTimeout(this.searchTimer);
     if (this.searchFocusFrame !== null) window.cancelAnimationFrame(this.searchFocusFrame);
     if (this.revealFrame !== null) window.cancelAnimationFrame(this.revealFrame);
-    this.contentEl.removeClass('ms-pane-sheets', 'ms-pane-dock', 'ms-dock-native', 'ms-dock-search', 'ms-pane-groups');
+    this.contentEl.removeClass('ms-pane-sheets', 'ms-pane-dock', 'ms-dock-native', 'ms-dock-search', 'ms-pane-groups', 'ms-pane-project');
     this.contentEl.empty();
     this.plugin.getSheetListView()?.clearOwner(this);
     this.owner.body.removeClass('manuscript-studio-notes-mode', 'manuscript-studio-project-mode');
     this.owner.body.removeClass('manuscript-studio-structure-collapsed');
+    this.containerEl.classList?.remove('ms-library-host');
     this.owner.body.removeClass('manuscript-studio-library-mounted');
+    this.owner.body.removeClass('ms-phone-list-paper');
+    syncPhoneDrawers(this.owner);
     this.plugin.projectMode.handleWriterViewClosed();
   }
 
@@ -1151,8 +1173,11 @@ export class WriterLibraryView extends ItemView {
     }
     if (phone) {
       this.contentEl.toggleClass('ms-pane-sheets', !!screen);
+      this.contentEl.toggleClass('ms-pane-project', !!next && next.hasClass('is-project') && !!next.querySelector('.ms-library-toolbar'));
       this.contentEl.toggleClass('ms-pane-groups', !!next && next.hasClass('ms-pane-groups'));
       syncPhoneDock(this.contentEl, this.contentEl.querySelector('.ms-phone-bottom-bar'));
+      this.syncPhonePaper();
+      syncPhoneDrawers(this.owner);
     }
     // Project entry can settle over several commits. Carry on at the same
     // frame and leave the dock and connected search input stationary.
@@ -1654,7 +1679,7 @@ export class WriterLibraryView extends ItemView {
   private paintDocumentRows(list: HTMLElement, visible: LibraryDocumentRecord[], windowed: boolean,
     create: (document: LibraryDocumentRecord) => HTMLElement): void {
     if (!windowed || visible.length < 240 || typeof ResizeObserver === 'undefined') {
-      for (const doc of visible) create(doc);
+      for (const doc of visible) syncSheetDivider(create(doc).previousElementSibling);
       return;
     }
     mountSheetWindow(list, visible.length, i => create(visible[i]!), row => {
@@ -1707,6 +1732,7 @@ export class WriterLibraryView extends ItemView {
       row.setAttribute('aria-selected', String(active));
       if (active) row.setAttribute('aria-current', 'page');
       else row.removeAttribute('aria-current');
+      syncSheetDivider(row.previousElementSibling);
     };
     if (index) {
       if (index.selected && index.selected !== activeRow) paint(index.selected, false);
@@ -2015,6 +2041,7 @@ export class WriterLibraryView extends ItemView {
     return documents;
   }
 
+  private largePhoneLibrary?: boolean;
   private readonly phoneIndexes = new WeakMap<LibraryDocumentRecord[], PhoneAllPreviews>();
   private fullReadToken = -1;
 
@@ -2061,7 +2088,7 @@ export class WriterLibraryView extends ItemView {
     const previews = needsAll && current.phone && token !== this.fullReadToken && !this.smart
       && !this.notesRecentOnly && !this.searchVisible && !this.searchTerm && !this.phoneSearching
       && !this.keywordFilter && this.filter === 'all' && typeof ResizeObserver !== 'undefined'
-      && this.app.vault.getMarkdownFiles?.().length >= 240
+      && (this.largePhoneLibrary ??= needsPhonePreviews(this.app.vault))
       ? new PhoneAllPreviews(this.app, current, file => owners.has(file.path)
         ? this.plugin.repository.getSheet(file, undefined, true) : this.plugin.notesRepository.getNote(file))
       : undefined;
@@ -3453,10 +3480,7 @@ export class WriterLibraryView extends ItemView {
     this.renderRetry(list);
     const results = this.renderPhoneSearchResults(list, visible.length);
     if (visible.length === 0 && !this.unavailableSheets && !list.querySelector('.ms-search-group')) {
-      list.createEl('p', {
-        text: this.emptyListMessage(),
-        cls: 'ms-list-empty',
-      });
+      this.renderEmptyList(list);
     }
     const fixedRows = this.usesFixedDesktopRows(list);
     let previousGroupPath: string | null = null;
@@ -3477,6 +3501,7 @@ export class WriterLibraryView extends ItemView {
             cls: 'ms-sheet-group-heading',
             attr: { 'data-group-path': groupPath },
           });
+          syncSheetDivider(subheading.previousElementSibling);
           subheading.createSpan({ text: this.noteGroupLabel(groupPath) });
           if (!this.isPhoneLayout()) {
             subheading.append(this.sheetSortButton(groupPath, true));
@@ -3940,12 +3965,17 @@ export class WriterLibraryView extends ItemView {
       if (review) await review.verify();
       await plan.captureContents(this.app,valid);
       if (review) {
-        details.push(review.target, plan.summary(t));
-        const message = t('请确认以下位置属于 Ulixes 废纸篓。下一步会再询问是否删除。',
-          'Check that this location belongs to Ulixes Trash. You’ll confirm deletion in the next step.');
+        const empty = action.kind === 'empty';
+        details.push(review.target);
+        if (empty) details.push(plan.summary(t));
+        const title = empty ? t('核对废纸篓', 'Review Trash') : t('核对文件', 'Check File');
+        const message = empty
+          ? t('清空废纸篓时，列表中未显示的文件也会一并移除。',
+            'Emptying Trash removes all files, even those not shown in the list.')
+          : t('请确认这是你要删除的文件。', 'Is this the file you want to delete?');
         if (!valid() || !await promptForConfirmation(this.app,
-          t('核对废纸篓', 'Verify Trash'), [message, ...details].join('\n'),
-          t('位置正确，继续', 'Verify and Continue'), t, 'primary') || !valid()) return null;
+          title, [...details, '', message].join('\n'),
+          t('继续', 'Continue'), t, 'primary') || !valid()) return null;
         await review.verify();
         await plan.captureContents(this.app, valid);
       }
@@ -4132,11 +4162,18 @@ export class WriterLibraryView extends ItemView {
     });
   }
 
+  private renderEmptyList(list: HTMLElement): void {
+    list.createEl('p', { text: this.emptyListMessage(), cls: 'ms-list-empty' });
+    if (list.childElementCount === 1) list.dataset.msEmpty = '';
+  }
+
   private removeVisibleDocument(path: string): void {
     const sheetContent = this.sheetContentRoot();
     const row = Array.from(sheetContent.querySelectorAll<HTMLElement>('.ms-document-row'))
       .find((candidate) => candidate.dataset.sheetPath === path);
+    const previous = row?.previousElementSibling;
     row?.remove();
+    syncSheetDivider(previous);
     const remaining = sheetContent.querySelectorAll('.ms-document-row').length;
     const countLabel = sheetContent.querySelector<HTMLElement>('[data-ms-sheet-count]');
     if (countLabel) {
@@ -4147,10 +4184,7 @@ export class WriterLibraryView extends ItemView {
     }
     const list = sheetContent.querySelector<HTMLElement>('.ms-sheet-list');
     if (list && remaining === 0 && !list.querySelector('.ms-list-empty')) {
-      list.createEl('p', {
-        text: this.emptyListMessage(),
-        cls: 'ms-list-empty',
-      });
+      this.renderEmptyList(list);
     }
   }
 
@@ -4927,7 +4961,7 @@ export class WriterLibraryView extends ItemView {
     this.renderRetry(list);
     const results = this.renderPhoneSearchResults(list, visible.length);
     if (visible.length === 0 && !this.unavailableSheets && !list.querySelector('.ms-search-group')) {
-      list.createEl('p', { text: this.emptyListMessage(), cls: 'ms-list-empty' });
+      this.renderEmptyList(list);
       return;
     }
 
@@ -5011,6 +5045,7 @@ export class WriterLibraryView extends ItemView {
     const currentSection = container.querySelector<HTMLElement>('.ms-sheets');
     if (!currentSection) {
       container.replaceChildren(nextSection);
+      if (this.isPhoneLayout()) this.syncPhonePaper();
       return;
     }
     const oldKey = currentSection.dataset.msListKey;
@@ -5091,6 +5126,7 @@ export class WriterLibraryView extends ItemView {
         else restoreDesktopListTop(nextList, top);
       }
     }
+    if (this.isPhoneLayout()) this.syncPhonePaper();
     this.crossfadePendingList(nextList);
   }
 
@@ -6648,6 +6684,7 @@ export class WriterLibraryView extends ItemView {
       );
       closeProject.addClass('ms-project-close-corner');
       toolbar.append(closeProject);
+      toolbar.dataset.msCorners = 'close';
     }
     if (addGroup) {
       const add = this.iconButton(
@@ -6657,6 +6694,7 @@ export class WriterLibraryView extends ItemView {
       );
       add.addClass('ms-structure-corner-add');
       toolbar.append(add);
+      toolbar.dataset.msCorners = toolbar.dataset.msCorners ? 'close add' : 'add';
     }
     const toggle = this.structureToggleButton();
     toggle.addClass('ms-structure-corner-toggle');

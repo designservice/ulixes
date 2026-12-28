@@ -1,6 +1,6 @@
 /* Keep the desktop label level with its control. At narrow widths Obsidian
    places the control below the label, so keep the text left aligned. */
-.manuscript-studio-settings .setting-item:not(.setting-item-heading) > .setting-item-info:not(:has(.setting-item-description:not(:empty))) {
+.manuscript-studio-settings .setting-item:not(.setting-item-heading) > .setting-item-info.ms-label-only:not(:empty) {
   align-self: stretch;
   align-content: center;
 }
@@ -314,7 +314,7 @@ body.is-mobile .manuscript-studio-settings button.ms-file-link {
    A relative cap leaves room for the editor and preserves saved split ratios. */
 @media (max-width: 1250px) {
   body:not(.is-mobile) .workspace-split.mod-root.mod-vertical
-  > .workspace-tabs:not(.ms-native-front):has(.manuscript-studio-sheet-list):has(~ .manuscript-studio-document-tabs) {
+  > .workspace-tabs:not(.ms-native-front)[data-ms-layout~="sheets"][data-ms-layout~="before-document"] {
     min-inline-size: min(192px, 45%);
   }
 }

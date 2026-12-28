@@ -11,10 +11,8 @@ import { hasUnresolvedAssetReference, repairImportedAssetLinks } from '../src/im
 
 function harness(markdown: string, options: { writerId?: string; assets?: string[] } = {}) {
   const notePath = 'Notes/EXHIBIT/Batch-001/Imported Entries.md';
-  const note = new TFile(notePath);
-  note.parent = new TFolder('Notes/EXHIBIT/Batch-001');
-  const entries = new Map<string, TFile | TFolder>([[notePath, note]]);
-  for (const path of options.assets ?? []) {
+  const entries = new Map<string, TFile | TFolder>();
+  for (const path of [notePath, ...(options.assets ?? [])]) {
     let parent: TFolder | null = null;
     let key = '';
     for (const name of path.split('/')) {
@@ -22,16 +20,20 @@ function harness(markdown: string, options: { writerId?: string; assets?: string
       if (!entries.has(key)) {
         const item = key === path ? new TFile(key) : new TFolder(key);
         entries.set(key, item);
-        if (parent) parent.children.push(item);
+        if (parent) {
+          item.parent = parent;
+          parent.children.push(item);
+        }
       }
       parent = entries.get(key) as TFolder;
     }
   }
+  const note = entries.get(notePath) as TFile;
   const written = new Map<string, string>();
   const app = {
     workspace: { getLeavesOfType: () => [] as {view:MarkdownView}[] },
     vault: {
-      getMarkdownFiles: () => [note],
+      getMarkdownFiles: () => { throw Error('unexpected global Markdown scan'); },
       getFiles: () => { throw Error('full scan'); },
       getAbstractFileByPath: (path:string) => entries.get(path) ?? null,
       read: async () => markdown,

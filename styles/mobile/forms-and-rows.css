@@ -41,7 +41,7 @@ body.is-phone .modal.ms-phone-form .ms-create-with-appearance input[type=text] {
   font-size: 16px;
 }
 body.is-phone .modal.ms-phone-form input.ms-phone-edit-name { margin-bottom: 12px; flex: none; }
-body.is-phone:has(.modal.ms-phone-form) .manuscript-studio-library
+body.is-phone[data-ms-phone-form] .manuscript-studio-library
   :is(.ms-phone-library-tools,.ms-phone-bottom-bar) {
   visibility: hidden;
   pointer-events: none;
@@ -99,7 +99,7 @@ body.is-phone .ms-phone-menu-panel > button.ms-pm-row {
   box-shadow: none;
 }
 /* The toolbar menu grows from the same corner as the buttons underneath. */
-body.is-phone:has(> .ms-phone-menu-layer > .ms-toolbar-options)
+body.is-phone.ms-toolbar-menu-open
   :is(.ms-phone-library-tools, .ms-writing-leaf .empty-state .view-header .mod-left-split-toggle) {
   opacity: 0;
 }
@@ -304,7 +304,7 @@ body.is-phone .manuscript-studio-library .ms-phone-screen .ms-sheet-list:where(:
   right: 32px;
 }
 body.is-phone .manuscript-studio-library .ms-sheet-list
-  .ms-sheet-row:has(+ .ms-sheet-group-heading)::after {
+  .ms-sheet-row[data-ms-next="heading"]::after {
   display: none;
 }
 
@@ -536,7 +536,7 @@ body.is-phone .manuscript-studio-library .ms-library-shell .ms-phone-screen .ms-
 body.is-phone .ms-writing-leaf .ms-phone-editor-bar .ms-phone-bar-capsule {
   overflow: visible;
 }
-body.is-phone.manuscript-studio-library-mounted .manuscript-studio-library:where(:not(.manuscript-studio-sheet-list)):has(.ms-library-shell.is-project .ms-library-toolbar) {
+body.is-phone.manuscript-studio-library-mounted .manuscript-studio-library.ms-pane-project:not(.ms-pane-sheets):not(.manuscript-studio-sheet-list) {
   padding-top: max(4px, var(--safe-area-inset-top, 0px));
 }
 /* The desktop circular mask would also cut off the mobile button shadow. */

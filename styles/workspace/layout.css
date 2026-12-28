@@ -22,9 +22,9 @@
    circle at the right edge and the word capsule moves far enough left to
    leave a measured gap. Find mode removes both floating overlays. */
 
-body.manuscript-light .ms-writing-leaf:is(.ms-find-open, :has(.document-search-container))
+body.manuscript-light .ms-writing-leaf:is(.ms-find-open, .ms-find-mounted)
 .ms-writing-goal-indicator,
-body.manuscript-light .ms-writing-leaf:is(.ms-find-open, :has(.document-search-container))
+body.manuscript-light .ms-writing-leaf:is(.ms-find-open, .ms-find-mounted)
 .ms-writing-tracker {
   display: none;
 }
@@ -66,7 +66,7 @@ body.manuscript-light {
 
 /* Hide Obsidian's clipped split rule; the card shadow is the only divider. */
 body:not(.is-mobile).manuscript-light
-.workspace-split:has(> .workspace-tabs.ms-library-tabs)
+.workspace-split[data-ms-layout~="pane-parent"][data-ms-layout~="library-tabs"]
 > .workspace-leaf-resize-handle,
 body:not(.is-mobile).manuscript-light
 .workspace-tabs.ms-library-tabs + .workspace-leaf-resize-handle,
@@ -283,7 +283,7 @@ body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs :is(
 }
 
 /* The OS clips the actual window. A second radius exposes the underlay. */
-body:not(.is-mobile).manuscript-light:has(.ms-library-tabs) :is(.app-container, .workspace) {
+body:not(.is-mobile).manuscript-light[data-ms-layout~="library-tabs"] :is(.app-container, .workspace) {
   border-radius: 0;
 }
 
@@ -606,7 +606,7 @@ body.manuscript-studio-focus:not(.is-mobile) :is(
   .workspace-tabs.ms-sheet-list-tabs,
   .workspace-tab-header-container,
   .ms-writing-leaf .view-header,
-  .workspace-tabs:has(.manuscript-studio-sheet-list, .manuscript-studio-library),
+  .workspace-tabs[data-ms-layout~="collection"],
   .status-bar
 ) {
   display: none;
@@ -1174,7 +1174,7 @@ body.manuscript-light .ms-dashboard-tabs > button.ms-dashboard-tab {
    minimums and a generous invisible grab area; it must never set width or
    flex-basis on a split or WorkspaceTabs node. */
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
-.workspace-split.mod-left-split:has(> .workspace-tabs.ms-library-tabs),
+.workspace-split.mod-left-split[data-ms-layout~="pane-parent"][data-ms-layout~="library-tabs"],
 body:not(.is-mobile)
 .workspace-tabs:is(.ms-library-tabs, .ms-sheet-list-tabs) {
   min-width: 176px;
@@ -1182,7 +1182,7 @@ body:not(.is-mobile)
 }
 
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
-.workspace-split:has(> .workspace-tabs:is(.ms-library-tabs, .ms-sheet-list-tabs))
+.workspace-split[data-ms-layout~="pane-parent"]:is([data-ms-layout~="library-tabs"], [data-ms-layout~="sheet-tabs"])
 > .workspace-leaf-resize-handle,
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 .workspace-split
@@ -1190,9 +1190,7 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
 + .workspace-leaf-resize-handle,
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 .workspace-split
-> .workspace-leaf-resize-handle:has(
-  + .workspace-tabs:is(.ms-library-tabs, .ms-sheet-list-tabs)
-) {
+> .workspace-leaf-resize-handle[data-ms-layout~="before-pane"]:is([data-ms-layout~="library-tabs"], [data-ms-layout~="sheet-tabs"]) {
   display: block;
   width: 9px;
   height: 100%;
@@ -1548,13 +1546,13 @@ body.theme-light.manuscript-light {
 }
 
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
-.workspace-split.mod-left-split:has(> .workspace-tabs.ms-library-tabs) {
+.workspace-split.mod-left-split[data-ms-layout~="pane-parent"][data-ms-layout~="library-tabs"] {
   border-right: 0;
   box-shadow: none;
 }
 
 :root body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
-.workspace-split.mod-left-split:has(> .workspace-tabs.ms-library-tabs) {
+.workspace-split.mod-left-split[data-ms-layout~="pane-parent"][data-ms-layout~="library-tabs"] {
   background: var(--ms-ulysses-list);
 }
 
@@ -1605,12 +1603,12 @@ body.manuscript-light .ms-writing-leaf.ms-material-sheet .view-header::after {
   display: none;
 }
 
-body.manuscript-light .ms-writing-leaf:is(.ms-find-open, :has(.document-search-container))
+body.manuscript-light .ms-writing-leaf:is(.ms-find-open, .ms-find-mounted)
 :is(.ms-writing-goal-indicator, .ms-writing-tracker) {
   display: none;
 }
 
-body.manuscript-light .ms-writing-leaf:has(.ms-writing-goal-indicator:not([hidden]))
+body.manuscript-light .ms-writing-leaf.ms-goal-mounted.ms-has-goal
 .ms-writing-tracker,
 body.manuscript-light .ms-writing-leaf.ms-has-goal .ms-writing-tracker {
   right: 52px;
@@ -1765,7 +1763,7 @@ body:not(.is-mobile)
 }
 
 body:not(.is-mobile)
-.workspace-split:has(> .workspace-tabs.ms-library-tabs)
+.workspace-split[data-ms-layout~="pane-parent"][data-ms-layout~="library-tabs"]
 > .workspace-leaf-resize-handle,
 body:not(.is-mobile)
 .workspace-tabs.ms-library-tabs + .workspace-leaf-resize-handle {
@@ -1832,7 +1830,7 @@ body.manuscript-studio-focus:not(.is-mobile) :is(
   .manuscript-studio-sheet-list,
   .workspace-tab-header-container,
   .ms-writing-leaf .view-header,
-  .workspace-tabs:has(.manuscript-studio-sheet-list, .manuscript-studio-library),
+  .workspace-tabs[data-ms-layout~="collection"],
   .status-bar
 ) {
   display: none;

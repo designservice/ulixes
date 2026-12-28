@@ -1,3 +1,4 @@
+import { syncPhoneDrawers } from './phone-drawers';
 import { PrivateModal as Modal } from '../private-modal';
 import { importValue } from '../import-properties';
 import { userMessage } from '../user-message';
@@ -261,6 +262,7 @@ class DashboardPanel {
   async onOpen(): Promise<void> {
     this.closed = false;
     this.contentEl.addClass('ms-dashboard-view');
+    syncPhoneDrawers(this.contentEl.ownerDocument);
     await this.refresh();
   }
 
@@ -276,6 +278,7 @@ class DashboardPanel {
       this.emptySourceTimer = null;
     }
     this.contentEl.empty();
+    syncPhoneDrawers(this.contentEl.ownerDocument);
   }
 
   /** Set the document represented by the inspector. */

@@ -63,7 +63,7 @@ export class RemovalPlan {
     return current;
   }
 
-  // Count the exact snapshot being confirmed, including files omitted by the list.
+  // Only files are removed. Count nested directories as context, never as deletion targets.
   summary(t: (zh: string, en: string) => string): string {
     let docs = 0, folders = 0;
     for (const entry of this.postorder) {
@@ -72,15 +72,13 @@ export class RemovalPlan {
     }
     const rest = this.postorder.length - docs - folders;
     const counts: string[] = [];
-    const count = (n: number, zh: string, one: string, many: string) => {
-      if (n) counts.push(n + ' ' + t(zh, n === 1 ? one : many));
-    };
-    count(docs, rest ? '份文档' : '个文件', rest ? 'document' : 'file', rest ? 'documents' : 'files');
+    function count(n: number, zh: string, en: string, plural = en + 's') {
+      if (n) counts.push(n + ' ' + t(zh, n === 1 ? en : plural));
+    }
+    count(docs, rest ? '份文档' : '个文件', rest ? 'document' : 'file');
     count(rest, '个附件或其他文件', 'attachment or other file', 'attachments or other files');
-    count(folders, '个文件夹', 'folder', 'folders');
-    const last = counts.pop() ?? t('全部内容', 'all items');
-    const total = counts.length ? counts.join(t('、', ', ')) + t('和 ', ' and ') + last : last;
-    return t(`${total}（含未显示项）`, `${total} (including unlisted items)`);
+    count(folders, '个子文件夹', 'subfolder');
+    return counts.join(' · ');
   }
 
   // Live native views can flush after a delete. Never delete underneath one.

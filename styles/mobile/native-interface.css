@@ -128,7 +128,7 @@ body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-lib
 }
 /* In the drawer, keep the back button below the vault switcher too. */
 body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library.ms-dock-native:not(.ms-dock-search)
-  .ms-library-shell:is(.is-project,:has(.ms-phone-screen)) {
+  :is(.ms-library-shell.is-project, .ms-pane-sheets > .ms-library-shell) {
   margin-top: 52px;
   max-height: calc(100% - 52px);
 }
@@ -156,7 +156,7 @@ body.is-phone .ms-ios-sheet-nav > .ms-ios-back { margin-inline-end: auto; }
 body.is-phone.has-native-chrome .ms-writing-leaf > .ms-ios-sheet-nav {
   top: calc(var(--safe-area-inset-top,0px) + 50px);
 }
-:root body.is-phone .ms-writing-leaf.ms-sheet-navigation:not(:has(> .view-header)) > .view-content {
+:root body.is-phone .ms-writing-leaf.ms-sheet-navigation.ms-nav-no-header > .view-content {
   margin-top: calc(var(--safe-area-inset-top,0px) + 50px);
 }
 :root body.is-phone.has-native-chrome .ms-writing-leaf.ms-sheet-navigation > .view-content {
@@ -170,7 +170,7 @@ body.is-phone.has-native-chrome .ms-writing-leaf.ms-sheet-navigation .markdown-s
   padding-top: 12px;
 }
 body.is-phone.has-native-chrome .ms-writing-leaf .ms-ios-sheet-nav > button,
-body.is-phone .ms-writing-leaf:not(:has(.view-header [data-ms-phone-back])) .ms-ios-sheet-nav > .ms-ios-back,
-body.is-phone .ms-writing-leaf:not(:has(.view-header .ms-sheet-more-toggle)) .ms-ios-sheet-nav > .ms-ios-more {
+body.is-phone .ms-writing-leaf.ms-sheet-navigation.ms-nav-needs-back .ms-ios-sheet-nav > .ms-ios-back,
+body.is-phone .ms-writing-leaf.ms-sheet-navigation.ms-nav-needs-more .ms-ios-sheet-nav > .ms-ios-more {
   display: inline-flex;
 }

@@ -76,7 +76,7 @@ abstract class PromiseModal<T> extends Modal {
     });
     setIcon(button, 'f7-check');
     button.addEventListener('click', () => commit());
-    this.modalEl.addClass('ms-has-phone-commit');
+    this.setSheetClasses('ms-has-phone-commit');
     startPhoneSheet(this.modalEl, this.contentEl);
     return true;
   }
@@ -93,7 +93,7 @@ abstract class PromiseModal<T> extends Modal {
   }
 
   protected promptAction(label: string, commit: () => void): void {
-    this.modalEl.addClass('ms-writer-dialog', 'ms-single-prompt');
+    this.setSheetClasses('ms-writer-dialog', 'ms-single-prompt');
     this.contentEl.addClass('ms-single-field');
     this.footerCommit(new Setting(this.contentEl).addButton(button => button
       .setButtonText(label).setCta().onClick(commit)));
@@ -148,7 +148,7 @@ class ProjectPromptModal extends PromiseModal<ProjectPromptResult> {
 
   onOpen(): void {
     this.titleEl.setText(this.t('新建项目', 'New Project'));
-    this.contentEl.addClass('manuscript-studio-modal', 'ms-create-with-appearance');
+    this.setPromptContent('ms-create-with-appearance');
     /* The descriptions under Project name and Project word goal were not
        needed — the reference names the field and stops. Both descriptions said what the
        field already says. */
@@ -222,7 +222,7 @@ class GroupPromptModal extends PromiseModal<GroupPromptResult> {
 
   onOpen(): void {
     this.titleEl.setText(this.heading);
-    this.contentEl.addClass('manuscript-studio-modal', 'ms-create-with-appearance');
+    this.setPromptContent('ms-create-with-appearance');
     // Same sheet as New Project, so the same phone-only caption drop.
     this.t2 = (zh, en) => this.t(zh, en);
     this.caption(new Setting(this.contentEl), '名称', 'Name').addText((text) => {
@@ -269,7 +269,7 @@ class NamePromptModal extends PromiseModal<string> {
 
   onOpen(): void {
     this.titleEl.setText(this.heading);
-    this.contentEl.addClass('manuscript-studio-modal');
+    this.setPromptContent();
     new Setting(this.contentEl).setName(this.t('名称', 'Name')).addText((text) => {
       text.inputEl.setAttribute('aria-label', this.t('名称', 'Name'));
       text.setPlaceholder(this.placeholder).onChange((value) => { this.value = value; });
@@ -313,7 +313,7 @@ class GoalPromptModal extends PromiseModal<number> {
 
   onOpen(): void {
     this.titleEl.setText(this.heading);
-    this.contentEl.addClass('manuscript-studio-modal');
+    this.setPromptContent();
     if (Platform.isPhone) this.contentEl.addClass('ms-standalone-input');
     new Setting(this.contentEl)
       .setName(this.t('字数目标', 'Word Goal'))
@@ -347,9 +347,9 @@ class DateTimePromptModal extends PromiseModal<number> {
 
   onOpen(): void {
     this.titleEl.setText(this.heading);
-    this.contentEl.addClass('manuscript-studio-modal', 'ms-date-time-modal');
+    this.setPromptContent('ms-date-time-modal');
     if (!Platform.isPhone) {
-      this.modalEl.addClass('ms-writer-dialog', 'ms-single-prompt');
+      this.setSheetClasses('ms-writer-dialog', 'ms-single-prompt');
       this.contentEl.addClass('ms-single-field');
     }
     /* the phone's sheet is a title and the date itself — no caption,
@@ -394,7 +394,7 @@ class KeywordsPromptModal extends PromiseModal<string[]> {
 
   onOpen(): void {
     this.titleEl.setText(this.t('关键字', 'Keywords'));
-    this.contentEl.addClass('manuscript-studio-modal');
+    this.setPromptContent();
     if (Platform.isPhone) this.contentEl.addClass('ms-standalone-input');
     new Setting(this.contentEl)
       .setName(this.t('文稿关键字', 'Sheet keywords'))
@@ -447,8 +447,8 @@ class ConfirmationPromptModal extends PromiseModal<boolean> {
 
   onOpen(): void {
     this.titleEl.setText(this.heading);
-    this.contentEl.addClass('manuscript-studio-modal');
-    this.modalEl.addClass('ms-writer-dialog', 'ms-confirm-dialog');
+    this.setPromptContent();
+    this.setSheetClasses('ms-writer-dialog', 'ms-confirm-dialog');
     // Keep paths and warnings on separate lines within one scrollable paragraph.
     if (this.message) {
       const [first, ...rest] = this.message.split('\n');
@@ -493,8 +493,8 @@ class ExportFormatPromptModal extends PromiseModal<WritingExportRequest> {
 
   onOpen(): void {
     this.titleEl.setText(this.t('导出', 'Export'));
-    this.contentEl.addClass('manuscript-studio-modal', 'ms-export-format-modal');
-    this.modalEl.addClass('ms-writer-dialog', 'ms-export-dialog');
+    this.setPromptContent('ms-export-format-modal');
+    this.setSheetClasses('ms-writer-dialog', 'ms-export-dialog');
     if (this.projectAvailable) {
       new Setting(this.contentEl)
         .setName(this.t('导出范围', 'Export scope'))

@@ -365,7 +365,10 @@ body.is-phone .modal-container .modal :is(.ms-single-field,.ms-export-format-mod
   flex: none;
 }
 body.is-phone .modal-container .modal .ms-single-field .setting-item-info { order: 2; }
-body.is-phone .modal-container .modal .ms-single-field :is(.setting-item-name,.setting-item-info:not(:has(.setting-item-description:not(:empty)))) {
+/* Goal and Keywords have a hint below the field. Name and Date do not. */
+body.is-phone .modal-container .modal .ms-single-field .setting-item > .setting-item-info > .setting-item-name,
+body.is-phone .modal-container .modal .ms-single-field:not(.ms-standalone-input) .setting-item > .setting-item-info,
+body.is-phone .modal-container .modal .ms-single-field .setting-item.ms-modal-footer-commit > .setting-item-info {
   display: none;
 }
 body.is-phone .modal-container .modal .ms-single-field .setting-item-description {

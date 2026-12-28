@@ -3,7 +3,7 @@ import { TFile, TFolder } from 'obsidian';
 import { NotesRepository } from '../src/notes/notes-repository';
 import { WritingRepository, documentFromSheet, sheetFromMarkdown } from '../src/repository';
 import { noteVaultChange } from '../src/removal-plan';
-import { PhoneAllPreviews, PreviewChanged } from '../src/views/phone-all-previews';
+import { needsPhonePreviews, PhoneAllPreviews, PreviewChanged } from '../src/views/phone-all-previews';
 import { SheetReadError, type BrowseRequest } from '../src/sheet-read-cache';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -109,4 +109,19 @@ it('caps concurrent reads and abandons queued reads when navigating away',async 
   await priming;
   expect(load).toHaveBeenCalledTimes(12);
   expect(index.ready(rows[0]!)).toBeUndefined();
+});
+
+it('checks the phone preview threshold across folders and stops at the 240th Markdown file', () => {
+  const root = new TFolder(''), folder = new TFolder('Notes');
+  root.children = [folder, new TFile('cover.jpg'), new TFile('index.base'), new TFile('a.md')];
+  folder.children = Array.from({length:238}, (_, i) => new TFile('Notes/' + i + '.md'));
+  const vault = { getRoot: () => root } as never;
+  expect(needsPhonePreviews(vault)).toBe(false);
+  const rest = new TFolder('More');
+  Object.defineProperty(rest, 'children', { get() { throw new Error('walked past threshold'); } });
+  folder.children.push(new TFile('Notes/last.md'), rest);
+  expect(needsPhonePreviews(vault)).toBe(true);
+  folder.children.pop();
+  folder.children.pop();
+  expect(needsPhonePreviews(vault)).toBe(false);
 });

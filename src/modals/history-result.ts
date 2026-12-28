@@ -1,3 +1,4 @@
+import { copyText } from '../clipboard';
 import { Platform, type App } from 'obsidian';
 import { PrivateModal } from '../private-modal';
 import { workspaceDocument } from '../windows';
@@ -32,7 +33,7 @@ export async function presentHistoryExport(
   }
   if (!allowed()) return;
   const dialog = new PrivateModal(app);
-  dialog.modalEl.addClass('ms-writer-dialog','ms-confirm-dialog','ms-history-export-result');
+  dialog.setSheetClasses('ms-writer-dialog','ms-confirm-dialog','ms-history-export-result');
   dialog.titleEl.textContent=t('历史版本已导出','Version history exported');
   const text = dialog.contentEl.createEl('textarea', {
     cls:'ms-history-export-path',attr:{readonly:'',rows:'4',spellcheck:'false',
@@ -48,8 +49,8 @@ export async function presentHistoryExport(
     if (!allowed() || !copy.isConnected || copy.disabled) return;
     copy.disabled=true;
     try {
-      await navigator.clipboard.writeText(location);
-      if (allowed()) status.textContent=t('已复制路径。','Path copied.');
+      await copyText(location, copy);
+      if (allowed() && copy.isConnected) status.textContent=t('已复制路径。','Path copied.');
     } catch {
       if (!allowed() || !text.isConnected) return;
       text.focus();

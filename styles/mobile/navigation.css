@@ -68,15 +68,15 @@ body.is-phone .ms-writing-leaf .ms-phone-editor-bar .ms-phone-bar-capsule > butt
 }
 /* The native settings control floats above Ulixes's phone library. Keep its
    header transparent and paint just one circle, even with iOS raised masks. */
-body.is-phone .workspace-drawer.mod-left:has(.workspace-drawer-active-tab-container .manuscript-studio-library)
-  .workspace-drawer-header:has(.mod-settings) {
+body.is-phone .workspace-drawer.mod-left[data-ms-drawer~="library"]
+  .workspace-drawer-header[data-ms-drawer~="settings"] {
   background: none;
   box-shadow: none;
   border: 0;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-body.is-phone .workspace-drawer.mod-left:has(.workspace-drawer-active-tab-container .manuscript-studio-library)
+body.is-phone .workspace-drawer.mod-left[data-ms-drawer~="library"]
   .workspace-drawer-header .workspace-drawer-header-icon.mod-settings {
   box-sizing: border-box;
   flex: 0 0 44px;
@@ -96,7 +96,7 @@ body.is-phone .workspace-drawer.mod-left:has(.workspace-drawer-active-tab-contai
   background: var(--raised-background, var(--background-primary));
   box-shadow: var(--raised-shadow, none);
 }
-body.is-phone .workspace-drawer.mod-left:has(.workspace-drawer-active-tab-container .manuscript-studio-library)
+body.is-phone .workspace-drawer.mod-left[data-ms-drawer~="library"]
   .workspace-drawer-header .workspace-drawer-header-icon.mod-settings.mod-raised::after {
   content: none;
   display: none;

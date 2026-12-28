@@ -84,8 +84,9 @@ body .modal-container .modal.ms-version-browser.ms-history-dialog > .modal-conte
   .modal.ms-version-browser :is(.ms-history-sidebar,.ms-history-reader) {
     grid-row:2/4;display:grid;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);
   }
+  /* A reader without a footer occupies both tracks. */
   .ms-version-browser .ms-history-reader > .ms-history-empty,
-  .ms-version-browser .ms-history-page:has(+ [hidden]) {grid-row:1/-1}
+  .ms-version-browser .ms-history-page:only-child {grid-row:1/-1}
 }
 .ms-version-browser .ms-history-page {
   display:flex;flex-direction:column;min-height:0;min-width:0;flex:1 1 0;

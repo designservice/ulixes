@@ -76,6 +76,18 @@ function dismiss(modal: Modal, close: () => void): void {
 }
 
 export class PrivateModal extends Modal {
+  // These flags belong to this modal for its entire lifetime, including the
+  // host's exit animation. Never add them to the shared Settings container.
+  setSheetClasses(...names: string[]): void {
+    this.containerEl.setAttribute('data-ms-sheet', '');
+    this.modalEl.addClass(...names);
+  }
+
+  protected setPromptContent(...names: string[]): void {
+    this.modalEl.setAttribute('data-ms-prompt', '');
+    this.contentEl.addClass('manuscript-studio-modal', ...names);
+  }
+
   override open(): void { show(this, () => super.open()); }
   override close(): void { dismiss(this, () => super.close()); }
 }

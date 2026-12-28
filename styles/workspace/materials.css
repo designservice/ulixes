@@ -247,7 +247,7 @@ body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-proje
 }
 
 :root body.manuscript-light:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
-:is(.workspace-split, .workspace-tabs, .workspace-tab-container):has(.manuscript-studio-library, .ms-writing-leaf, .ms-dashboard-view) {
+:is(.workspace-split, .workspace-tabs, .workspace-tab-container)[data-ms-layout~="themed"] {
   background: transparent;
 }
 
@@ -742,14 +742,14 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
    ribbon/tab pill never flashes into the Ulysses window toolbar. This remains
    scoped to the actual Ulixes library; ordinary Obsidian sidebars are not
    affected after leaving Writer mode. */
-body:has(.manuscript-studio-library:not(.manuscript-studio-sheet-list)):where(:not(.ms-native-workspace))
+body[data-ms-layout~="collection"][data-ms-layout~="library"]:where(:not(.ms-native-workspace))
 .workspace-ribbon {
   display: none;
 }
 
-body:has(.manuscript-studio-library:not(.manuscript-studio-sheet-list))
+body[data-ms-layout~="collection"][data-ms-layout~="library"]
 .workspace-split.mod-left-split
-> .workspace-tabs:where(:not(.ms-native-front)):has(.manuscript-studio-library:not(.manuscript-studio-sheet-list))
+> .workspace-tabs:where(:not(.ms-native-front))[data-ms-layout~="collection"][data-ms-layout~="library"]
 > .workspace-tab-container {
   height: 100%;
 }
@@ -798,7 +798,7 @@ body:has(.manuscript-studio-library:not(.manuscript-studio-sheet-list))
    a width: that would override the inline value written by Obsidian's resize
    controller. */
 body:not(.is-mobile)
-.workspace-split.mod-left-split:has(> .workspace-tabs.ms-library-tabs) {
+.workspace-split.mod-left-split[data-ms-layout~="pane-parent"][data-ms-layout~="library-tabs"] {
   min-width: 0;
   max-width: none;
 }
@@ -809,7 +809,7 @@ body:not(.is-mobile)
 }
 
 body:not(.is-mobile)
-.workspace-split:has(> .workspace-tabs:is(.ms-library-tabs, .ms-sheet-list-tabs))
+.workspace-split[data-ms-layout~="pane-parent"]:is([data-ms-layout~="library-tabs"], [data-ms-layout~="sheet-tabs"])
 > .workspace-leaf-resize-handle,
 body:not(.is-mobile)
 .workspace-split
@@ -817,9 +817,7 @@ body:not(.is-mobile)
 + .workspace-leaf-resize-handle,
 body:not(.is-mobile)
 .workspace-split
-> .workspace-leaf-resize-handle:has(
-  + .workspace-tabs:is(.ms-library-tabs, .ms-sheet-list-tabs)
-) {
+> .workspace-leaf-resize-handle[data-ms-layout~="before-pane"]:is([data-ms-layout~="library-tabs"], [data-ms-layout~="sheet-tabs"]) {
   display: block;
   width: 9px;
   height: 100%;

@@ -1,9 +1,12 @@
+import { watchPhoneForm } from './phone-host';
 import { workspaceDocument } from '../windows';
 
 /** Obsidian can focus the first input after onOpen. Let the sheet mount
  * without an iOS keyboard, even when an input is already populated. */
 export function startPhoneSheet(modal: HTMLElement, content: HTMLElement, scroller = content): void {
   modal.addClass('ms-phone-form');
+  if (modal.isConnected) watchPhoneForm(modal);
+  else queueMicrotask(() => watchPhoneForm(modal));
   const fields = Array.from(content.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
     'input:not([readonly]):not([type=checkbox]):not([type=radio]), textarea:not([readonly])',
   ));

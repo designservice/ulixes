@@ -86,7 +86,7 @@ export class MigrationFlow {
       const dialog = this.dialog = new Modal(plugin.app);
       this.containerEl = dialog.containerEl;
       this.contentEl = dialog.contentEl;
-      dialog.modalEl.addClass('manuscript-studio-migration-modal');
+      dialog.setSheetClasses('manuscript-studio-migration-modal');
       dialog.onOpen = () => this.onOpen();
       dialog.onClose = () => this.onClose();
     }

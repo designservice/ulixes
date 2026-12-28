@@ -13,7 +13,7 @@ export class ImagePreview extends Modal {
   onOpen(): void {
     const {containerEl,modalEl,contentEl,t,anchor} = this;
     containerEl.addClass('ms-kw-overlay');
-    modalEl.addClass('ms-desktop-panel','ms-image-preview');
+    this.setSheetClasses('ms-desktop-panel','ms-image-preview');
     contentEl.addClass('ms-panel-body');
     const title = t('图片预览', 'Image Preview');
     this.titleEl.setText(title);

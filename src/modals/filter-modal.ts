@@ -90,7 +90,7 @@ export class FilterModal extends FolderAppearanceModal {
       return;
     }
     const { t, draft, contentEl: root } = this;
-    this.modalEl.addClass('ms-filter-editor','ms-has-phone-commit');
+    this.setSheetClasses('ms-filter-editor','ms-has-phone-commit');
     this.titleEl.setText(this.editing ? t('编辑过滤器','Edit Filter') : t('新建过滤器','New Filter'));
     root.empty();
     root.addClass('ms-fe-content');

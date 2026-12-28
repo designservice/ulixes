@@ -24,7 +24,7 @@ export class MoveSheetModal extends Modal {
 
   onOpen(): void {
     const { t, root, current, heading, groups, appearance, choose } = this.options;
-    this.modalEl.addClass('ms-writer-dialog', 'ms-move-dialog');
+    this.setSheetClasses('ms-writer-dialog', 'ms-move-dialog');
     this.contentEl.addClass('ms-move-content');
     this.titleEl.createSpan({ cls: 'ms-move-hint', text: this.options.native
       ? t('将这个文件移到新的组。', 'Move this file to a new group.')

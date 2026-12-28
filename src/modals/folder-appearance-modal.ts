@@ -96,7 +96,7 @@ export class FolderAppearanceModal extends Modal {
   protected get labels() { return this.wording; }
 
   onOpen(): void {
-    this.modalEl.addClass('ms-icon-picker-modal');
+    this.setSheetClasses('ms-icon-picker-modal');
     /* Two stacked fields have to share a label column or their inputs step
        sideways; one field has nothing to line up with. */
     this.modalEl.toggleClass('has-goal', Boolean(this.goalField));

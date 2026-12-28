@@ -1,3 +1,4 @@
+import { canCopyText, copyText } from '../clipboard';
 import { PrivateModal as Modal } from '../private-modal';
 import { userMessage } from '../user-message';
 import { type App, Notice, type TFile } from 'obsidian';
@@ -26,8 +27,8 @@ export class MobileExportReceipt extends Modal {
   onOpen(): void {
     const {t, saved, contentEl} = this;
     const zip = typeof this.data !== 'string';
-    this.modalEl.addClass('ms-writer-dialog', 'ms-export-dialog');
-    contentEl.addClass('manuscript-studio-modal', 'ms-export-format-modal', 'ms-export-receipt');
+    this.setSheetClasses('ms-writer-dialog', 'ms-export-dialog');
+    this.setPromptContent('ms-export-format-modal', 'ms-export-receipt');
     this.titleEl.setText(!this.preview ? t('项目副本已保存','Project copy saved') : t('已保存到文库','Saved to vault'));
     contentEl.createEl('strong', {text: saved.name});
     const path=this.app.vault.getName()+'/'+saved.path;
@@ -52,7 +53,7 @@ export class MobileExportReceipt extends Modal {
         button.disabled = true;
         try { await run(); }
         catch (error) {
-          if ((error as Error)?.name !== 'AbortError') new Notice(userMessage(error, t));
+          if (button.isConnected && this.allowed() && (error as Error)?.name !== 'AbortError') new Notice(userMessage(error, t));
         } finally { button.disabled = false; }
       };
       button.addEventListener('click', () => void handleClick());
@@ -63,9 +64,9 @@ export class MobileExportReceipt extends Modal {
     }
     const preview = this.preview;
     if (!zip && preview) action(t('打开 Markdown', 'Open Markdown'), async () => { await preview(); this.close(); });
-    if (navigator.clipboard?.writeText) action(t('复制路径', 'Copy Path'), async () => {
-      await navigator.clipboard.writeText(path);
-      new Notice(t('已复制路径。', 'Path copied.'));
+    if (canCopyText()) action(t('复制路径', 'Copy Path'), async () => {
+      await copyText(path, location);
+      if (location.isConnected && this.allowed()) new Notice(t('已复制路径。', 'Path copied.'));
     },false,location);
   }
 

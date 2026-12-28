@@ -1136,8 +1136,8 @@ it('counts hidden attachments, subfolders and native documents in both languages
   t.addNative(root + '/Group/Picture.png','image');
   t.addNative(root + '/Group/Paper.pdf','pdf');
   const plan = new RemovalPlan((t.entries.get(root) as TFolder).children);
-  expect(plan.summary(zh => zh)).toContain('2 份文档、2 个附件或其他文件和 1 个文件夹');
-  expect(plan.summary((_, en) => en)).toContain('2 documents, 2 attachments or other files and 1 folder');
+  expect(plan.summary(zh => zh)).toContain('2 份文档 · 2 个附件或其他文件 · 1 个子文件夹');
+  expect(plan.summary((_, en) => en)).toContain('2 documents · 2 attachments or other files · 1 subfolder');
 });
 
 it.each(['reject','no-op'])('stops on host trash %s without a permanent fallback', async mode => {

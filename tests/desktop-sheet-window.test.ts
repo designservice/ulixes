@@ -1,8 +1,35 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { MockElement } from 'obsidian';
-import { mountSheetWindow, revealWindowRow, syncSheetWindow } from '../src/views/desktop-sheet-window';
+import { mountSheetWindow, revealWindowRow, syncSheetDivider, syncSheetWindow } from '../src/views/desktop-sheet-window';
 
 afterEach(() => vi.unstubAllGlobals());
+
+it('tracks selection, section boundaries and the last divider on the immediately preceding row', () => {
+  const row = (name: string) => {
+    const el = new MockElement();
+    el.addClass(name);
+    return Object.assign(el, {
+      classList: { contains: (cls: string) => el.hasClass(cls) },
+      removeAttribute: (name: string) => el.attributes.delete(name),
+    });
+  };
+  const current = row('ms-sheet-row');
+  const next = row('ms-sheet-row');
+  const check = (sibling: MockElement | null, expected?: string) => {
+    Object.assign(current, { nextElementSibling: sibling });
+    syncSheetDivider(current as unknown as Element);
+    expect(current.attributes.get('data-ms-next')).toBe(expected);
+  };
+  check(next, 'row');
+  next.addClass('is-active');
+  check(next, 'active');
+  next.removeClass('is-active');
+  check(next, 'row');
+  check(row('ms-sheet-group-heading'), 'heading');
+  check(row('spacer'));
+  check(next, 'row');
+  check(null);
+});
 
 it('bounds rows, preserves overlap, and reveals distant documents at fractional pitch', () => {
   let resize!: (entries: unknown[]) => void;

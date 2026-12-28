@@ -11,7 +11,11 @@ export function syncQuickSearchButton(
   const header = container.querySelector<HTMLElement>('.view-header');
   if (!header) return;
   let button = header.querySelector<HTMLButtonElement>('.ms-quick-search-button');
+  const left = header.querySelector<HTMLElement>('.view-header-left');
+  header.toggleAttribute?.('data-ms-quick-search', enabled);
   if (!enabled) {
+    header.classList?.remove('ms-quick-search-host');
+    left?.classList?.remove('ms-quick-search-host');
     button?.remove();
     return;
   }
@@ -31,7 +35,9 @@ export function syncQuickSearchButton(
   if (history) {
     if (history.nextElementSibling !== button) history.after(button);
   } else {
-    const left = header.querySelector<HTMLElement>('.view-header-left') ?? header;
-    if (button.parentElement !== left) left.prepend(button);
+    const parent = left ?? header;
+    if (button.parentElement !== parent) parent.prepend(button);
   }
+  header.classList?.toggle('ms-quick-search-host', button.parentElement === header);
+  left?.classList?.toggle('ms-quick-search-host', button.parentElement === left);
 }

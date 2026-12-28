@@ -1,3 +1,4 @@
+import { copyText } from '../clipboard';
 import { Notice, setIcon } from 'obsidian';
 import { historyHighlight } from '../history-diff';
 import { comparisonDiff, type Dispute, type MergePlan, type Segment } from '../history-merge';
@@ -21,14 +22,14 @@ function copyFragment(parent:HTMLElement, text:string, t:Translator) {
   const copy=parent.createEl('button',{cls:'ms-copy-change',attr:{type:'button'}});
   setIcon(copy.createSpan({attr:{'aria-hidden':'true'}}),'copy');
   copy.createSpan({text:t('复制','Copy')});
-  const copyText=async()=>{
+  const onCopy=async()=>{
     if (!copy.isConnected) return;
     try {
-      await navigator.clipboard.writeText(text);
-      new Notice(t('已复制修改','Change copied'),1600);
-    } catch { new Notice(t('复制失败，请选择文字复制。','Select the text to copy it manually.')); }
+      await copyText(text, copy);
+      if (copy.isConnected) new Notice(t('已复制修改','Change copied'),1600);
+    } catch { if (copy.isConnected) new Notice(t('复制失败，请选择文字复制。','Select the text to copy it manually.')); }
   };
-  copy.addEventListener('click',()=>void copyText());
+  copy.addEventListener('click',()=>void onCopy());
 }
 
 // The common text appears once on a phone, across both columns on a Mac.

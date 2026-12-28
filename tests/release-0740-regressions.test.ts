@@ -53,7 +53,7 @@ describe('0.7.40 project appearance and geometry regressions', () => {
     expect(wins(libraryTabs, 'height')).toBe('100%');
     expectScoped('body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs', 'height', '100%');
     expect(wins(leftSplit, 'background')).toBe('var(--ms-ulysses-list)');
-    expectScoped('body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .workspace-split.mod-left-split:has(> .workspace-tabs.ms-library-tabs)', 'background', 'var(--ms-ulysses-list)');
+    expectScoped('body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .workspace-split.mod-left-split[data-ms-layout~="pane-parent"][data-ms-layout~="library-tabs"]', 'background', 'var(--ms-ulysses-list)');
 
     // 37 — direct h3 headings and wrapped headings share one header geometry.
     for (const key of sectionHeadings) {

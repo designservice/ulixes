@@ -228,10 +228,11 @@ for (const file of ['docs/component-scopes.json', 'tests/fixtures/css-cascade-al
 }
 console.log('Five priorities: direct embeds, hidden workspace, startup background, swipe and hidden dialog.');
 
+const libraryScope = modular('9247d1bee7378090c0acc1b0ed214de2b15cdc6c',
+  '4928463d0a0f8e5113e00e5e765fd529194430de2ffb1e2f3fbf71e796a68c94');
 // LibraryScope replaces relational selectors without moving declarations.
 // Only the Mac history colors and the dark phone keyword rules may differ.
-const currentSheet = read('styles.css');
-assert.ok(currentSheet === readStyles(), 'Compiled CSS differs from the component sources');
+const currentSheet = libraryScope('styles.css');
 const rank = rule => specificityList(rule.selector).map(entry => entry.specificity);
 const declarations = rule => [rule.context, rule.declarations.map(d => [d.property, d.value, d.important])];
 const relations = rule => rule.selector.match(/:has\(/g)?.length ?? 0;
@@ -268,9 +269,56 @@ const signatures = sheet => priorities(sheet).map(r => r.signature);
 assert.deepEqual(signatures(currentSheet), signatures(detailsSheet));
 const priorLedger = JSON.parse(phoneDetails('docs/priority-inventory.json'));
 const rows = priorities(currentSheet);
-assert.deepEqual(JSON.parse(read('docs/priority-inventory.json')),
+assert.deepEqual(JSON.parse(libraryScope('docs/priority-inventory.json')),
   priorLedger.map(([i,,...rest]) => [i, rows[i-1].line, ...rest]));
 assert.deepEqual(conflictIds(currentSheet), conflictIds(detailsSheet));
-assert.equal(read('tests/fixtures/css-cascade-allowlist.json'), phoneDetails('tests/fixtures/css-cascade-allowlist.json'));
-assert.deepEqual(JSON.parse(read(fixture)), Object.fromEntries(desktopWinners(currentSheet)));
+assert.equal(libraryScope('tests/fixtures/css-cascade-allowlist.json'), phoneDetails('tests/fixtures/css-cascade-allowlist.json'));
+assert.deepEqual(JSON.parse(libraryScope(fixture)), Object.fromEntries(desktopWinners(currentSheet)));
 console.log('LibraryScope:', relationCount(newRules), 'relational selectors, unchanged declaration order and specificity outside reviewed controls.');
+
+// PaneState projects membership onto the owning panes. The screen-only
+// drawer header case is included in the adjacent toolbar state.
+const paneSheet = read('styles.css');
+assert.ok(paneSheet === readStyles(), 'Compiled CSS differs from the component sources');
+const panes = parseStylesheet(paneSheet).rules;
+assert.equal(relationCount(newRules), 138);
+assert.equal(relationCount(panes), 0);
+const previousPaneRules = newRules.filter(rule => rule.declarations[0]?.line !== 14510);
+assert.equal(previousPaneRules.length, newRules.length - 1);
+assert.equal(panes.length, previousPaneRules.length);
+const folded = newRules.find(rule => rule.declarations[0]?.line === 14510);
+assert.match(folded.selector, /\.ms-phone-screen\) .*\.workspace-drawer-header$/);
+assert.deepEqual(declarations(folded), declarations(panes.find(r => r.selector.includes('[data-ms-drawer~="toolbar"]'))));
+for (const [i, rule] of panes.entries()) {
+  const prior = previousPaneRules[i];
+  assert.deepEqual(declarations(rule), declarations(prior), prior.selector);
+  if (rule.selector === prior.selector) continue;
+  assert.ok(relations(prior) > 0, prior.selector);
+  // Phone drawer, form and toolbar markers can use lower specificity.
+  // No desktop selectors may drift and no phone selector may grow stronger.
+  if (!prior.selector.includes('body.is-phone') && !prior.selector.includes('.workspace-drawer')) {
+    assert.deepEqual(rank(rule), rank(prior), prior.selector);
+  } else {
+    const weights = ranks => ranks.map(([a,b,c]) => a * 10000 + b * 100 + c);
+    const from = weights(rank(prior));
+    const to = weights(rank(rule));
+    assert.ok(from.length === to.length || (from.length === 1 && prior.selector.includes('.ms-single-field')));
+    assert.ok(to.every((value, j) => value <= (from[j] ?? from[0])), prior.selector);
+  }
+}
+assert.deepEqual(signatures(paneSheet), signatures(currentSheet));
+const paneRows = priorities(paneSheet);
+assert.deepEqual(JSON.parse(read('docs/priority-inventory.json')),
+  priorLedger.map(([i,,...rest]) => [i, paneRows[i-1].line, ...rest]));
+const cascadeValues = sheet => findCascadeConflicts(analyse(sheet)).map(c =>
+  [c.key, c.property, c.winner.value, c.winner.important, c.lastWritten.value, c.lastWritten.important]);
+assert.deepEqual(cascadeValues(paneSheet), cascadeValues(currentSheet));
+const snapshot = JSON.parse(read('tests/fixtures/css-cascade-allowlist.json'));
+assert.deepEqual(snapshot.conflicts.map(c => c.id).sort(), conflictIds(paneSheet).sort());
+const desktop = desktopWinners(paneSheet);
+const comparison = compareToBaseline(paneSheet, Object.fromEntries(desktopWinners(currentSheet)));
+assert.deepEqual(comparison.changed, []);
+assert.equal(comparison.removed.length, 7);
+assert.deepEqual(comparison.removed.map(x => x.was).sort(), comparison.added.map(k => desktop.get(k)).sort());
+assert.deepEqual(JSON.parse(read(fixture)), Object.fromEntries(desktop));
+console.log('PaneState: zero relational selectors, unchanged declaration values, priorities and desktop property values.');

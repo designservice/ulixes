@@ -9,6 +9,7 @@ import { RemovalPlan } from './removal-plan';
 import { type App, getFrontMatterInfo, MarkdownView, type Plugin, type TFile } from 'obsidian';
 import { PROP_ID } from './constants';
 import { hasDivergingBuffer, watchFirstIdentity } from './metadata';
+import { SheetOwners } from './sheet-owners';
 import { propertiesOf, sha256Text, sheetId } from './sheet-model';
 import { createWriterId } from './utils';
 
@@ -332,7 +333,7 @@ export class SheetHistory {
   private catchupUntil=0;
   private resumeUntil=0;
   resumeSharing():void {
-    this.lastOwner = undefined;
+    this.owners.clear();
     if (!this.sync?.active || !this.readable) return;
     if (this.automatic) {
       for (const key of this.rolling.keys()) this.publishLatest(key);
@@ -446,6 +447,7 @@ export class SheetHistory {
     }
   }
 
+  readonly owners: SheetOwners;
   private readonly stopIdentity:()=>void;
   private policy: typeof defaults;
   get minutes(): number { return this.policy.minutes; }
@@ -461,6 +463,7 @@ export class SheetHistory {
     private readonly paused: () => boolean = () => false,
     newInstallation = false,
   ) {
+    this.owners = new SheetOwners(app);
     this.stopIdentity=watchFirstIdentity(app,(file,raw)=>this.prepareIdentity(file,raw));
     this.policy = {
       minutes: readOption(app, localKey('history-minutes-v1'), historyMinutes, defaults.minutes),
@@ -582,35 +585,9 @@ export class SheetHistory {
     return result;
   }
 
-  // Repeated reads of one sheet can share a positive lookup until the next
-  // vault or metadata event. Never remember a miss or a partially indexed
-  // vault. Every transaction guard still scans at the point of the write.
-  private watchingOwners = false;
-  private lastOwner?: { id: string; file: TFile };
-
-  // Undefined means not indexed yet. Null means more than one owner.
-  private ownerOf(id: string, reuse: boolean): TFile | null | undefined {
-    const { vault, metadataCache } = this.app;
-    const cached = this.lastOwner;
-    if (reuse && cached?.id === id && vault.getAbstractFileByPath(cached.file.path) === cached.file
-      && metadataCache.getFileCache(cached.file)?.frontmatter?.[PROP_ID] === id) return cached.file;
-    this.lastOwner = undefined;
-    let owner: TFile | undefined;
-    let complete = this.watchingOwners;
-    for (const candidate of vault.getMarkdownFiles()) {
-      const metadata = metadataCache.getFileCache(candidate);
-      if (!metadata) complete = false;
-      if (metadata?.frontmatter?.[PROP_ID] !== id) continue;
-      if (owner) return null;
-      owner = candidate;
-    }
-    if (owner && complete) this.lastOwner = { id, file: owner };
-    return owner;
-  }
-
   private checkUnique(file: TFile, id: string | null, reuse = false): void {
     if (!id) return;
-    const owner = this.ownerOf(id, reuse);
+    const owner = this.owners.ownerOf(id, reuse);
     if (owner !== undefined && owner !== file) {
       throw new Error(this.t('找到相同文稿标识的文件，已暂停此篇文稿的历史版本。', 'Duplicate sheet ID. History paused for this sheet.'));
     }
@@ -815,7 +792,7 @@ export class SheetHistory {
     };
     try {
       const id = sheetId(key.slice(3));
-      const file = id ? this.ownerOf(id, true) : undefined;
+      const file = id ? this.owners.ownerOf(id, true) : undefined;
       if (file === undefined) { defer();return; }
       if (!file || this.pending.has(file)) return;
       const snap=await this.snapshot(file);
@@ -1347,19 +1324,7 @@ export class SheetHistory {
   }
 
   mount(plugin: Plugin): void {
-    const { vault, metadataCache } = this.app;
-    if (vault.on && metadataCache.on && plugin.registerEvent) {
-      const invalidate = () => { this.lastOwner = undefined; };
-      plugin.registerEvent(vault.on('create', invalidate));
-      plugin.registerEvent(vault.on('modify', invalidate));
-      plugin.registerEvent(vault.on('rename', invalidate));
-      plugin.registerEvent(vault.on('delete', invalidate));
-      plugin.registerEvent(metadataCache.on('changed', invalidate));
-      plugin.registerEvent(metadataCache.on('deleted', invalidate));
-      plugin.registerEvent(metadataCache.on('resolve', invalidate));
-      plugin.registerEvent(metadataCache.on('resolved', invalidate));
-      this.watchingOwners = true;
-    }
+    this.owners.mount(plugin);
     const main = workspaceDocument(plugin.app?.workspace);
     plugin.registerDomEvent(main, 'visibilitychange', () => this.flush(!main.hidden));
     plugin.registerDomEvent(window, 'pagehide', () => this.flush(false));
@@ -1373,7 +1338,7 @@ export class SheetHistory {
   // Edits within the typing debounce may still be pending. iOS may suspend
   // us during a write, so a second lifecycle event must not start it again.
   flush(foreground: boolean): void {
-    this.lastOwner = undefined;
+    this.owners.clear();
     if (this.stopped || this.paused()) return;
     if (!this.automatic) return;
     for (const [file, job] of this.pending) {
@@ -1712,7 +1677,7 @@ export class SheetHistory {
   }
 
   private clearTimers(): void {
-    this.lastOwner = undefined;
+    this.owners.clear();
     if (this.catchup!==undefined) window.clearTimeout(this.catchup);
     this.catchup=undefined;
     for (const timer of this.settling.values()) window.clearTimeout(timer);

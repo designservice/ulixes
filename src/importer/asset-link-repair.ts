@@ -1,3 +1,4 @@
+import { orderedLibraryMarkdown } from '../library-index';
 import { type App, TFile, TFolder } from 'obsidian';
 import { hasDivergingBuffer } from '../metadata';
 import { propertiesOf, sheetId } from '../sheet-model';
@@ -27,8 +28,8 @@ export async function repairImportedAssetLinks(
   allowed: () => boolean = () => true,
 ): Promise<AssetLinkRepairResult> {
   const result: AssetLinkRepairResult = { repaired: 0, unchanged: 0, failed: 0 };
-  const notes = app.vault.getMarkdownFiles()
-    .filter((file) => roots.some((root) => root && isWithinPath(file.path, root)));
+  const notes = orderedLibraryMarkdown(app.vault, roots,
+    path => roots.some(root => root && isWithinPath(path, root)));
 
   for (const note of notes) {
     if (!allowed()) { result.failed++; break; }

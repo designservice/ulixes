@@ -691,7 +691,7 @@ body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs .ms-projec
 body:not(.is-mobile).manuscript-light .workspace-tabs.ms-library-tabs .ms-project-structure-column > .ms-notes-groups {
   padding-top: 6px;
 }
-body:not(.is-mobile).manuscript-light .ms-library-toolbar:has(.ms-project-close-corner, .ms-structure-corner-add) {
+body:not(.is-mobile).manuscript-light .ms-library-toolbar[data-ms-corners] {
   width: 100%;
   margin: 0;
   padding-inline: 74px calc(var(--ms-bar-inset) + 1px);
@@ -754,7 +754,7 @@ body.theme-dark.manuscript-light:not(.is-mobile) {
 body.manuscript-light:not(.is-mobile) .manuscript-studio-library:not(.manuscript-studio-sheet-list) {
   --ms-ulysses-soft-selection: color-mix(in srgb, var(--ms-ink) 10%, transparent);
 }
-:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light:not(.is-mobile) .ms-library-toolbar:has(.ms-structure-corner-add) > .ms-project-close-corner {
+:root body:is(.obsidian-app,.theme-light,.theme-dark).manuscript-light:not(.is-mobile) .ms-library-toolbar[data-ms-corners~="add"] > .ms-project-close-corner {
   margin-right: 0;
 }
 body.manuscript-light:not(.is-mobile) .manuscript-studio-library .ms-structure-heading,

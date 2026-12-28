@@ -73,7 +73,7 @@ describe('0.7.37 authoritative Ulysses workbench', () => {
       .filter(([, , declarations]) => /(?:^|\n)\s*(?:width|flex-basis)\s*:(?!\s*calc\(100%)/u.test(declarations));
     expect(lockedPaneBlocks).toEqual([]);
     expect(finalStyles).toMatch(/workspace-leaf-resize-handle[\s\S]*?cursor:\s*col-resize;/u);
-    expectScoped('body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .workspace-split > .workspace-leaf-resize-handle:has( + .workspace-tabs:is(.ms-library-tabs, .ms-sheet-list-tabs) )', 'cursor', 'col-resize');
+    expectScoped('body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .workspace-split > .workspace-leaf-resize-handle[data-ms-layout~="before-pane"]:is([data-ms-layout~="library-tabs"], [data-ms-layout~="sheet-tabs"])', 'cursor', 'col-resize');
   });
 
   it('uses one aligned sheet-list surface and no hover menu gutter', () => {

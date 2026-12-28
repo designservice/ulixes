@@ -4,6 +4,18 @@ import { PhoneSheetMetrics } from './phone-sheet-metrics';
 // remains in WriterLibraryView for filtering, commands and history navigation.
 const windows = new WeakMap<HTMLElement, { sync(): void; reveal(index: number): void }>();
 
+// Each divider belongs to the preceding row. Only its immediate neighbour
+// matters, including a group heading or a virtual window's trailing spacer.
+export function syncSheetDivider(row: Element | null | undefined): void {
+  if (!row?.classList?.contains('ms-sheet-row')) return;
+  const next = row.nextElementSibling;
+  if (next?.classList.contains('ms-sheet-row')) {
+    row.setAttribute('data-ms-next', next.classList.contains('is-active') ? 'active' : 'row');
+  } else if (next?.classList.contains('ms-sheet-group-heading')) {
+    row.setAttribute('data-ms-next', 'heading');
+  } else row.removeAttribute('data-ms-next');
+}
+
 export function syncSheetWindow(list: HTMLElement): void {
   windows.get(list)?.sync();
 }
@@ -58,7 +70,9 @@ export function mountSheetWindow(
       if (i >= lo && i < hi) continue;
       if (mobile) observer.unobserve(row);
       release(row);
+      const previous = row.previousElementSibling;
       row.remove();
+      syncSheetDivider(previous);
       rows.delete(i);
     }
     let anchor: HTMLElement = after;
@@ -69,6 +83,8 @@ export function mountSheetWindow(
         row.setAttribute('aria-posinset', String(i + 1));
         row.setAttribute('aria-setsize', String(count));
         list.insertBefore(row, anchor);
+        syncSheetDivider(row);
+        syncSheetDivider(row.previousElementSibling);
         rows.set(i, row);
         if (mobile) observer.observe(row);
       }

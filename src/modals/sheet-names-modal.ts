@@ -19,7 +19,7 @@ export class SheetNamesModal extends Modal {
 
   onOpen(): void {
     const t = this.t;
-    this.modalEl.addClass('ms-writer-dialog', 'ms-library-review');
+    this.setSheetClasses('ms-writer-dialog', 'ms-library-review');
     this.titleEl.setText(t('整理未命名文稿', 'Name untitled sheets'));
     this.contentEl.empty();
     this.contentEl.createEl('p', { text: t(

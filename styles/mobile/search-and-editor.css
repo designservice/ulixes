@@ -143,7 +143,7 @@ body.is-phone .manuscript-studio-library
    revealed, so "no hover" means "unchanged", not "blank".
    The empty-slot guard for this is at the END of the file, not here: adding
    `:not(:empty)` to this selector fixed the bug and took the last word away
-   from the `:has(> button:focus)` rule below, which the cascade gate caught. */
+   from the focused button rule below, which the cascade gate caught. */
 body.is-phone .manuscript-studio-library
   :is(.ms-phone-bar-slot, .ms-phone-bar-search):hover {
   background: var(--raised-background);
@@ -225,7 +225,7 @@ body.is-phone .ms-writing-leaf .view-actions > .clickable-icon {
    drawer measures (-338px, measured), which would slide the page out from behind
    the sheet. A zero-width drawer pushes by nothing, and its inner is what gets
    positioned. */
-body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) {
+body.is-phone .workspace-drawer.mod-right[data-ms-drawer~="dashboard"] {
   /* `width: 0` alone leaves it 300 wide: the drawer carries `min-width: 300px`,
      and a used width cannot go under it. Asked the browser rather than guessing
      — CSS.getMatchedStylesForNode, asked of the running app. */
@@ -237,13 +237,13 @@ body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-conta
   box-shadow: none;
   background: transparent;
 }
-:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) {
+:root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone .workspace-drawer.mod-right[data-ms-drawer~="dashboard"] {
   width: 0;
 }
-:root body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) {
+:root body.is-phone .workspace-drawer.mod-right[data-ms-drawer~="dashboard"] {
   min-width: 0;
 }
-body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) .workspace-drawer-inner {
+body.is-phone .workspace-drawer.mod-right[data-ms-drawer~="dashboard"] .workspace-drawer-inner {
   position: fixed;
   left: 0;
   right: 0;
@@ -266,7 +266,7 @@ body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-conta
    gets a 28px grab, because a handle you have to hit exactly is the same
    broken promise in a smaller font. */
 body.is-phone .modal.ms-phone-inspector .ms-phone-sheet-handle,
-body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) .ms-phone-sheet-handle {
+body.is-phone .workspace-drawer.mod-right[data-ms-drawer~="dashboard"] .ms-phone-sheet-handle {
   position: absolute;
   top: 0;
   left: 0;
@@ -277,16 +277,16 @@ body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-conta
   touch-action: none;
   cursor: grab;
 }
-body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) .ms-phone-sheet-handle.is-dragging {
+body.is-phone .workspace-drawer.mod-right[data-ms-drawer~="dashboard"] .ms-phone-sheet-handle.is-dragging {
   cursor: grabbing;
 }
-body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) .workspace-drawer-tab-container {
+body.is-phone .workspace-drawer.mod-right[data-ms-drawer~="dashboard"] .workspace-drawer-tab-container {
   padding-top: 20px;
 }
 /* The drawer's own footer and tab switcher are sidebar furniture here too. */
 /* The dimmed page behind the sheet is right this time: there IS a manuscript
    back there, and iOS dims it. */
-body.is-phone .workspace:has(.workspace-drawer.mod-right .workspace-drawer-active-tab-container .ms-dashboard-view)
+body.is-phone .workspace[data-ms-drawer~="dashboard"]
   .workspace-drawer-backdrop {
   display: block;
 }
@@ -428,7 +428,7 @@ body.is-phone .manuscript-studio-library
   background: transparent;
 }
 body.is-phone .manuscript-studio-library
-  .ms-phone-bar-slot:has(> button:focus),
+  div.ms-phone-bar-slot:focus-within,
 body.is-phone .manuscript-studio-library .ms-phone-bar-search:is(:focus, :focus-within) {
   background: var(--raised-background);
 }
@@ -465,7 +465,7 @@ body.is-phone :is(.ms-writing-leaf,.ms-native-document-leaf)
 
 /* ── Phone: the Inspector sheet has room to rise ───────────────────────── */
 /* Keep the resting drawer untransformed so its fixed content uses the viewport. */
-body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view),
+body.is-phone .workspace-drawer.mod-right[data-ms-drawer~="dashboard"],
 body.is-phone:is(.has-native-chrome,.is-sidebar-web-view) .manuscript-studio-library.ms-dock-native .ms-library-shell:is(.is-notes,.is-project) .ms-phone-bottom-bar.ms-ios-dock {
   transform: none;
 }
@@ -479,15 +479,14 @@ body.is-phone .manuscript-studio-library.ms-pane-dock.ms-dock-search
   .ms-phone-screen :is(.ms-section-heading, .ms-library-controls),
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   :is(.ms-utility-card, .ms-structure-section-content)
-  > :is(.ms-group-row, .ms-notes-project-row):not(:has(~ :is(.ms-group-row,
-  .ms-notes-project-row):not([hidden])))::after,
+  > :nth-last-child(1 of :is(.ms-group-row, .ms-notes-project-row):not([hidden]))::after,
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   :is(.ms-group-row, .ms-notes-project-row)[data-has-children="true"]
   > .ms-group-main::after,
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
   .ms-group-row.ms-local-shortcut[data-ms-row-menu="filter"] > .ms-group-main::after,
-body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) .ms-dashboard-close,
-body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) :is(.workspace-drawer-header,
+body.is-phone .workspace-drawer.mod-right[data-ms-drawer~="dashboard"] .ms-dashboard-close,
+body.is-phone .workspace-drawer.mod-right[data-ms-drawer~="dashboard"] :is(.workspace-drawer-header,
   .workspace-drawer-tab-options) {
   display: none;
 }
@@ -631,7 +630,7 @@ body.is-phone .manuscript-studio-library .ms-library-shell.is-project
 /* ── Phone: the Inspector sheet gets its grab handle ───────────────── */
 /* The reference's sheet is headed by the small grey pill every iOS
    sheet uses to say "this drags"; ours rose with nothing at its top edge. */
-body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) .workspace-drawer-inner::after {
+body.is-phone .workspace-drawer.mod-right[data-ms-drawer~="dashboard"] .workspace-drawer-inner::after {
   content: '';
   position: absolute;
   top: 8px;
@@ -758,7 +757,7 @@ body.is-phone .ms-writing-leaf .view-header .view-actions
 }
 
 /* Pad only our own dialogs. Native sheets and Settings position themselves. */
-body.is-phone .modal-container:has(> .modal:where(.ms-writer-dialog,.ms-has-phone-commit,.ms-icon-picker-modal,.ms-symbol-browser,.ms-quick,.ms-theme-import,.ms-image-preview,.ms-kw-pop,.ms-phone-form,.manuscript-studio-migration-modal)) {
+body.is-phone .modal-container[data-ms-sheet] {
   padding-top: calc(var(--safe-area-inset-top, 0px) + 8px);
   padding-bottom: calc(var(--safe-area-inset-bottom, 0px) + 8px);
   box-sizing: border-box;

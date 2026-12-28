@@ -172,10 +172,9 @@ body.is-phone .ms-writing-leaf .markdown-preview-view .markdown-preview-sizer {
    Geometry hangs off `manuscript-studio-library-mounted`, which the view puts
    on the body in onOpen — BEFORE the drawer is ever revealed. Obsidian measures
    the drawer's width to decide how far to push the manuscript, so a width that
-   arrives a frame late (as it does with `:has()`) is measured at the old 84%.
-   The two rules that hide the host's own chrome keep the `:has()` guard,
-   because those must not strip the vault footer off a file explorer sharing the
-   same drawer, and a frame of lag on a paint nobody can see costs nothing. */
+   arrives a frame late is measured at the old 84%.
+   A native leaf in the active tab opts out immediately. The separate
+   library flag protects the vault footer on every other drawer tab. */
 
 /* The restored root may paint New tab, the empty-sheet action or a
    document. Keep it measurable and hit-testable until the drawer covers
@@ -189,24 +188,24 @@ body.is-phone.ms-restoring-phone-library .workspace-split.mod-root {
 }
 
 /* The drawer is the screen. */
-body.is-phone.manuscript-studio-library-mounted .workspace-drawer.mod-left:where(:not(:has(.workspace-drawer-active-tab-container .workspace-leaf-content:not([data-type="manuscript-studio-library"])))) {
+body.is-phone.manuscript-studio-library-mounted .workspace-drawer.mod-left:where(:not([data-ms-drawer~="foreign"])) {
   width: 100%;
   max-width: none;
   box-shadow: none;
 }
 /* Nothing is behind it any more, so the dimming film has nothing to dim. */
-body.is-phone.manuscript-studio-library-mounted .workspace:where(:has(.workspace-drawer.mod-left:not([style*="display: none"]) .workspace-drawer-active-tab-container .manuscript-studio-library)) .workspace-drawer-backdrop {
+body.is-phone.manuscript-studio-library-mounted .workspace:where([data-ms-drawer~="visible"]) .workspace-drawer-backdrop {
   display: none;
 }
 /* The surface runs edge to edge; the CONTENT clears the notch and the home
    indicator. A band of drawer grey above our own background is what made the
    screen read as a panel sitting inside something else. */
 body.is-phone.manuscript-studio-library-mounted
-  .workspace-drawer.mod-left:where(:not(:has(.workspace-drawer-active-tab-container .workspace-leaf-content:not([data-type="manuscript-studio-library"])))) .workspace-drawer-inner {
+  .workspace-drawer.mod-left:where(:not([data-ms-drawer~="foreign"])) .workspace-drawer-inner {
   padding-bottom: 0;
 }
 :root body:is(.obsidian-app,.theme-light,.theme-dark).is-phone.manuscript-studio-library-mounted
-  .workspace-drawer.mod-left:where(:not(:has(.workspace-drawer-active-tab-container .workspace-leaf-content:not([data-type="manuscript-studio-library"])))) .workspace-drawer-inner {
+  .workspace-drawer.mod-left:where(:not([data-ms-drawer~="foreign"])) .workspace-drawer-inner {
   padding-top: 0;
 }
 /* The pane's insets live HERE, in one place, for every phone screen. They were
@@ -255,16 +254,14 @@ body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)
 /* A tab switcher naming the one screen you are looking at is drawer furniture.
    Obsidian's own `file-explorer:open` / `global-search:open` commands still
    reach the other drawer tabs from the palette, so nothing is stranded. */
-body.is-phone .workspace:has(.workspace-drawer.mod-left
-  .workspace-drawer-active-tab-container .manuscript-studio-library)
-  .workspace-drawer.mod-left .workspace-drawer-tab-options {
+body.is-phone .workspace .workspace-drawer.mod-left[data-ms-drawer~="library"] .workspace-drawer-tab-options {
   display: none;
 }
 /* Obsidian 1.16 separated the tab menu from the switcher. The active
    iPhone Library owns its own menu. Its host bar can gain extra children
    while switching out of native UI, before the search dock is repainted. */
 body.is-phone .workspace-drawer.mod-left
-  .workspace-drawer-active-tab-container:has(.manuscript-studio-library.ms-ios-library)
+  .workspace-drawer-active-tab-container[data-ms-drawer~="ios"]
   .workspace-drawer-tab-bar {
   display: none;
 }
@@ -272,9 +269,7 @@ body.is-phone .workspace-drawer.mod-left
    and file count are sidebar furniture and go with the rest of it. Floating
    rather than banded so it costs the list no height; the padding above pays for
    the room it needs. */
-body.is-phone .workspace:has(.workspace-drawer.mod-left
-  .workspace-drawer-active-tab-container .manuscript-studio-library)
-  .workspace-drawer.mod-left .workspace-drawer-header {
+body.is-phone .workspace .workspace-drawer.mod-left[data-ms-drawer~="library"] .workspace-drawer-header {
   position: absolute;
   right: 12px;
   left: auto;
@@ -282,9 +277,7 @@ body.is-phone .workspace:has(.workspace-drawer.mod-left
   padding: 0;
   z-index: 6;
 }
-body.is-phone .workspace:has(.workspace-drawer.mod-left
-  .workspace-drawer-active-tab-container .manuscript-studio-library)
-  .workspace-drawer.mod-left .workspace-drawer-header-left {
+body.is-phone .workspace .workspace-drawer.mod-left[data-ms-drawer~="library"] .workspace-drawer-header-left {
   display: none;
 }
 
@@ -354,11 +347,11 @@ body.is-phone.manuscript-studio-library-mounted.theme-dark {
 
 /* The page is one flat surface all the way down; the drawer under it must not
    show a different grey through the insets. */
-body.is-phone.manuscript-studio-library-mounted .workspace-drawer.mod-left:where(:not(:has(.workspace-drawer-active-tab-container .workspace-leaf-content:not([data-type="manuscript-studio-library"])))),
+body.is-phone.manuscript-studio-library-mounted .workspace-drawer.mod-left:where(:not([data-ms-drawer~="foreign"])),
 body.is-phone.manuscript-studio-library-mounted
-  .workspace-drawer.mod-left:where(:not(:has(.workspace-drawer-active-tab-container .workspace-leaf-content:not([data-type="manuscript-studio-library"])))) .workspace-drawer-inner,
+  .workspace-drawer.mod-left:where(:not([data-ms-drawer~="foreign"])) .workspace-drawer-inner,
 body.is-phone.manuscript-studio-library-mounted
-  .workspace-drawer.mod-left .workspace-drawer-active-tab-container:has(.manuscript-studio-library) {
+  .workspace-drawer.mod-left .workspace-drawer-active-tab-container[data-ms-drawer~="library"] {
   background: var(--ms-phone-surface);
 }
 /* The pane itself needs the mode class and the :not() to out-specify the
@@ -393,9 +386,7 @@ body.is-phone .manuscript-studio-library .ms-phone-screen-title {
   margin-bottom: 16px;
 }
 /* Settings is the nav bar's only control, top right, where Ulysses puts it. */
-body.is-phone .workspace:has(.workspace-drawer.mod-left
-  .workspace-drawer-active-tab-container .manuscript-studio-library)
-  .workspace-drawer.mod-left .workspace-drawer-header {
+body.is-phone .workspace .workspace-drawer.mod-left[data-ms-drawer~="library"] .workspace-drawer-header {
   top: calc(var(--safe-area-inset-top, 0px) + 2px);
   bottom: auto;
 }
@@ -857,15 +848,6 @@ body.is-phone .manuscript-studio-library .ms-phone-screen
   color: #ffffff;
 }
 
-/* Settings belongs to the Library screen. One level in, the reference's
-   top-right control is the screen's own "…", which the header already has. */
-body.is-phone .workspace:has(.workspace-drawer.mod-left
-  .workspace-drawer-active-tab-container .manuscript-studio-library
-  .ms-phone-screen)
-  .workspace-drawer.mod-left .workspace-drawer-header {
-  display: none;
-}
-
 /* Phone dock | Library and editor
    The floating shell lets touches pass through between its controls.
    The native iOS drawer adapts the same shell below the vault switcher. */
@@ -1159,10 +1141,7 @@ body.is-phone .manuscript-studio-library .ms-library-shell.is-project .ms-struct
    it. */
 /* The active Ulixes screen supplies its own toolbar. Leave the host
    header alone on other tabs and when Ulixes has no matching controls. */
-body.is-phone .workspace:has(.workspace-drawer.mod-left
-  .workspace-drawer-active-tab-container .manuscript-studio-library
-  :is(.ms-library-shell.is-project, .ms-phone-library-tools, .ms-phone-list-more))
-  .workspace-drawer.mod-left .workspace-drawer-header {
+body.is-phone .workspace .workspace-drawer.mod-left[data-ms-drawer~="toolbar"] .workspace-drawer-header {
   display: none;
 }
 /* This is where the selected row used to get its blue slab back after the card

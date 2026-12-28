@@ -7,7 +7,7 @@ body.manuscript-light .ms-writing-leaf .view-header {
   border-bottom-color: var(--ms-divider, var(--background-modifier-border));
 }
 
-.workspace-leaf-content:has(> .view-content.ms-dashboard-view)
+.workspace-leaf-content[data-ms-layout~="view"][data-ms-layout~="dashboard"]
 > .view-content.ms-dashboard-view {
   height: 100%;
   background: var(--background-primary);
@@ -824,7 +824,7 @@ body.manuscript-light .ms-writing-leaf .document-search-container
    tab strips only for the leaves that host them; unrelated sidebars keep their
    normal Obsidian chrome. */
 body:not(.is-mobile)
-.workspace-tabs:where(:not(.ms-native-front)):has(.view-content.manuscript-studio-library, .view-content.ms-dashboard-view)
+.workspace-tabs:where(:not(.ms-native-front))[data-ms-layout~="auxiliary"][data-ms-layout~="view"]
 > .workspace-tab-header-container {
   display: none;
 }
@@ -1006,14 +1006,14 @@ body.manuscript-studio-project-mode .ms-project-sheets-column .ms-sheet-list {
 /* Selection hides both adjacent ordinary dividers. A list's top boundary is
    owned by its section heading and therefore remains intact for the first row. */
 body.manuscript-studio-notes-mode
-.ms-note-sheets .ms-sheet-row:has(+ .ms-sheet-row.is-active),
+.ms-note-sheets .ms-sheet-list .ms-sheet-row[data-ms-next="active"],
 body.manuscript-studio-project-mode
-.ms-project-sheets-column .ms-sheet-row:has(+ .ms-sheet-row.is-active) {
+.ms-project-sheets-column .ms-sheet-list .ms-sheet-row[data-ms-next="active"] {
   border-bottom-color: transparent;
 }
 
 /* The word counter must never cover native Find controls. Cmd/Ctrl+F is
    handled as a true toggle by the plugin while the search bar is open. */
-.ms-writing-leaf:has(.document-search-container) .ms-writing-tracker {
+.ms-writing-leaf.ms-find-mounted .ms-writing-tracker {
   display: none;
 }

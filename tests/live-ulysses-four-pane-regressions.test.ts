@@ -175,11 +175,11 @@ describe('live Ulysses four-pane acceptance', () => {
     expect(winningValue(styles, '.workspace-leaf-resize-handle', 'display')).toBe('block');
     expect(winningValue(styles, '.workspace-leaf-resize-handle', 'pointer-events')).toBe('auto');
     expect(winningValue(styles, '.workspace-leaf-resize-handle', 'cursor')).toBe('col-resize');
-    expectWinner(winningDeclaration(cascade, '.workspace-leaf-resize-handle', 'pointer-events'), 'body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .workspace-split > .workspace-leaf-resize-handle:has( + .workspace-tabs:is(.ms-library-tabs, .ms-sheet-list-tabs) )', 'auto');
-    expectWinner(winningDeclaration(cascade, '.workspace-leaf-resize-handle', 'cursor'), 'body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .workspace-split > .workspace-leaf-resize-handle:has( + .workspace-tabs:is(.ms-library-tabs, .ms-sheet-list-tabs) )', 'col-resize');
+    expectWinner(winningDeclaration(cascade, '.workspace-leaf-resize-handle', 'pointer-events'), 'body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .workspace-split > .workspace-leaf-resize-handle[data-ms-layout~="before-pane"]:is([data-ms-layout~="library-tabs"], [data-ms-layout~="sheet-tabs"])', 'auto');
+    expectWinner(winningDeclaration(cascade, '.workspace-leaf-resize-handle', 'cursor'), 'body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .workspace-split > .workspace-leaf-resize-handle[data-ms-layout~="before-pane"]:is([data-ms-layout~="library-tabs"], [data-ms-layout~="sheet-tabs"])', 'col-resize');
     const seam = winningDeclaration(styles, '.workspace-leaf-resize-handle', 'pointer-events');
-    expect(seam?.selector).toContain('.ms-library-tabs');
-    expect(seam?.selector).toContain('.ms-sheet-list-tabs');
+    expect(seam?.selector).toContain('[data-ms-layout~="library-tabs"]');
+    expect(seam?.selector).toContain('[data-ms-layout~="sheet-tabs"]');
   });
 
   it('keeps hidden-markup headings restrained while tables follow body scale', () => {
@@ -283,11 +283,11 @@ describe('live Ulysses four-pane acceptance', () => {
   });
 
   it('removes the host ribbon and purple tab pill from the mounted library toolbar', () => {
-    expectScoped('body:has(.manuscript-studio-library:not(.manuscript-studio-sheet-list)):where(:not(.ms-native-workspace)) .workspace-ribbon', 'display', 'none');
+    expectScoped('body[data-ms-layout~="collection"][data-ms-layout~="library"]:where(:not(.ms-native-workspace)) .workspace-ribbon', 'display', 'none');
     expectScoped('body:not(.is-mobile).manuscript-light .workspace-tabs:is(.ms-library-tabs, .ms-sheet-list-tabs):where(:not(.ms-native-front)) > .workspace-tab-header-container', 'display', 'none');
     expect(acceptance).toMatch(
       /> \.workspace-tab-container\s*\{\s*height:\s*100%;/,
     );
-    expectScoped('body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .workspace-tabs:has(> .workspace-leaf-container .ms-writing-leaf) > .workspace-tab-container', 'height', '100%');
+    expectScoped('body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .workspace-tabs[data-ms-layout~="leaf-container"][data-ms-layout~="writing"] > .workspace-tab-container', 'height', '100%');
   });
 });

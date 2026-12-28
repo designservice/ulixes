@@ -26,10 +26,10 @@ describe('Cupertino layout regression contract', () => {
     expect(sheetView).toContain('manuscript-studio-sheet-list');
     expect(styles).toMatch(/\.manuscript-studio-sheet-list\s*\{[^}]*overflow:\s*hidden/s);
     expect(styles).toMatch(
-      /\.workspace-leaf-content:has\(>\s*\.view-content\.manuscript-studio-sheet-list\)\s*>\s*\.view-header\s*\{[^}]*display:\s*none;/s,
+      /\.workspace-leaf-content\[data-ms-layout~="view"\]\[data-ms-layout~="sheets"\]\s*>\s*\.view-header\s*\{[^}]*display:\s*none;/s,
     );
     // The native iOS header belongs to a different leaf.
-    expectScoped('.workspace-leaf-content:has(> .view-content.manuscript-studio-sheet-list) > .view-header', 'display', 'none');
+    expectScoped('.workspace-leaf-content[data-ms-layout~="view"][data-ms-layout~="sheets"] > .view-header', 'display', 'none');
     expectScoped('body.is-phone.has-native-chrome .ms-writing-leaf.ms-sheet-navigation > .view-header', 'display', 'none');
     expect(styles).toMatch(
       /\.manuscript-studio-library:not\(\.manuscript-studio-sheet-list\)[\s\S]*>\s*\.ms-library-shell/s,
@@ -42,9 +42,9 @@ describe('Cupertino layout regression contract', () => {
     );
     expectScoped('body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .workspace-split.mod-left-split', 'animation', 'none');
     expect(styles).toMatch(
-      /workspace-leaf:has\([^)]*manuscript-studio-library\)\s*\{[^}]*animation:\s*none;/s,
+      /workspace-leaf\[data-ms-layout~="auxiliary"\]\[data-ms-layout~="view"\]\[data-ms-layout~="collection"\]\s*\{[^}]*animation:\s*none;/s,
     );
-    expectScoped('body.manuscript-light .workspace-leaf:has(.workspace-leaf-content > .view-content.manuscript-studio-library)', 'animation', 'none');
+    expectScoped('body.manuscript-light .workspace-leaf[data-ms-layout~="auxiliary"][data-ms-layout~="view"][data-ms-layout~="collection"]', 'animation', 'none');
   });
 
   it('removes the redundant Notes identity block and starts directly with the compact navigation tree', () => {
@@ -126,9 +126,9 @@ describe('Cupertino layout regression contract', () => {
       /body:not\(\.is-mobile\)[^{}]*\.workspace-split\.mod-root[^{}]*>\s*\.workspace-tabs\.manuscript-studio-document-tabs[^{}]*>\s*\.workspace-tab-header-container\s*\{[^}]*display:\s*none/s,
     );
     expect(styles).toMatch(
-      /body\.manuscript-studio-document-active:not\(\.is-mobile\)\s+\.workspace-split\.mod-root\s*>\s*\.workspace-tabs:where\(:not\(\.ms-native-front\)\):has\(>\s*\.workspace-leaf-container\s+\.ms-writing-leaf\)\s*>\s*\.workspace-tab-header-container\s*\{\s*display:\s*none;/s,
+      /body\.manuscript-studio-document-active:not\(\.is-mobile\)\s+\.workspace-split\.mod-root\s*>\s*\.workspace-tabs:where\(:not\(\.ms-native-front\)\)\[data-ms-layout~="leaf-container"\]\[data-ms-layout~="writing"\]\s*>\s*\.workspace-tab-header-container\s*\{\s*display:\s*none;/s,
     );
-    expectScoped('body.manuscript-studio-document-active:not(.is-mobile) .workspace-split.mod-root > .workspace-tabs:where(:not(.ms-native-front)):has(> .workspace-leaf-container .ms-writing-leaf) > .workspace-tab-header-container', 'display', 'none');
+    expectScoped('body.manuscript-studio-document-active:not(.is-mobile) .workspace-split.mod-root > .workspace-tabs:where(:not(.ms-native-front))[data-ms-layout~="leaf-container"][data-ms-layout~="writing"] > .workspace-tab-header-container', 'display', 'none');
   });
 
   it('uses one continuous sheet stream without database-style pagination', () => {

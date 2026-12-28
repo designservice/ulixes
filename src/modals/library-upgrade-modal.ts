@@ -27,7 +27,7 @@ export class LibraryUpgradeModal extends Modal {
 
   onOpen(): void {
     const t = this.tr;
-    this.modalEl.addClass('ms-writer-dialog', 'ms-library-review');
+    this.setSheetClasses('ms-writer-dialog', 'ms-library-review');
     this.titleEl.setText(t('整理旧稿中的附件链接', 'Organize attachment links in older sheets'));
     const el = this.contentEl;
     el.empty();

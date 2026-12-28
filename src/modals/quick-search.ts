@@ -33,7 +33,7 @@ export class QuickSearchModal extends Modal {
 
   onOpen(): void {
     this.containerEl.addClass('ms-quick-overlay');
-    this.modalEl.addClass('ms-quick','ms-desktop-panel');
+    this.setSheetClasses('ms-quick','ms-desktop-panel');
     this.contentEl.addClass('ms-panel-body');
     this.titleEl.setText(this.t('快速打开','Quick Open'));
     const bar = this.contentEl.createDiv({cls:'ms-quick-bar'});

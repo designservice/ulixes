@@ -233,9 +233,9 @@ body.manuscript-light
 /* Ulixes supplies its own settings affordance and document statistics.
    Remove the redundant host footer/profile and global status bar only while
    the Writer library is actually mounted; normal Obsidian remains intact. */
-:root body:has(.manuscript-studio-library:not(.manuscript-studio-sheet-list)):where(:not(.ms-native-workspace))
+:root body[data-ms-layout~="collection"][data-ms-layout~="library"]:where(:not(.ms-native-workspace))
 .workspace-sidedock-vault-profile,
-:root body:has(.manuscript-studio-library:not(.manuscript-studio-sheet-list)):where(:not(.ms-native-workspace))
+:root body[data-ms-layout~="collection"][data-ms-layout~="library"]:where(:not(.ms-native-workspace))
 .status-bar {
   display: none;
 }
@@ -385,13 +385,13 @@ body.manuscript-light
    restored root split can be nested more deeply than the earlier selectors
    assumed, so match the tab group that actually owns the writing leaf. */
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
-.workspace-tabs:where(:not(.ms-native-front)):has(> .workspace-leaf-container .ms-writing-leaf)
+.workspace-tabs:where(:not(.ms-native-front))[data-ms-layout~="leaf-container"][data-ms-layout~="writing"]
 > .workspace-tab-header-container {
   display: none;
 }
 
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
-.workspace-tabs:has(> .workspace-leaf-container .ms-writing-leaf)
+.workspace-tabs[data-ms-layout~="leaf-container"][data-ms-layout~="writing"]
 > .workspace-tab-container {
   height: 100%;
 }
@@ -631,12 +631,12 @@ body.manuscript-light .ms-writing-leaf .view-actions
 /* Inspector is a narrow translucent utility pane. The host split remains
    draggable but cannot balloon beyond Ulysses' information density. */
 body:not(.is-mobile)
-.workspace-split.mod-right-split:has(.ms-dashboard-view) {
+.workspace-split.mod-right-split[data-ms-layout~="dashboard"] {
   -webkit-backdrop-filter: blur(38px) saturate(125%);
   backdrop-filter: blur(38px) saturate(125%);
 }
 :root body:not(.is-mobile)
-.workspace-split.mod-right-split:has(.ms-dashboard-view) {
+.workspace-split.mod-right-split[data-ms-layout~="dashboard"] {
   background: var(--ms-ulysses-inspector);
 }
 
@@ -708,7 +708,7 @@ body.manuscript-light .ms-dashboard-link-label {
 @media (prefers-reduced-transparency: reduce) {
   body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
   .workspace-tabs.ms-library-tabs,
-  body:not(.is-mobile) .workspace-split.mod-right-split:has(.ms-dashboard-view) {
+  body:not(.is-mobile) .workspace-split.mod-right-split[data-ms-layout~="dashboard"] {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -769,7 +769,7 @@ body.manuscript-light.theme-light {
 }
 
 body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
-.workspace-split.mod-left-split:has(> .workspace-tabs.ms-library-tabs) {
+.workspace-split.mod-left-split[data-ms-layout~="pane-parent"][data-ms-layout~="library-tabs"] {
   min-width: 180px;
   max-width: none;
 }
@@ -798,7 +798,7 @@ body:not(.is-mobile) .workspace-tabs.ms-sheet-list-tabs {
 }
 
 body:not(.is-mobile)
-.workspace-split.mod-right-split:has(.ms-dashboard-view) {
+.workspace-split.mod-right-split[data-ms-layout~="dashboard"] {
   min-width: 194px;
   max-width: none;
 }

@@ -24,7 +24,7 @@ body:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode):not(.is-
 }
 
 body.manuscript-light
-.workspace-leaf:has(.workspace-leaf-content > .view-content.manuscript-studio-library) {
+.workspace-leaf[data-ms-layout~="auxiliary"][data-ms-layout~="view"][data-ms-layout~="collection"] {
   animation: none;
   transform: none;
 }

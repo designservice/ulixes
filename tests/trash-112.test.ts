@@ -90,11 +90,9 @@ it('keeps a short singular warning without empty categories',()=>{
   group.children.push(new TFile('Trash/A/Draft.md'));
   const plan=new RemovalPlan([group]);
   const zh=plan.summary(s=>s),en=plan.summary((_,s)=>s);
-  expect(zh).toContain('1 个文件和 1 个文件夹');
-  expect(zh).toContain('含未显示项');
+  expect(zh).toBe('1 个文件 · 1 个子文件夹');
   expect(zh).not.toMatch(/附件|0 个/);
-  expect(en).toContain('1 file and 1 folder');
-  expect(en).toContain('including unlisted items');
+  expect(en).toBe('1 file · 1 subfolder');
   expect(en).not.toMatch(/0 |1 files|1 folders/);
 });
 
@@ -102,11 +100,11 @@ it.each([
   [new TFile('Trash/x.canvas'),'1 个文件','1 file'],
   [new TFile('Trash/x.base'),'1 个文件','1 file'],
   [new TFile('Trash/x.pdf'),'1 个附件或其他文件','1 attachment or other file'],
-  [new TFolder('Trash/Empty'),'1 个文件夹','1 folder'],
-] as const)('labels a single entry without zero categories: %s',(entry,zh,en)=>{
+  [new TFolder('Trash/Empty'),'1 个子文件夹','1 subfolder'],
+] as const)('distinguishes files and empty directories: %s',(entry,zh,en)=>{
   const plan=new RemovalPlan([entry]);
-  expect(plan.summary(s=>s)).toContain(zh+'（含未显示项）');
-  expect(plan.summary((_,s)=>s)).toContain(en+' (including unlisted items)');
+  expect(plan.summary(s=>s)).toBe(zh);
+  expect(plan.summary((_,s)=>s)).toBe(en);
 });
 it('keeps partial completion singular and hides the underlying path',async()=>{
   const {userMessage}=await import('../src/user-message');

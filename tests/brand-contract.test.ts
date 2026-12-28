@@ -125,14 +125,14 @@ describe('Ulixes release contract', () => {
     expect(sheetView).toContain("addClass('ms-sheet-list-tabs')");
     expect(sheetView).toContain("removeClass('ms-sheet-list-tabs')");
     expect(styles).toContain(
-      '.workspace-split:has(> .workspace-tabs.ms-sheet-list-tabs)',
+      '.workspace-split[data-ms-layout~="pane-parent"][data-ms-layout~="sheet-tabs"]',
     );
     expect(styles).toContain(
-      '.workspace-leaf-resize-handle:has(+ .workspace-tabs.ms-sheet-list-tabs)',
+      '.workspace-leaf-resize-handle[data-ms-layout~="before-pane"][data-ms-layout~="sheet-tabs"]',
     );
     expect(styles).toContain('width: 9px;');
     expect(styles).toContain('cursor: col-resize;');
-    expectScoped('body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .workspace-split > .workspace-leaf-resize-handle:has( + .workspace-tabs:is(.ms-library-tabs, .ms-sheet-list-tabs) )', 'pointer-events', 'auto');
+    expectScoped('body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode) .workspace-split > .workspace-leaf-resize-handle[data-ms-layout~="before-pane"]:is([data-ms-layout~="library-tabs"], [data-ms-layout~="sheet-tabs"])', 'pointer-events', 'auto');
     expect(styles).toContain('max-width: none;');
   });
 

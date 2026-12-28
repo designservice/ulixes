@@ -231,22 +231,22 @@ body.is-phone .manuscript-studio-library .ms-library-shell.is-project .ms-projec
 /* On the phone Settings index the raised X can paint its material
    outside the circle. Clip just this control, retaining its native shadow,
    hit target, pseudo-element and handler when leaving Ulixes. */
-body.is-phone:not(.has-native-chrome,.is-native-sheet) .modal-container .modal.mod-settings:has(.manuscript-studio-settings) > .modal-header-button.mod-raised:has(> svg.lucide-x) {
+html body.is-phone:not(.has-native-chrome,.is-native-sheet) .modal-container .modal.mod-settings[data-ms-settings-panel] > .modal-header-button.mod-raised[data-ms-settings-x] {
   overflow:hidden;
   isolation:isolate;
   corner-shape:round;
   border-radius:50%;
 }
-body.is-phone:not(.has-native-chrome,.is-native-sheet) .modal-container .modal.mod-settings:has(.manuscript-studio-settings) > .modal-header-button.mod-raised:has(> svg.lucide-x)::after {
+html body.is-phone:not(.has-native-chrome,.is-native-sheet) .modal-container .modal.mod-settings[data-ms-settings-panel] > .modal-header-button.mod-raised[data-ms-settings-x]::after {
   z-index:-1;
   pointer-events:none;
 }
 /* The close control is a sibling of the header, while Back lives inside
    the title. Scope by the mounted Ulixes page, including its subpages.
    Do not change hit boxes, host navigation, or the native shadow. */
-body.is-phone .modal-container .modal.mod-settings:has(.manuscript-studio-settings > :is(.setting-group,.ms-file-header))
+body.is-phone .modal-container .modal.mod-settings[data-ms-settings-panel][data-ms-settings-page]
   > :is(.modal-header-button,.modal-close-button),
-body.is-phone .modal-container .modal.mod-settings:has(.manuscript-studio-settings > :is(.setting-group,.ms-file-header))
+body.is-phone .modal-container .modal.mod-settings[data-ms-settings-panel][data-ms-settings-page]
   > .modal-header .modal-setting-back-button,
 body.is-phone .modal-container .modal:is(.ms-phone-form,.ms-has-phone-commit,.ms-filter-editor,.ms-phone-inspector,.ms-writer-dialog,.ms-move-dialog,.manuscript-studio-migration-modal,.ms-icon-picker-modal,.ms-theme-import)
   > :is(.modal-close-button,.modal-header-button,.ms-modal-commit) {
@@ -257,9 +257,9 @@ body.is-phone .modal-container .modal:is(.ms-phone-form,.ms-has-phone-commit,.ms
   border-radius: 50%;
   box-sizing: border-box;
 }
-body.is-phone .modal-container .modal.mod-settings:has(.manuscript-studio-settings > :is(.setting-group,.ms-file-header))
+body.is-phone .modal-container .modal.mod-settings[data-ms-settings-panel][data-ms-settings-page]
   > :is(.modal-header-button,.modal-close-button)::after,
-body.is-phone .modal-container .modal.mod-settings:has(.manuscript-studio-settings > :is(.setting-group,.ms-file-header))
+body.is-phone .modal-container .modal.mod-settings[data-ms-settings-panel][data-ms-settings-page]
   > .modal-header .modal-setting-back-button::after,
 body.is-phone .modal-container .modal:is(.ms-phone-form,.ms-has-phone-commit,.ms-filter-editor,.ms-phone-inspector,.ms-writer-dialog,.ms-move-dialog,.manuscript-studio-migration-modal,.ms-icon-picker-modal,.ms-theme-import)
   > :is(.modal-close-button,.modal-header-button,.ms-modal-commit)::after {
@@ -283,7 +283,7 @@ body.is-phone .modal-container .modal:is(.ms-phone-form,.ms-has-phone-commit,.ms
 
 /* Only the plain sheet list uses white paper. Library and Search keep
    their grouped background, including the area around the safe insets. */
-body.is-phone.manuscript-studio-library-mounted:not(.theme-dark):has(.manuscript-studio-library:not(.ms-phone-departure) .ms-phone-screen .ms-sheet-list:not(.ms-search-results)) {
+body.is-phone.manuscript-studio-library-mounted:not(.theme-dark).ms-phone-list-paper {
   --ms-phone-surface: #fff;
 }
 body.is-phone .manuscript-studio-library:not(.manuscript-studio-sheet-list)

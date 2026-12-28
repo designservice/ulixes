@@ -1,3 +1,4 @@
+import { copyText } from '../clipboard';
 import { PrivateModal as Modal } from '../private-modal';
 import { isCompositionKey, isComposingInput } from '../ime';
 import { App, Menu, Notice } from 'obsidian';
@@ -16,7 +17,7 @@ export class KeywordPopover extends Modal {
   onOpen(): void {
     const { containerEl, modalEl, contentEl, t } = this;
     containerEl.addClass('ms-kw-overlay');
-    modalEl.addClass('ms-kw-pop','ms-desktop-panel');
+    this.setSheetClasses('ms-kw-pop','ms-desktop-panel');
     contentEl.addClass('ms-panel-body');
     this.titleEl.setText(t('关键字','Keywords'));
     this.anchor.addClass('ms-editing-words');
@@ -162,7 +163,12 @@ export class KeywordManager extends Modal {
       more.onclick = e => {
         const menu = new Menu();
         menu.addItem(item => item.setTitle(t('复制关键字','Copy Keywords')).setIcon('copy').setDisabled(!words.length)
-          .onClick(() => void navigator.clipboard.writeText(words.join(', '))));
+          .onClick(() => {
+            if (!more.isConnected) return;
+            void copyText(words.join(', '), more).catch(() => {
+              if (more.isConnected) new Notice(t('未能复制关键字，请重试。', 'Could not copy keywords. Try again.'));
+            });
+          }));
         if (pinned) menu.addItem(item => item.setTitle(t('按名称排序','Sort by Name')).setIcon('arrow-down-a-z')
           .onClick(() => void this.update([...favorites].sort((a,b)=>a.localeCompare(b)))));
         menu.showAtMouseEvent(e);

@@ -1,8 +1,24 @@
-import type { App, TFile } from 'obsidian';
+import { type App, TFile, TFolder, type Vault } from 'obsidian';
 import { stamp } from '../removal-plan';
 import { documentFromSheet, sheetFields } from '../repository';
 import type { LibraryDocumentRecord, SheetRecord } from '../types';
 import { PhoneSheetMetrics } from './phone-sheet-metrics';
+
+// Only the All preview threshold matters. Count the live index lazily,
+// without allocating an array of every Markdown file or reading any body.
+export function needsPhonePreviews(vault: Vault): boolean {
+  const root = vault.getRoot?.();
+  if (!root) return false;
+  const folders = [root];
+  let found = 0;
+  while (folders.length) {
+    for (const entry of folders.pop()!.children) {
+      if (entry instanceof TFolder) folders.push(entry);
+      else if (entry instanceof TFile && entry.extension === 'md' && ++found === 240) return true;
+    }
+  }
+  return false;
+}
 
 type Revision = { path: string; stamp: string; cache: object };
 

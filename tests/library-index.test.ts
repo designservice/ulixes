@@ -5,6 +5,8 @@ import { DEFAULT_SETTINGS } from '../src/types';
 import { WritingRepository } from '../src/repository';
 import { NotesRepository } from '../src/notes/notes-repository';
 import { libraryEntries } from '../src/library-index';
+import { previewUpgrade } from '../src/importer/library-upgrade';
+import { repairImportedAssetLinks } from '../src/importer/asset-link-repair';
 import { nameBackups, previewNames } from '../src/legacy-names';
 
 function library() {
@@ -112,6 +114,7 @@ it('skips startup recovery without an archive, then keeps host folder order in a
   expect(access.restoreMovedFolderAppearances()).toBe(true);
   expect(plugin.settings.folderAppearances[first.path]).toEqual(appearance);
   expect(plugin.settings.folderAppearances[second.path]).toBeUndefined();
+  expect(vault.getAllFolders).toHaveBeenCalledOnce();
   expect(forbidden).not.toHaveBeenCalled();
 });
 
@@ -168,4 +171,69 @@ it('falls back only for missing keyword metadata and discards pending results on
     return {keywords:['late']} as never;
   });
   expect(await modal.collectLibraryKeywords()).toEqual([]);
+});
+
+it('limits startup icon recovery to library folders with archived names, including folded paths', () => {
+  const {plugin, vault, group, sheet, forbidden} = library();
+  const icon = {icon: 'feather', color: '#00f'};
+  group('Outside');
+  group('Outside/Book');
+  group('Outside/Book/Café');
+  const note = group('Notes/Café');
+  const drafts = group('Projects/Drafts');
+  for (let i=0;i<12000;i++) group('Outside/' + i);
+  for (let i=0;i<200;i++) group('Notes/other-' + i);
+  const ignored = sheet('Notes/A.md','');
+  Object.defineProperty(ignored,'extension',{get:forbidden});
+  plugin.settings.folderAppearanceArchive = {'Old/Notes/CAFÉ':icon,'Old/Writing/drafts':icon};
+  const access = plugin as unknown as {
+    restoreMovedFolderAppearances():boolean;
+    findMovedFolderAppearance(path:string): unknown;
+  };
+  const match = vi.spyOn(access,'findMovedFolderAppearance');
+  expect(access.restoreMovedFolderAppearances()).toBe(true);
+  expect(plugin.settings.folderAppearances).toEqual({[note.path]:icon,[drafts.path]:icon});
+  expect(match).toHaveBeenCalledTimes(2);
+  expect(access.restoreMovedFolderAppearances()).toBe(false);
+  expect(match).toHaveBeenCalledTimes(2);
+  expect(vault.getAllFolders).not.toHaveBeenCalled();
+  expect(forbidden).not.toHaveBeenCalled();
+});
+
+it('skips unrelated Markdown and excluded branches during a small cleanup', async () => {
+  const {app,group,sheet,vault,forbidden} = library();
+  const scope = {notes:'Notes', projects:'Projects'};
+  group('Outside');
+  const ignored = group('Projects/Archive');
+  for (let i=0;i<12000;i++) sheet('Outside/' + i + '.md','');
+  sheet('Projects/Archive/old.md','');
+  sheet('Projects/_project.md','');
+  Object.defineProperty(ignored,'children',{get:forbidden});
+  expect((await previewUpgrade(app,scope)).changes).toEqual([]);
+  expect(vault.read).not.toHaveBeenCalled();
+  const only = sheet('Notes/Only.md','');
+  await previewUpgrade(app,scope);
+  expect(vault.read).toHaveBeenCalledExactlyOnceWith(only);
+  vault.read.mockClear();
+  expect(await repairImportedAssetLinks(app, ['Notes/', 'Notes'])).toEqual({unchanged:1,failed:0,repaired:0});
+  expect(vault.read).toHaveBeenCalledExactlyOnceWith(only);
+  expect(forbidden).not.toHaveBeenCalled();
+});
+
+it('preserves host interleaving for multiple cleanup targets and interrupted repair', async () => {
+  const {app,group,sheet,vault} = library();
+  const first = sheet('Notes/First.md','');
+  const middle = sheet('Projects/Middle.md','');
+  const last = sheet('Notes/Last.md','');
+  group('Notes2');
+  const unrelated = sheet('Notes2/Unrelated.md','');
+  vault.getMarkdownFiles.mockImplementation(() => [first, unrelated, middle, last] as never);
+  await previewUpgrade(app,{notes:'Notes',projects:'Projects'});
+  expect(vault.read.mock.calls.map(([file])=>file)).toEqual([first,middle,last]);
+  expect(vault.getMarkdownFiles).toHaveBeenCalledOnce();
+  vault.read.mockClear();
+  expect(await repairImportedAssetLinks(app,['Notes','Projects'],() => vault.read.mock.calls.length < 2))
+    .toEqual({unchanged:2,failed:1,repaired:0});
+  expect(vault.read.mock.calls.map(([file])=>file)).toEqual([first,middle]);
+  expect(vault.getMarkdownFiles).toHaveBeenCalledTimes(2);
 });

@@ -187,6 +187,7 @@ export class WriterSheetListView extends ItemView {
     this.plugin.handleSheetListViewClosed(this);
     this.positions.clear();
     this.owner = null;
+    this.contentEl.classList?.remove('ms-reveal-library');
     this.contentEl.empty();
   }
 
@@ -266,6 +267,7 @@ export class WriterSheetListView extends ItemView {
     this.owner = null;
     this.listKey = '';
     this.revealNavigation = null;
+    this.contentEl.classList?.remove('ms-reveal-library');
     this.contentEl.empty();
   }
 
@@ -278,6 +280,7 @@ export class WriterSheetListView extends ItemView {
   }
 
   private renderNavigationReveal(host: HTMLElement): void {
+    this.contentEl.classList?.toggle('ms-reveal-library', this.navigationCollapsed && !!this.revealNavigation);
     if (!this.navigationCollapsed || !this.revealNavigation) return;
     // Once the library is collapsed this sheet toolbar becomes the first
     // visible Ulixes toolbar. Keep the restore action inside that real

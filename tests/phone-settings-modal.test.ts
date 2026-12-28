@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { PrivateModal } from '../src/private-modal';
 import { analyse } from '../scripts/css-cascade.mjs';
 import { reachesDesktop } from '../scripts/desktop-cascade.mjs';
 
@@ -16,8 +17,29 @@ describe('the settings sheet reaches the edge it was drawn for', () => {
     expect(styles).not.toContain('.modal.mod-settings.mod-sidebar-layout');
     expect(styles).not.toContain('.modal-container:has(> .modal.mod-sidebar-layout)');
     expect(styles).not.toContain('body.is-phone :is(button, a,');
-    expect(styles).not.toMatch(/body\.is-phone \.workspace-drawer\.mod-right(?!:has)/);
+    const right = 'body.is-phone .workspace-drawer.mod-right[data-ms-drawer~="dashboard"]';
+    expect(styles).toContain(right);
+    expect(styles).not.toMatch(/body\.is-phone \.workspace-drawer\.mod-right(?!\[data-ms-drawer~="dashboard"\])/);
     expect(styles).not.toMatch(/body\.manuscript-light \.workspace-leaf-content\[data-type='empty'\]/);
+  });
+
+  it('assigns safe area and prompt colors only to their owning dialog', () => {
+    class Prompt extends PrivateModal {
+      render(): void { this.setPromptContent('ms-date-time-modal'); }
+    }
+    const prompt = new Prompt({} as never);
+    const other = new PrivateModal(prompt.app);
+    prompt.render();
+    expect(prompt.modalEl.hasAttribute('data-ms-prompt')).toBe(true);
+    expect(prompt.contentEl.hasClass('manuscript-studio-modal')).toBe(true);
+    expect(prompt.contentEl.hasClass('ms-date-time-modal')).toBe(true);
+    expect(prompt.containerEl.hasAttribute('data-ms-sheet')).toBe(false);
+    prompt.setSheetClasses('ms-writer-dialog','ms-single-prompt');
+    expect(prompt.containerEl.hasAttribute('data-ms-sheet')).toBe(true);
+    expect(prompt.modalEl.hasClass('ms-writer-dialog')).toBe(true);
+    expect(prompt.modalEl.hasClass('ms-single-prompt')).toBe(true);
+    expect(other.modalEl.hasAttribute('data-ms-prompt')).toBe(false);
+    expect(other.containerEl.hasAttribute('data-ms-sheet')).toBe(false);
   });
 
   it('keeps notch clearance only for Ulixes dialogs', () => {
@@ -25,7 +47,7 @@ describe('the settings sheet reaches the edge it was drawn for', () => {
       const entries = entriesFor('.modal-container', 'padding-' + side);
       expect(entries.length).toBeGreaterThan(0);
       for (const entry of entries) {
-        expect(entry.selector).toContain(':has(> .modal:where(.ms-writer-dialog');
+        expect(entry.selector).toBe('body.is-phone .modal-container[data-ms-sheet]');
         expect(entry.value).toContain('--safe-area-inset-' + side);
       }
     }

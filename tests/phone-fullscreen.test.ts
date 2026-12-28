@@ -49,12 +49,12 @@ describe('the phone library is the whole screen', () => {
   it('hides the host bar for the active iPhone Library throughout native handoff', () => {
     const rule = styles.split('/* Obsidian 1.16 separated')[1]!.split('}')[0]!;
     expect(rule).toContain('body.is-phone .workspace-drawer.mod-left');
-    expect(rule).toContain('.workspace-drawer-active-tab-container:has(.manuscript-studio-library.ms-ios-library)');
+    expect(rule).toContain('.workspace-drawer-active-tab-container[data-ms-drawer~="ios"]');
     expect(rule).toContain('.workspace-drawer-tab-bar {');
     expect(rule).not.toMatch(/ms-classic-ios-bar|has-native-chrome|tab-menu|tab-options/);
     expect(librarySource).toMatch(/if \(iosPhoneInterface\(\)\) \{\s*this.contentEl.addClass\('ms-ios-library'\)/);
     expect(rule).toContain('display: none;');
-    expectScoped('body.is-phone .workspace-drawer.mod-left .workspace-drawer-active-tab-container:has(.manuscript-studio-library.ms-ios-library) .workspace-drawer-tab-bar', 'display', 'none');
+    expectScoped('body.is-phone .workspace-drawer.mod-left .workspace-drawer-active-tab-container[data-ms-drawer~="ios"] .workspace-drawer-tab-bar', 'display', 'none');
   });
 
   it('keeps the host tab menu out of the phone settings shortcuts', () => {
@@ -76,7 +76,10 @@ describe('the phone library is the whole screen', () => {
     expect(width.length).toBeGreaterThan(0);
     for (const entry of width) {
       expect(entry.value).toBe('100%');
-      if (entry.selector.includes(':has(')) expect(entry.selector).toContain(':not(:has(.workspace-drawer-active-tab-container .workspace-leaf-content:not(');
+      expect(entry.selector).not.toContain(':has(');
+      if (entry.selector.includes('manuscript-studio-library-mounted')) {
+        expect(entry.selector).toContain(':where(:not([data-ms-drawer~="foreign"]))');
+      }
     }
     expect(width.map((entry) => entry.selector).join('\n'))
       .toContain('body.is-phone.manuscript-studio-library-mounted');
@@ -100,7 +103,8 @@ describe('the phone library is the whole screen', () => {
       .filter((selector) => /\.is-phone\b/.test(selector));
     expect(backdrop).toHaveLength(2);
     expect(backdrop[0]).toContain('manuscript-studio-library-mounted');
-    expect(backdrop[1]).toContain('.workspace-drawer.mod-right .workspace-drawer-active-tab-container .ms-dashboard-view');
+    expect(backdrop[0]).toContain('.workspace:where([data-ms-drawer~="visible"])');
+    expect(backdrop[1]).toContain('.workspace[data-ms-drawer~="dashboard"]');
 
     /* The drawer's own inset bands are what made our surface read as a panel
        sitting inside something else: the CONTENT clears the insets instead. */
@@ -122,7 +126,7 @@ describe('the phone library is the whole screen', () => {
     ] as const) {
       const phone = selectorsFor(key, property).filter((selector) => /\.is-phone\b/.test(selector));
       expect(phone).toHaveLength(1);
-      expect(phone[0]).toContain('.workspace-drawer-active-tab-container .manuscript-studio-library');
+      expect(phone[0]).toContain('.workspace-drawer.mod-left[data-ms-drawer~="library"]');
     }
     // Settings survives the footer it used to live in.
     expect(selectorsFor('.workspace-drawer-header', 'position'))
@@ -134,7 +138,7 @@ describe('the phone library is the whole screen', () => {
     const leaked: string[] = [];
     for (const bucket of ours) {
       for (const entry of bucket.entries) {
-        if (!/manuscript-studio-library-mounted|workspace-drawer-active-tab-container/.test(entry.selector)) continue;
+        if (!/manuscript-studio-library-mounted|workspace-drawer-active-tab-container|data-ms-drawer/.test(entry.selector)) continue;
         if (reachesDesktop(entry)) leaked.push(`${entry.selector} {${bucket.property}}`);
       }
     }
@@ -255,9 +259,9 @@ describe('the phone gives feedback, not state', () => {
        make that work were found by asking the browser, not by reading CSS:
        `min-width: 300px` kept the used width at 300, and `contain: content`
        made the drawer the containing block for the fixed sheet. */
-    expectScoped('body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view)', 'width', '0');
-    expectScoped('body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view)', 'min-width', '0');
-    expectScoped('body.is-phone .workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view)', 'contain', 'none');
+    expectScoped('body.is-phone .workspace-drawer.mod-right[data-ms-drawer~="dashboard"]', 'width', '0');
+    expectScoped('body.is-phone .workspace-drawer.mod-right[data-ms-drawer~="dashboard"]', 'min-width', '0');
+    expectScoped('body.is-phone .workspace-drawer.mod-right[data-ms-drawer~="dashboard"]', 'contain', 'none');
 
     const inner = entriesFor('.workspace-drawer-inner', 'position')
       .filter((entry) => /mod-right/.test(entry.selector));
@@ -509,7 +513,7 @@ describe('the phone stays out of the desktop, and out of its own way', () => {
       mainSource.indexOf('private slidePhoneInspector'),
       mainSource.indexOf('async toggleDashboard'),
     );
-    expect(slide).toContain('.workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) .workspace-drawer-inner');
+    expect(slide.match(/phoneDashboardInner\(this\.mainDocument\)/g)).toHaveLength(2);
     expect(slide).toContain("direction === 'up' ? 190 : 200");
     /* …and the drawer must not hold a transform, or its fixed child gets a new
        containing block and resolves off-screen for those 200ms. */

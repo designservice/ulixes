@@ -12,7 +12,7 @@ export class FilterLocationModal extends Modal {
   onOpen(): void {
     const { t, contentEl } = this;
     this.titleEl.setText(t('移动过滤器', 'Move Filter'));
-    this.modalEl.addClass('ms-writer-dialog');
+    this.setSheetClasses('ms-writer-dialog');
     contentEl.addClass('ms-filter-locations');
     contentEl.createEl('p', {text:t('筛选范围将跟随新位置，文稿保持原位。',
       'The filter will search its new location. Sheets stay where they are.')});

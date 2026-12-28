@@ -10,18 +10,23 @@ export function rememberOrigin(app:App,id:string,origin:Origin):void {
   app.saveLocalStorage(key(id),{name,time,kind});
 }
 
+export function removeRestoreFooter(footer: HTMLElement | null): void {
+  footer?.parentElement?.removeClass('ms-has-origin');
+  footer?.remove();
+}
+
 export function syncRestoreFooter(app:App,host:HTMLElement,id:string|null,
   t:(zh:string,en:string)=>string,refresh:()=>void) {
   const old=host.querySelector<HTMLElement>('.ms-restore-origin');
-  if (!id) {old?.remove();return;}
+  if (!id) {removeRestoreFooter(old);return;}
   let origin: Origin | undefined;
   try { origin=app.loadLocalStorage(key(id)) as Origin|undefined; }
-  catch { old?.remove();return; }
-  if (!origin || typeof origin.name!=='string' || !Number.isFinite(origin.time)) {old?.remove();return;}
+  catch { removeRestoreFooter(old);return; }
+  if (!origin || typeof origin.name!=='string' || !Number.isFinite(origin.time)) {removeRestoreFooter(old);return;}
   const parent=host.querySelector<HTMLElement>('.view-content .cm-sizer, .view-content .markdown-preview-sizer');
-  if (!parent) {old?.remove();return;}
+  if (!parent) {removeRestoreFooter(old);return;}
   if (old && old.parentElement===parent && old.dataset.sheet===id) return;
-  old?.remove();
+  removeRestoreFooter(old);
   const date=new Date(origin.time).toLocaleString(t('zh-CN','en-US'),{
     year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',
   });
@@ -29,6 +34,7 @@ export function syncRestoreFooter(app:App,host:HTMLElement,id:string|null,
     : origin.kind==='auto' ? t('自动保存版本','autosave')
     : origin.kind==='before' ? t('恢复前保存','pre-restore version') : t('手动保存版本','saved version');
   const footer=parent.createDiv({cls:'ms-restore-origin',attr:{contenteditable:'false'}});
+  if (Platform.isPhone) parent.addClass('ms-has-origin');
   footer.dataset.sheet=id;
   const full=t('恢复自','Restored from ')+label+' · '+date;
   if (Platform.isPhone) {
@@ -47,7 +53,7 @@ export function syncRestoreFooter(app:App,host:HTMLElement,id:string|null,
   close.addEventListener('click',event=>{
     event.stopPropagation();
     app.saveLocalStorage(key(id),null);
-    footer.remove();
+    removeRestoreFooter(footer);
     refresh();
   });
 }

@@ -569,3 +569,27 @@ it.each([
   await plugin.loadSettings();
   expect(plugin.settings.followImportedTitles).toBe(expected);
 });
+
+it('keeps folder picker order, case and creation hints local to each opening', () => {
+  const paths = ['Notes/Alpha','Notes/ALPHA','Fiction','Notes/Café'];
+  const vault = {
+    getAllFolders: vi.fn(() => paths.map(p => new obsidian.TFolder(p))),
+    getAbstractFileByPath: () => null,
+  };
+  const open = () => new LibraryFolderPicker({vault} as never,(_,en) => en,vi.fn());
+  const picker = open();
+  const setText = vi.fn();
+  for (let i=0;i<10;i++) {
+    expect(picker.getSuggestions('notes/alpha')).toEqual(['Notes/ALPHA','Notes/Alpha']);
+    expect(picker.getSuggestions('CAFÉ')).toEqual(['Notes/Café','CAFÉ']);
+    picker.renderSuggestion('Notes/Alpha',{setText} as never);
+    expect(setText).toHaveBeenLastCalledWith('Notes/Alpha');
+  }
+  paths.push('New');
+  picker.renderSuggestion('New',{setText} as never);
+  expect(setText).toHaveBeenLastCalledWith('Use new folder “New”');
+  expect(vault.getAllFolders).toHaveBeenCalledOnce();
+  open().renderSuggestion('New',{setText} as never);
+  expect(setText).toHaveBeenLastCalledWith('New');
+  expect(vault.getAllFolders).toHaveBeenCalledTimes(2);
+});

@@ -42,7 +42,7 @@ body:not(.is-mobile).manuscript-light
 
 /* One floating navigator card, with clean paper continuing underneath it. */
 body:not(.is-mobile).manuscript-light
-.workspace-split:has(> .workspace-tabs.ms-library-tabs) {
+.workspace-split[data-ms-layout~="pane-parent"][data-ms-layout~="library-tabs"] {
   overflow: visible;
   background: var(--ms-ulysses-underlay);
 }
@@ -67,7 +67,7 @@ body:not(.is-mobile).manuscript-light
 }
 
 body:not(.is-mobile).manuscript-light
-.workspace-split:has(> .workspace-tabs.ms-library-tabs)
+.workspace-split[data-ms-layout~="pane-parent"][data-ms-layout~="library-tabs"]
 > .workspace-leaf-resize-handle,
 body:not(.is-mobile).manuscript-light
 .workspace-tabs.ms-library-tabs + .workspace-leaf-resize-handle {
@@ -366,7 +366,7 @@ body.manuscript-light .ms-writing-leaf.ms-has-goal .ms-writing-tracker {
   right: 54px;
 }
 
-body.manuscript-light .ms-writing-leaf:has(.document-search-container:not(.is-hidden))
+body.manuscript-light .ms-writing-leaf.ms-find-mounted.ms-find-visible
 .ms-writing-goal-indicator {
   display: none;
 }
@@ -539,7 +539,7 @@ body.manuscript-studio-focus:not(.is-mobile) :is(
   .manuscript-studio-sheet-list,
   .workspace-tab-header-container,
   .ms-writing-leaf .view-header,
-  .workspace-tabs:has(.manuscript-studio-sheet-list, .manuscript-studio-library),
+  .workspace-tabs[data-ms-layout~="collection"],
   .status-bar
 ) {
   display: none;
@@ -587,7 +587,7 @@ body.theme-dark.manuscript-light {
     0 2px 8px rgba(0, 0, 0, 0.22);
 }
 
-body:not(.is-mobile).manuscript-light:has(.ms-library-tabs) .workspace {
+body:not(.is-mobile).manuscript-light[data-ms-layout~="library-tabs"] .workspace {
   overflow: hidden;
 }
 
@@ -839,14 +839,14 @@ body.manuscript-light .manuscript-studio-sheet-list .ms-sheet-state-icon.is-mate
 }
 
 /* Inspector uses the same translucent material as the Library card. */
-:root body.manuscript-light .workspace-tabs:has(.ms-dashboard-view),
-:root body.manuscript-light .workspace-tabs:has(.ms-dashboard-view)
+:root body.manuscript-light .workspace-tabs[data-ms-layout~="dashboard"],
+:root body.manuscript-light .workspace-tabs[data-ms-layout~="dashboard"]
   :is(.workspace-tab-container, .workspace-leaf, .view-content),
 :root body.manuscript-light :is(.ms-dashboard-view, .ms-dashboard-shell, .ms-dashboard-toolbar, .ms-dashboard-tabs, .ms-dashboard-panel) {
   background: var(--ms-ulysses-side-material);
 }
 
-body.manuscript-light .workspace-tabs:has(.ms-dashboard-view) {
+body.manuscript-light .workspace-tabs[data-ms-layout~="dashboard"] {
   -webkit-backdrop-filter: saturate(1.18) blur(24px);
   backdrop-filter: saturate(1.18) blur(24px);
 }
@@ -1424,7 +1424,7 @@ body.manuscript-light:not(.is-mobile) .ms-dashboard-panel button.ms-dashboard-ou
   color: inherit;
 }
 body.manuscript-light:not(.is-mobile) .manuscript-studio-sheet-list
-  .ms-sheet-row:not(.is-active):has(+ .ms-sheet-row:not(.is-active))::after {
+  .ms-sheet-list .ms-sheet-row:not(.is-active)[data-ms-next="row"]::after {
   content: '';
   position: absolute;
   inset: auto var(--ms-text-pad) 0;

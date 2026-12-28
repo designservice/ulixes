@@ -1,3 +1,6 @@
+import { observeWorkspaceLayout, syncWorkspaceLayout, observeFindState } from './views/workspace-layout';
+import { observePhoneDrawers, syncPhoneDrawers, phoneDashboardInner } from './views/phone-drawers';
+import { canCopyText, copyText } from './clipboard';
 import {otherPlan,otherGroup,type OtherPlan} from './importer/other-folders';
 import { hostTimers } from './yield';
 import { isObjectRecord } from './record';
@@ -27,6 +30,7 @@ import { syncFormatBar } from './views/format-bar';
 import { syncQuickSearchButton } from './views/quick-search-button';
 import { KeywordManager, KeywordPopover } from './modals/desktop-keywords';
 import { extractSheetKeywords } from './repository';
+import { syncPhoneHeader } from './views/phone-sheet-nav';
 import { observePhoneFind } from './views/phone-find';
 import {
   addIcon,
@@ -92,7 +96,7 @@ import {
   type RestoreImportedDatesResult,
 } from './importer/vault-importer';
 import { editStart, incomingDocument, SheetHistory, type Snapshot } from './sheet-history';
-import { rememberOrigin, syncRestoreFooter } from './views/restore-footer';
+import { rememberOrigin, removeRestoreFooter, syncRestoreFooter } from './views/restore-footer';
 import { guardPhoneSheetSwipe } from './views/phone-sheet-swipe';
 import { SheetHistoryModal } from './modals/sheet-history-modal';
 import { LibraryShortcuts } from './library-shortcuts';
@@ -352,6 +356,7 @@ export default class ManuscriptStudioPlugin extends Plugin {
       enterProject: (projectRoot) => this.projectMode.enter(projectRoot).then(() => undefined),
     }, (chinese, english) => this.t(chinese, english));
     this.projectMode = new ProjectModeController(this);
+    if (Platform.isPhone) this.register(observePhoneDrawers(this.mainDocument));
     this.observeDocumentSearch(this.mainDocument, this);
     this.applyAppearanceClass();
 
@@ -382,7 +387,7 @@ export default class ManuscriptStudioPlugin extends Plugin {
       this.scheduleWritingLeafClassSync();
     }));
     this.shortcuts = new LibraryShortcuts(this.app, file => this.canUseHistory(file), () =>
-      new Notice(this.t('本机无法保存文库快捷方式，仅本次会话有效。', 'Library shortcuts are only available for this session.')));
+      new Notice(this.t('本机无法保存文库快捷方式，仅本次会话有效。', 'Library shortcuts are only available for this session.')), this.history.owners);
     if (this.settings.migratedLibraryAt) this.shortcuts.move('Ulysses', 'Ulixes');
     this.shortcuts.enableFilters(() => !this.unloading && !this.lock?.isLocked(), () =>
       new Notice(this.t('部分过滤器暂时无法同步，已保留原有规则。', 'Some filters could not sync. Existing rules were kept.')));
@@ -557,7 +562,9 @@ export default class ManuscriptStudioPlugin extends Plugin {
     this.app.workspace.iterateAllLeaves((leaf) => {
       const host = leaf.view.containerEl;
       host.removeClass('ms-writing-leaf', 'ms-sheet-editor', 'ms-show-properties', 'ms-material-sheet', 'ms-archived-project',
-        'ms-native-document-leaf', 'ms-find-open', 'ms-has-goal', 'is-focus-target');
+        'ms-native-document-leaf', 'ms-find-open', 'ms-find-mounted', 'ms-find-visible',
+        'ms-has-goal', 'ms-goal-mounted', 'is-focus-target');
+      host.removeAttribute?.('data-ms-reviewing');
       if (host.ownerDocument?.body.hasClass('manuscript-studio-popout')) {
         host.ownerDocument.body.removeClass('manuscript-studio-popout', 'manuscript-studio-focus', 'manuscript-studio-project-mode');
       }
@@ -574,14 +581,14 @@ export default class ManuscriptStudioPlugin extends Plugin {
       this.restorePhoneMenu(host);
       this.restorePhoneBackControl(host);
       leaf.view.containerEl.querySelector('.ms-visit-nav')?.remove();
-      leaf.view.containerEl.querySelector('.ms-quick-search-button')?.remove();
+      syncQuickSearchButton(host, false, '', () => {});
       leaf.view.containerEl.querySelector('.ms-format-bar')?.remove();
       leaf.view.containerEl.querySelector('.ms-return-to-sheet')?.remove();
       const tabs = leaf.view.containerEl.closest?.('.workspace-tabs') as HTMLElement | null | undefined;
       tabs?.removeClass('manuscript-studio-document-tabs', 'ms-native-front');
       leaf.view.containerEl.querySelector('.ms-writing-tracker')?.remove();
       leaf.view.containerEl.querySelector('.ms-review-edits')?.remove();
-      leaf.view.containerEl.querySelector('.ms-restore-origin')?.remove();
+      removeRestoreFooter(host.querySelector('.ms-restore-origin'));
       leaf.view.containerEl.querySelector('.ms-writing-goal-indicator')?.remove();
       leaf.view.containerEl.querySelector('.ms-dashboard-toggle')?.remove();
     });
@@ -1940,9 +1947,7 @@ export default class ManuscriptStudioPlugin extends Plugin {
    */
   private slidePhoneInspector(direction: 'up' | 'down'): void {
     if (!this.phoneMotion()) return;
-    const inner = this.phoneInspector?.modalEl ?? this.mainDocument.querySelector<HTMLElement>(
-      '.workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) .workspace-drawer-inner',
-    );
+    const inner = this.phoneInspector?.modalEl ?? phoneDashboardInner(this.mainDocument);
     if (!inner || typeof inner.animate !== 'function') return;
     const frames = [{ translate: '0 100%' }, { translate: '0 0' }];
     inner.animate(
@@ -1969,9 +1974,7 @@ export default class ManuscriptStudioPlugin extends Plugin {
    */
   private mountPhoneSheetHandle(): void {
     if (!Platform.isPhone) return;
-    const inner = this.phoneInspector?.modalEl ?? this.mainDocument.querySelector<HTMLElement>(
-      '.workspace-drawer.mod-right:has(.workspace-drawer-active-tab-container .ms-dashboard-view) .workspace-drawer-inner',
-    );
+    const inner = this.phoneInspector?.modalEl ?? phoneDashboardInner(this.mainDocument);
     if (!inner || typeof inner.createDiv !== 'function') return;
     if (inner.querySelector('.ms-phone-sheet-handle')) return;
     const handle = inner.createDiv({
@@ -3338,6 +3341,7 @@ export default class ManuscriptStudioPlugin extends Plugin {
 
   private removeIosSheetNav(host: HTMLElement): void {
     host.querySelector('.ms-ios-sheet-nav')?.remove();
+    if (host.hasClass?.('ms-sheet-navigation')) syncPhoneHeader(host, false);
     host.toggleClass('ms-sheet-navigation', false);
   }
 
@@ -3347,6 +3351,7 @@ export default class ManuscriptStudioPlugin extends Plugin {
     const host = leaf.view.containerEl;
     const nav = host.querySelector<HTMLElement>('.ms-ios-sheet-nav') ?? host.createDiv({cls:'ms-ios-sheet-nav'});
     host.toggleClass('ms-sheet-navigation', true);
+    syncPhoneHeader(host, true);
     if (nav.dataset.layout !== (native ? 'native' : 'classic')) {
       nav.replaceChildren();
       nav.dataset.layout = native ? 'native' : 'classic';
@@ -4811,13 +4816,13 @@ export default class ManuscriptStudioPlugin extends Plugin {
           if ((error as Error)?.name === 'AbortError' || !allowed()) return;
         }
       }
-      if (current() && typeof navigator !== 'undefined' && navigator.clipboard) {
+      if (current() && canCopyText()) {
         const t = (zh: string,en: string) => this.t(zh,en);
         if (!await promptForConfirmation(this.app,t('改为复制正文？','Copy sheet text instead?'),
           t('无法共享。剪贴板可能会同步到其他设备。','Sharing failed. Your clipboard may sync to other devices.'),
           t('复制正文','Copy text'), t, 'primary') || !current()) return;
-        await navigator.clipboard.writeText(text);
-        new Notice(this.t('已复制文稿正文。','Sheet text copied.'));
+        await copyText(text);
+        if (current()) new Notice(this.t('已复制文稿正文。','Sheet text copied.'));
         return;
       }
       new Notice(this.t('当前设备无法共享这篇文稿。', 'This device cannot share the sheet.'));
@@ -5440,6 +5445,7 @@ export default class ManuscriptStudioPlugin extends Plugin {
       if (Platform.isPhone && this.app.workspace.leftSplit.collapsed === false) this.sheetNamer?.focus(null);
       this.schedulePhoneDrawerRepair();
       this.dressPhoneEmptyLeaves();
+      if (Platform.isPhone) syncPhoneDrawers(this.mainDocument);
       if (!Platform.isMobile) this.scheduleWritingLeafClassSync();
     }));
     if (typeof document !== 'undefined') {
@@ -5864,6 +5870,8 @@ export default class ManuscriptStudioPlugin extends Plugin {
    * Watch the document for that element instead of guessing at close paths.
    */
   private observeDocumentSearch(owner: Document, scope: Component): void {
+    scope.register(observeWorkspaceLayout(owner));
+    scope.registerEvent(this.app.workspace.on('layout-change', () => syncWorkspaceLayout(owner)));
     if (Platform.isPhone) this.register(observePhoneFind(this.mainDocument));
     if (iosPhoneInterface()) {
       let native = nativePhoneUI(owner);
@@ -5882,6 +5890,8 @@ export default class ManuscriptStudioPlugin extends Plugin {
       layout.observe(owner.body, { attributes: true, attributeFilter: ['class'] });
       scope.register(() => layout.disconnect());
     }
+    const find = observeFindState(owner);
+    scope.register(find.dispose);
     const observer = new MutationObserver((records) => {
       for (const record of records) {
         const touched = [...Array.from(record.addedNodes), ...Array.from(record.removedNodes)].some((node) => (
@@ -5890,6 +5900,7 @@ export default class ManuscriptStudioPlugin extends Plugin {
             || node.querySelector?.('.document-search-container'))
         ));
         if (touched) {
+          find.sync();
           for (const node of Array.from(record.addedNodes)) {
             if (!(node.instanceOf(HTMLElement))) continue;
             const bar = node.classList?.contains('document-search-container')
@@ -6121,6 +6132,7 @@ export default class ManuscriptStudioPlugin extends Plugin {
       } else if (!isWritingLeaf) {
         goalIndicator?.remove();
       }
+      host.classList?.toggle('ms-goal-mounted', isWritingLeaf && !!goalIndicator);
       let exportToggle = leaf.view.containerEl.querySelector<HTMLButtonElement>('.ms-sheet-export-toggle');
       let findToggle = leaf.view.containerEl.querySelector<HTMLButtonElement>('.ms-sheet-find-toggle');
       let focusToggle = leaf.view.containerEl.querySelector<HTMLButtonElement>('.ms-hide-interface-toggle');
@@ -6257,7 +6269,9 @@ export default class ManuscriptStudioPlugin extends Plugin {
       const review = host.querySelector<HTMLButtonElement>('.ms-review-edits');
       const parent = host;
       const status=id && this.history?.reviewStatus?.('id:'+id);
-      if (!isWritingLeaf || !file || !id || !parent || !status || !this.canUseHistory(file)) {
+      const reviewing = !!(isWritingLeaf && file && id && parent && status && this.canUseHistory(file));
+      host.toggleAttribute?.('data-ms-reviewing', reviewing);
+      if (!reviewing) {
         review?.remove();
       } else if (!review || review.parentElement!==parent || review.dataset.sheet!==id
           || review.dataset.revision!==String(this.reviewRevision)) {
@@ -6935,14 +6949,31 @@ export default class ManuscriptStudioPlugin extends Plugin {
   }
 
   private restoreMovedFolderAppearances(): boolean {
-    if (!Object.keys(this.settings.folderAppearanceArchive ?? {}).length) return false;
-    // A recovered icon is added to the archive immediately. Keep the host's
-    // folder order for ambiguous suffixes, without enumerating every file.
+    const archive = Object.keys(this.settings.folderAppearanceArchive ?? {});
+    if (!archive.length) return false;
+    // Both relative-path and suffix matches require the same folded final
+    // segment. Only those names can acquire an icon, including indirect matches
+    // from a folder just restored in this pass.
+    const leaf = (path: string) => pathSegments(path).pop()?.toLocaleLowerCase('en-US');
+    const names = new Set(archive.map(leaf));
+    const candidates = new Set<TFolder>();
+    const seen = new Set<string>();
+    let ambiguous = false;
+    const roots = [this.settings.rootFolder, this.settings.notesFolder];
+    for (const file of libraryEntries(this.app.vault, roots, undefined, 'folders')) {
+      if (!(file instanceof TFolder) || Object.prototype.hasOwnProperty.call(this.settings.folderAppearances, file.path)) continue;
+      const name = leaf(file.path);
+      if (!name || !names.has(name) || !roots.some(root => isWithinPath(file.path, root))) continue;
+      if (seen.has(name)) ambiguous = true;
+      seen.add(name);
+      candidates.add(file);
+    }
+
+    // Restoring an icon adds it to the archive immediately. Two candidates
+    // with the same leaf can break a tie, so keep the host's order then.
+    const ordered = ambiguous ? this.app.vault.getAllFolders().filter(file => candidates.has(file)) : candidates;
     let changed = false;
-    for (const file of this.app.vault.getAllFolders()) {
-      if (!isWithinPath(file.path, this.settings.rootFolder)
-        && !isWithinPath(file.path, this.settings.notesFolder)) continue;
-      if (Object.prototype.hasOwnProperty.call(this.settings.folderAppearances, file.path)) continue;
+    for (const file of ordered) {
       const appearance = this.findMovedFolderAppearance(file.path);
       if (!appearance) continue;
       this.settings.folderAppearances[file.path] = appearance;

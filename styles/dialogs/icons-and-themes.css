@@ -133,14 +133,14 @@ body .ms-sheet-row.is-native-document .ms-sheet-main .ms-sheet-title-line > .ms-
 
 /* Only touch the outer desktop header. Keep the host's buttons, history,
    title editing fallback and hit areas intact when the host layout changes. */
-body.manuscript-light:not(.is-mobile) .ms-native-document-leaf > .view-header:has(.ms-quick-search-button) {
+body.manuscript-light:not(.is-mobile) .ms-native-document-leaf > .view-header[data-ms-quick-search] {
   min-height: var(--ms-ulysses-toolbar-height);
   padding-inline: var(--ms-bar-inset);
 }
-:root body.manuscript-light:not(.is-mobile) .ms-native-document-leaf > .view-header:has(.ms-quick-search-button) {
+:root body.manuscript-light:not(.is-mobile) .ms-native-document-leaf > .view-header[data-ms-quick-search] {
   background: var(--background-primary);
 }
-body.manuscript-light:not(.is-mobile) .ms-native-document-leaf.ms-native-info-visible > .view-header:has(.ms-quick-search-button) .view-header-title-container {
+body.manuscript-light:not(.is-mobile) .ms-native-document-leaf.ms-native-info-visible > .view-header[data-ms-quick-search] .view-header-title-container {
   visibility: hidden;
 }
 body.manuscript-light:not(.is-mobile) .ms-native-document-leaf > .view-header :is(.view-header-nav-buttons > .clickable-icon, .ms-quick-search-button, .view-action) {

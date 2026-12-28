@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MarkdownView, TFile } from 'obsidian';
 import { SheetHistory, addVersion, type Version, type HistoryStore } from '../src/sheet-history';
 import { firstChange } from '../src/modals/sheet-history-modal';
+import { LibraryShortcuts } from '../src/library-shortcuts';
 
 vi.mock('obsidian', async importOriginal => ({
   ...await importOriginal<typeof import('obsidian')>(),
@@ -737,6 +738,47 @@ describe('history ownership scan budget', () => {
     expect(app.vault.read).toHaveBeenCalledTimes(10);
     await history.save(file, 'manual');
     expect(scans).toHaveBeenCalledTimes(2);
+  });
+
+  it('shares a complete pass across alternating sheets and discards it on same-size edits', async () => {
+    const { history, app, file, scans, data, ids, events } = mounted();
+    const second = new TFile('Other/B.md');
+    ids.set(second, 'sheet-b');
+    data.files.push(second);
+    for (let i = 0; i < 9999; i++) {
+      const other = new TFile('Elsewhere/' + i + '.md');
+      data.files.push(other);
+      ids.set(other, 'id-' + i);
+    }
+    Object.assign(app.vault, { getAbstractFileByPath: (path: string) => path === file.path ? file : second });
+    for (let i = 0; i < 40; i++) {
+      const active = i % 2 ? second : file;
+      data.raw = header.replace('sheet-a', ids.get(active)!) + i;
+      expect((await history.snapshot(active)).body).toBe(String(i));
+    }
+    expect(app.vault.read).toHaveBeenCalledTimes(40);
+    expect(scans).toHaveBeenCalledOnce();
+    ids.set(data.files.at(-1)!, 'sheet-b');
+    events.get('changed')!();
+    await expect(history.snapshot(second)).rejects.toThrow(/Duplicate/);
+  });
+
+  it('shares a fresh relink pass with history but never relinks from a warm history index', async () => {
+    const { history, app, file, scans, data, duplicate } = mounted();
+    const links = new LibraryShortcuts(app as never, () => true, vi.fn(), history.owners);
+    Object.assign(app.vault, { getAbstractFileByPath: (path: string) => path === file.path ? file : null });
+    links.remember(file);
+    file.path = 'Notes/Renamed.md';
+    expect(links.recoverMoved()).toBe(true);
+    await history.snapshot(file);
+    expect(scans).toHaveBeenCalledOnce();
+    file.path = 'Notes/Changed.md';
+    duplicate();
+    expect(links.recoverMoved()).toBe(false);
+    expect(links.opened()).toHaveLength(0);
+    data.files.pop();
+    expect(links.recoverMoved()).toBe(true);
+    expect(links.opened()[0]?.file).toBe(file);
   });
 
   it.each(['create', 'rename', 'delete', 'modify', 'changed', 'deleted', 'resolve', 'resolved', 'resume', 'hide'])(

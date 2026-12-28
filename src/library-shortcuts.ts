@@ -7,6 +7,7 @@ import { createWriterId, isWithinPath } from './utils';
 import { FilterStore } from './filter-store';
 import { validCondition, type FilterOptions } from './filters';
 import { sheetId } from './sheet-model';
+import { SheetOwners } from './sheet-owners';
 
 export const searchScopes = [
   'anywhere', 'title', 'keywords', 'headings', 'heading-1', 'heading-2', 'heading-3',
@@ -45,9 +46,10 @@ export class LibraryShortcuts {
   private warned = false;
   private missingIds = new Set<string>();
   private needsRecovery = true;
-  private waitingForIndex?: string;
+  private waitingForIndex: string[] = [];
 
-  constructor(private app: App, private eligible: (file: TFile) => boolean, private warn: () => void) {
+  constructor(private app: App, private eligible: (file: TFile) => boolean, private warn: () => void,
+    private readonly owners = new SheetOwners(app)) {
     try {
       const saved: unknown = app.loadLocalStorage(localKey('shortcuts-v1'));
       if (!isObjectRecord(saved)) return;
@@ -95,11 +97,15 @@ export class LibraryShortcuts {
   recoverIfNeeded(): boolean {
     if (!this.needsRecovery) return false;
     try {
-      // One unresolved file is enough to veto a relink. Recheck that path
-      // before scanning again, never reuse a previous ID match.
-      const pending = this.waitingForIndex && this.app.vault.getAbstractFileByPath(this.waitingForIndex);
-      if (pending instanceof TFile && pending.extension === 'md'
-        && !this.app.metadataCache.getFileCache(pending)) return false;
+      // Each unresolved path blocks relinking. Drain only paths already
+      // resolved or removed, then verify the whole vault afresh before writing.
+      while (this.waitingForIndex.length) {
+        const path = this.waitingForIndex[this.waitingForIndex.length - 1]!;
+        const pending = this.app.vault.getAbstractFileByPath(path);
+        if (pending instanceof TFile && pending.extension === 'md'
+          && !this.app.metadataCache.getFileCache(pending)) return false;
+        this.waitingForIndex.pop();
+      }
       return this.recoverMoved();
     }
     catch { this.needsRecovery = true; return false; }
@@ -108,7 +114,7 @@ export class LibraryShortcuts {
   // Never scan from a row render. Most refreshes need only path lookups.
   // Rebind solely when a writer-id resolves to exactly one available sheet.
   recoverMoved(): boolean {
-    this.waitingForIndex = undefined;
+    this.waitingForIndex = [];
     const missing = new Set<string>();
     for (const ref of this.state.recent) {
       if (!ref.id) continue;
@@ -118,16 +124,11 @@ export class LibraryShortcuts {
     this.missingIds = missing;
     this.needsRecovery = false;
     if (!missing.size) return false;
-    const matches = new Map<string, TFile | null>();
-    for (const file of this.app.vault.getMarkdownFiles()) {
-      const cached = this.app.metadataCache.getFileCache(file);
-      if (!cached) {
-        this.needsRecovery = true;
-        this.waitingForIndex = file.path;
-        return false; // An unindexed copy may share this id.
-      }
-      const id = sheetId(cached.frontmatter?.[PROP_ID]);
-      if (id && missing.has(id)) matches.set(id, matches.has(id) ? null : file);
+    const { matches, pending } = this.owners.forRecovery(missing);
+    if (pending.length) {
+      this.needsRecovery = true;
+      this.waitingForIndex = pending;
+      return false; // An unindexed copy may share this id.
     }
     let changed = false;
     const repair = (refs: Ref[]): Ref[] => {

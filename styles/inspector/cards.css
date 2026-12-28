@@ -552,9 +552,7 @@ body:not(.is-mobile):is(.manuscript-studio-notes-mode, .manuscript-studio-projec
   color: #fff;
 }
 
-.manuscript-studio-sheet-list .ms-sheet-row:has(
-  + .ms-sheet-row:is(.is-active, [aria-current="page"], [aria-selected="true"])
-) {
+.manuscript-studio-sheet-list .ms-sheet-list .ms-sheet-row[data-ms-next="active"] {
   border-bottom-color: transparent;
 }
 

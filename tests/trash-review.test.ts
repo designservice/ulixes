@@ -62,11 +62,13 @@ it.each(['Ulixes', 'Ulysses'])('reviews a populated %s bin once per action, incl
   await view.emptyNotesTrash();
   expect(ask).toHaveBeenCalledTimes(2);
   const [review, confirm] = ask.mock.calls;
-  expect(review[1]).toBe('Verify Trash');
+  expect(review[1]).toBe('Review Trash');
+  expect(review[2]).toContain('even those not shown in the list');
+  expect(review[3]).toBe('Continue');
   expect(review[5]).toBe('primary');
   for (const call of [review, confirm]) {
     expect(call[2]).toContain(bin.path);
-    expect(call[2]).toContain('2 documents, 1 attachment or other file and 1 folder (including unlisted items)');
+    expect(call[2]).toContain('2 documents · 1 attachment or other file · 1 subfolder');
   }
   expect(confirm[3]).toBe('Delete Permanently');
   expect(confirm[2]).toContain('This cannot be undone.');
@@ -110,7 +112,8 @@ it.each(['markdown', 'base'])('reviews only the selected %s path on each attempt
   expect(ask).toHaveBeenCalledTimes(4);
   for (const call of ask.mock.calls) {
     expect(call[2]).toContain(target.path);
-    expect(call[2]).toContain('1 file (including unlisted items)');
+    expect(call[2]).not.toContain('subfolder');
+    expect(call[2]).not.toContain('not shown');
   }
   expect(remove).toHaveBeenCalledExactlyOnceWith(target);
   expect(plugin.closeNativeForDeletion).toHaveBeenCalledTimes(documentType === 'base' ? 1 : 0);

@@ -15,7 +15,7 @@ body.is-phone .setting-item.ms-native-target {
   background:var(--background-primary);
   box-shadow:0 0 0 1px #478ee83d, 0 0 0 200vmax rgb(12 23 39 / 18%);
 }
-body.is-phone .setting-items:has(> .ms-native-target.mod-first) {
+body.is-phone .setting-items.ms-native-first:not(:empty) {
   background:transparent;
 }
 body.is-phone .setting-items > .ms-native-target.mod-first ~ .setting-item {
@@ -139,7 +139,7 @@ body.is-phone .ms-sheet-editor .ms-restore-origin button svg {
   background:var(--background-modifier-hover);border-radius:50%;color:var(--text-muted);stroke-width:2.35;
 }
 body.is-phone .ms-sheet-editor .ms-restore-origin button:active svg {background:var(--background-modifier-border)}
-body.is-phone .ms-sheet-editor .cm-sizer:has(> .ms-restore-origin) .cm-content {
+body.is-phone .ms-sheet-editor .cm-sizer.ms-has-origin .cm-content {
   padding-bottom:16px;
 }
 /* Entry into a pending decision. Keep the action readable beside wrapped text. */
@@ -159,17 +159,17 @@ body.manuscript-light .ms-writing-leaf > button.ms-review-edits + .view-content 
   --ms-editor-lift: 0px;
 }
 @supports (anchor-scope: --ms-review) {
-  .ms-writing-leaf:has(> button.ms-review-edits) { anchor-scope: --ms-review }
+  div.ms-writing-leaf[data-ms-reviewing] { anchor-scope: --ms-review }
   .ms-writing-leaf > button.ms-review-edits { anchor-name: --ms-review }
-  body.manuscript-light:not(.is-mobile) .ms-writing-leaf:has(> button.ms-review-edits) :is(.ms-writing-tracker,.ms-writing-goal-indicator) {
+  body.manuscript-light:not(.is-mobile) div.ms-writing-leaf[data-ms-reviewing] :is(.ms-writing-tracker,.ms-writing-goal-indicator) {
     --ms-editor-lift: anchor(--ms-review bottom, 100%);
   }
 }
-body.manuscript-studio-focus:not(.is-mobile) .ms-writing-leaf.is-focus-target:has(> button.ms-review-edits) :is(.ms-writing-tracker,.ms-writing-goal-indicator) {
+body.manuscript-studio-focus:not(.is-mobile) div.ms-writing-leaf.is-focus-target[data-ms-reviewing] :is(.ms-writing-tracker,.ms-writing-goal-indicator) {
   visibility:hidden;
 }
 @supports not (anchor-scope: --ms-review) {
-  .ms-writing-leaf:has(> button.ms-review-edits) :is(.ms-writing-tracker,.ms-writing-goal-indicator) {
+  div.ms-writing-leaf[data-ms-reviewing] :is(.ms-writing-tracker,.ms-writing-goal-indicator) {
     visibility:hidden;
   }
 }
@@ -289,7 +289,7 @@ body:not(.is-mobile) .ms-doc-preview .ms-import-footer { justify-content: flex-e
 body:not(.is-mobile) .ms-migration-shell.ms-doc-preview .ms-import-footer button.ms-import-submit { min-height: 36px; font-size: 14px; padding: 8px 20px; }
 
 /* Obsidian's inset drawer fade paints a white rectangle under the floating controls. */
-body.is-phone .workspace-drawer.mod-left .workspace-leaf-content:has(> .manuscript-studio-library)::after {
+body.is-phone .workspace-drawer.mod-left .workspace-leaf-content.ms-library-host::after {
   content: none;
 }
 body.theme-dark .ms-version-browser .ms-history-match { --ms-match-green:#63d99a; }
@@ -358,7 +358,7 @@ body.mod-macos.theme-dark:not(.is-mobile) .modal.ms-version-browser .ms-version-
   color: #fff;
 }
 
-body .ms-migration-shell:has(.ms-cancel-preview) .ms-migration-busy {min-height:96px}
+body .ms-migration-shell > .ms-migration-busy:not(:only-child) {min-height:96px}
 body .ms-migration-shell button.ms-cancel-preview {
   display:block;margin:0 auto;min-height:44px;padding:0 20px;
   border:0;box-shadow:none;background:var(--background-modifier-hover);
