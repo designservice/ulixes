@@ -1,6 +1,6 @@
 <a href="https://designservice.github.io/ulixes/zh.html"><img src="./images/tour-zh-home.png" width="100%" alt="Ulixes · 在 Obsidian 里专注写作。导入 Ulysses 文库备份，用 Markdown 继续写作。"></a>
 
-<p align="center"><a href="https://designservice.github.io/ulixes/zh.html">互动演示</a>　·　<a href="https://github.com/designservice/ulixes/releases/latest">下载公开测试版</a>　·　<a href="./docs/guide.zh-CN.md">使用指南</a>　·　<a href="https://community.obsidian.md/plugins/ulixes-touch-id">Mac 版 Touch ID</a>　·　<a href="./README.md">English</a></p>
+<p align="center"><a href="https://community.obsidian.md/plugins/ulixes"><strong>在 Obsidian 中安装</strong></a>　·　<a href="https://designservice.github.io/ulixes/zh.html">互动演示</a>　·　<a href="https://github.com/designservice/ulixes/releases/latest">手动下载</a>　·　<a href="./docs/guide.zh-CN.md">使用指南</a>　·　<a href="https://community.obsidian.md/plugins/ulixes-touch-id">Mac 版 Touch ID</a>　·　<a href="./README.md">English</a></p>
 
 ## 安装与使用
 
@@ -22,7 +22,7 @@
 
 <a href="https://designservice.github.io/ulixes/zh.html#projects"><img src="./images/tour-zh-projects.png" width="100%" alt="拖动文稿排序，查看项目总字数"></a>
 
-<p align="center"><a href="https://designservice.github.io/ulixes/zh.html">互动演示</a>　·　<a href="https://github.com/designservice/ulixes/releases/latest">下载公开测试版</a>　·　<a href="./docs/guide.zh-CN.md">使用指南</a>　·　<a href="https://community.obsidian.md/plugins/ulixes-touch-id">Mac 版 Touch ID</a>　·　<a href="./README.md">English</a></p>
+<p align="center"><a href="https://community.obsidian.md/plugins/ulixes"><strong>在 Obsidian 中安装</strong></a>　·　<a href="https://designservice.github.io/ulixes/zh.html">互动演示</a>　·　<a href="https://github.com/designservice/ulixes/releases/latest">手动下载</a>　·　<a href="./docs/guide.zh-CN.md">使用指南</a>　·　<a href="https://community.obsidian.md/plugins/ulixes-touch-id">Mac 版 Touch ID</a>　·　<a href="./README.md">English</a></p>
 
 需要 Obsidian 1.15.1 或更高版本。请先备份文库，建议用副本试用。 [问题反馈](https://github.com/designservice/ulixes/issues) · [MIT](./LICENSE)
 
