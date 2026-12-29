@@ -89,7 +89,7 @@ body.is-phone .modal .setting-item.ms-theme-target.ms-native-target {
   flex-direction: row;
   align-items: center;
   flex-wrap: wrap;
-  column-gap: 12px;
+  gap: var(--size-4-4, 16px) 12px;
 }
 body.is-phone .modal .setting-item.ms-theme-target > .setting-item-info {
   align-self: center;

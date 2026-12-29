@@ -468,8 +468,11 @@ body:not(.is-mobile).manuscript-light .ms-writing-leaf .view-header-nav-buttons 
 }
 
 /* History can also be a direct child of the header. */
-body:not(.is-mobile).manuscript-light .ms-writing-leaf :is(.view-header, .view-header-left).ms-quick-search-host {
-  column-gap: 2px;
+body:not(.is-mobile).manuscript-light .ms-writing-leaf .view-header.ms-quick-search-host {
+  gap: 8px 2px;
+}
+body:not(.is-mobile).manuscript-light .ms-writing-leaf .view-header-left.ms-quick-search-host {
+  gap: normal 2px;
 }
 
 body:not(.is-mobile).manuscript-light .ms-sheet-heading-actions {

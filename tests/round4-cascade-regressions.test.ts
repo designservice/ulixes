@@ -161,17 +161,28 @@ describe('round 5 — shape, cursor and scope', () => {
 
   it('clips every circular control to a real circle', () => {
     expect(styles).toMatch(/clip-path: circle\(50%\);/u);
-    const pickerControls = 'body .modal.ms-icon-picker-modal :is(.ms-eg-icon-well, .ms-icon-choice)';
+    const pickerControls = 'body .modal.ms-icon-picker-modal .ms-icon-choice';
     expect(winningDeclaration(cascade, groupKey(pickerControls), 'clip-path')).toMatchObject({
-      selector: pickerControls,
-      value: 'circle(50%)', important: false, context: [],
+      selector: pickerControls, value: 'circle(50%)', important: false, context: [],
     });
-    const toolbarControls = 'body.manuscript-light :is( .ms-library-toolbar > .ms-icon-button, .manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-toolbar-action, .manuscript-studio-sheet-list .ms-sheet-list-toolbar > .ms-sheet-list-navigation-reveal, .ms-sheet-heading-actions > .ms-sheet-toolbar-action, .ms-writing-leaf .view-actions > button, .ms-dashboard-toolbar > .ms-dashboard-close, .ms-library-controls > .ms-library-filter-button )';
+    const toolbarControls = [...cascade.groups.values()]
+      .flatMap(bucket => bucket.entries)
+      .find(entry => entry.property === 'clip-path' && entry.selector.includes('.ms-library-toolbar'))!.selector;
+    const [targets, exceptions] = toolbarControls.split('):where(:not(');
+    for (const target of ['.ms-icon-button', '.ms-sheet-toolbar-action', '.ms-sheet-list-navigation-reveal',
+      '.ms-sheet-heading-actions', '.ms-writing-leaf .view-actions > button', '.ms-dashboard-close', '.ms-library-filter-button']) {
+      expect(targets).toContain(target);
+    }
+    for (const exception of ['.ms-sheet-more-toggle', '.ms-project-close-corner', 'body:not(.is-mobile)',
+      'button.ms-icon-button', '.ms-sheet-list-toolbar', '.view-header .view-actions > button', 'button.ms-dashboard-close']) {
+      expect(exceptions).toContain(exception);
+    }
     expect(winningDeclaration(cascade, groupKey(toolbarControls), 'clip-path')).toMatchObject({
-      selector: toolbarControls,
-      value: 'circle(50%)', important: false, context: [],
+      selector: toolbarControls, value: 'circle(50%)', important: false, context: [],
     });
-    expect(styles).toMatch(/\.ms-library-toolbar > \.ms-icon-button,[\s\S]{0,600}clip-path: circle\(50%\)/u);
+    for (const control of ['.ms-eg-icon-well', '.ms-color-swatch']) {
+      expect(winningDeclaration(cascade, groupKey(control), 'clip-path')).toBeNull();
+    }
   });
 
   it('shows the arrow over the navigator, and the grab hand only while dragging', () => {

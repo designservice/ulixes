@@ -197,19 +197,6 @@ body.is-phone.theme-dark .ms-phone-menu-layer .ms-pm-preview {
 }
 body.is-phone .ms-phone-menu-panel > button.ms-pm-row.is-destructive { color: var(--text-error); }
 
-body.is-phone.manuscript-light .ms-writing-leaf .view-header .view-actions > .ms-sheet-more-toggle,
-body.is-phone.manuscript-light .manuscript-studio-library .ms-library-shell.is-project .ms-library-toolbar > .ms-project-close-corner,
-body .modal.ms-icon-picker-modal:not(.is-catalogue) .ms-color-swatch,
-body .modal.ms-icon-picker-modal .ms-eg-icon-well,
-body.manuscript-light:not(.is-mobile) :is(
-  .ms-library-toolbar > button.ms-icon-button,
-  .manuscript-studio-sheet-list .ms-sheet-list-toolbar > :is(.ms-sheet-toolbar-action,.ms-sheet-list-navigation-reveal),
-  .ms-writing-leaf .view-header .view-actions > button,
-  .ms-writing-leaf .view-header button.ms-quick-search-button,
-  .ms-dashboard-toolbar > button.ms-dashboard-close
-) {
-  clip-path: none;
-}
 body.is-phone .ms-writing-leaf .view-header .mod-left-split-toggle,
 body.is-phone .modal.ms-phone-form .modal-content.ms-fe-content,
 body.is-phone .manuscript-studio-library .ms-groups .ms-swipe-tray > button.ms-swipe-action,

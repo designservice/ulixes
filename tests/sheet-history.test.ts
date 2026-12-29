@@ -425,6 +425,21 @@ describe('1.5.2 copies and portable backups', () => {
     expect(all.sheets[1].key).toBe('id:orphan');
     expect(app.vault.process).not.toHaveBeenCalled();
   });
+  it('links a moved sheet in a full export but never guesses between matching IDs across folders', async () => {
+    const { history, setup, app, data } = harness();
+    const { snap } = await setup();
+    const moved = new TFile('Elsewhere/Moved.md');
+    data.files = [moved];
+    data.duplicate = true; // Indexed metadata now contains the saved ID.
+    const linked = JSON.parse(await history.backup());
+    expect(linked.sheets).toMatchObject([{ key: snap.key, path: moved.path }]);
+    data.files.push(new TFile('Notes/Copy.md'));
+    const ambiguous = JSON.parse(await history.backup());
+    expect(ambiguous.sheets[0]).not.toHaveProperty('path');
+    expect(ambiguous.sheets[0].versions).toEqual(linked.sheets[0].versions);
+    expect(app.vault.process).not.toHaveBeenCalled();
+  });
+
   it('rejects missing or damaged versions and refuses empty exports', async () => {
     const { history, setup, file, versions } = harness();
     await expect(history.backup()).rejects.toThrow(/No saved/);

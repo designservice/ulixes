@@ -399,14 +399,62 @@ assert.deepEqual(JSON.parse(reentry(fixture)), Object.fromEntries(desktopWinners
 console.log('Reentry: only the top fade in phone sheets with the navigation hidden changed.');
 
 // Both setup guides share one shadow. Nothing inside the highlight should change.
-const finalSheet = read('styles.css');
-assert.ok(finalSheet === readStyles(), 'Compiled CSS differs from the component sources');
+const guideContrast = modular('48e02381f10c7eb32491b58b7f6339c75f63f307',
+  '671117f6cbaca225e3cc8453ac1f7cbb43675a9b9088d8ab714d7d705c440051');
+const finalSheet = guideContrast('styles.css');
 const shadow = '200vmax rgb(12 23 39 / 18%)';
 assert.equal(reentrySheet.split(shadow).length, 2);
 assert.ok(finalSheet === reentrySheet.replace(shadow, '200vmax rgb(28 30 34 / 44%)'),
   'Only the shared setup shade can change');
 for (const file of ['docs/priority-inventory.json', 'tests/fixtures/css-cascade-allowlist.json']) {
-  assert.equal(read(file), reentry(file));
+  assert.equal(guideContrast(file), reentry(file));
 }
-assert.deepEqual(JSON.parse(read(fixture)), Object.fromEntries(desktopWinners(finalSheet)));
+assert.deepEqual(JSON.parse(guideContrast(fixture)), Object.fromEntries(desktopWinners(finalSheet)));
 console.log('Guide contrast: only the shared shade changed, with unchanged priority and conflict inventories.');
+
+// Keep the published cascade as the control. Check the ordered declarations
+// including selector, context, priority and duplicate occurrences.
+const reviewSheet = read('styles.css');
+assert.ok(reviewSheet === readStyles(), 'Compiled CSS differs from the component sources');
+const reviewRules = parseStylesheet(reviewSheet).rules;
+const records = rules => rules.flatMap(r => r.declarations.map(d => ({
+  id: JSON.stringify([r.context, r.selector, d.property, d.value, d.important]),
+  text: d.property + ': ' + d.value,
+})));
+function partition(rows, reference) {
+  const counts = new Map();
+  for (const {id} of reference) counts.set(id, (counts.get(id) ?? 0) + 1);
+  const shared = [], changes = [];
+  for (const {id, text} of rows) {
+    const count = counts.get(id) ?? 0;
+    if (!count) changes.push(text);
+    else {
+      shared.push(id);
+      counts.set(id, count - 1);
+    }
+  }
+  return { shared, changes };
+}
+const published = records(parseStylesheet(finalSheet).rules);
+const candidate = records(reviewRules);
+const beforeReview = partition(published, candidate);
+const afterReview = partition(candidate, published);
+assert.deepEqual(beforeReview.shared, afterReview.shared);
+assert.deepEqual(beforeReview.changes, [
+  'column-gap: 8px', 'column-gap: 4px', 'gap: 5px', 'column-gap: 7px', 'column-gap: 2px',
+  'clip-path: circle(50%)', 'clip-path: none', 'text-indent: 10px', 'column-gap: 12px', 'display: contents',
+]);
+assert.deepEqual(afterReview.changes, [
+  'gap: normal 8px', 'gap: normal 4px', 'gap: 5px 7px', 'gap: 8px 2px', 'gap: normal 2px',
+  'clip-path: circle(50%)', 'padding-inline-start: 10px', 'gap: var(--size-4-4, 16px) 12px',
+  'margin-inline-end: 0', 'align-self: center',
+]);
+assert.equal(relationCount(reviewRules), 0);
+assert.deepEqual(signatures(reviewSheet), signatures(finalSheet));
+const reviewPriorities = priorities(reviewSheet);
+assert.deepEqual(JSON.parse(read('docs/priority-inventory.json')),
+  JSON.parse(guideContrast('docs/priority-inventory.json')).map(([i,,...rest]) =>
+    [i, reviewPriorities[i-1].line, ...rest]));
+assert.equal(read('tests/fixtures/css-cascade-allowlist.json'), guideContrast('tests/fixtures/css-cascade-allowlist.json'));
+assert.deepEqual(JSON.parse(read(fixture)), Object.fromEntries(desktopWinners(reviewSheet)));
+console.log('Review QA: gaps, outline, phone settings and cropping only. No new priorities or conflicts.');

@@ -637,7 +637,7 @@ body.manuscript-studio-notes-mode .ms-note-sheets .ms-sheet-row.is-active {
 
 body.manuscript-studio-notes-mode .ms-note-sheets .ms-sheet-main {
   align-content: center;
-  column-gap: 8px;
+  gap: normal 8px;
 }
 
 body.manuscript-studio-notes-mode .ms-note-sheets .ms-sheet-meta {

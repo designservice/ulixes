@@ -19,13 +19,16 @@ function settings(enabled = true, focusLineWidth = 760, status = 'missing', pass
     options = new Map<string,string>();
     name = ''; value: unknown;
     change?: Function; click?: Function;
-    constructor(public parent: any) { rows.push(this); }
+    controlEl = new obsidian.MockElement();
+    constructor(public parent: any) {
+      rows.push(this);
+      this.settingEl.append(this.infoEl, this.controlEl);
+    }
     setName(n:string) { this.name = n; this.nameEl.textContent = n; return this; }
     setHeading() {
       this.settingEl.addClass('setting-item-heading');
       this.nameEl.addClass('setting-item-name');
       this.infoEl.children.push(this.nameEl);
-      this.settingEl.children.push(this.infoEl);
       this.parent.children.push(this.settingEl);
       return this;
     }
@@ -523,6 +526,9 @@ it('aligns only the three writing menus on phones',()=>{
   try {
     Object.assign(obsidian.Platform,{isPhone:true,isMobile:true});
     const {rows}=settings();
+    const theme = rows.find(row => row.name === 'Editor theme')!;
+    expect(theme.settingEl.children.slice(0, 3)).toEqual([theme.infoEl, theme.descEl, theme.controlEl]);
+    expect(theme.descEl.querySelector('.ms-theme-pick')).toBeTruthy();
     expect(rows.filter(row=>row.settingEl.classes.has('ms-writing-choice')).map(row=>row.name))
       .toEqual(['New sheet word goal','Text font','Line spacing']);
   } finally {Object.assign(obsidian.Platform,previous);}

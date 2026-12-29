@@ -416,7 +416,6 @@ export class ManuscriptStudioSettingTab extends PluginSettingTab {
         setIcon(button.buttonEl.createSpan({attr:{'aria-hidden':'true'}}), 'chevron-right');
       });
       editorTheme.settingEl.addClass('ms-theme-setting', 'ms-choice-row');
-      if (Platform.isPhone) editorTheme.infoEl.addClass('ms-theme-info');
       // On macOS Settings can live in a different window from the workspace.
       if (!Platform.isMobile && containerEl.ownerDocument !== workspaceDocument(this.app?.workspace)) {
         editorTheme.settingEl.addEventListener('dragover', event => {
@@ -426,6 +425,9 @@ export class ManuscriptStudioSettingTab extends PluginSettingTab {
       }
       const description = editorTheme.descEl;
       description.addClass('ms-theme-links');
+      // On phones the links occupy the full second row. Keep their tab order
+      // ahead of the theme button and leave the host's name wrapper intact.
+      if (Platform.isPhone) editorTheme.settingEl.insertBefore(description, editorTheme.controlEl);
       const importHint = Platform.isMobile ? t('选择 .ultheme 主题文件','Choose a .ultheme file')
         : t('选择或拖入 .ultheme 主题文件','Choose or drop a .ultheme file');
       const pickTheme = description.createEl('button', {cls:'ms-theme-pick', text:t('导入主题…','Import…'),

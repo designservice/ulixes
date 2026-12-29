@@ -140,7 +140,7 @@ body:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)
 .ms-project-sheets-column .ms-section-heading {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 4px;
+  gap: normal 4px;
 }
 
 body:is(.manuscript-studio-notes-mode, .manuscript-studio-project-mode)

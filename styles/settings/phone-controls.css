@@ -5,8 +5,9 @@ body.is-phone .manuscript-studio-settings .setting-item.ms-theme-setting:not([hi
   row-gap: 0;
   padding-block: 10px 2px;
 }
-body.is-phone .manuscript-studio-settings .ms-theme-setting > .ms-theme-info {
-  display: contents;
+body.is-phone .manuscript-studio-settings .setting-item.ms-theme-setting > .setting-item-info {
+  margin-inline-end: 0;
+  align-self: center;
 }
 body.is-phone .manuscript-studio-settings .ms-theme-setting > .setting-item-control {
   grid-area: 1 / 2;
