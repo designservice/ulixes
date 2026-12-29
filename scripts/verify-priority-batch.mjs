@@ -376,8 +376,9 @@ assert.deepEqual(JSON.parse(appearanceGuide(fixture)), Object.fromEntries(deskto
 console.log('AppearanceGuide: all selectors and declarations outside the highlighted theme row preserved.');
 
 // Preserve every other declaration and only shorten the hidden phone sheet fade.
-const reentrySheet = read('styles.css');
-assert.ok(reentrySheet === readStyles(), 'Compiled CSS differs from the component sources');
+const reentry = modular('9381c04482c8566d6322a0e378d0afe8a946215c',
+  '4a16cc3af02d87bf78b67654494cfa900928af37ebd49aef492a1413e3a514fe');
+const reentrySheet = reentry('styles.css');
 const reentryRules = parseStylesheet(reentrySheet).rules;
 const fades = reentryRules.filter(r => r.declarations.some(d => d.property === '--view-top-fade-mask'));
 assert.equal(fades.length, 1);
@@ -389,10 +390,23 @@ const originalStyles = rules => rules.map(r => [r.selector, ...declarations(r)])
 assert.deepEqual(originalStyles(reentryRules.filter(r => r !== fades[0])), originalStyles(guideRules));
 assert.deepEqual(signatures(reentrySheet), signatures(guideSheet));
 const reentryRows = priorities(reentrySheet);
-assert.deepEqual(JSON.parse(read('docs/priority-inventory.json')),
+assert.deepEqual(JSON.parse(reentry('docs/priority-inventory.json')),
   priorLedger.map(([i,,...rest]) => [i, reentryRows[i-1].line, ...rest]));
 assert.equal(relationCount(reentryRules), 0);
 assert.deepEqual(cascadeValues(reentrySheet), cascadeValues(guideSheet));
-assert.equal(read('tests/fixtures/css-cascade-allowlist.json'), appearanceGuide('tests/fixtures/css-cascade-allowlist.json'));
-assert.deepEqual(JSON.parse(read(fixture)), Object.fromEntries(desktopWinners(reentrySheet)));
+assert.equal(reentry('tests/fixtures/css-cascade-allowlist.json'), appearanceGuide('tests/fixtures/css-cascade-allowlist.json'));
+assert.deepEqual(JSON.parse(reentry(fixture)), Object.fromEntries(desktopWinners(reentrySheet)));
 console.log('Reentry: only the top fade in phone sheets with the navigation hidden changed.');
+
+// Both setup guides share one shadow. Nothing inside the highlight should change.
+const finalSheet = read('styles.css');
+assert.ok(finalSheet === readStyles(), 'Compiled CSS differs from the component sources');
+const shadow = '200vmax rgb(12 23 39 / 18%)';
+assert.equal(reentrySheet.split(shadow).length, 2);
+assert.ok(finalSheet === reentrySheet.replace(shadow, '200vmax rgb(28 30 34 / 44%)'),
+  'Only the shared setup shade can change');
+for (const file of ['docs/priority-inventory.json', 'tests/fixtures/css-cascade-allowlist.json']) {
+  assert.equal(read(file), reentry(file));
+}
+assert.deepEqual(JSON.parse(read(fixture)), Object.fromEntries(desktopWinners(finalSheet)));
+console.log('Guide contrast: only the shared shade changed, with unchanged priority and conflict inventories.');

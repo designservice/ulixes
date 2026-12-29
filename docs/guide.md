@@ -2,13 +2,13 @@
 
 [Home](../README.md) · [简体中文](./guide.zh-CN.md)
 
-## 1.6.7 Public Beta
+## 1.6.8 Public Beta
 
 Back up your vault and try the beta on a copy first. Requires Obsidian 1.15.1 or later.
 
 - In **Settings → Community plugins → Browse**, find Ulixes and select **Install**, then **Enable**.
-- In BRAT, add https://github.com/designservice/ulixes and select 1.6.7.
-- To install manually, download `main.js`, `manifest.json` and `styles.css` from the [release](https://github.com/designservice/ulixes/releases/tag/1.6.7). Place them in `.obsidian/plugins/ulixes/` inside the vault and enable Ulixes in Community plugins.
+- In BRAT, add https://github.com/designservice/ulixes and select 1.6.8.
+- To install manually, download `main.js`, `manifest.json` and `styles.css` from the [release](https://github.com/designservice/ulixes/releases/tag/1.6.8). Place them in `.obsidian/plugins/ulixes/` inside the vault and enable Ulixes in Community plugins.
 - Use the same version on each device. Cross-device history is optional. Sync timing depends on your provider. [Report issues](https://github.com/designservice/ulixes/issues) with synthetic examples only. Reports are public.
 
 ### Touch ID for Mac
@@ -23,7 +23,9 @@ For manual installation, follow these steps.
 
 ## First use
 
-In the same vault on each device, check that Ulixes is enabled in Obsidian Settings → Community plugins. On an empty workspace the library opens on first use. When another note is open, choose Open Ulixes or run Open writing library. On iPhone, turn off Native interface in Obsidian Settings → Interface for the full layout.
+In the same vault on each device, check that Ulixes is enabled in Obsidian Settings → Community plugins. On an empty workspace the library opens on first use. When another note is open, choose Open Ulixes or run Open writing library.
+
+For the intended layout, choose **Default** in Obsidian **Settings → Appearance → Themes**. On iPhone, turn off **Native interface** in **Settings → Interface** first. Ulixes highlights the controls if you need to change them. You can still choose an editor theme in **Ulixes → Writing**.
 
 Enable Cross-Device Sync in Ulixes → Version History separately on each device. The vault sync provider must also transfer the history files.
 
@@ -50,7 +52,7 @@ This is a privacy screen. Other apps can read your files. It cannot cover the ti
 ## Files and recovery
 
 - Choose separate Notes and Projects folders. Ulixes refuses overlapping paths, a conflicting Trash location or a nonempty new Trash folder. If another device changes settings, let sync finish and restart Obsidian before making further edits. Simultaneous offline changes can still conflict.
-- If Ulixes cannot confirm the identity of its Trash folder, including after an upgrade, review its contents in Obsidian. Keep independent copies of anything you need. Ulixes can recognize an empty folder on the next startup. Emptying Trash or a folder under Other Folders processes only confirmed files one at a time. Folders remain in place to protect late arrivals. Empty Trash affects only the current library or project. You cannot restore removed items in Ulixes. Obsidian handles deletion. Ulixes warns you before permanent deletion and stops if the deletion method is unknown or changes.
+- After an upgrade or a device change, Ulixes may ask you to check the Trash location or the file path. Check the path and back up anything you want to keep before continuing. Emptying Trash includes files hidden from the list. If Ulixes cannot verify the files, it stops deletion. Emptying Trash or a folder under Other Folders processes only confirmed files one at a time. Folders remain in place to protect late arrivals. Empty Trash affects only the current library or project. You cannot restore removed items in Ulixes. Obsidian handles deletion. Ulixes warns you before permanent deletion and stops if the deletion method is unknown or changes.
 - Enabling the plugin creates missing library folders. The defaults are `Ulixes/Projects`, `Ulixes/Notes`, its `Inbox`, and `Ulixes/Trash`. Existing files inside these locations can appear in the library. From 1.6.2, Other Folders shows ordinary folders at the vault root as well as those beside Notes. In 1.6.0 only folders beside Notes are shown. To include a folder in All, use its menu. Document import copies loose sheets to Imports by default and preserves folder hierarchies. Additional library ZIPs can be added in backup preview. Overlapping source IDs require separate imports.
 - Sheets remain Markdown. Some actions add properties for identity, order, goals, favorites, notes, links or import provenance. New sheets can take their names from the text. Following imported titles is optional. Group and sheet moves can change paths. Project data can include `_project.md`, `Extras` and `_assets`. Saved filters can create JSON files in `_Ulixes Filters`.
 - Review import previews and reports. Imports, backups and exports can create additional files under the selected library, including `_migration` and `_exports`. Check your copies before deleting originals. Emptying trash includes nested items, attachments and files hidden by filters. Removal from Ulixes trash follows Obsidian’s deletion preference. You cannot restore these items in Ulixes. Recovery depends on the host and device.
