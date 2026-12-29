@@ -6,7 +6,7 @@ import { isObjectRecord } from './record';
 import { StateField, Transaction, type Text } from '@codemirror/state';
 import { workspaceDocument, watchPopouts } from './windows';
 import { RemovalPlan } from './removal-plan';
-import { type App, getFrontMatterInfo, MarkdownView, type Plugin, type TFile } from 'obsidian';
+import { type App, getFrontMatterInfo, MarkdownView, type Plugin, TFile } from 'obsidian';
 import { PROP_ID } from './constants';
 import { hasDivergingBuffer, watchFirstIdentity } from './metadata';
 import { SheetOwners } from './sheet-owners';
@@ -1124,15 +1124,11 @@ export class SheetHistory {
       const versions = await this.list(expected);
       if (versions.length) sheets.push({ key: expected.key, path: file.path, versions });
     } else {
-      const paths = new Map<string, string | undefined>();
-      for (const file of this.app.vault.getMarkdownFiles()) {
-        const id = sheetId(this.app.metadataCache.getFileCache(file)?.frontmatter?.[PROP_ID]);
-        const key = this.historyKey(id, file.stat.ctime, file.path);
-        paths.set(key, paths.has(key) ? undefined : file.path);
-      }
       await this.store.scan((key, versions) => {
-        if (versions.length) sheets.push({ key, path: paths.get(key), versions });
+        if (versions.length) sheets.push({ key, path: undefined, versions });
       });
+      guard();
+      if (sheets.length) this.linkExportPaths(sheets);
     }
     if (!sheets.length) throw new Error(this.t('还没有可导出的历史版本。', 'No saved versions to export.'));
     for (const sheet of sheets) {
@@ -1143,6 +1139,44 @@ export class SheetHistory {
     }
     guard();
     return sheets;
+  }
+
+  // Resolve paths once, after reading the local version store. Retain only
+  // exported keys. A missing or ambiguous owner must stay unlinked.
+  private linkExportPaths(sheets: { key: string; path?: string }[]): void {
+    const paths = new Map<string, string | null | undefined>();
+    let needsIds = false;
+    let needsPaths = false;
+    for (const { key } of sheets) {
+      paths.set(key, undefined);
+      if (key.startsWith('id:')) needsIds = true;
+      if (key.startsWith('file:')) needsPaths = true;
+    }
+    const visit = (file: TFile) => {
+      const id = sheetId(this.app.metadataCache.getFileCache(file)?.frontmatter?.[PROP_ID]);
+      if (!id && !needsPaths) return;
+      const key = this.historyKey(id, file.stat.ctime, file.path);
+      if (paths.has(key)) paths.set(key, paths.get(key) === undefined ? file.path : null);
+    };
+    if (needsIds) {
+      // A stable ID can have moved anywhere, even before a rename event.
+      for (const file of this.app.vault.getMarkdownFiles()) visit(file);
+    } else {
+      // A legacy key encodes the exact path and creation time. Only the
+      // original name and its one migration alias can ever match it.
+      const lookup = (path: string, key: string) => {
+        const file = this.app.vault.getAbstractFileByPath(path);
+        if (file instanceof TFile && file.path === path &&
+          this.historyKey(null, file.stat.ctime, path) === key) visit(file);
+      };
+      for (const key of paths.keys()) {
+        const path = /^file:[^:]+:([\s\S]+\.md)$/i.exec(key)?.[1];
+        if (!path || path.includes('\\') || path.split('/').some(part => !part || part === '.' || part === '..')) continue;
+        lookup(path, key);
+        if (this.migratedAt && path.startsWith('Ulysses/')) lookup('Ulixes/' + path.slice(8), key);
+      }
+    }
+    for (const sheet of sheets) sheet.path = paths.get(sheet.key) ?? undefined;
   }
 
   private async verify(entry?: Version): Promise<Version> {

@@ -314,11 +314,33 @@ body.manuscript-light .ms-writing-leaf .markdown-preview-view :is(h1, h2, h3, h4
   letter-spacing: -0.018em;
 }
 
+/* Keep CodeMirror's hover and unresolved-link rules above this base mark.
+   A URL chip and an imported editor theme each supply their own decoration. */
+:where(body.manuscript-light .ms-writing-leaf) .cm-link:where(:not(a), .cm-strikethrough) {
+  --ms-link-mark: none;
+  text-decoration: var(--ms-link-mark) 1px;
+}
+:where(body.manuscript-light .ms-writing-leaf) .cm-link.cm-strikethrough {
+  --ms-link-mark: line-through;
+}
+
+/* Obsidian sets the width on anchors and underline tokens separately.
+   Scope its variable to those links and restore it for nested markup. */
+body.manuscript-light .ms-writing-leaf {
+  --ms-host-link-width: var(--link-decoration-thickness, auto);
+}
+body.manuscript-light .ms-writing-leaf .markdown-preview-view a,
+body.manuscript-light .ms-writing-leaf :is(a, .cm-underline).cm-link {
+  --link-decoration-thickness: 1px;
+}
+body.manuscript-light .ms-writing-leaf :where(.markdown-preview-view a, .cm-link) > * {
+  --link-decoration-thickness: var(--ms-host-link-width);
+}
+
 body.manuscript-light .ms-writing-leaf .cm-link,
 body.manuscript-light .ms-writing-leaf .cm-url,
 body.manuscript-light .ms-writing-leaf .markdown-preview-view a {
   color: var(--ms-editor-link, var(--ms-editor-accent));
-  text-decoration-thickness: 1px;
   text-underline-offset: 0.16em;
 }
 

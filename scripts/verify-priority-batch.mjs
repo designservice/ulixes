@@ -462,8 +462,9 @@ console.log('Review QA: gaps, outline, phone settings and cropping only. No new 
 
 // The structure experiment shares the privacy guard and control geometry.
 // Check the exact rule changes and preserve all other declarations in order.
-const structure = readStyles();
-assert.ok(read('styles.css') === structure);
+const prototype = modular('851d69f63039defc93f305e5b1251ba6b93196cd',
+  'cd127210121c3a179d3b03a6347a88eb7d6fc16b0057a040bf259b72b8578eb1');
+const structure = prototype('styles.css');
 const structureRules = parseStylesheet(structure).rules;
 const trialRecords = records(structureRules);
 const beforeStructure = partition(candidate, trialRecords);
@@ -482,7 +483,29 @@ assert.deepEqual(afterStructure.changes, [
 ]);
 assert.equal(relationCount(structureRules), 0);
 assert.deepEqual(priorities(structure).map(r => r.property), ['margin-block', 'display']);
-assert.deepEqual(additions(structure, JSON.parse(read('docs/priority-inventory.json'))), []);
-assert.equal(read('tests/fixtures/css-cascade-allowlist.json'), review18('tests/fixtures/css-cascade-allowlist.json'));
-assert.deepEqual(JSON.parse(read(fixture)), Object.fromEntries(desktopWinners(structure)));
+assert.deepEqual(additions(structure, JSON.parse(prototype('docs/priority-inventory.json'))), []);
+assert.equal(prototype('tests/fixtures/css-cascade-allowlist.json'), review18('tests/fixtures/css-cascade-allowlist.json'));
+assert.deepEqual(JSON.parse(prototype(fixture)), Object.fromEntries(desktopWinners(structure)));
 console.log('Structure prototype: shared concealment, control crops and swipe animation.');
+
+// The host controls anchor decoration. Only supply a base mark for editor
+// tokens, keeping every other declaration, control and safeguard intact.
+const links = readStyles();
+assert.equal(read('styles.css'), links);
+const linkRules = parseStylesheet(links).rules;
+const linkRecords = records(linkRules);
+const beforeLinks = partition(trialRecords, linkRecords);
+const afterLinks = partition(linkRecords, trialRecords);
+assert.deepEqual(beforeLinks.shared, afterLinks.shared);
+assert.deepEqual(beforeLinks.changes, ['text-decoration-thickness: 1px']);
+assert.deepEqual(afterLinks.changes, [
+  '--ms-link-mark: none', 'text-decoration: var(--ms-link-mark) 1px', '--ms-link-mark: line-through',
+  '--ms-host-link-width: var(--link-decoration-thickness, auto)',
+  '--link-decoration-thickness: 1px', '--link-decoration-thickness: var(--ms-host-link-width)',
+]);
+assert.equal(relationCount(linkRules), 0);
+assert.deepEqual(priorities(links).map(r => r.property), ['margin-block', 'display']);
+assert.deepEqual(additions(links, JSON.parse(read('docs/priority-inventory.json'))), []);
+assert.equal(read('tests/fixtures/css-cascade-allowlist.json'), prototype('tests/fixtures/css-cascade-allowlist.json'));
+assert.deepEqual(JSON.parse(read(fixture)), Object.fromEntries(desktopWinners(links)));
+console.log('Editor links: preserve host hover, nested marks and URL chips.');

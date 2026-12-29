@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { MockElement, TFile, WorkspaceLeaf } from 'obsidian';
-import { isComposingInput } from '../src/ime';
+import { isComposingInput, isCompositionKey } from '../src/ime';
 import Plugin from '../src/main';
 import { onPromptEnter } from '../src/modals/prompts';
 import { WriterLibraryView } from '../src/views/library-view';
@@ -8,6 +8,14 @@ import { WriterLibraryView } from '../src/views/library-view';
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+});
+
+it('distinguishes an IME confirmation from an immediate keystroke with the same modern fields', () => {
+  for (const key of ['Enter', 'Escape']) {
+    const fields = { key, code: key, isComposing: false, repeat: false };
+    expect(isCompositionKey({ ...fields, keyCode: 229 } as KeyboardEvent)).toBe(true);
+    expect(isCompositionKey({ ...fields, keyCode: key === 'Enter' ? 13 : 27 } as KeyboardEvent)).toBe(false);
+  }
 });
 
 it('leaves Enter to the IME in name, project, group, date and word goal prompts', () => {

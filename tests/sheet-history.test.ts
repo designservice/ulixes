@@ -440,6 +440,86 @@ describe('1.5.2 copies and portable backups', () => {
     expect(app.vault.process).not.toHaveBeenCalled();
   });
 
+  it('skips vault lookups for empty history and rechecks the lock after the store read', async () => {
+    const { setup, app, store, create, history } = harness();
+    const scans = vi.spyOn(app.vault, 'getMarkdownFiles');
+    const lookups = vi.spyOn(app.vault, 'getAbstractFileByPath');
+    await expect(history.backup()).rejects.toThrow(/No saved/);
+    expect(scans).not.toHaveBeenCalled();
+    expect(lookups).not.toHaveBeenCalled();
+    await setup();
+    scans.mockClear();
+    let locked = false;
+    const scan = store.scan;
+    store.scan = async visit => { await scan(visit); locked = true; };
+    await expect(create(0, () => locked).backup()).rejects.toThrow();
+    expect(scans).not.toHaveBeenCalled();
+  });
+
+  it('locates legacy exports directly, validating creation time, ownership and migration collisions', async () => {
+    const { setup, create, versions, app, data } = harness();
+    const { old } = await setup();
+    const history = create(200);
+    const path = 'Ulixes/Work/Example.MD';
+    const moved = new TFile(path);
+    const original = new TFile('Ulysses/Work/Example.MD');
+    original.stat.ctime = moved.stat.ctime = 123;
+    versions.clear();
+    versions.set('file:123:' + original.path, [old]);
+    versions.set('file:123:../invalid.md', [old]);
+    versions.set('file:123:Missing.md', [old]);
+    const files = new Map([[path, moved]]);
+    const find = vi.fn((p: string) => files.get(p) ?? null);
+    Object.assign(app.vault, { getAbstractFileByPath: find });
+    const scans = vi.spyOn(app.vault, 'getMarkdownFiles');
+    app.vault.read.mockClear();
+    const exported = async () => JSON.parse(await history.backup()).sheets;
+    const rows = await exported();
+    expect(rows).toHaveLength(3);
+    expect(rows[0]).toMatchObject({ path, versions: [old] });
+    expect(rows[1]).not.toHaveProperty('path');
+    expect(rows[2]).not.toHaveProperty('path');
+    expect(find.mock.calls.flat()).toEqual([original.path, path, 'Missing.md']);
+    files.set(original.path, original);
+    expect((await exported())[0]).not.toHaveProperty('path');
+    files.delete(original.path);
+    moved.stat.ctime++;
+    expect((await exported())[0]).not.toHaveProperty('path');
+    moved.stat.ctime--;
+    data.duplicate = true;
+    expect((await exported())[0]).not.toHaveProperty('path');
+    expect(scans).not.toHaveBeenCalled();
+    expect(app.vault.read).not.toHaveBeenCalled();
+  });
+
+  it('uses one fresh metadata pass for a mixed export, even if a copy arrives during the store read', async () => {
+    const { history, setup, versions, app, file, data, store } = harness();
+    const { old } = await setup();
+    const legacy = new TFile('Archive/Legacy.md');
+    legacy.stat.ctime = 123;
+    versions.set('file:123:' + legacy.path, [old]);
+    versions.set('id:missing', [old]);
+    data.files = [file, legacy, ...Array.from({ length: 10000 }, (_, i) => new TFile('Other/' + i + '.md'))];
+    const duplicate = new TFile('Elsewhere/Copy.md');
+    const scan = store.scan;
+    store.scan = async visit => { await scan(visit); data.files.push(duplicate); };
+    const metadata = vi.fn((f: TFile) => ({ frontmatter: {
+      'writer-id': f === file || f === duplicate ? 'sheet-a' : undefined,
+    } }));
+    Object.assign(app.metadataCache, { getFileCache: metadata });
+    const scans = vi.spyOn(app.vault, 'getMarkdownFiles');
+    app.vault.read.mockClear();
+    const rows = JSON.parse(await history.backup()).sheets;
+    expect(rows).toHaveLength(3);
+    expect(rows[0]).not.toHaveProperty('path');
+    expect(rows[1]).toMatchObject({ path: legacy.path, versions: [old] });
+    expect(rows[2]).not.toHaveProperty('path');
+    expect(scans).toHaveBeenCalledOnce();
+    expect(metadata).toHaveBeenCalledTimes(data.files.length);
+    expect(app.vault.read).not.toHaveBeenCalled();
+    expect(app.vault.process).not.toHaveBeenCalled();
+  });
+
   it('rejects missing or damaged versions and refuses empty exports', async () => {
     const { history, setup, file, versions } = harness();
     await expect(history.backup()).rejects.toThrow(/No saved/);
