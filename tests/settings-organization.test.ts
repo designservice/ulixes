@@ -593,3 +593,15 @@ it('keeps folder picker order, case and creation hints local to each opening', (
   expect(setText).toHaveBeenLastCalledWith('New');
   expect(vault.getAllFolders).toHaveBeenCalledTimes(2);
 });
+
+it('keeps Native interface advice out of the iPhone settings list and search',()=>{
+  const {isPhone,isMobile,isIosApp}=obsidian.Platform;
+  try {
+    Object.assign(obsidian.Platform,{isPhone:true,isMobile:true,isIosApp:true});
+    const {rows,tab}=settings();
+    const names=rows.map(row=>row.name);
+    expect(names).not.toContain('Native interface');
+    expect(names.indexOf('Show project sheets')).toBe(names.indexOf('Language')+1);
+    expect(tab.getSettingDefinitions().flatMap(group=>group.items.map(item=>item.name))).not.toContain('Native interface');
+  } finally {Object.assign(obsidian.Platform,{isPhone,isMobile,isIosApp});}
+});

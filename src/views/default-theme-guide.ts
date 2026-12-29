@@ -20,7 +20,7 @@ export async function communityThemeName(app: App): Promise<string | undefined> 
 }
 
 export function guideDefaultTheme(app: App, name: string, t: Translate,
-  cancelled: () => boolean, onPresented: () => void): () => void {
+  cancelled: () => boolean, onPresented: () => void, onComplete?: () => void): () => void {
   return guideSetting(app, t, cancelled, {
     page: 'appearance',
     action: t('请将主题切换为「默认」', 'switch your theme to Default.'),
@@ -31,5 +31,6 @@ export function guideDefaultTheme(app: App, name: string, t: Translate,
     find: tab => themeControl(tab, name),
     done: isDefaultThemeControl,
     onPresented,
+    onComplete,
   });
 }

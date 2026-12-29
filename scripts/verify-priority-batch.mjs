@@ -355,21 +355,44 @@ assert.deepEqual(JSON.parse(stickyGroups(fixture)), Object.fromEntries(desktopWi
 console.log('StickyGroups: only phone subgroup captions and the thumbnail label changed.');
 
 // Adding the theme guide may only introduce selectors scoped to its temporary row.
-const guideSheet = read('styles.css');
-assert.ok(guideSheet === readStyles(), 'Compiled CSS differs from the component sources');
+const appearanceGuide = modular('646be33d37deecb612efeb975b3f309752179408',
+  'a031340f5db2fcbbf78241fbdee0edac91f34632f37522c38151723681eb3530');
+const guideSheet = appearanceGuide('styles.css');
 const guideRules = parseStylesheet(guideSheet).rules;
 assert.equal(relationCount(guideRules), 0);
 assert.deepEqual(signatures(guideSheet), signatures(stickySheet));
 const guideRows = priorities(guideSheet);
-assert.deepEqual(JSON.parse(read('docs/priority-inventory.json')),
+assert.deepEqual(JSON.parse(appearanceGuide('docs/priority-inventory.json')),
   priorLedger.map(([i,,...rest]) => [i, guideRows[i-1].line, ...rest]));
 assert.deepEqual(cascadeValues(guideSheet), cascadeValues(stickySheet));
-assert.equal(read('tests/fixtures/css-cascade-allowlist.json'), stickyGroups('tests/fixtures/css-cascade-allowlist.json'));
+assert.equal(appearanceGuide('tests/fixtures/css-cascade-allowlist.json'), stickyGroups('tests/fixtures/css-cascade-allowlist.json'));
 const outsideThemeGuide = rules => rules.flatMap(rule => splitSelectorList(rule.selector)
   .filter(s => !s.includes('.ms-theme-target')).map(s => [s, ...declarations(rule)]));
 assert.deepEqual(outsideThemeGuide(guideRules), outsideThemeGuide(stickyRules));
 const beforeGuide = compareToBaseline(guideSheet, Object.fromEntries(desktopWinners(stickySheet)));
 assert.deepEqual(beforeGuide.changed, []);
 assert.deepEqual(beforeGuide.removed, []);
-assert.deepEqual(JSON.parse(read(fixture)), Object.fromEntries(desktopWinners(guideSheet)));
+assert.deepEqual(JSON.parse(appearanceGuide(fixture)), Object.fromEntries(desktopWinners(guideSheet)));
 console.log('AppearanceGuide: all selectors and declarations outside the highlighted theme row preserved.');
+
+// Preserve every other declaration and only shorten the hidden phone sheet fade.
+const reentrySheet = read('styles.css');
+assert.ok(reentrySheet === readStyles(), 'Compiled CSS differs from the component sources');
+const reentryRules = parseStylesheet(reentrySheet).rules;
+const fades = reentryRules.filter(r => r.declarations.some(d => d.property === '--view-top-fade-mask'));
+assert.equal(fades.length, 1);
+assert.equal(fades[0].selector.replace(/\s+/g, ' '),
+  'body.is-phone.is-hidden-nav:is(.is-floating-nav,.auto-full-screen):not(.has-native-chrome) .ms-writing-leaf.ms-sheet-editor[data-type="markdown"] > .view-content');
+assert.equal(fades[0].declarations.length, 1);
+assert.match(fades[0].declarations[0].value, /min\(18px, var\(--safe-area-inset-top, 0px\)\)/);
+const originalStyles = rules => rules.map(r => [r.selector, ...declarations(r)]);
+assert.deepEqual(originalStyles(reentryRules.filter(r => r !== fades[0])), originalStyles(guideRules));
+assert.deepEqual(signatures(reentrySheet), signatures(guideSheet));
+const reentryRows = priorities(reentrySheet);
+assert.deepEqual(JSON.parse(read('docs/priority-inventory.json')),
+  priorLedger.map(([i,,...rest]) => [i, reentryRows[i-1].line, ...rest]));
+assert.equal(relationCount(reentryRules), 0);
+assert.deepEqual(cascadeValues(reentrySheet), cascadeValues(guideSheet));
+assert.equal(read('tests/fixtures/css-cascade-allowlist.json'), appearanceGuide('tests/fixtures/css-cascade-allowlist.json'));
+assert.deepEqual(JSON.parse(read(fixture)), Object.fromEntries(desktopWinners(reentrySheet)));
+console.log('Reentry: only the top fade in phone sheets with the navigation hidden changed.');

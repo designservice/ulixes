@@ -274,6 +274,12 @@ export class ManuscriptStudioSettingTab extends PluginSettingTab {
             this.filePage = false;
             this.leavePage();
             containerEl.addClass('manuscript-studio-settings');
+            // Wait for Obsidian to finish making this the active settings tab.
+            queueMicrotask(() => {
+              if (containerEl.isConnected && containerEl.clientHeight && this.containerEl === containerEl) {
+                this.plugin.recheckEntryTheme();
+              }
+            });
             if (Platform.isPhone) this.stopHeader = watchSettingsHeader(containerEl);
           }
           if (id === 'privacy' && containerEl.ownerDocument !== workspaceDocument(this.app?.workspace) && containerEl.ownerDocument?.defaultView) {
@@ -308,12 +314,6 @@ export class ManuscriptStudioSettingTab extends PluginSettingTab {
             await this.plugin.refreshLibraryViews();
           }));
     });
-    if (Platform.isPhone && Platform.isIosApp) {
-      row(t('原生界面', 'Native interface'), setting => {
-        setting.setDesc(t('为使 Ulixes 正常显示，请在 Obsidian 的「设置」→「界面」中关闭「原生界面」。',
-          'For Ulixes to display correctly, turn off Native interface in Settings → Interface.'));
-      });
-    }
     row(t('显示项目文稿', 'Show project sheets'), setting => {
       setting
         .setDesc(t(

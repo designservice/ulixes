@@ -129,6 +129,12 @@ body.is-phone.manuscript-light:not(.is-floating-nav,.has-native-chrome,.is-andro
   .ms-writing-leaf > .view-header {
   margin-top: max(var(--view-header-top-offset, 0px), var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px));
 }
+/* When the controls hide, the sheet already starts below the status bar.
+   Only shorten the host's second fade. Never move the scroller or caret. */
+body.is-phone.is-hidden-nav:is(.is-floating-nav,.auto-full-screen):not(.has-native-chrome)
+  .ms-writing-leaf.ms-sheet-editor[data-type="markdown"] > .view-content {
+  --view-top-fade-mask: linear-gradient(to bottom, rgb(0 0 0 / var(--view-top-fade-opacity, .25)), #000 min(18px, var(--safe-area-inset-top, 0px)));
+}
 /* The material stripe keeps the height it has everywhere else — the reference
    shows the same bar on a phone, and re-declaring it here only made three
    desktop contracts read a phone rule as their winner. */

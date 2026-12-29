@@ -1,6 +1,7 @@
 import {afterEach,it,expect,vi} from 'vitest';
 import {MockElement,Platform,TFile} from 'obsidian';
 import Plugin from '../src/main';
+import {localKey} from '../src/storage-profile';
 import { nativeSwitchRow, nativeToggleOn } from '../src/views/native-interface-guide';
 
 const notices=vi.hoisted(()=>vi.fn());
@@ -312,7 +313,7 @@ function appearance(phone=false,native=false) {
   return {...state,adapter,tips,picker,toggle};
 }
 
-it.each([true,false])('offers the default host theme once per device without writing settings, phone=%s',async phone=>{
+it.each([true,false])('offers the default host theme without writing settings or repeating after choosing Default, phone=%s',async phone=>{
   const {start,plugin,settings,adapter,prefs,tips,picker}=appearance(phone);
   await start();await plugin.themeCheck;
   expect(adapter.read).toHaveBeenCalledExactlyOnceWith('.custom/appearance.json');
@@ -329,8 +330,9 @@ it.each([true,false])('offers the default host theme once per device without wri
   expect(adapter.write).not.toHaveBeenCalled();
   const next=appearance(phone);
   for(const [key,value] of prefs)next.prefs.set(key,value);
-  await next.start();
-  expect(next.adapter.exists).not.toHaveBeenCalled();
+  next.adapter.read.mockResolvedValue('{"cssTheme":""}');
+  await next.start();await next.plugin.themeCheck;
+  expect(next.adapter.exists).toHaveBeenCalledOnce();
   expect(next.settings.open).not.toHaveBeenCalled();
 });
 
@@ -421,4 +423,72 @@ it('uses a manual path without guessing if the host cannot show a picker',async(
   vi.advanceTimersByTime(2500);
   expect(tips).toHaveLength(0);
   expect(notices).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('Settings → Appearance → Themes'),10000);
+});
+
+it.each([true,false])('does not let the legacy checked flag hide Cupertino after launch, phone=%s',async phone=>{
+  const {start,plugin,adapter,prefs,settings}=appearance(phone);
+  prefs.set(localKey('default-theme-checked'),true);
+  adapter.read.mockResolvedValue('{"cssTheme":"Cupertino"}');
+  await start();await plugin.themeCheck;
+  expect(settings.openTabById).toHaveBeenCalledExactlyOnceWith('appearance');
+  expect(adapter.write).not.toHaveBeenCalled();
+});
+
+it.each([true,false])('rechecks on explicit entry in the same session, without nagging on dismissal, phone=%s',async phone=>{
+  const {start,plugin,adapter,settings,tips}=appearance(phone);
+  plugin.revealLibrary=vi.fn();
+  plugin.enterDesktopWriting=vi.fn();
+  adapter.read.mockResolvedValueOnce('{}').mockResolvedValue('{"cssTheme":"Cupertino"}');
+  await start();await plugin.themeCheck;
+  expect(settings.open).not.toHaveBeenCalled();
+  await plugin.activateLibrary();await plugin.themeCheck;
+  expect(settings.openTabById).toHaveBeenCalledExactlyOnceWith('appearance');
+  settings.isOpen=false;
+  vi.advanceTimersByTime(260);
+  await plugin.activateLibrary();await plugin.themeCheck;
+  plugin.showNativeAdvice();plugin.showNativeAdvice();
+  expect(settings.open).toHaveBeenCalledOnce();
+  expect(tips[0]?.isConnected).toBe(false);
+  adapter.read.mockResolvedValue('{"cssTheme":"Other"}');
+  await plugin.activateLibrary();await plugin.themeCheck;
+  expect(settings.open).toHaveBeenCalledTimes(2);
+});
+
+it('allows a fresh hint after returning to Default and enabling the very same theme',async()=>{
+  const {start,plugin,settings,picker}=appearance(true);
+  plugin.revealLibrary=vi.fn();
+  await start();await plugin.themeCheck;
+  picker.selectedIndex=0;
+  vi.advanceTimersByTime(260);
+  settings.isOpen=false;
+  picker.selectedIndex=1;
+  await plugin.activateLibrary();await plugin.themeCheck;
+  expect(settings.open).toHaveBeenCalledTimes(2);
+});
+
+it('leaves unrelated settings alone during a theme change, then checks on opening Ulixes settings',async()=>{
+  const {start,plugin,settings,adapter}=appearance(true);
+  plugin.manifest.id='ulixes';
+  adapter.read.mockResolvedValueOnce('{}');
+  await start();await plugin.themeCheck;
+  Object.assign(settings,{isOpen:true,activeTab:{id:'editor'}});
+  plugin.onHostStyleChange();
+  plugin.showNativeAdvice();await plugin.themeCheck;
+  expect(settings.openTabById).not.toHaveBeenCalled();
+  Object.assign(settings,{activeTab:{id:'ulixes'}});
+  plugin.recheckEntryTheme();await plugin.themeCheck;
+  expect(settings.openTabById).toHaveBeenCalledExactlyOnceWith('appearance');
+  expect(settings.open).not.toHaveBeenCalled();
+});
+
+it('discards a stale community theme if the appearance preference changed during a read',async()=>{
+  const {start,plugin,settings,adapter}=appearance();
+  let finish!:(value:string)=>void;
+  adapter.read.mockReturnValueOnce(new Promise<string>(resolve=>{finish=resolve;})).mockResolvedValue('{}');
+  await start();
+  plugin.onHostStyleChange();
+  finish('{"cssTheme":"Community"}');
+  await plugin.themeCheck;await plugin.themeCheck;
+  expect(adapter.read).toHaveBeenCalledTimes(2);
+  expect(settings.openTabById).not.toHaveBeenCalled();
 });

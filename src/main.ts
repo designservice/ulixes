@@ -474,15 +474,15 @@ export default class ManuscriptStudioPlugin extends Plugin {
         return;
       }
       if (this.unloading || this.lock?.isLocked()) return;
-      if (!this.themeChecked) this.showNativeAdvice();
+      this.recheckEntryTheme();
       void this.writingSync?.sync();
       this.history.resumeSharing();
     };
     this.registerDomEvent(this.mainDocument,'visibilitychange',resume);
+    this.registerEvent(this.app.workspace.on('css-change', () => this.onHostStyleChange()));
     this.registerDomEvent(window,'focus',()=>void this.writingSync?.sync());
     if (Platform.isPhone && Platform.isIosApp) {
       const recheck = () => this.showNativeAdvice();
-      this.registerDomEvent(this.mainDocument, 'visibilitychange', recheck);
       this.registerDomEvent(window, 'focus', recheck);
       this.registerEvent(this.app.workspace.on('layout-change', recheck));
     }
@@ -1488,7 +1488,9 @@ export default class ManuscriptStudioPlugin extends Plugin {
 
   async activateLibrary(returningFrom?: string): Promise<void> {
     if (returningFrom || Platform.isMobile || Platform.isPhone || !Platform.isDesktopApp || this.focusMode) {
-      return this.revealLibrary(returningFrom);
+      await this.revealLibrary(returningFrom);
+      if (!returningFrom) this.recheckEntryTheme();
+      return;
     }
     if (this.unloading || this.lock?.isLocked()) return;
     if (this.desktopEntry) return this.desktopEntry;
@@ -1496,6 +1498,7 @@ export default class ManuscriptStudioPlugin extends Plugin {
     this.desktopEntry = task;
     try { await task; }
     finally { if (this.desktopEntry === task) this.desktopEntry = undefined; }
+    this.recheckEntryTheme();
   }
 
   private async enterDesktopWriting(): Promise<void> {
@@ -5336,6 +5339,9 @@ export default class ManuscriptStudioPlugin extends Plugin {
       if (!Platform.isMobile && owner === this.mainDocument) ++this.lastDockInput;
       const target = elementTarget(event.target) ? event.target : null;
       if (!target || owner !== this.mainDocument) return;
+      if (!this.themeChecked && !this.themeCheck && target.closest('.manuscript-studio-library, .manuscript-studio-sheet-list, .ms-sheet-editor')) {
+        this.showNativeAdvice();
+      }
       if (Platform.isPhone) {
         this.phoneInteraction++;
         if (target.closest('.workspace') && !target.closest('.modal-container')) {
@@ -6663,12 +6669,15 @@ export default class ManuscriptStudioPlugin extends Plugin {
     try { this.app.saveLocalStorage(localKey(suffix), true); } catch { /* Retry next launch. */ }
   }
 
+  // Only cache within this visit. The old persistent flag made a previous
+  // Default check suppress every later community theme in the same vault.
+  private guidedTheme?: string;
   private themeChecked = false;
   private themeCheck?: Promise<void>;
   private clearThemeGuide?: () => void;
 
   private stopThemeGuide(): void {
-    if (this.clearThemeGuide && !this.seenHere('default-theme-checked')) this.themeChecked = false;
+    this.themeChecked = false;
     this.themeCheck = undefined;
     this.clearThemeGuide?.();
     this.clearThemeGuide = undefined;
@@ -6681,32 +6690,48 @@ export default class ManuscriptStudioPlugin extends Plugin {
     this.nativeAdviceShown = false;
   }
 
-  // A one-time, device-local check. Give the lock, welcome flow and native
-  // interface guide precedence. A delayed read must never reopen a closed UI.
+  // A CSS notification can also mean an editor colour or snippet changed.
+  // Invalidate only. Do not open Settings or read a file on every notification.
+  private onHostStyleChange(): void {
+    this.themeChecked = false;
+  }
+
+  recheckEntryTheme(): void {
+    this.themeChecked = false;
+    this.showNativeAdvice();
+  }
+
   private checkEntryTheme(afterSwitch = false): void {
     if (this.themeChecked || this.themeCheck || !this.seenHere('library-opened')) return;
-    const key = 'default-theme-checked';
-    if (this.seenHere(key)) { this.themeChecked = true; return; }
     const epoch = this.lockEpoch;
     const host = settingsHost(this.app);
     const wasOpen = host?.isOpen;
     const priorPage = host?.activeTab;
+    // Do not redirect someone browsing other settings, including Appearance.
+    if (wasOpen && !afterSwitch && priorPage?.id !== this.manifest.id) return;
     const cancelled = () => epoch !== this.lockEpoch || this.unloading || !!this.lock?.isLocked()
       || this.mainDocument.hidden || !!this.migrationModal;
+    this.themeChecked = true;
     const pending = communityThemeName(this.app).then(name => {
       if (this.themeCheck !== pending) return;
       this.themeCheck = undefined;
       if (cancelled() || (this.nativeAdviceShown && !afterSwitch)) return;
-      // Opening Settings can itself trigger a layout event. Reserve this
-      // visit first, and leave alone any page the user switched to meanwhile.
-      this.themeChecked = true;
-      if (name === undefined) return;
-      if (!name) return this.rememberHere(key);
       if (wasOpen !== host?.isOpen || priorPage !== host?.activeTab) return;
+      // The theme may have changed while iCloud was resolving appearance.json.
+      if (!this.themeChecked) return this.checkEntryTheme(afterSwitch);
+      if (name === undefined) return;
+      if (!name) {
+        this.guidedTheme = undefined;
+        this.stopThemeGuide();
+        this.themeChecked = true;
+        return;
+      }
+      if (name === this.guidedTheme) return;
       if (afterSwitch && (host?.isOpen === false ||
         (priorPage && priorPage.id !== 'interface' && priorPage.id !== 'appearance'))) return;
+      this.clearThemeGuide?.();
       this.clearThemeGuide = guideDefaultTheme(this.app, name, (zh,en) => this.t(zh,en),
-        cancelled, () => this.rememberHere(key));
+        cancelled, () => {this.guidedTheme = name;}, () => {this.guidedTheme = undefined;});
     });
     this.themeCheck = pending;
   }
