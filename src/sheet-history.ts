@@ -587,7 +587,7 @@ export class SheetHistory {
 
   private checkUnique(file: TFile, id: string | null, reuse = false): void {
     if (!id) return;
-    const owner = this.owners.ownerOf(id, reuse);
+    const owner = this.owners.ownerOf(id, reuse, file);
     if (owner !== undefined && owner !== file) {
       throw new Error(this.t('找到相同文稿标识的文件，已暂停此篇文稿的历史版本。', 'Duplicate sheet ID. History paused for this sheet.'));
     }
@@ -1145,29 +1145,27 @@ export class SheetHistory {
   // exported keys. A missing or ambiguous owner must stay unlinked.
   private linkExportPaths(sheets: { key: string; path?: string }[]): void {
     const paths = new Map<string, string | null | undefined>();
-    let needsIds = false;
-    let needsPaths = false;
+    const ids = new Set<string>();
     for (const { key } of sheets) {
-      paths.set(key, undefined);
-      if (key.startsWith('id:')) needsIds = true;
-      if (key.startsWith('file:')) needsPaths = true;
+      if (key.startsWith('file:')) paths.set(key, undefined);
+      else if (key.startsWith('id:')) {
+        const id = sheetId(key.slice(3));
+        if (id) ids.add(id);
+      }
     }
-    const visit = (file: TFile) => {
-      const id = sheetId(this.app.metadataCache.getFileCache(file)?.frontmatter?.[PROP_ID]);
-      if (!id && !needsPaths) return;
-      const key = this.historyKey(id, file.stat.ctime, file.path);
+    const legacy = (file: TFile) => {
+      const key = this.historyKey(null, file.stat.ctime, file.path);
       if (paths.has(key)) paths.set(key, paths.get(key) === undefined ? file.path : null);
     };
-    if (needsIds) {
-      // A stable ID can have moved anywhere, even before a rename event.
-      for (const file of this.app.vault.getMarkdownFiles()) visit(file);
-    } else {
+    const owners = ids.size ? this.owners.forExport(ids, paths.size ? legacy : undefined) : undefined;
+    if (!owners && paths.size) {
       // A legacy key encodes the exact path and creation time. Only the
       // original name and its one migration alias can ever match it.
       const lookup = (path: string, key: string) => {
         const file = this.app.vault.getAbstractFileByPath(path);
         if (file instanceof TFile && file.path === path &&
-          this.historyKey(null, file.stat.ctime, path) === key) visit(file);
+          this.historyKey(null, file.stat.ctime, path) === key &&
+          !sheetId(this.app.metadataCache.getFileCache(file)?.frontmatter?.[PROP_ID])) legacy(file);
       };
       for (const key of paths.keys()) {
         const path = /^file:[^:]+:([\s\S]+\.md)$/i.exec(key)?.[1];
@@ -1176,7 +1174,11 @@ export class SheetHistory {
         if (this.migratedAt && path.startsWith('Ulysses/')) lookup('Ulixes/' + path.slice(8), key);
       }
     }
-    for (const sheet of sheets) sheet.path = paths.get(sheet.key) ?? undefined;
+    for (const sheet of sheets) {
+      sheet.path = sheet.key.startsWith('id:')
+        ? owners?.get(sheet.key.slice(3))?.path
+        : paths.get(sheet.key) ?? undefined;
+    }
   }
 
   private async verify(entry?: Version): Promise<Version> {

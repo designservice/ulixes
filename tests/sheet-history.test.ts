@@ -520,6 +520,31 @@ describe('1.5.2 copies and portable backups', () => {
     expect(app.vault.process).not.toHaveBeenCalled();
   });
 
+  it('keeps malformed ID records in the export without searching every file for an impossible owner', async () => {
+    const { history, setup, versions, app } = harness();
+    const { old } = await setup();
+    versions.clear();
+    for (const key of ['id:', 'id:bad/name', 'id:' + 'x'.repeat(129)]) versions.set(key, [old]);
+    const scans = vi.spyOn(app.vault, 'getMarkdownFiles');
+    const rows = JSON.parse(await history.backup()).sheets;
+    expect(rows).toEqual([...versions.keys()].map(key => ({ key, versions: [old] })));
+    expect(scans).not.toHaveBeenCalled();
+  });
+
+  it('finishes an ID-only export once every requested owner is ambiguous', async () => {
+    const { history, setup, versions, app, file, data } = harness();
+    const { old } = await setup();
+    versions.set('id:sheet-b', [old]);
+    data.files = [file, new TFile('Elsewhere/B.md'), new TFile('Elsewhere/B2.md'), new TFile('Elsewhere/A2.md'),
+      ...Array.from({length: 10000}, (_, i) => new TFile('Extra/' + i + '.md'))];
+    const metadata = vi.fn((f:TFile) => ({frontmatter:{'writer-id': f.name.startsWith('B') ? 'sheet-b' : 'sheet-a'}}));
+    Object.assign(app.metadataCache, {getFileCache: metadata});
+    app.vault.read.mockClear();
+    expect(JSON.parse(await history.backup()).sheets).toEqual([...versions.keys()].map(key => ({ key, versions:[old] })));
+    expect(metadata).toHaveBeenCalledTimes(4);
+    expect(app.vault.read).not.toHaveBeenCalled();
+  });
+
   it('rejects missing or damaged versions and refuses empty exports', async () => {
     const { history, setup, file, versions } = harness();
     await expect(history.backup()).rejects.toThrow(/No saved/);
@@ -820,6 +845,69 @@ describe('history ownership scan budget', () => {
     };
     return { ...h, events, ids, duplicate, scans };
   }
+
+  it('reuses a complete export lookup for the next read, never to authorize a write or a second export', async () => {
+    const { history, file, setup, scans, data, duplicate, versions, events } = mounted();
+    const { old } = await setup();
+    versions.set('id:missing', [old]);
+    data.files.push(...Array.from({length: 10000}, (_, i) => new TFile('Other/' + i + '.md')));
+    events.get('changed')!();
+    scans.mockClear();
+    expect(JSON.parse(await history.backup()).sheets[0].path).toBe(file.path);
+    await history.snapshot(file);
+    expect(scans).toHaveBeenCalledOnce();
+    duplicate();
+    await expect(history.save(file, 'manual')).rejects.toThrow(/Duplicate/);
+    expect(JSON.parse(await history.backup()).sheets[0]).not.toHaveProperty('path');
+    await expect(history.snapshot(file)).rejects.toThrow(/Duplicate/);
+  });
+
+  it('never publishes a partial export index or reuses a lookup when the vault changes', async () => {
+    const { history, setup, file, events, ids, data, scans, duplicate } = mounted();
+    await setup();
+    const pending = new TFile('Other/Pending.md');
+    data.files.push(pending);
+    ids.set(pending, null);
+    scans.mockClear();
+    await history.backup();
+    ids.set(pending, 'sheet-a');
+    await expect(history.snapshot(file)).rejects.toThrow(/Duplicate/);
+    expect(scans).toHaveBeenCalledTimes(2);
+    ids.set(pending, 'sheet-b');
+    await history.backup();
+    duplicate();
+    events.get('changed')!();
+    await expect(history.snapshot(file)).rejects.toThrow(/Duplicate/);
+    expect(scans).toHaveBeenCalledTimes(4);
+  });
+
+  it('stops at a foreign owner and discards that incomplete pass before a retry', async () => {
+    const { history, file, app, scans, data, ids } = mounted();
+    const other = new TFile('Other/Copy.md');
+    ids.set(other, 'sheet-a');
+    data.files = [other, ...Array.from({length: 10000}, (_, i) => new TFile('Other/' + i + '.md')), file];
+    const get = vi.spyOn(app.metadataCache, 'getFileCache');
+    await expect(history.snapshot(file)).rejects.toThrow(/Duplicate/);
+    expect(get).toHaveBeenCalledOnce();
+    ids.set(other, 'sheet-b');
+    expect((await history.snapshot(file)).key).toBe('id:sheet-a');
+    expect(scans).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps looking for legacy records even after all stable IDs have duplicates', async () => {
+    const { history, setup, duplicate, data, versions, scans } = mounted();
+    const { old } = await setup();
+    duplicate();
+    const legacy = new TFile('Other/Older.md');
+    legacy.stat.ctime = 100;
+    data.files.push(legacy);
+    versions.set('file:100:' + legacy.path, [old]);
+    scans.mockClear();
+    const rows = JSON.parse(await history.backup()).sheets;
+    expect(rows[0]).not.toHaveProperty('path');
+    expect(rows[1]).toMatchObject({path:legacy.path});
+    expect(scans).toHaveBeenCalledOnce();
+  });
 
   it('shares only the identity lookup across consecutive reads, never the contents', async () => {
     const { history, app, file, scans, data } = mounted();
