@@ -46,6 +46,28 @@ describe('the phone library is the whole screen', () => {
     expect(rule).toContain('env(safe-area-inset-top');
   });
 
+  it('reserves the same first-line space with the iPhone toolbar shown or hidden', () => {
+    const phone = 'body.is-phone.manuscript-light:not(.has-native-chrome,.is-android,.is-sidebar-web-view,.is-native-sheet)';
+    const sheet = '.ms-writing-leaf.ms-sheet-editor[data-type="markdown"]';
+    const view = phone + ' ' + sheet + ' > .view-content';
+    expectScoped(view + ' .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller',
+      'padding-top', 'calc(var(--ms-editor-lift, 48px) + 4px)');
+    expectScoped(view, '--ms-sheet-hidden-fade', '6px');
+    expectScoped(phone + ' .ms-writing-leaf.ms-sheet-editor.ms-nav-no-header[data-type="markdown"]',
+      '--ms-editor-lift', '0px');
+    const hidden = 'body.is-phone.manuscript-light.is-hidden-nav:not(.is-floating-nav,.auto-full-screen,.has-native-chrome,.is-android,.is-sidebar-web-view,.is-native-sheet)';
+    expectScoped(hidden + ' ' + sheet + ' > .view-header', 'transform', 'translateY(calc(-1 * var(--hidden-nav-offset)))');
+  });
+
+  it('moves the single Material stripe with the iPhone header, leaving the fallback for a missing header', () => {
+    const header = 'body.is-phone.manuscript-light:not(.has-native-chrome,.is-android,.is-sidebar-web-view,.is-native-sheet) ' +
+      '.ms-writing-leaf.ms-sheet-editor.ms-material-sheet[data-type="markdown"] > .view-header';
+    expectScoped(header + ' ~ .view-content::before', 'content', 'none');
+    expectScoped(header + '::after', 'content', '""');
+    expectScoped(header + '::after', 'display', 'block');
+    expectScoped(header + '::after', 'top', 'auto');
+  });
+
   it('hides the host bar for the active iPhone Library throughout native handoff', () => {
     const rule = styles.split('/* Obsidian 1.16 separated')[1]!.split('}')[0]!;
     expect(rule).toContain('body.is-phone .workspace-drawer.mod-left');

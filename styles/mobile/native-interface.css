@@ -174,3 +174,53 @@ body.is-phone .ms-writing-leaf.ms-sheet-navigation.ms-nav-needs-back .ms-ios-she
 body.is-phone .ms-writing-leaf.ms-sheet-navigation.ms-nav-needs-more .ms-ios-sheet-nav > .ms-ios-more {
   display: inline-flex;
 }
+
+/* The iPhone toolbar reserves the status bar once. Classic navigation
+   normally collapses that margin, which would also move our lifted paper.
+   Translate the toolbar alone, just as in floating mode. */
+body.is-phone.manuscript-light.is-hidden-nav:not(.is-floating-nav,.auto-full-screen,.has-native-chrome,.is-android,.is-sidebar-web-view,.is-native-sheet)
+  .ms-writing-leaf.ms-sheet-editor[data-type="markdown"] > .view-header {
+  margin-top: max(var(--view-header-top-offset, 0px), var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px));
+  transform: translateY(calc(-1 * var(--hidden-nav-offset)));
+}
+
+/* The sizer already contributes 12px. Reserve 4px more for the material
+   stripe on every sheet, so toggling Material or scrolling never moves text. */
+body.is-phone.manuscript-light:not(.has-native-chrome,.is-android,.is-sidebar-web-view,.is-native-sheet)
+  .ms-writing-leaf.ms-sheet-editor[data-type="markdown"] > .view-content
+  .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller {
+  padding-top: calc(var(--ms-editor-lift, 48px) + 4px);
+}
+body.is-phone.manuscript-light:not(.has-native-chrome,.is-android,.is-sidebar-web-view,.is-native-sheet)
+  .ms-writing-leaf.ms-sheet-editor[data-type="markdown"] > .view-content {
+  --ms-sheet-hidden-fade: 6px;
+}
+body.is-phone.manuscript-light.is-floating-nav:not(.is-hidden-nav,.has-native-chrome,.is-android,.is-sidebar-web-view,.is-native-sheet)
+  .ms-writing-leaf.ms-sheet-editor[data-type="markdown"] > .view-content {
+  --view-top-fade-mask: linear-gradient(to bottom, rgb(0 0 0 / var(--view-top-fade-opacity, .25)), #000 calc(var(--ms-editor-lift, 48px) + 12px));
+}
+body.is-phone.is-hidden-nav:is(.is-floating-nav,.auto-full-screen):not(.has-native-chrome)
+  .ms-writing-leaf.ms-sheet-editor[data-type="markdown"] > .view-content {
+  --view-top-fade-mask: linear-gradient(to bottom, rgb(0 0 0 / var(--view-top-fade-opacity, .25)), #000 min(var(--ms-sheet-hidden-fade, 18px), var(--safe-area-inset-top, 0px)));
+}
+
+/* Move the existing four-pixel stripe with the toolbar, including during
+   reversals. A replacement toolbar can be absent during a host handoff. */
+body.is-phone.manuscript-light:not(.has-native-chrome,.is-android,.is-sidebar-web-view,.is-native-sheet)
+  .ms-writing-leaf.ms-sheet-editor.ms-material-sheet[data-type="markdown"] > .view-header ~ .view-content::before {
+  content: none;
+}
+body.is-phone.manuscript-light:not(.has-native-chrome,.is-android,.is-sidebar-web-view,.is-native-sheet)
+  .ms-writing-leaf.ms-sheet-editor.ms-material-sheet[data-type="markdown"] > .view-header::after {
+  content: "";
+  display: block;
+  top: auto;
+  /* Match the tint the stripe had at the bottom of the host fade. */
+  mask-image: var(--view-top-fade-mask, none);
+  mask-size: 100% calc(var(--ms-editor-lift, 48px) + 4px);
+  mask-position: bottom;
+}
+body.is-phone.manuscript-light:not(.has-native-chrome,.is-android,.is-sidebar-web-view,.is-native-sheet)
+  .ms-writing-leaf.ms-sheet-editor.ms-nav-no-header[data-type="markdown"] {
+  --ms-editor-lift: 0px;
+}

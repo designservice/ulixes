@@ -490,8 +490,9 @@ console.log('Structure prototype: shared concealment, control crops and swipe an
 
 // The host controls anchor decoration. Only supply a base mark for editor
 // tokens, keeping every other declaration, control and safeguard intact.
-const links = readStyles();
-assert.equal(read('styles.css'), links);
+const structure6 = modular('8df59db9d104b5770d451b7cfec7ee491883178e',
+  'cfdb45b2083c5a2e6d680a5d82311fc637a6b795fa8ab8107e32ac41c0642f0f');
+const links = structure6('styles.css');
 const linkRules = parseStylesheet(links).rules;
 const linkRecords = records(linkRules);
 const beforeLinks = partition(trialRecords, linkRecords);
@@ -505,7 +506,39 @@ assert.deepEqual(afterLinks.changes, [
 ]);
 assert.equal(relationCount(linkRules), 0);
 assert.deepEqual(priorities(links).map(r => r.property), ['margin-block', 'display']);
-assert.deepEqual(additions(links, JSON.parse(read('docs/priority-inventory.json'))), []);
-assert.equal(read('tests/fixtures/css-cascade-allowlist.json'), prototype('tests/fixtures/css-cascade-allowlist.json'));
-assert.deepEqual(JSON.parse(read(fixture)), Object.fromEntries(desktopWinners(links)));
+assert.deepEqual(additions(links, JSON.parse(structure6('docs/priority-inventory.json'))), []);
+assert.equal(structure6('tests/fixtures/css-cascade-allowlist.json'), prototype('tests/fixtures/css-cascade-allowlist.json'));
+assert.deepEqual(JSON.parse(structure6(fixture)), Object.fromEntries(desktopWinners(links)));
 console.log('Editor links: preserve host hover, nested marks and URL chips.');
+
+// The iPhone editor may change its top inset, fade and Material marker only.
+const phonePaper = readStyles();
+assert.equal(read('styles.css'), phonePaper);
+const paperRules = parseStylesheet(phonePaper).rules;
+const paperRecords = records(paperRules);
+const oldPaper = partition(linkRecords, paperRecords);
+const newPaper = partition(paperRecords, linkRecords);
+assert.deepEqual(oldPaper.shared, newPaper.shared);
+assert.deepEqual(oldPaper.changes, [
+  '--view-top-fade-mask: linear-gradient(to bottom, rgb(0 0 0 / var(--view-top-fade-opacity, .25)), #000 min(18px, var(--safe-area-inset-top, 0px)))',
+]);
+const outsidePhoneSheets = rules => records(rules.filter(r => !r.selector.startsWith('body.is-phone') ||
+  !r.selector.includes('.ms-writing-leaf.ms-sheet-editor') || !r.selector.includes('[data-type="markdown"]')));
+assert.deepEqual(outsidePhoneSheets(paperRules), outsidePhoneSheets(linkRules));
+assert.deepEqual(newPaper.changes, [
+  'margin-top: max(var(--view-header-top-offset, 0px), var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px))',
+  'transform: translateY(calc(-1 * var(--hidden-nav-offset)))',
+  'padding-top: calc(var(--ms-editor-lift, 48px) + 4px)', '--ms-sheet-hidden-fade: 6px',
+  '--view-top-fade-mask: linear-gradient(to bottom, rgb(0 0 0 / var(--view-top-fade-opacity, .25)), #000 calc(var(--ms-editor-lift, 48px) + 12px))',
+  '--view-top-fade-mask: linear-gradient(to bottom, rgb(0 0 0 / var(--view-top-fade-opacity, .25)), #000 min(var(--ms-sheet-hidden-fade, 18px), var(--safe-area-inset-top, 0px)))',
+  'content: none', 'content: ""', 'display: block', 'top: auto',
+  'mask-image: var(--view-top-fade-mask, none)', 'mask-size: 100% calc(var(--ms-editor-lift, 48px) + 4px)',
+  'mask-position: bottom', '--ms-editor-lift: 0px',
+]);
+assert.equal(relationCount(paperRules), 0);
+assert.deepEqual(signatures(phonePaper), signatures(links));
+assert.deepEqual(additions(phonePaper, JSON.parse(read('docs/priority-inventory.json'))), []);
+assert.equal(read('tests/fixtures/css-cascade-allowlist.json'), structure6('tests/fixtures/css-cascade-allowlist.json'));
+assert.equal(read(fixture), structure6(fixture));
+assert.deepEqual(JSON.parse(read(fixture)), Object.fromEntries(desktopWinners(phonePaper)));
+console.log('iPhone editor inset, toolbar marker and fade checked. Desktop unchanged.');
