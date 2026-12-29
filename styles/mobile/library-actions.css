@@ -210,8 +210,13 @@ body.is-phone .manuscript-studio-library :is(.ms-groups,.ms-sheet-list) .ms-touc
   body.is-phone .manuscript-studio-library .ms-sheet-list .ms-touch-row.is-sliding.is-settled::after,
   body.is-phone .manuscript-studio-library .ms-groups .ms-touch-row.is-sliding.is-settled::before,
   body.is-phone .manuscript-studio-library :is(.ms-groups,.ms-sheet-list) .ms-touch-row.is-sliding.is-settled > * {
-    transition: transform 180ms cubic-bezier(.18,.85,.25,1) !important;
+    animation: var(--ms-swipe-settle, ms-reveal-row) 180ms cubic-bezier(.18,.85,.25,1);
   }
+  body.is-phone .manuscript-studio-library .ms-touch-row.is-returning {
+    --ms-swipe-settle: ms-return-row;
+  }
+  @keyframes ms-reveal-row { from { transform: translate3d(var(--ms-swipe-start),0,0); } }
+  @keyframes ms-return-row { from { transform: translate3d(var(--ms-swipe-start),0,0); } }
 }
 
 /* The swipe action widths and tray gaps match phone-library-actions.ts.

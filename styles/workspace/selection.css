@@ -24,8 +24,9 @@ body.manuscript-light :is(
     .ms-dashboard-toolbar > button.ms-dashboard-close
   )
 )),
-body .modal.ms-icon-picker-modal .ms-icon-choice {
-  clip-path: circle(50%);
+body .modal.ms-icon-picker-modal .ms-icon-choice,
+body .modal.ms-version-browser :is(.ms-version-modes,.ms-pair-modes) > button[aria-pressed=true] {
+  clip-path: var(--ms-control-crop, circle(50%));
 }
 
 /* Ulysses keeps the ordinary arrow over its source list; the grab hand only

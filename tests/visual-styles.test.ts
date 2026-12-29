@@ -77,8 +77,19 @@ it('shares a single opaque startup background and keeps both lock colors', () =>
   const preview = rules.find(r => r.selector === 'body.ms-private-preview[inert]');
   const dark = rules.find(r => r.selector === 'body.theme-dark.ms-private-preview[inert]');
   expect(preview?.declarations).toMatchObject([{
-    property: 'background', value: 'var(--ms-private-preview-bg, #e5e3e4)', important: true,
+    property: '--ms-private-preview-bg', value: '#e5e3e4', important: false,
+  }, {
+    property: 'margin', value: '0', important: false,
+  }, {
+    property: 'min-height', value: '100vh', important: false,
+  }, {
+    property: 'background', value: 'var(--ms-private-preview-bg)', important: false,
+  }, {
+    property: 'box-shadow', value: 'inset 0 0 0 100vmax var(--ms-private-preview-bg)', important: false,
   }]);
+  const cover = rules.find(r => r.selector.includes('body.ms-private-preview[inert] > :is(.app-container, .titlebar)'));
+  expect(cover?.selector).toContain('.ms-private-modal-covered');
+  expect(cover?.declarations).toMatchObject([{property: 'display', value: 'none', important: true}]);
   expect(dark?.declarations).toMatchObject([{
     property: '--ms-private-preview-bg', value: '#242426', important: false,
   }]);
@@ -86,14 +97,17 @@ it('shares a single opaque startup background and keeps both lock colors', () =>
 
 it('keeps the swipe return animation when the host suspends button transitions', () => {
   const motion = parseStylesheet(generated).rules.filter(r => r.declarations.some(
-    d => d.important && d.property.startsWith('transition')));
+    d => d.property === 'animation' && d.value.includes('ms-reveal-row')));
   expect(motion).toHaveLength(1);
   expect(motion[0].context).toEqual(['@media (prefers-reduced-motion: no-preference)']);
   expect(motion[0].selector).toContain('.ms-sheet-list');
   expect(motion[0].selector).toContain('.ms-groups');
   expect(motion[0].declarations).toMatchObject([{
-    property: 'transition', value: 'transform 180ms cubic-bezier(.18,.85,.25,1)', important: true,
+    property: 'animation', value: 'var(--ms-swipe-settle, ms-reveal-row) 180ms cubic-bezier(.18,.85,.25,1)', important: false,
   }]);
+  for (const action of ['reveal', 'return']) {
+    expect(generated).toContain('@keyframes ms-' + action + '-row { from { transform: translate3d(var(--ms-swipe-start),0,0); } }');
+  }
 });
 
 it('shares dark version picker colors only between phones and Mac desktops', () => {

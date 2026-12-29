@@ -348,3 +348,24 @@ it.each([false,true])('keeps the horizontal guard when momentum scroll ends afte
   expect(send('touchmove', 235, 220).preventDefault).not.toHaveBeenCalled();
   send('touchend');
 });
+
+it('reverses from the current tray position and clears both offsets on scroll', () => {
+  const { row, send } = navigator();
+  vi.stubGlobal('matchMedia', () => ({matches:true}));
+  send('touchstart');
+  send('touchmove', 35);
+  send('touchend');
+  expect(row.style.setProperty).toHaveBeenCalledWith('--ms-swipe-start', '-85px');
+  const getComputedStyle = vi.fn(() => ({ transform: 'matrix(1, 0, 0, 1, -109.5, 0)' }));
+  class Matrix { m41 = -109.5; }
+  Object.assign(row.children[0]!, {ownerDocument:{defaultView:{getComputedStyle,DOMMatrixReadOnly:Matrix}}});
+  send('touchstart');
+  send('touchend');
+  expect(getComputedStyle).toHaveBeenCalledExactlyOnceWith(row.children[0]);
+  expect(row.style.setProperty).toHaveBeenCalledWith('--ms-swipe-start', '-109.5px');
+  expect(row.style.setProperty).toHaveBeenLastCalledWith('--ms-swipe-offset', '0px');
+  send('scroll');
+  expect(row.style.removeProperty).toHaveBeenCalledWith('--ms-swipe-start');
+  expect(row.style.removeProperty).toHaveBeenCalledWith('--ms-swipe-offset');
+  expect(row.hasClass('is-returning')).toBe(false);
+});

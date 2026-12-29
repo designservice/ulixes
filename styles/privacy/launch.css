@@ -1,11 +1,22 @@
 /* ulixes:early-start */
 /* Only Obsidian's inert startup copy gets the preview mask. The live
-   workspace stays laid out, including while the user edits a protected vault. */
-body.ms-private-preview[inert] > :is(.app-container, .titlebar) {
+   workspace stays laid out. The same guard hides covered dialogs with
+   inline display styles, even during the phone's closing animation. */
+body.ms-private-preview[inert] > :is(.app-container, .titlebar),
+body .modal-container .modal.ms-private-modal-covered[inert],
+body.is-phone .modal-container .modal.ms-private-modal-covered[inert],
+.ms-private-modal-covered {
   display: none !important;
 }
 body.ms-private-preview[inert] {
-  background: var(--ms-private-preview-bg, #e5e3e4) !important;
+  --ms-private-preview-bg: #e5e3e4;
+  /* This preview can be painted before the host sets its body geometry. */
+  margin: 0;
+  min-height: 100vh;
+  background: var(--ms-private-preview-bg);
+  /* Paint the opaque preview inside its own viewport even when the
+     host snapshot supplies an inline background. */
+  box-shadow: inset 0 0 0 100vmax var(--ms-private-preview-bg);
 }
 body.theme-dark.ms-private-preview[inert] {
   --ms-private-preview-bg: #242426;

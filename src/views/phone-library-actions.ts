@@ -81,7 +81,8 @@ export function attachPhoneLibraryActions(section: HTMLElement, atHome: () => bo
       closing = undefined;
     }
     shown.tray.remove();
-    shown.row.removeClass('is-sliding', 'is-settled');
+    shown.row.removeClass('is-sliding', 'is-settled', 'is-returning');
+    shown.row.style.removeProperty('--ms-swipe-start');
     shown.row.style.removeProperty('--ms-swipe-offset');
     shown = null;
   };
@@ -90,7 +91,16 @@ export function attachPhoneLibraryActions(section: HTMLElement, atHome: () => bo
       close();
       return;
     }
-    shown.row.addClass('is-settled');
+    // A second tap can reverse the opening animation before it has finished.
+    // Read the actual translation only then, never during pointer moves.
+    let start = -shown.offset;
+    const view = shown.tray.ownerDocument?.defaultView;
+    if (view && shown.row.hasClass('is-settled')) {
+      const transform = view.getComputedStyle(shown.tray).transform;
+      if (transform && transform !== 'none') start = new view.DOMMatrixReadOnly(transform).m41;
+    }
+    shown.row.setCssProps({ '--ms-swipe-start': start + 'px' });
+    shown.row.addClass('is-settled', 'is-returning');
     shown.row.setCssProps({ '--ms-swipe-offset': '0px' });
     // Remove the temporary tray after the transition, even on an interrupted
     // animation. A new touch or scroll cancels this cleanup synchronously.
@@ -224,6 +234,7 @@ export function attachPhoneLibraryActions(section: HTMLElement, atHome: () => bo
     if (event.cancelable) event.preventDefault();
     if (start.dragging && shown) {
       if (shown.offset >= start.width * (start.offset ? 0.62 : 0.30)) {
+        start.row.setCssProps({ '--ms-swipe-start': -shown.offset + 'px' });
         start.row.addClass('is-settled');
         reveal(start,start.width);
         return;

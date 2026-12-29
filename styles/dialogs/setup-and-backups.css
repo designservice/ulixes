@@ -30,11 +30,6 @@ body.is-phone .setting-item.ms-native-target + .setting-item {
 body.is-phone .setting-item.ms-native-target + .setting-item::before {
   display: none;
 }
-body .modal-container .modal.ms-private-modal-covered[inert],
-body.is-phone .modal-container .modal.ms-private-modal-covered[inert],
-.ms-private-modal-covered {
-  display:none !important;
-}
 body.is-phone .setting-item.ms-native-target .ms-native-toggle,
 body:not(.is-phone) .setting-item.ms-theme-target .ms-native-toggle {
   outline:2px solid #0973ef;
@@ -380,7 +375,7 @@ body .modal.ms-version-browser :is(.ms-version-modes,.ms-pair-modes) > button {
   border:0;
 }
 body .modal.ms-version-browser :is(.ms-version-modes,.ms-pair-modes) > button[aria-pressed=true] {
-  clip-path:inset(0 round 999px);
+  --ms-control-crop: inset(0 round 999px);
 }
 body .modal.ms-version-browser :is(.ms-version-modes,.ms-pair-modes) > button:focus-visible {
   outline:2px solid var(--ms-link-blue,#1265cf);

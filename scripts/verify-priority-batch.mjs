@@ -414,8 +414,9 @@ console.log('Guide contrast: only the shared shade changed, with unchanged prior
 
 // Keep the published cascade as the control. Check the ordered declarations
 // including selector, context, priority and duplicate occurrences.
-const reviewSheet = read('styles.css');
-assert.ok(reviewSheet === readStyles(), 'Compiled CSS differs from the component sources');
+const review18 = modular('321996b00c03c1e3cab6ff64fb36feb547688c06',
+  'cf99efe616e41cfabed83d248997a98a5853b8275b5bb68562cf51e4dfcb6ade');
+const reviewSheet = review18('styles.css');
 const reviewRules = parseStylesheet(reviewSheet).rules;
 const records = rules => rules.flatMap(r => r.declarations.map(d => ({
   id: JSON.stringify([r.context, r.selector, d.property, d.value, d.important]),
@@ -452,9 +453,36 @@ assert.deepEqual(afterReview.changes, [
 assert.equal(relationCount(reviewRules), 0);
 assert.deepEqual(signatures(reviewSheet), signatures(finalSheet));
 const reviewPriorities = priorities(reviewSheet);
-assert.deepEqual(JSON.parse(read('docs/priority-inventory.json')),
+assert.deepEqual(JSON.parse(review18('docs/priority-inventory.json')),
   JSON.parse(guideContrast('docs/priority-inventory.json')).map(([i,,...rest]) =>
     [i, reviewPriorities[i-1].line, ...rest]));
-assert.equal(read('tests/fixtures/css-cascade-allowlist.json'), guideContrast('tests/fixtures/css-cascade-allowlist.json'));
-assert.deepEqual(JSON.parse(read(fixture)), Object.fromEntries(desktopWinners(reviewSheet)));
+assert.equal(review18('tests/fixtures/css-cascade-allowlist.json'), guideContrast('tests/fixtures/css-cascade-allowlist.json'));
+assert.deepEqual(JSON.parse(review18(fixture)), Object.fromEntries(desktopWinners(reviewSheet)));
 console.log('Review QA: gaps, outline, phone settings and cropping only. No new priorities or conflicts.');
+
+// The structure experiment shares the privacy guard and control geometry.
+// Check the exact rule changes and preserve all other declarations in order.
+const structure = readStyles();
+assert.ok(read('styles.css') === structure);
+const structureRules = parseStylesheet(structure).rules;
+const trialRecords = records(structureRules);
+const beforeStructure = partition(candidate, trialRecords);
+const afterStructure = partition(trialRecords, candidate);
+assert.deepEqual(beforeStructure.shared, afterStructure.shared);
+assert.deepEqual(beforeStructure.changes, [
+  'clip-path: circle(50%)', 'display: none', 'background: var(--ms-private-preview-bg, #e5e3e4)',
+  'transition: transform 180ms cubic-bezier(.18,.85,.25,1)', 'display: none', 'clip-path: inset(0 round 999px)',
+]);
+assert.deepEqual(afterStructure.changes, [
+  'clip-path: var(--ms-control-crop, circle(50%))', 'display: none',
+  '--ms-private-preview-bg: #e5e3e4', 'margin: 0', 'min-height: 100vh', 'background: var(--ms-private-preview-bg)',
+  'box-shadow: inset 0 0 0 100vmax var(--ms-private-preview-bg)',
+  'animation: var(--ms-swipe-settle, ms-reveal-row) 180ms cubic-bezier(.18,.85,.25,1)',
+  '--ms-swipe-settle: ms-return-row', '--ms-control-crop: inset(0 round 999px)',
+]);
+assert.equal(relationCount(structureRules), 0);
+assert.deepEqual(priorities(structure).map(r => r.property), ['margin-block', 'display']);
+assert.deepEqual(additions(structure, JSON.parse(read('docs/priority-inventory.json'))), []);
+assert.equal(read('tests/fixtures/css-cascade-allowlist.json'), review18('tests/fixtures/css-cascade-allowlist.json'));
+assert.deepEqual(JSON.parse(read(fixture)), Object.fromEntries(desktopWinners(structure)));
+console.log('Structure prototype: shared concealment, control crops and swipe animation.');

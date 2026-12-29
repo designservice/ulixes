@@ -160,10 +160,15 @@ describe('round 5 — shape, cursor and scope', () => {
   const dashboard = readFileSync('src/views/dashboard-view.ts', 'utf8');
 
   it('clips every circular control to a real circle', () => {
-    expect(styles).toMatch(/clip-path: circle\(50%\);/u);
+    const controlCrop = 'var(--ms-control-crop, circle(50%))';
+    const pressed = 'body .modal.ms-version-browser :is(.ms-version-modes,.ms-pair-modes) > button[aria-pressed=true]';
+    expect(winningDeclaration(cascade, groupKey(pressed), '--ms-control-crop')).toMatchObject({
+      selector: pressed, value: 'inset(0 round 999px)', important: false,
+    });
+    expect(winningDeclaration(cascade, groupKey(pressed), 'clip-path')?.value).toBe(controlCrop);
     const pickerControls = 'body .modal.ms-icon-picker-modal .ms-icon-choice';
     expect(winningDeclaration(cascade, groupKey(pickerControls), 'clip-path')).toMatchObject({
-      selector: pickerControls, value: 'circle(50%)', important: false, context: [],
+      selector: pickerControls, value: controlCrop, important: false, context: [],
     });
     const toolbarControls = [...cascade.groups.values()]
       .flatMap(bucket => bucket.entries)
@@ -178,7 +183,7 @@ describe('round 5 — shape, cursor and scope', () => {
       expect(exceptions).toContain(exception);
     }
     expect(winningDeclaration(cascade, groupKey(toolbarControls), 'clip-path')).toMatchObject({
-      selector: toolbarControls, value: 'circle(50%)', important: false, context: [],
+      selector: toolbarControls, value: controlCrop, important: false, context: [],
     });
     for (const control of ['.ms-eg-icon-well', '.ms-color-swatch']) {
       expect(winningDeclaration(cascade, groupKey(control), 'clip-path')).toBeNull();
