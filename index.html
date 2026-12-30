@@ -190,6 +190,14 @@ header{font-size:clamp(10px,2.7cqw,14px)}header svg{width:4cqw;height:4cqw}heade
 .C .install{margin:5cqw 0 8cqw}
 footer .links .install{margin-inline:25%;white-space:nowrap}
 }
+#bring .sample{max-width:55ch;margin:clamp(16px,2.8cqw,32px) auto 0;text-align:center;font-size:clamp(15px,1.5cqw,17px);line-height:1.6}
+#bring .sample summary{cursor:pointer;min-height:44px;line-height:1.5;padding:11px 0;list-style:none}
+#bring .sample summary::-webkit-details-marker{display:none}
+#bring .sample summary:after{content:'+';display:inline-block;margin-left:.55em;color:var(--sub)}
+#bring .sample[open] summary:after{content:'−'}
+#bring .sample p{font:inherit;margin:4px auto 0;text-wrap:pretty}
+#bring .sample a{display:inline-block;padding:10px 0;text-decoration:underline;text-underline-offset:4px}
+#bring .sample a:focus-visible,#bring .sample summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 </style>
 <nav id="top"><button data-lang="zh" lang="zh-CN">中文</button><button data-lang="en" lang="en">EN</button><i></i><button id="motion"></button></nav><main></main><dialog id="zoom"><button autofocus>×</button><div class="viewer"></div></dialog>
 <script>
@@ -202,10 +210,17 @@ const stack=(keys,alt)=>'<div class="stack" role="img" aria-label="'+alt+'">'+ke
 function controls(labels,steps){
  return '<div class="controls"><div class="switch">'+labels.map((v,i)=>'<button data-frame="'+steps[i]+'" aria-pressed="'+(!i)+'">'+v+'</button>').join('')+'</div><button class="replay" title="'+tr('重播演示','Replay demo')+'" aria-label="'+tr('重播演示','Replay demo')+'">'+again+'</button></div>'
 }
+function sample(){
+ const file=tr('Ulixes-Demo-zh.zip','Ulixes-Demo-en.zip')
+ return '<details class="sample"><summary>'+tr('用三篇示例试试','Try three sample sheets')+'</summary>'+
+  '<p>'+tr('在空库中启用 Ulixes，点「开始」→「从 Ulysses 导入」，选择示例 ZIP，无需解压。','Enable Ulixes in an empty Obsidian vault. Choose Get started → Import from Ulysses, then select the ZIP below. Leave it zipped.')+'</p>'+
+  '<a download href="samples/'+file+'">'+tr('下载中文示例（ZIP）','Download sample (ZIP)')+'</a>'+
+  '<p>'+tr('「失物招领」里有两篇文稿，第三篇在子分组「备忘」里。仅供 Ulixes 试用。','Look for two sheets in Lost and Found and one in Notes for later. For Ulixes only.')+'</p></details>'
+}
 function section(id,layout,type,h,p,labels,keys,steps,alt){
  const s=stack(keys,alt)
  const shot='<figure class="'+(type==='phone'?'':'window ')+type+'">'+s+'</figure>'
- const frame=id==='bring'?'<div class="reserve">'+shot+'</div>':shot
+ const frame=id==='bring'?'<div class="reserve">'+shot+'</div>'+sample():shot
  const text='<div><h2>'+h+'</h2><p>'+p+'</p></div>'+controls(labels,steps)
  const copy='<div class="'+(layout==='wide'?'top':'text')+'">'+text+'</div>'
  return '<section id="'+id+'" data-demo="'+keys.length+'"><div class="wrap"><div class="block '+(layout==='wide'?'':'row')+'">'+(layout==='left'?frame+copy:copy+frame)+'</div></div></section>'
